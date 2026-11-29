@@ -5,6 +5,9 @@ La IA las lee ANTES que el ROADMAP, las ejecuta primero, las traduce a tareas en
 y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP, gana la orden.
 
 ## Pendientes
+
+
+## Hechas
 - (2026-11-29) FIDELIDAD VISUAL: PERSONAJES Y STANDS PARECIDOS A LOS ORIGINALES + META GIGANTE. Prioridad alta, por delante de los bugs de baja prioridad.
   **1. Personajes muy parecidos a los del manga.** El estilo toon low-poly actual es demasiado genérico. Hay que subir mucho el parecido con el diseño original de cada uno: proporciones (altos y estilizados, estilo Araki), peinado y silueta exactos, ropa con sus piezas reales y colores fieles a las portadas a color, y rasgos de la cara (ojos, cejas, labios, marcas). Ejemplos de lo que debe reconocerse al instante:
   - Johnny: gorro de punto con estrellas y lazo, pelo rubio, ropa con estrellas.
@@ -23,9 +26,7 @@ y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP,
   - Cream Starter, Oh! Lonesome Me y Ball Breaker con su aspecto reconocible.
   - Sustituye o mejora las figuras actuales de `render/standFx.js`. Las técnicas sin Stand (Wekapipo, Sandman, Norisuke) tienen su propio efecto visual.
   **3. Meta gigante.** La meta de cada etapa debe ser un monumento enorme, visible desde cualquier punto del mundo abierto, con silueta temática por etapa (gran arco con banderas de Steel Ball Run, torre, puerta de la ciudad en Nueva York…), una baliza de luz y una celebración (confeti, fuegos, público) al cruzarla. Se integra con la baliza y la brújula que ya existen.
-
-
-## Hechas
+  → Hecha 2026-11-29 (Director): partida en 16 tareas (Fase 4 del ROADMAP, G1-G14: cuerpo Araki + cara + detalle/LOD, rasgos por personaje, caballos fieles, Stands fantasmales con figuras por Stand y técnicas sin Stand, meta gigante por etapa y celebración), por delante del resto de la Fase 3 y de los bugs de baja prioridad. Specs: personajes-fieles.md, stands-figuras.md, meta-gigante.md. Decisiones en DECISIONS.md.
 - (2026-11-29) MODELOS, JUGABILIDAD CON HABILIDAD Y CARRERAS DE MUNDO ABIERTO. Prioridad alta: va antes que el resto del ROADMAP. El Director la parte en tareas `[dev]`/`[opus]` con spec en `docs/specs/`. Hay que tocar el núcleo (`Track`, `Racer`, `ai.js`, `standSystem`), así que necesita diseño previo.
 
   **1. Modelos y animaciones de personajes y caballos** (`src/render/characters.js`)

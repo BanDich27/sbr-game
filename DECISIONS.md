@@ -45,3 +45,7 @@
 - 2026-11-29 · Tusk Act 4 siendo líder: dispara igualmente (vuela recto, sin homing) y gasta cooldown; coherente con "fallar cuesta" (C1). No es regresión.
 - 2026-11-29 · E3: jinete con piernas/estribos, brazos y riendas; el límite de mallas por corredor en tests/render.mjs sube a 48.
 - 2026-11-29 · E4: implementados aire/freno/arranque/aturdido/agotado; la pose de Stand por personaje (look.pose) queda pendiente como tarea futura.
+- 2026-11-29 (Director): Directiva "Fidelidad visual + meta gigante" → Fase 4 (G1-G14) por delante del resto de Fase 3 y de bugs de baja prioridad. Orden: base Araki y cara primero (todo lo demás se apoya en ella), luego los 4 protagonistas, meta gigante y Stands; LOD (G1b) antes de seguir subiendo detalle.
+- 2026-11-29 (Director): Detalle por niveles: `buildRacer(d, {detalle})` con 'alto' (jugador, galería, podio; ≤90 mallas) y 'bajo' (rivales; ≤48), más impostor fusionado a > 60 u. Rasgos de cara por CanvasTexture en un plano (barato) en vez de geometría.
+- 2026-11-29 (Director): Stands fantasmales en módulo nuevo `render/standFiguras.js` (build/anim por Stand) con material semitransparente emisivo + cáscara aditiva (solo calidad alta). Scary Monsters y 20th Century Boy transforman/envuelven al usuario en vez de figura aparte.
+- 2026-11-29 (Director): Meta gigante en `render/meta.js`: monumento por `stage.decor` con `fog:false` y `camera.far` ≥ 1500 para verse desde todo el mapa; la baliza y la brújula existentes se mantienen (apuntan a `track.meta`).

@@ -56,9 +56,9 @@ export class Hazards {
     if (this.ev.tipo === 'estampida') {
       const lider = Math.max(...this.race.racers.map(r => r.t));
       if (this.estampidas < 2 && this.tiempo >= this.proxima && lider >= this.ev.zona[0] - 0.04 && lider <= this.ev.zona[1]) this.lanzaEstampida();
-      for (const m of this.moviles) { m.x += m.vx * dt; m.z += m.vz * dt; m.vida -= dt; }
-      this.moviles = this.moviles.filter(m => m.vida > 0);
     } else { this.posicionaCarruajes(dt); if (!this.nAvisos && Math.max(...this.race.racers.map(r => r.t)) >= this.ev.zona[0] - 0.05) { this.aviso = 'carruajes'; this.nAvisos = 1; } }
+    for (const m of this.moviles) if (m.vida !== undefined) { m.x += m.vx * dt; m.z += m.vz * dt; m.vida -= dt; } // móviles con vida propia (bisontes, vagones)
+    this.moviles = this.moviles.filter(m => m.vida === undefined || m.vida > 0);
     for (const [r, c] of this.cdMov) if ((this.cdMov.set(r, c - dt), c - dt <= 0)) this.cdMov.delete(r);
     for (const m of this.moviles) for (const r of this.race.racers) {
       if (r.fx.invuln || (r.y || 0) > 0.5 || this.cdMov.has(r) || Math.hypot(r.x - m.x, r.z - m.z) > m.r) continue;

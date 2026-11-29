@@ -9,7 +9,7 @@ export function buildHazards(h) {
     const im = new THREE.InstancedMesh(geo, geoMovil(tipo) ? MATERIAL_MOVIL : new THREE.MeshLambertMaterial({ color: tipo === 'bisonte' ? 0x4a2e1a : 0x1e1a1a }), MAX);
     im.frustumCulled = false; im.count = 0; g.add(im);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1);
-    const vagones = new THREE.InstancedMesh(new THREE.BoxGeometry(5, 5, 9).translate(0, 3, 0), new THREE.MeshLambertMaterial({ color: 0x2a2a30 }), 8); vagones.frustumCulled = false; vagones.count = 0; g.add(vagones); // S5: tren
+    const vagones = new THREE.InstancedMesh(new THREE.BoxGeometry(5, 5, 6).translate(0, 3, 0), new THREE.MeshLambertMaterial({ color: 0x2a2a30 }), 8); vagones.frustumCulled = false; vagones.count = 0; g.add(vagones); // S5: tren
     g.userData.update = tt => {
       const vg = h.moviles.filter(o => o.tipo === 'vagon'); vagones.count = Math.min(8, vg.length);
       for (let i = 0; i < vagones.count; i++) { e.set(0, Math.atan2(vg[i].vx, vg[i].vz), 0); q.setFromEuler(e); p.set(vg[i].x, 0, vg[i].z); m.compose(p, q, sc); vagones.setMatrixAt(i, m); }

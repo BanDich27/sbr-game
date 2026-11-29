@@ -90,3 +90,6 @@
 - Test ampliado en `tests/records.mjs`: `medallaDePuesto` (1-3 medalla, 4+ null) y récord antiguo sin `medallas`. Sin bugs nuevos: empates de 1.º dan oro a ambos (diseño, no bug, anotado aquí).
 - 2026-11-29 (842de61 F8b medalla, dc4215c F10 equilibrio): `npm ci`, build y test en verde; imports de hud.js (`medallaDePuesto`, `store`) correctos.
 - Flaky corregido en `tests/balance.mjs`: la IA usa `Math.random` sin semilla y el test fallaba ~1 de cada 30 (8/8 victorias de Diego). Ahora usa semilla fija (reproducible, ~5 s). Bugs [dev] apuntados: Diego domina el playtest y la medalla usa índice en vez de puesto compartido.
+- 2026-11-29 (365480c F6a desprendimientos): `npm ci`, build y test en verde; zona [0.55,0.8] sobre el camino (gotas a <= ancho/2 del eje), río de la etapa 2 en t=0.4, fuera de zona.
+- Test nuevo en `tests/hazards.mjs`: 24 rocas, todas sobre el camino y dentro de la zona de la etapa 2. Sin tests previos de stages/hazards para el tipo nuevo.
+- Bug [dev] en "Bugs (QA)": `desprendimientos` no está en `data/stands.js` (baja).

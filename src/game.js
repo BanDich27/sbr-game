@@ -343,7 +343,7 @@ function frame() {
   if (race.state === 'carrera') avisoProyectil(dt); else alertaEl.style.opacity = 0;
   if (player.draft && player.speed > 5 && !opts.reducirDestellos && Math.random() < 0.5) viento.emit(player.x, player.z, player.heading, 1.2 + Math.random() * 2, (Math.random() - 0.5) * 3.5);
   viento.update(dt); dust.update(dt);
-  if (race.hazards.aviso && !race.hazards.avisado) { race.hazards.avisado = true; aviso(race.hazards.aviso === 'estampida' ? '¡ESTAMPIDA!' : '¡CARRUAJES!'); }
+  if (race.hazards.aviso && race.hazards.avisado !== race.hazards.nAvisos) { race.hazards.avisado = race.hazards.nAvisos; aviso(race.hazards.aviso === 'estampida' ? '¡ESTAMPIDA!' : '¡CARRUAJES!'); }
   hz?.userData.update?.(race.clock || 0); fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
   hud.update(race, player, dt, camera);
   renderer.render(scene, camera);

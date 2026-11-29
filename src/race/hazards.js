@@ -18,7 +18,7 @@ export class Hazards {
   }
   // F6b: carruajes en sentido contrario (tc decrece de zona[1] a zona[0] y vuelve a empezar).
   iniciaCarruajes() {
-    const [a, b] = this.ev.zona, n = 5; this.aviso = 'carruajes';
+    const [a, b] = this.ev.zona, n = 5; this.aviso = 'carruajes'; this.nAvisos = 1;
     for (let i = 0; i < n; i++) this.moviles.push({ tipo: 'carruaje', tc: b - (b - a) * (i / n), x: 0, z: 0, vx: 0, vz: 0, r: 2.2 });
     this.posicionaCarruajes(0);
   }
@@ -34,7 +34,7 @@ export class Hazards {
   // F6b: estampida de bisontes que cruza el camino cuando el líder se acerca a la franja.
   lanzaEstampida() {
     const tr = this.race.track, [a, b] = this.ev.zona; let seed = 97 + this.estampidas * 13; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const n = 8 + Math.floor(rnd() * 5), tm = (a + b) / 2, dir = this.estampidas % 2 ? -1 : 1; this.aviso = 'estampida';
+    const n = 8 + Math.floor(rnd() * 5), tm = (a + b) / 2, dir = this.estampidas % 2 ? -1 : 1; this.aviso = 'estampida'; this.nAvisos = (this.nAvisos || 0) + 1;
     tr.pointAt(tm, P); tr.tangentAt(tm, T);
     for (let i = 0; i < n; i++) {
       const along = (rnd() - 0.5) * 60, lat = -dir * (40 + rnd() * 10);

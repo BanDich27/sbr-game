@@ -14,7 +14,6 @@ export function buildHazards(h) {
       for (let i = 0; i < im.count; i++) { const o = h.moviles[i]; e.set(0, Math.atan2(o.vx, o.vz), Math.sin(tt * 6 + i) * 0.04); q.setFromEuler(e); p.set(o.x, 0, o.z); m.compose(p, q, sc); im.setMatrixAt(i, m); }
       im.instanceMatrix.needsUpdate = true;
     };
-    return g;
   }
   if (h.drops.length) {
     const im = new THREE.InstancedMesh(h.tipo === 'desprendimientos' ? new THREE.DodecahedronGeometry(1.1, 0) : new THREE.SphereGeometry(0.8, 8, 6), h.tipo === 'desprendimientos' ? new THREE.MeshLambertMaterial({ color: 0x8a6a4a }) : new THREE.MeshBasicMaterial({ color: 0x80c8ff, transparent: true, opacity: 0.75 }), h.drops.length);
@@ -28,5 +27,5 @@ export function buildHazards(h) {
     const hand = new THREE.Mesh(new THREE.BoxGeometry(0.6, 5, 0.4), new THREE.MeshLambertMaterial({ color: 0x222222 })); hand.position.set(h.clock.x, 14, h.clock.z - 0.8);
     g.add(face, hand); return g;
   }
-  return null;
+  return h.ev ? g : null;
 }

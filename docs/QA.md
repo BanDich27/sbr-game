@@ -1,5 +1,7 @@
 # QA log
 
+- 2026-11-29 (6a0d5cf + dd2e3e8, P9 rendimiento + calidad auto): `npm ci`, build y test en verde (exit 0, 0, 0). Revisadas `esBaja` (ahora solo baja en 'auto' con `bajaAuto`, `start()` reinicia), homing (bucle equivalente al filtro+sort previo, mismo desempate) y `KIND`/`CLAVES` (las claves son las de `proyectil()`).
+- HUD: casillas Q/F/G y barra de Spin sin regresiones visibles (Spin oculta sin habilidad vía `est`); caché `est`/`txt` correcto porque el Hud recrea elementos. Bugs [dev] de baja prioridad en "Bugs (QA)": nombre `txt` sombreado en hud.js, caché por elemento frágil y falta de test de homing.
 - 2026-11-29 (702af1f + 758fb76, P7 música + catalejo): `npm ci`, build y test en verde (exit 0, 0, 0). Música revisada: se para en pausa (`suspender(true)`), en resultados/fin (`running` falso) y no arranca en menú; `setInterval` único y limpiado en `parar`; `leerOpciones` tolera `musica` corrupto.
 - Test nuevo en `tests/audio.mjs` con AudioContext falso: un solo intervalo, parar corta notas nuevas, `suspender(true)` para la música (antes el bloque de música era un no-op sin contexto).
 - Bugs [dev] en "Bugs (QA)": catalejo solo en la mira del HUD, no en el alcance real de melee/proyectil/pull/swap (media, reabre 2eb80bd); ráfaga de notas tras retraso del intervalo y opciones del establo sin `sfx.aplicar` (baja).

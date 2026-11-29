@@ -1,5 +1,9 @@
 # QA log
 
+- 2026-11-29 (702af1f + 758fb76, P7 música + catalejo): `npm ci`, build y test en verde (exit 0, 0, 0). Música revisada: se para en pausa (`suspender(true)`), en resultados/fin (`running` falso) y no arranca en menú; `setInterval` único y limpiado en `parar`; `leerOpciones` tolera `musica` corrupto.
+- Test nuevo en `tests/audio.mjs` con AudioContext falso: un solo intervalo, parar corta notas nuevas, `suspender(true)` para la música (antes el bloque de música era un no-op sin contexto).
+- Bugs [dev] en "Bugs (QA)": catalejo solo en la mira del HUD, no en el alcance real de melee/proyectil/pull/swap (media, reabre 2eb80bd); ráfaga de notas tras retraso del intervalo y opciones del establo sin `sfx.aplicar` (baja).
+
 - 2026-11-29 (2c46cbd, P3 combos + reenvío fallo/combo): `npm ci`, build y test en verde (exit 0, 0, 0). Comprobado el camino completo: `standSystem.js` emite `fallo`/`combo` -> `standFx.js:66` los reenvía a `onEvento` -> `game.js:241-242` los consume (`race.time` existe en `Race`; `fx.update` corre cada frame).
 - Bug de cinta de 496e7b1 (`cl.userData.c` sin resetear) resuelto en este commit; sin bugs nuevos, sin imports rotos ni variables sin uso.
 - Test nuevo al final de `tests/render.mjs` (sin WebGL, sin archivos nuevos): `StandFx` reenvía `combo` y `fallo` a `onEvento`.

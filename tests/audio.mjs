@@ -21,5 +21,30 @@ await sleep(50);
 if (disparos !== 1) fail(`suspender(true) debería cancelar el retardo pendiente (${disparos})`);
 s.suspender(false);
 console.log('OK: audio sin WebAudio y retardos cancelables');
-{ const { Sfx } = await import('../src/audio.js'); const s2 = new Sfx(); s2.musica.iniciar(3); s2.musica.update(20, 0.9, true); s2.musica.parar(); s2.suspender(true); s2.update(10, true, 0, 0.5, 2); }
-console.log('OK: música sin AudioContext');
+// P7 música: con un AudioContext falso, un solo intervalo, parar() corta las notas nuevas y suspender(true) la para.
+{
+  let t0 = Date.now(), osciladores = 0;
+  const param = () => ({ value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} });
+  const nodo = () => ({ connect() {}, gain: param(), frequency: param(), type: '', start() {}, stop() {} });
+  const ctx = { get currentTime() { return (Date.now() - t0) / 1000; }, createGain: nodo, createOscillator: () => { osciladores++; return nodo(); }, suspend() {}, resume() {} };
+  const s3 = new Sfx(); s3.ctx = ctx; s3.master = nodo();
+  const m = s3.musica;
+  m.iniciar(3);
+  const id = m.id;
+  if (!id || !m.activa) fail('iniciar debería activar la música con contexto');
+  m.iniciar(3);
+  if (m.id !== id) fail('iniciar dos veces no debe crear otro intervalo');
+  await sleep(120);
+  if (osciladores === 0) fail('la música debería programar notas');
+  m.update(20, 0.5, false);
+  if (m.activa || m.id !== null) fail('update(running=false) debe parar la música');
+  const tras = osciladores;
+  await sleep(120);
+  if (osciladores !== tras) fail(`tras parar no deben crearse osciladores (${osciladores - tras} nuevos)`);
+  m.update(20, 0.5, true);
+  if (!m.activa) fail('running=true debe reanudar la música');
+  s3.suspender(true);
+  if (m.activa || m.id !== null) fail('suspender(true) debe parar la música');
+  m.parar();
+}
+console.log('OK: música con AudioContext falso (un intervalo, parar corta notas)');

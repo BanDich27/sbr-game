@@ -10,3 +10,15 @@ if (!nuevos.includes('campeonato') || !nuevos.includes('etapa 2') || nuevos.incl
 if (actualizarRecords(null, c, 'b', {}).records.campeonatosGanados.b) fail('perdedor suma');
 if (actualizarRecords(null, null, 'a', {}).nuevos.length) fail('camp null');
 console.log('OK: récords');
+// Persistencia: sin localStorage (Node) o con almacenamiento que lanza, no debe romper.
+import { leerRecords, guardarRecords } from '../src/records.js';
+if (leerRecords() !== null) fail('leer sin storage');
+guardarRecords({ campeonatosGanados: { a: 1 } }); // no debe lanzar
+globalThis.localStorage = { getItem() { throw new Error('bloqueado'); }, setItem() { throw new Error('bloqueado'); } };
+if (leerRecords() !== null) fail('leer con storage bloqueado');
+guardarRecords({ x: 1 });
+const mapa = {}; globalThis.localStorage = { getItem: k => mapa[k] ?? null, setItem: (k, v) => { mapa[k] = v; } };
+guardarRecords({ campeonatosGanados: { a: 2 }, mejorTiempoEtapa: { 1: 90 } });
+if (leerRecords().campeonatosGanados.a !== 2) fail('ida y vuelta');
+delete globalThis.localStorage;
+console.log('OK: persistencia de récords');

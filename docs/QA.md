@@ -33,3 +33,6 @@
 - 2026-11-29 (22c7195, ?debug + stun en R + cámara de sprint + chevrones + confirmación): `npm ci`, build y test en verde; revisados `game.js` (`?debug`, `sprintK`, stun de R), `menu.js` (diálogo Sí/No, `etapaActual` 0-based) y `decor.js` (`detectarCurvas`/`buildChevrones`, lado y orientación correctos): sin imports rotos ni variables sin uso.
 - Tests: `tests/decor.mjs` (ya enlazado en `package.json`) comprueba que los chevrones son finitos, coinciden en número con las curvas y quedan fuera de la pista. Sin WebGL, sin archivos nuevos.
 - Bugs apuntados en "Bugs (QA)": chevrones agrupados (2-3 por curva, baja).
+- 2026-11-29 (77b6e70, pausa/opciones + pantalla de campeón + récords): `npm ci`, build y test en verde; revisados `options.js`, `optionsPanel.js`, pausa en `game.js`, volumen en `audio.js`, `records.js`, `champion.js`, botón Siguiente/Terminar de `hud.js` y `menu.js`: sin imports rotos ni variables sin uso.
+- Tests: `tests/records.mjs` ampliado (sin WebGL, sin archivos nuevos) con persistencia de récords sin localStorage y con almacenamiento que lanza; `package.json` sin cambios.
+- Bugs apuntados en "Bugs (QA)": "Nuevo campeonato" no borra `sbrPlayer` (baja, decisión de diseño) y sonidos de fanfarria programados tras pausa (baja).

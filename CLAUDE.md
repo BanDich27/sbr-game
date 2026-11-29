@@ -5,7 +5,7 @@ Aventura por etapas en 3D (Three.js + Vite), publicada en GitHub Pages.
 
 ## Modo autónomo (lee esto primero en CADA ejecución)
 Trabajas sin supervisión. Nadie responde preguntas: **decide tú**.
-1. Lee `ROADMAP.md` y toma la PRIMERA tarea sin marcar `[ ]`.
+1. Lee `DIRECTIVES.md`: las órdenes del jefe tienen prioridad absoluta sobre todo. Luego lee `ROADMAP.md` y toma la PRIMERA tarea sin marcar `[ ]`.
 2. Impleméntala en cambios pequeños. Si es ambigua, elige la opción más simple y anótala en `DECISIONS.md` (fecha, decisión, motivo).
 3. Verifica: `npm run build && npm test` deben pasar. Si fallan, arréglalo; si no puedes, revierte el cambio.
 4. Marca la tarea `[x]` en `ROADMAP.md`, añade tareas nuevas si surgen.
@@ -22,3 +22,10 @@ Trabajas sin supervisión. Nadie responde preguntas: **decide tú**.
 
 ## Visión
 Recorres EE. UU. de costa a costa en la carrera Steel Ball Run: etapas con terrenos distintos, rivales, gestión del caballo (resistencia), eventos y combates con Stands/Rotación como habilidades. Estilo visual low-poly con colores vivos.
+
+## Eficiencia de créditos (obligatorio)
+- Máximo 3 tareas por ejecución; termina limpio y deja el resto para la siguiente.
+- Si `DIRECTIVES.md` no tiene pendientes y `ROADMAP.md` no tiene tareas sin marcar, no hagas nada y termina de inmediato.
+- No releas el repo entero: lee solo los archivos que toques. No explores ni refactorices sin necesidad.
+- No reinstales dependencias ni reescribas archivos grandes por completo; usa ediciones puntuales.
+- Respuestas y logs breves. Sin narración innecesaria.

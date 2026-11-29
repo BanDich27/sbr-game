@@ -302,3 +302,11 @@ export function animateRacer(g, ph, v, dt = 1 / 60, giro = 0, vmax = 20, est = n
     p.rider.rotation.x += (0.3 * k - p.rider.rotation.x) * Math.min(1, dt * 6);
   }
 }
+
+// G1b: impostor lejano de un corredor (2 mallas: caballo y jinete). Sin animación.
+export function impostor(d) {
+  const g = new THREE.Group();
+  if (d.caballo) g.add(M(new THREE.BoxGeometry(0.9, 1.1, 2.6), d.caballo.color, 0, 1.6, 0, false));
+  g.add(M(new THREE.BoxGeometry(0.7, 1.9, 0.5), d.look.ropa, 0, d.caballo ? 3.2 : 1.4, 0, false));
+  return g;
+}

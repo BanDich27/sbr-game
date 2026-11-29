@@ -45,7 +45,7 @@ Specs: `personajes-fieles.md` (G1-G5), `stands-figuras.md` (G6-G11), `meta-gigan
 - [x] [dev] G7 Tusk Acts 1-4 (criatura del hombro → humanoide alto del Act 4) según el acto del Stand → `stands-figuras.md` §G7
 - [x] [dev] G3 Diego y Valentine fieles: casco de jockey con "D", pelo rubio, mirada fría y labios oscuros, camisa de jockey; rizos rubios largos, chorrera, abrigo azul con hombreras y borlas, banderín de EE. UU. → `personajes-fieles.md` §G2-G4
 - [x] [dev] G13 Celebración en meta: gradas de público (InstancedMesh saltando), confeti y fuegos artificiales en pool, vítores sintetizados; respeta `reducirDestellos` → `meta-gigante.md` §G13
-- [ ] [dev] G1b LOD de rivales: modelo `'bajo'` cerca e impostor fusionado (1-3 mallas) a > 60 u (`THREE.LOD`); medir draw calls en E1 con 11 corredores (no superar las actuales) y anotar en DECISIONS.md → `personajes-fieles.md` §G1b
+- [x] [dev] G1b LOD de rivales: modelo `'bajo'` cerca e impostor fusionado (1-3 mallas) a > 60 u (`THREE.LOD`); medir draw calls en E1 con 11 corredores (no superar las actuales) y anotar en DECISIONS.md → `personajes-fieles.md` §G1b
 - [x] [dev] G8 Scary Monsters: Diego se transforma en humanoide-raptor (hocico, dientes, cola, escamas, casco con "D") con transición de 0.3 s y aura verde → `stands-figuras.md` §G8
 - [x] [dev] G9 D4C (orejas de conejo, patrón de cruces, aparición en franjas) y 20th Century Boy (armadura completa que envuelve a Magent) → `stands-figuras.md` §G9
 - [x] [dev] G5 Caballos fieles: `patron/calcetines/lucero/crinEstilo` en racers.js; Slow Dancer appaloosa, Valkyrie castaño oscuro, Silver Bullet tordo plateado y fino, rasgo propio para el resto (≤ +4 mallas) → `personajes-fieles.md` §G5

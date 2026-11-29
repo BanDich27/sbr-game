@@ -21,7 +21,7 @@ import { openOptions } from './ui/optionsPanel.js';
 import { Hud } from './ui/hud.js';
 import { initAi, aiInput } from './race/ai.js';
 import { RACERS } from './data/racers.js';
-import { buildRacer, animateRacer } from './render/characters.js';
+import { buildRacer, animateRacer, impostor } from './render/characters.js';
 import { store } from './storage.js';
 
 const chosen = store.get('sbrPlayer');
@@ -58,7 +58,7 @@ const player = new Racer(def);
 const rider = buildRacer(def, { detalle: 'alto' }); scene.add(rider);
 let phase = 0;
 // Rivales
-const rivals = RACERS.filter(r => r.id !== def.id).map(d => { const r = new Racer(d); initAi(r, { dificultad: camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); m.add(nameTag(d.nombre)); return { r, m }; });
+const rivals = RACERS.filter(r => r.id !== def.id).map(d => { const r = new Racer(d); initAi(r, { dificultad: camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); m.add(nameTag(d.nombre)); const imp = impostor(d); scene.add(imp); return { r, m, imp }; });
 function nameTag(txt) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 48; const g = c.getContext('2d');
   g.font = 'bold 28px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 5;
@@ -171,7 +171,10 @@ function frame() {
   const done = race.state === 'resultados';
   const ins = [done ? NOIN : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player))];
   race.update(dt, ins);
-  for (const { r, m } of rivals) {
+  for (const { r, m, imp } of rivals) {
+    const lejos = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 60; // G1b: LOD (impostor de 2 mallas)
+    m.visible = !lejos; imp.visible = lejos; imp.position.set(r.x, r.y, r.z); imp.rotation.y = r.heading;
+    if (lejos) continue;
     m.position.set(r.x, r.y, r.z); m.rotation.y = r.heading;
     m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed, dt, 0, 14 + 8 * r.def.stats.velocidad, estadoAnim(r));
     m.children[m.children.length - 1].visible = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 14 && Math.hypot(r.x - player.x, r.z - player.z) < 60;

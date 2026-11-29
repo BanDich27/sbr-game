@@ -209,3 +209,8 @@
 - Sin cambios en src/; la lógica de `game.js` depende del DOM/WebGL y no es testable en Node.
 - 2026-11-29 (51d4345, P12 frases de Stand + fixes de consejos): `npm ci`, build y test en verde (exit 0, 0, 0). `activar` se reenvía una vez; `definitivo` sigue emitiéndose aparte y el handler de `activar` retorna antes de sfx/avisos, así que no hay duplicados. Test nuevo en `tests/render.mjs` (P12).
 - Bug [dev] media en "Bugs (QA)": `cdFrase` de los rivales no se reinicia en `start()`, así que un reintento puede dejarlos mudos hasta el tiempo de la carrera anterior. Los fixes de consejos (validación de `sbrConsejos`, `consejoT` en pausa/reinicio) verificados por lectura; sin test propio (game.js depende del DOM).
+
+## P11 Dificultad (medición, 2026-11-29)
+Bot «jugador medio» (ritmo 0.9, IA propia) con Johnny/Gyro/Diego, 6 carreras por celda, etapas 1 y 4:
+Fácil: 3/6 victorias (puesto medio 2.3 y 3.3) · Normal: 0/6 (5.7 y 6.3) · Difícil: 0-1/6 (5.8 y 7.5).
+Conclusión: Fácil se gana con regularidad, Normal exige mejorar el ritmo y Difícil exige ritmo + Stand. Sin cambios en `dificultad.js`.

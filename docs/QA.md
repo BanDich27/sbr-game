@@ -81,3 +81,6 @@
 - 2026-11-29 (76fd87e, F7 bocadillos + G1b impostor): `npm ci`, build y test en verde; sin imports rotos ni variables sin uso en lo nuevo.
 - Test nuevo `tests/qa.mjs` (en `npm test`): impostor LOD de los 11 corredores (1-2 mallas, finitas), ids de `FRASES` válidos y bocadillo añadido antes que nameTag (`children[último]`).
 - Bugs [dev] en "Bugs (QA)": `roundRect` sin fallback (media), bocadillo espurio al reiniciar etapa y texto recortado (bajas).
+- 2026-11-29 (148dea2 F2a temblor/aviso, 14a53be E4 decaimiento): `npm ci`, build y test en verde (salida 0); sin imports rotos ni variables sin definir (`opts`, `dt`, `now2`, `aviso`, `avisoEl` en ámbito); `avisoEl` se crea una sola vez a nivel de módulo, sin fuga de DOM al reiniciar.
+- Bugs apuntados en "Bugs (QA)": temblor de sprint ignora `reducirDestellos` (media) y `shake`/`lastAviso`/`avisoT` sin reset en `start()` (baja). E4 con `Math.pow(0.8, dt*60)` correcto y los llamadores sin `dt` usan el valor por defecto.
+- Sin tests nuevos en esta tanda: F2a (DOM y temblor) no tiene cobertura en `tests/`; no se añadió por depender de DOM y `performance.now`.

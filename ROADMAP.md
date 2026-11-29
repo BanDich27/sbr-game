@@ -43,7 +43,7 @@ Orden por valor de sensación de juego. Specs: `moveset.md` (H1/H3), `spin.md` (
 - [x] [dev] H3 Definitivo con G (slot 3 `definitivo`, exige Spin lleno y lo vacía), casilla dorada, botón táctil, IA lo usa, aviso «¡DEFINITIVO!» → `spin.md` §H3 y `moveset.md`
 - [x] [dev] H4 Perfil persistente `src/perfil.js`: dólares y XP por etapa (puesto, partes, medalla), rangos Novato→Leyenda, recompensa en resultados + `tests/perfil.mjs` → `progresion.md` §H4
 - [x] [dev] H5 Establo: mejoras de caballo (velocidad, resistencia, salto, manejo; 5 niveles, `Racer.mods`), panel en el menú, cabecera con dinero/rango y botones con hover llamativo → `progresion.md` §H5
-- [ ] [dev] H9 Juice de Stand: letrero gigante al activar (nombre del movimiento con zoom-in, color del Stand, «ゴゴゴ» flotando), números/onomatopeyas de impacto flotantes («¡ZAS!», «¡BLOQUEO!») proyectados sobre el objetivo, onda de choque (anillo que se expande 0.4 s) en impactos, pausa de 80 ms al acertar el jugador (absorbe F2b) y zoom de FOV −6 durante 0.2 s; todo en `src/game.js` + `render/standFx.js`, respeta `reducirDestellos` (sin pausa ni zoom, letrero sin parpadeo)
+- [x] [dev] H9 Juice de Stand: letrero gigante al activar (nombre del movimiento con zoom-in, color del Stand, «ゴゴゴ» flotando), números/onomatopeyas de impacto flotantes («¡ZAS!», «¡BLOQUEO!») proyectados sobre el objetivo, onda de choque (anillo que se expande 0.4 s) en impactos, pausa de 80 ms al acertar el jugador (absorbe F2b) y zoom de FOV −6 durante 0.2 s; todo en `src/game.js` + `render/standFx.js`, respeta `reducirDestellos` (sin pausa ni zoom, letrero sin parpadeo)
 - [ ] [dev] H7 Combate ligero a caballo: golpe (clic izq./V), bloqueo (C), dash (X + A/D), `src/race/combate.js`, IA con `agresividad` por dificultad, sonidos + `tests/combate.mjs` → `combate.md` §H7
 - [ ] [dev] H8 Partes del Cadáver: robo al golpear/aturdir (`robarParte`, `roboCd` 5 s) y poderes (ojos/brazo/corazón) con iconos en HUD → `combate.md` §H8
 - [ ] [dev] H2b (hecho: nivelMaestria, spinXp, player.maestria, menú; falta maestría IA por dificultad y Golden Spin +50 % duración) Maestría del Spin (Rotación → Rotación de acero → Rotación perfecta → Golden Spin) guardada en el perfil; Golden Spin alarga el definitivo y dora la barra → `spin.md` §H2b
@@ -102,7 +102,7 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - [x] [dev] B4 Fatiga por sprint continuo (test: dosificar gana a esprintar siempre) → `fisica-obstaculos.md` §B4
 - [x] [dev] F1 Pozos de agua/oasis (1-2 por etapa, fuera del camino): pasar a < 8 u/s recarga resistencia; en minimapa
 - [x] [dev] F2a Temblor de cámara al tropezar y aviso «¡ADELANTAMIENTO!»
-- [ ] [dev] F2b Pausa de 80 ms al acertar un Stand, polvo/agua bajo los cascos, aviso «¡ESQUIVA!» (¡RÉCORD! ya hecho) (respeta `reducirDestellos`)
+- [ ] [dev] F2b (pausa ya en H9) polvo/agua bajo los cascos, aviso «¡ESQUIVA!» (¡RÉCORD! ya hecho) (respeta `reducirDestellos`)
 - [x] [dev] F3 Rebufo general (pegado < 8 u detrás de un rival en cono 20° → +8 % vel, líneas de viento) y roce sin chocar (obstáculo/rival a < 1.5 u) recarga 0.05 resistencia o 1 s de cooldown
 - [x] [dev] F4 Galope rítmico: pulsar Shift al compás de la pisada (ventana 0.15 s, señal visual y clic sutil) da impulso y ahorra resistencia; fallar cansa algo más. Opcional
 - [x] [dev] F5 Partes del Cadáver Santo: 3 por etapa en zonas arriesgadas/fuera de ruta, ventaja temporal (+resistencia/cooldown) y +2 puntos de GC cada una

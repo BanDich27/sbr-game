@@ -132,6 +132,15 @@ const input = { acel: 0, giro: 0, sprint: false, stand: false };
 const sfx = new Sfx();
 const dust = new Dust(scene, stage.suelo);
 let partesMesh = [];
+// H9: textos flotantes proyectados sobre el objetivo (pool de 6 divs)
+const flotEls = []; let flotI = 0, hitStop = 0, fovPunch = 0; const vFlot = new THREE.Vector3();
+function flotar(txt, r, color) {
+  if (Math.hypot(r.x - player.x, r.z - player.z) > 90) return;
+  let el = flotEls[flotI++ % 6]; if (!el) { el = document.createElement('div'); el.style.cssText = 'position:fixed;z-index:3;pointer-events:none;font:900 34px sans-serif;-webkit-text-stroke:2px #000;text-shadow:0 0 8px #000;transform:translate(-50%,-50%)'; document.body.appendChild(el); flotEls[(flotI - 1) % 6] = el; }
+  vFlot.set(r.x, (r.y || 0) + 4.5, r.z).project(camera); if (vFlot.z > 1) return;
+  el.textContent = txt; el.style.color = color; el.style.left = (vFlot.x * 0.5 + 0.5) * innerWidth + 'px'; el.style.top = (-vFlot.y * 0.5 + 0.5) * innerHeight + 'px';
+  el.animate([{ opacity: 1, transform: 'translate(-50%,-50%) scale(1.6)' }, { opacity: 1, transform: 'translate(-50%,-90%) scale(1)', offset: 0.3 }, { opacity: 0, transform: 'translate(-50%,-220%) scale(1)' }], { duration: 800, fill: 'forwards' });
+}
 let dustAcc = 0;
 const viento = new Dust(scene, 0xffffff, 30); viento.pts.material.size = 0.5; viento.pts.material.opacity = 0.5; // F3: líneas de rebufo
 // Pausa y opciones
@@ -184,7 +193,12 @@ function start() {
   race = new Race(track, [player, ...rivals.map(x => x.r)]); shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
   hz = buildHazards(race.hazards); if (hz) scene.add(hz);
-  fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => { if (t === 'definitivo') { if (r === player) aviso('¡DEFINITIVO! ' + e.nombre); return; } const n = performance.now(); if (n - ultSfx > 120 && Math.hypot(r.x - player.x, r.z - player.z) < 80) { ultSfx = n; sfx.evento(t); } };
+  fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
+    if (t === 'definitivo') { if (r === player) aviso('¡DEFINITIVO! ' + e.nombre); return; }
+    if (t === 'impacto' || t === 'bloqueo') { // H9: onomatopeya flotante; pausa de 80 ms y zoom si el jugador acierta
+      flotar(t === 'bloqueo' ? '¡BLOQUEO!' : ['¡ZAS!', '¡PAM!', '¡BAM!'][Math.floor(Math.random() * 3)], r, t === 'bloqueo' ? '#20d0d0' : '#ffd800');
+      if (t === 'impacto' && e?.por === player && !opts.reducirDestellos) { hitStop = 0.08; fovPunch = 0.2; }
+    } const n = performance.now(); if (n - ultSfx > 120 && Math.hypot(r.x - player.x, r.z - player.z) < 80) { ultSfx = n; sfx.evento(t); } };
   celeb?.dispose(); { const tn = new THREE.Vector3(); track.tangentAt(0.997, tn); celeb = new Celebracion(scene, track.meta, tn, () => opts.reducirDestellos); }
   if (!hud) hud = new Hud(`${stage.nombre} · ${DIFICULTADES[camp.dificultad]?.nombre || 'Normal'}`, start, camp, track);
   hud.fanfare = () => sfx.evento('meta'); hud.onFin = () => { renderer.setAnimationLoop(null); sfx.suspender(true); };
@@ -221,7 +235,8 @@ function frame() {
   guia.visible = !!player.apuntando; if (player.apuntando) { const a = player.aim ?? player.heading, L = 80 * (1 + 0.5 * Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8))); guia.position.set(player.x + Math.sin(a) * L / 2, 0.3, player.z + Math.cos(a) * L / 2); guia.rotation.y = a; guia.scale.z = L; }
   const done = race.state === 'resultados';
   const ins = [done ? NOIN : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player, dt))];
-  race.update(dt, ins);
+  if (hitStop > 0) hitStop -= dt; else race.update(dt, ins); // H9: pausa breve al acertar
+  fovPunch = Math.max(0, fovPunch - dt);
   for (const rv of rivals) {
     const { r, m, imp, bub } = rv;
     if (race.state === 'carrera') { // adelantamientos entre el jugador y el rival
@@ -246,7 +261,7 @@ function frame() {
   phase += dt * (6 + player.speed * 0.5); animateRacer(rider, phase, player.speed, dt, input.giro, 14 + 8 * player.def.stats.velocidad, estadoAnim(player));
   camera.position.lerp(target.copy(rider.position).add(back), 0.1);
   const vk = Math.min(1, Math.max(0, player.speed) / player.maxSpeed(true));
-  camera.fov += (70 + 10 * vk - camera.fov) * 0.08; camera.updateProjectionMatrix();
+  camera.fov += (70 + 10 * vk - (fovPunch > 0 ? 6 : 0) - camera.fov) * 0.08; camera.updateProjectionMatrix();
   if (player.sprinting && !opts.reducirDestellos) camera.position.y += (Math.random() - 0.5) * 0.1;
   if ((player.tropiezo || 0) > 0.5 && tropPrev <= 0.5 && !opts.reducirDestellos) shake = 0.4; tropPrev = player.tropiezo || 0;
   shake = opts.reducirDestellos ? 0 : Math.max(0, shake - dt); const sj = shake * 2.5;

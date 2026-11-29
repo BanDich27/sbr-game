@@ -108,7 +108,7 @@ export class StandSystem {
     if (slot === 3) { r.spin = 0; } r.carga = 0; if (slot === 0) r.st.cd = cd; else if (slot < 3) r.st.cds[slot] = cd;
     this.events.push({ tipo: 'activar', racer: r, nombre: mv.nombre, valor: this.lastV, slot, definitivo: slot === 3 });
     if (r === this.race.racers[0]) this.nPlayer++;
-    if (r === this.race.racers[0]) this.shout = { texto: `¡${mv.nombre}!`, t: slot === 3 ? 1.6 : 1 };
+    if (r === this.race.racers[0]) this.shout = { texto: `¡${mv.nombre}!`, t: slot === 3 ? 1.6 : 1, def: slot === 3 };
     return true;
   }
   // Pulso de Hey Ya! (ciclo 1.2 s, zona verde 0.25 s).
@@ -150,7 +150,7 @@ export class StandSystem {
           ganarSpin(p.owner, 0.12);
           if (p.manejoMult) this.add(t, { tipo: 'turn', restante: p.dur, v: p.manejoMult });
         }
-        this.events.push({ tipo: 'impacto', racer: t });
+        this.events.push({ tipo: 'impacto', racer: t, por: p.owner });
         return false;
       }
       return p.recorrido < p.alcance;

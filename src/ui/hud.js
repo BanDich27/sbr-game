@@ -10,7 +10,7 @@ const css = `#hud{z-index:1;position:fixed;inset:0;pointer-events:none;color:#ff
 #h-bar{bottom:16px;left:12px;width:240px;height:16px;border:2px solid #fff;background:#0006}
 #h-bar i{display:block;height:100%;background:#3c3;transition:background .2s}
 #h-st2{bottom:44px;left:12px;width:56px;height:56px;border-radius:50%;border:3px solid #fff;overflow:hidden;text-align:center;line-height:50px;font-size:14px}
-#h-st2 b{position:absolute;left:0;right:0;bottom:0;background:#000a}#h-shout{top:22%;left:0;right:0;text-align:center;font-size:64px;font-style:italic;color:#ffd800;-webkit-text-stroke:2px #000}
+#h-st2 b{position:absolute;left:0;right:0;bottom:0;background:#000a}@keyframes shoutzoom{from{transform:scale(2.6);opacity:0}to{transform:scale(1);opacity:1}}#h-shout{top:22%;left:0;right:0;text-align:center;font-size:64px;font-style:italic;color:#ffd800;-webkit-text-stroke:2px #000}
 #h-meta{top:10px;left:0;right:0;text-align:center;font-size:20px}#h-meta span{display:inline-block;font-size:30px;transition:transform .1s}
 #h-mira{left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #ccc;border-radius:50%;opacity:.8}#h-mira.on{border-color:#f33;opacity:1}#h-fijo{display:none;color:#f33;font-size:16px;transform:translate(-50%,-100%)}
 #h-cnt{top:35%;left:0;right:0;text-align:center;font-size:90px}
@@ -97,7 +97,13 @@ export class Hud {
       d.children[0].textContent = ['', 'Q', 'F', 'G'][sl]; d.children[1].style.height = sl === 3 ? `${cd * 100}%` : `${Math.min(100, cd / (mv.cooldown || 1) * 100)}%`; d.children[2].textContent = mv.nombre;
       d.style.transform = antes && cd <= 0 ? 'scale(1.15)' : 'scale(1)';
     });
-    this.shout.textContent = race.stands.shout ? race.stands.shout.texto : '';
+    { // H9: letrero gigante con zoom-in y color del Stand
+      const sh = race.stands.shout, txt = sh ? sh.texto + (sh.def ? ' ゴゴゴ' : '') : '';
+      if (txt !== this.shout.textContent) {
+        this.shout.textContent = txt;
+        if (txt) { this.shout.style.color = ab?.visual ? '#' + ab.visual.aura.toString(16).padStart(6, '0') : '#ffd800'; this.shout.style.animation = 'none'; void this.shout.offsetWidth; this.shout.style.animation = sh.def ? 'shoutzoom .5s ease-out' : 'shoutzoom .3s ease-out'; }
+      }
+    }
     if (race.state === 'resultados' && !this.shown) {
       this.shown = true; this.res.style.display = 'block';
       this.table.innerHTML = race.results().map((r, i) =>

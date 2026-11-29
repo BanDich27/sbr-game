@@ -245,6 +245,7 @@ function consejos(dt) {
 }
 let pres = 0, presK = -1, slowT = 0, slowHecho = false;
 function start() {
+  rivals.forEach(x => { x.cdFrase = 0; });
   consejoT = 0; consejoEl.style.opacity = 0;
   bajaAuto = false; fpsMed = 60; calEst = { bajo: 0, hecho: false };
   pres = modo === 'campeonato' && !opts.reducirDestellos && !new URLSearchParams(location.search).has('sinpres') ? 2.5 : 0; presK = -1; slowT = 0; slowHecho = false;

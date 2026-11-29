@@ -1,0 +1,13 @@
+import { desafioDe, cumple, fechaHoy } from '../src/desafio.js';
+import { PERFIL_VACIO, aplicarRecompensa } from '../src/perfil.js';
+const fail = m => { console.error('FALLO desafío:', m); process.exit(1); };
+const a = desafioDe(20261129, 'johnny'), b = desafioDe(20261129, 'johnny');
+if (JSON.stringify(a) !== JSON.stringify(b)) fail('no determinista');
+if (a.rivales.length !== 4 || a.rivales.includes('johnny') || a.rivales[0] !== a.nemesis || a.etapa < 0 || a.etapa > 4) fail('forma ' + JSON.stringify(a));
+let distintos = 0; for (let d = 1; d <= 30; d++) if (desafioDe(20260100 + d, 'johnny').etapa !== a.etapa) distintos++; if (distintos < 10) fail('poca variedad');
+if (!cumple({ id: 'gana' }, { puesto: 1, finished: true }) || cumple({ id: 'gana' }, { puesto: 2, finished: true }) || cumple({ id: 'gana' }, { puesto: 1, finished: false })) fail('gana');
+if (!cumple({ id: 'sinE' }, { puesto: 3, finished: true, usosE: 0 }) || cumple({ id: 'sinE' }, { puesto: 3, finished: true, usosE: 1 })) fail('sinE');
+if (!cumple({ id: 'partes3' }, { puesto: 9, finished: true, partes: 3 }) || cumple({ id: 'partes3' }, { puesto: 1, finished: true, partes: 2 })) fail('partes3');
+if (!(fechaHoy() > 20240101)) fail('fecha');
+const p = aplicarRecompensa(PERFIL_VACIO, { dolares: 1, xp: 1 }).perfil; p.desafios['20261129'] = true; if (PERFIL_VACIO.desafios['20261129']) fail('muta desafios');
+console.log('OK: desafío diario');

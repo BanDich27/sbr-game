@@ -106,7 +106,7 @@ export class StandSystem {
       default: ok = false;
     }
     if (!ok) return false;
-    if (slot === 3) { r.spin = 0; } r.carga = 0; if (slot === 0) r.st.cd = cd; else if (slot < 3) r.st.cds[slot] = cd;
+    if (slot === 3) { r.spin = 0; } if (slot === 0) r.usosE = (r.usosE || 0) + 1; r.carga = 0; if (slot === 0) r.st.cd = cd; else if (slot < 3) r.st.cds[slot] = cd;
     this.events.push({ tipo: 'activar', racer: r, nombre: mv.nombre, valor: this.lastV, slot, definitivo: slot === 3 });
     if (r === this.race.racers[0]) this.nPlayer++;
     if (r === this.race.racers[0]) this.shout = { texto: `¡${mv.nombre}!`, t: slot === 3 ? 1.6 : 1, def: slot === 3 };

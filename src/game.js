@@ -18,6 +18,7 @@ import { generarObstaculos } from './race/obstacles.js';
 import { Recovery, recolocar } from './race/recovery.js';
 import { ganarSpin } from './stands/standSystem.js';
 import { openControles } from './ui/ayuda.js';
+import { desafioDe, fechaHoy } from './desafio.js';
 import { JEFES } from './race/jefes.js';
 import { leerPerfil, modsDePerfil, nivelMaestria } from './perfil.js';
 import { leerRecords } from './records.js';
@@ -33,7 +34,8 @@ const chosen = store.get('sbrPlayer');
 
 const camp = new Campeonato(RACERS.map(r => r.id), (() => { try { return JSON.parse(store.get('sbrCamp')); } catch { return null; } })() || { dificultad: store.get('sbrDif') || 'normal' });
 const modo = store.get('sbrModo') || 'campeonato'; // H11: 'campeonato' | 'contrarreloj' | 'exploracion'
-if (modo !== 'campeonato') camp.etapaActual = Math.min(STAGES.length - 1, Math.max(0, +store.get('sbrEtapa') || 0));
+const desafio = modo === 'desafio' ? desafioDe(fechaHoy(), chosen) : null; // H13
+if (modo !== 'campeonato') camp.etapaActual = desafio ? desafio.etapa : Math.min(STAGES.length - 1, Math.max(0, +store.get('sbrEtapa') || 0));
 const stage = STAGES[Math.min(camp.etapaActual, STAGES.length - 1)];
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(stage.cielo);
@@ -66,7 +68,7 @@ const player = new Racer(def); const perfil = leerPerfil(); player.mods = modsDe
 const rider = buildRacer(def, { detalle: 'alto' }); scene.add(rider);
 let phase = 0;
 // Rivales
-const rivals = RACERS.filter(r => modo === 'campeonato' && r.id !== def.id).map(d => { const r = new Racer(d); initAi(r, { dificultad: camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(d.nombre)); const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
+const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || (desafio && desafio.rivales.includes(r.id)))).map(d => { const r = new Racer(d); initAi(r, { dificultad: camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(d.nombre)); const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
 // F2: avisos grandes y temblor de cámara
 const avisoEl = document.createElement('div'); document.body.appendChild(avisoEl);
 avisoEl.style.cssText = 'position:fixed;top:22%;left:0;right:0;text-align:center;font:900 40px sans-serif;color:#ffe070;-webkit-text-stroke:2px #000;text-shadow:0 0 10px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s';

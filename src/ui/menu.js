@@ -78,7 +78,7 @@ export function showMenu(onStart, saved, onContinue) {
   // H11: modos extra
   let modo = 'campeonato', etapaSel = 0; const mEl = document.createElement('div'); mEl.style.cssText = 'margin-top:10px'; difEl.before(mEl);
   const eEl = document.createElement('select'); eEl.style.cssText = 'margin:6px 4px;padding:4px;display:none'; STAGES.forEach((st, i) => eEl.add(new Option(st.nombre, i))); eEl.onchange = () => { etapaSel = +eEl.value; }; mEl.after(eEl);
-  [['campeonato', 'Campeonato'], ['contrarreloj', 'Contrarreloj'], ['exploracion', 'Exploración']].forEach(([k, n]) => { const b = document.createElement('button'); b.className = 'r' + (k === modo ? ' sel' : ''); b.style.margin = '0 4px'; b.textContent = n; b.onclick = () => { modo = k; [...mEl.children].forEach(c => c.classList.toggle('sel', c === b)); eEl.style.display = k === 'campeonato' ? 'none' : 'inline-block'; }; mEl.appendChild(b); });
+  [['campeonato', 'Campeonato'], ['contrarreloj', 'Contrarreloj'], ['exploracion', 'Exploración'], ['desafio', 'Desafío diario']].forEach(([k, n]) => { const b = document.createElement('button'); b.className = 'r' + (k === modo ? ' sel' : ''); b.style.margin = '0 4px'; b.textContent = n; b.onclick = () => { modo = k; [...mEl.children].forEach(c => c.classList.toggle('sel', c === b)); eEl.style.display = k === 'campeonato' || k === 'desafio' ? 'none' : 'inline-block'; }; mEl.appendChild(b); });
   const arrancar = () => { renderer.setAnimationLoop(null); renderer.dispose(); el.remove(); onStart(sel.id, dif, modo, modo === 'campeonato' ? 0 : etapaSel); };
   el.querySelector('#go').onclick = () => {
     if (!saved || !onContinue) return arrancar();

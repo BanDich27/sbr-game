@@ -75,7 +75,7 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - [x] [dev] C4 Coste/riesgo por habilidad (resistencia, Scary Monsters gira peor, 20th Century Boy bloqueo con timing, Hey Ya! con pulso de timing) → `stands-apuntado.md` §C4
 - [x] [dev] C5 IA de Stands humana: retardo tras cooldown, solo con oportunidad, error de puntería σ por dificultad → `stands-apuntado.md` §C5
 - [x] [dev] C6a Aviso de proyectil entrante (borde rojo del lado de procedencia + sonido)
-- [ ] [dev] C6b Estela y color por Stand en proyectiles; sonidos de disparo/impacto/fallo
+- [ ] [dev] C6b Estela y color por Stand en proyectiles; sonido de fallo (impacto y bloqueo ya suenan)
 - [x] [dev] E3 Jinete: estribos, riendas visibles hasta la boca, inclinación en sprint y giro, acompaña el bob → `caballo-anim.md` §E3
 - [x] [dev] A3 Límites del mundo (bbox + 250 u, clamp) y borde natural por etapa (mar/acantilados) → `mundo-abierto.md` §A3
 - [x] [dev] E4 Animaciones de estado: arranque, freno, salto, tropiezo, agotado, pose de Stand por personaje → `caballo-anim.md` §E4

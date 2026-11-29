@@ -16,6 +16,7 @@ import { DIFICULTADES } from './data/dificultad.js';
 import { buildObstacles } from './render/obstaclesFx.js';
 import { generarObstaculos } from './race/obstacles.js';
 import { Recovery, recolocar } from './race/recovery.js';
+import { ganarSpin } from './stands/standSystem.js';
 import { leerRecords } from './records.js';
 import { opts, setOpcion } from './options.js';
 import { openOptions } from './ui/optionsPanel.js';
@@ -91,7 +92,7 @@ let standPulse = false, resetPulse = false, movPulse = 0;
 const apuntable = () => ['projectile', 'pull', 'swap'].includes(player.st?.def?.efecto?.tipo) && race?.state === 'carrera';
 let tApunta = 0;
 addEventListener('keyup', e => { if (e.code === 'KeyE' && player.apuntando) { player.apuntando = false; player.carga = Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8)); standPulse = true; } });
-addEventListener('keydown', e => { if ((e.code === 'KeyQ' || e.code === 'KeyF') && !e.repeat && race?.state === 'carrera') movPulse = e.code === 'KeyQ' ? 1 : 2; if (e.code === 'KeyE' && !e.repeat) { if (apuntable()) { player.apuntando = true; tApunta = 0; } else standPulse = true; } if (e.code === 'KeyR' && !e.repeat) resetPulse = true; if (e.code === 'Space' && !e.repeat && race?.state === 'carrera' && document.activeElement?.tagName !== 'BUTTON') { saltoPulse = true; e.preventDefault(); } keys[e.code] = true; });
+addEventListener('keydown', e => { if (['KeyQ', 'KeyF', 'KeyG'].includes(e.code) && !e.repeat && race?.state === 'carrera') movPulse = { KeyQ: 1, KeyF: 2, KeyG: 3 }[e.code]; if (e.code === 'KeyE' && !e.repeat) { if (apuntable()) { player.apuntando = true; tApunta = 0; } else standPulse = true; } if (e.code === 'KeyR' && !e.repeat) resetPulse = true; if (e.code === 'Space' && !e.repeat && race?.state === 'carrera' && document.activeElement?.tagName !== 'BUTTON') { saltoPulse = true; e.preventDefault(); } keys[e.code] = true; });
 // C6: aviso de proyectil entrante (borde de pantalla en el lado de procedencia + sonido corto)
 const alertaEl = document.createElement('div'); document.body.appendChild(alertaEl);
 alertaEl.style.cssText = 'position:fixed;top:0;bottom:0;width:18%;pointer-events:none;z-index:1;opacity:0;transition:opacity .15s';
@@ -115,8 +116,8 @@ addEventListener('keydown', e => {
   if ((e.code !== 'ShiftLeft' && e.code !== 'ShiftRight') || e.repeat || paused || !race || race.state !== 'carrera' || player.speed < 6 || player.exhausted) return;
   const rate = 6 + player.speed * 0.5, f = ((phase % Math.PI) + Math.PI) % Math.PI, d = Math.min(f, Math.PI - f) / rate; // segundos hasta la pisada
   const ok = d <= 0.15;
-  if (ok) { player.speed += 1.2; player.stamina = Math.min(1, player.stamina + 0.04); ritmoEl.textContent = '¡RITMO!'; ritmoEl.style.color = '#7CFC8A'; }
-  else { player.stamina = Math.max(0, player.stamina - 0.03); ritmoEl.textContent = 'Fuera de ritmo'; ritmoEl.style.color = '#ff9a7a'; }
+  if (ok) { ganarSpin(player, 0.06); player.speed += 1.2; player.stamina = Math.min(1, player.stamina + 0.04); ritmoEl.textContent = '¡RITMO!'; ritmoEl.style.color = '#7CFC8A'; }
+  else { ganarSpin(player, -0.02); player.stamina = Math.max(0, player.stamina - 0.03); ritmoEl.textContent = 'Fuera de ritmo'; ritmoEl.style.color = '#ff9a7a'; }
   ritmoEl.style.opacity = 1; clearTimeout(ritmoT); ritmoT = setTimeout(() => { ritmoEl.style.opacity = 0; }, 500);
 });
 addEventListener('keyup', e => (keys[e.code] = false));
@@ -182,7 +183,7 @@ function start() {
   race = new Race(track, [player, ...rivals.map(x => x.r)]); shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
   hz = buildHazards(race.hazards); if (hz) scene.add(hz);
-  fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r) => { const n = performance.now(); if (n - ultSfx > 120 && Math.hypot(r.x - player.x, r.z - player.z) < 80) { ultSfx = n; sfx.evento(t); } };
+  fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => { if (t === 'definitivo') { if (r === player) aviso('¡DEFINITIVO! ' + e.nombre); return; } const n = performance.now(); if (n - ultSfx > 120 && Math.hypot(r.x - player.x, r.z - player.z) < 80) { ultSfx = n; sfx.evento(t); } };
   celeb?.dispose(); { const tn = new THREE.Vector3(); track.tangentAt(0.997, tn); celeb = new Celebracion(scene, track.meta, tn, () => opts.reducirDestellos); }
   if (!hud) hud = new Hud(`${stage.nombre} · ${DIFICULTADES[camp.dificultad]?.nombre || 'Normal'}`, start, camp, track);
   hud.fanfare = () => sfx.evento('meta'); hud.onFin = () => { renderer.setAnimationLoop(null); sfx.suspender(true); };

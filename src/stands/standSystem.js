@@ -15,6 +15,12 @@ export function movimientosDe(ab) {
   if (!ab) return [null, null, null, null];
   return [ab.tipo === 'activo' ? { nombre: ab.nombre, cooldown: ab.cooldown, efecto: ab.efecto } : null, ab.extra?.[0] || null, ab.extra?.[1] || null, ab.definitivo || null];
 }
+// H2: barra de Spin 0..1 (la maestría multiplica lo ganado)
+export function ganarSpin(r, v) {
+  if (!r || r.spin === undefined) return;
+  const g = v * (1 + 0.15 * (r.maestria || 0)); r.spin = Math.min(1, Math.max(0, r.spin + g)); if (g > 0) r.spinGanado += g;
+}
+const potV = (v, pot) => (v > 1 ? 1 + (v - 1) * pot : v);
 export const cdDe = (r, s) => (s === 0 ? r.st.cd : r.st.cds[s]);
 export function abilityOf(def) { return def.stand ? STANDS[def.stand] : (def.tecnica && TECNICAS[def.tecnica]) || null; }
 export function freshFx() { return { speedMult: 1, stun: false, invuln: false, noStamina: false, turnMult: 1, rebufo: 1 }; }
@@ -27,7 +33,7 @@ export class StandSystem {
     r.fx = freshFx();
   }
   hasActive(r, slot = 0) { return !!(r.st && r.st.def && movimientosDe(r.st.def)[slot]); }
-  ready(r, slot = 0) { return this.hasActive(r, slot) && (slot === 3 || cdDe(r, slot) <= 0) && !r.fx.stun; }
+  ready(r, slot = 0) { return this.hasActive(r, slot) && (slot === 3 ? (r.spin || 0) >= 1 : cdDe(r, slot) <= 0) && !r.fx.stun; }
   rivalAhead(r, alcance) {
     const L = this.race.track.length; let best = null;
     for (const o of this.race.racers) {
@@ -47,26 +53,26 @@ export class StandSystem {
     }
     return best;
   }
-  add(r, e) { if (e.tipo === 'stun' && (r.fx.invuln || r.st.efectos.some(x => x.tipo === 'invuln'))) return false; r.st.efectos.push(e); return true; }
+  add(r, e) { if (e.tipo === 'stun' && (r.fx.invuln || r.st.efectos.some(x => x.tipo === 'invuln'))) return false; r.st.efectos.push(e); if (e.tipo === 'stun') ganarSpin(r, -0.10); return true; }
   activar(r, slot = 0) {
     if (!this.ready(r, slot)) return false;
     const ab = r.st.def, mv = movimientosDe(ab)[slot], ef = mv.efecto, race = this.race, p = race.racers.length ? r.t : 0;
-    const cd = mv.cooldown; this.lastV = undefined;
+    const cd = mv.cooldown, pot = 1 + 0.3 * (r.spin || 0); this.lastV = undefined; // pot: potencia por Spin
     // Coste de resistencia al activar (C4): ef.coste, por defecto 0.08 salvo restauradores.
     if (ef.tipo !== 'staminaRestore') r.stamina = Math.max(0, r.stamina - (ef.coste ?? 0.08));
     let ok = true;
     switch (ef.tipo) {
       case 'projectile': {
         if (slot === 0) r.st.act = Math.min(4, 1 + Math.floor(p * 4));
-        const stun = ef.porAct ? ef.porAct[r.st.act - 1] : ef.stun;
-        const act4 = (slot === 0 && ef.porAct && r.st.act === 4) || !!ef.homing, alcance = (act4 && ef.porAct ? 400 : (ef.alcance || 80)) * (1 + 0.5 * (r.carga || 0)), ang0 = r.aim ?? r.heading, n = ef.n || 1;
+        const stun = (ef.porAct ? ef.porAct[r.st.act - 1] : ef.stun) * pot;
+        const act4 = (slot === 0 && ef.porAct && r.st.act === 4) || !!ef.homing, alcance = (act4 && ef.porAct ? 400 : (ef.alcance || 80)) * pot * (1 + 0.5 * (r.carga || 0)), ang0 = r.aim ?? r.heading, n = ef.n || 1;
         // Proyectil real en el mundo: sale hacia r.aim (en abanico si n > 1); si falla, el cooldown se gasta igual.
         for (let i = 0; i < n; i++) { const ang = ang0 + (i - (n - 1) / 2) * (ef.abanico || 0); this.proyectiles.push({ owner: r, x: r.x, z: r.z, vx: Math.sin(ang) * VEL_PROYECTIL, vz: Math.cos(ang) * VEL_PROYECTIL, recorrido: 0, alcance, radio: 1.5, stun, manejoMult: ef.manejoMult, dur: ef.duracion, homing: act4 }); }
-        if (ef.speedMult) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult });
+        if (ef.speedMult) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: potV(ef.speedMult, pot) });
         break;
       }
       case 'speedMult': {
-        let v = ef.opciones ? this.pick(ef.opciones, ef.pesos) : ef.speedMult;
+        let v = ef.opciones ? this.pick(ef.opciones, ef.pesos) : potV(ef.speedMult, pot);
         if (ef.opciones && r === race.racers[0] && race.clock !== undefined) { // Hey Ya!: timing con pulso (zona verde = mejor resultado)
           const verde = this.pulsoHeyYa(race.clock).verde, ops = ef.opciones; v = verde ? ops[ops.length - 1 - (Math.random() < 0.35 ? 1 : 0)] : ops[0];
         }
@@ -78,7 +84,7 @@ export class StandSystem {
       case 'staminaRestore': r.stamina = Math.min(1, r.stamina + ef.cantidad); if (ef.speedMult) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult }); break;
       case 'melee': { // golpe cuerpo a cuerpo en cono; sin objetivo también gasta cooldown
         const o = this.enConoMejor(r, ef.cono, ef.alcance, false);
-        if (o && this.add(o, { tipo: 'stun', restante: ef.stun })) { o.speed *= 0.6; this.events.push({ tipo: 'impacto', racer: o, por: r }); }
+        if (o && this.add(o, { tipo: 'stun', restante: ef.stun * pot })) { o.speed *= 0.6; ganarSpin(r, 0.10); this.events.push({ tipo: 'impacto', racer: o, por: r }); }
         break;
       }
       case 'invuln': this.add(r, { tipo: 'invuln', restante: ef.duracion, bloqueo: true }); if (ef.speedMult !== undefined) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult }); break;
@@ -98,10 +104,10 @@ export class StandSystem {
       default: ok = false;
     }
     if (!ok) return false;
-    r.carga = 0; if (slot === 0) r.st.cd = cd; else if (slot < 3) r.st.cds[slot] = cd;
-    this.events.push({ tipo: 'activar', racer: r, nombre: mv.nombre, valor: this.lastV, slot });
+    if (slot === 3) { r.spin = 0; } r.carga = 0; if (slot === 0) r.st.cd = cd; else if (slot < 3) r.st.cds[slot] = cd;
+    this.events.push({ tipo: 'activar', racer: r, nombre: mv.nombre, valor: this.lastV, slot, definitivo: slot === 3 });
     if (r === this.race.racers[0]) this.nPlayer++;
-    if (r === this.race.racers[0]) this.shout = { texto: `¡${mv.nombre}!`, t: 1 };
+    if (r === this.race.racers[0]) this.shout = { texto: `¡${mv.nombre}!`, t: slot === 3 ? 1.6 : 1 };
     return true;
   }
   // Pulso de Hey Ya! (ciclo 1.2 s, zona verde 0.25 s).
@@ -137,9 +143,10 @@ export class StandSystem {
       p.x += p.vx * dt; p.z += p.vz * dt; p.recorrido += Math.hypot(p.vx, p.vz) * dt;
       for (const t of this.race.racers) {
         if (t === p.owner || Math.hypot(t.x - p.x, t.z - p.z) >= p.radio + 1) continue;
-        if (t.fx.invuln && t.st.efectos.some(e => e.bloqueo)) { t.stamina = Math.min(1, t.stamina + 0.2); this.events.push({ tipo: 'bloqueo', racer: t }); }
+        if (t.fx.invuln && t.st.efectos.some(e => e.bloqueo)) { t.stamina = Math.min(1, t.stamina + 0.2); ganarSpin(t, 0.15); this.events.push({ tipo: 'bloqueo', racer: t }); }
         if (!t.fx.invuln) {
           if (p.stun) this.add(t, { tipo: 'stun', restante: p.stun });
+          ganarSpin(p.owner, 0.12);
           if (p.manejoMult) this.add(t, { tipo: 'turn', restante: p.dur, v: p.manejoMult });
         }
         this.events.push({ tipo: 'impacto', racer: t });

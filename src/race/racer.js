@@ -10,7 +10,7 @@ export class Racer {
   constructor(def) {
     this.def = def;
     this.x = 0; this.z = 0; this.heading = 0; this.speed = 0;
-    this.stamina = 1; this.exhausted = false;
+    this.stamina = 1; this.exhausted = false; this.spin = 0; this.spinGanado = 0; this.maestria = 0;
     this.hint = 0; this.t = 0; this.restante = 0; this.derrape = false; this.y = 0; this.vy = 0; this.fatiga = 0; this.tropiezo = 0; this.dirMov = 0; this.offTrack = false;
     this.finished = false; this.time = 0; this.sprinting = false;
     this.terreno = { tipo: 'camino', vel: 1, resist: 1 };

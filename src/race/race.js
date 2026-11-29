@@ -2,6 +2,7 @@
 import { Hazards } from './hazards.js';
 import { StandSystem } from '../stands/standSystem.js';
 import { generarObstaculos, Rejilla } from './obstacles.js';
+import { ganarSpin } from '../stands/standSystem.js';
 import { construirPartes } from './terrain.js';
 import { TECNICAS } from '../data/stands.js';
 // Tiempo estimado de llegada de un corredor que no ha terminado (spec: Resultados justos).
@@ -16,7 +17,7 @@ export class Race {
       r.x = (i % 2 ? 3 : -3) + track.pts[0].x; r.z = 4 * Math.floor(i / 2); r.heading = 0;
       r.speed = 0; r.hint = 0; r.estimado = false; r.t = 0; r.finished = false; r.stamina = 1; r.exhausted = false; r.fatiga = 0; r.y = 0; r.vy = 0;
     });
-    this.partes = construirPartes(track.stage, track); racers.forEach(r => { r.partes = 0; });
+    this.partes = construirPartes(track.stage, track); racers.forEach(r => { r.partes = 0; r.spin = 0; r.spinGanado = 0; });
     this.stands = new StandSystem(this);
     this.hazards = new Hazards(this);
     this.obstaculos = generarObstaculos(track.stage, track); this.rejilla = new Rejilla(this.obstaculos);
@@ -61,7 +62,7 @@ export class Race {
   recogerPartes() {
     for (const p of this.partes) {
       if (p.dueño) continue;
-      for (const r of this.racers) if (Math.hypot(r.x - p.x, r.z - p.z) < p.r) { p.dueño = r; r.partes++; r.stamina = Math.min(1, r.stamina + 0.3); this.stands.events.push({ tipo: 'parte', racer: r }); break; }
+      for (const r of this.racers) if (Math.hypot(r.x - p.x, r.z - p.z) < p.r) { p.dueño = r; r.partes++; r.stamina = Math.min(1, r.stamina + 0.3); ganarSpin(r, 0.25); this.stands.events.push({ tipo: 'parte', racer: r }); break; }
     }
   }
   // Obstáculos: empuja fuera; a velocidad (>8) provoca tropiezo (aturdimiento corto y pérdida de velocidad).
@@ -72,7 +73,7 @@ export class Race {
       for (const o of this.rejilla.cerca(r.x, r.z, 2.4)) {
         if (o.bajo && (r.y || 0) > 0.25) continue; // salto bien temporizado
         const dx = r.x - o.x, dz = r.z - o.z, d = Math.hypot(dx, dz) || 0.01, min = o.r + 0.9;
-        if (d >= min) { if (d < min + 1.5 && r.speed > 8 && !(r.roce > 0)) { r.roce = 1; r.stamina = Math.min(1, r.stamina + 0.05); } continue; } // roce sin chocar
+        if (d >= min) { if (d < min + 1.5 && r.speed > 8 && !(r.roce > 0)) { r.roce = 1; r.stamina = Math.min(1, r.stamina + 0.05); ganarSpin(r, 0.05); } continue; } // roce sin chocar
         r.x += dx / d * (min - d); r.z += dz / d * (min - d);
         if (r.speed > 8 && !r.tropiezo) { this.stands.add(r, { tipo: 'stun', restante: 0.6 }); r.speed *= 0.4; r.tropiezo = 0.6; }
       }

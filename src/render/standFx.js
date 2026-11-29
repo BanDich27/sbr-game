@@ -61,6 +61,7 @@ export class StandFx {
     const S = this.race.stands, ev = S.events.splice(0), now = performance.now() / 1000;
     for (const e of ev) {
       if ((e.tipo === 'impacto' || e.tipo === 'bloqueo') && this.onEvento) this.onEvento(e.tipo, e.racer);
+      if (e.tipo === 'activar' && e.definitivo && this.onEvento) this.onEvento('definitivo', e.racer, e);
       if (e.tipo !== 'activar') continue;
       const r = e.racer, v = r.st.def.visual; if (!v) { this.tecnica(r); continue; }
       const f = this.fig(r.st.id, v, r.st.act || 1); if (!(f.userData.t > 0)) f.userData.t0 = 0; f.userData.t = Math.max(1.2, e.dur || 1.2); f.userData.racer = r;

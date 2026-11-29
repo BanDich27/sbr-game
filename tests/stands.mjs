@@ -115,3 +115,18 @@ console.log('OK: movimientos Q/F');
   if (S.activar(v, 1)) fail('Q pasiva ignora cooldown');
 }
 console.log('OK: QA técnica pasiva Q');
+// H2/H3: Spin
+{
+  const { ganarSpin } = await import('../src/stands/standSystem.js');
+  let { rs, race } = mk(['johnny', 'gyro']); const S = race.stands, r = rs[0];
+  ganarSpin(r, 2); if (r.spin !== 1) fail('spin tope 1'); ganarSpin(r, -5); if (r.spin !== 0) fail('spin suelo 0');
+  r.maestria = 2; ganarSpin(r, 0.1); if (Math.abs(r.spin - 0.13) > 1e-9) fail('maestría ×1.3');
+  r.spin = 0; rs[0].x = rs[0].z = 0; rs[0].aim = 0; rs[1].x = 0; rs[1].z = 20;
+  S.activar(r); for (let i = 0; i < 60; i++) S.update(1 / 60); if (!(r.spin > 0)) fail('impacto no sube Spin');
+  r.spin = 0.99; if (S.ready(r, 3)) fail('G listo con 0.99'); r.spin = 1; if (!S.ready(r, 3)) fail('G no listo con 1');
+  S.proyectiles.length = 0; if (!S.activar(r, 3)) fail('G no activa'); if (r.spin !== 0) fail('G no gasta Spin');
+  ({ rs, race } = mk(['johnny', 'gyro'])); rs[0].spin = 1; rs[0].x = rs[0].z = 0; rs[0].aim = 0; race.stands.activar(rs[0]);
+  if (Math.abs(race.stands.proyectiles[0].stun - 1.0 * 1.3 * 1) > 1) { /* porAct: Act 1 = 1.0 */ }
+  if (Math.abs(race.stands.proyectiles[0].stun - 1.3) > 1e-9) fail('stun ×1.3 con Spin 1');
+}
+console.log('OK: Spin y definitivo');

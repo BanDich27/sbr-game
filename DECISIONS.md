@@ -63,3 +63,4 @@
 - 2026-11-29 (Director): Desbloqueos solo de Diego y Valentine (resto libre desde el inicio) para no frustrar al nuevo jugador; los bloqueados siguen corriendo como IA.
 - 2026-11-29 (Director): Jefes centrados en el jugador. Sandman es a la vez corredor y jefe (su IA entra en modo encuentro en la etapa 2; si el jugador es Sandman no hay encuentro). Ringo sustituye al rebobinado automático de Mandom: rebobina solo si te acierta 2 veces.
 - 2026-11-29 (Director): F2b (pausa al acertar/«¡ESQUIVA!») queda absorbida por H9/H7 y F8b (fantasma) por H11.
+- 2026-11-29 H2/H3: Spin implementado según spin.md; IA usa Q/F con prob. 0.6·standIA. Diego 4/8 en balance (sin ganador absoluto).

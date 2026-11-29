@@ -15,5 +15,6 @@ export function setupTouch(keys, onStand, onReset, onSalto, onMov) {
   if (onReset) mk('R', 'right:96px;bottom:176px', onReset, () => {});
   if (onSalto) mk('⤒', 'right:14px;bottom:252px', onSalto, () => {});
   if (onMov) { mk('Q', 'right:96px;bottom:252px', () => onMov(1), () => {}); mk('F', 'right:178px;bottom:176px', () => onMov(2), () => {}); }
+  if (onMov) { mk('G', 'right:178px;bottom:252px;border-color:#ffd700;color:#ffd700', () => onMov(3), () => {}); }
   mk('E', 'right:14px;bottom:176px', onStand, () => {});
 }

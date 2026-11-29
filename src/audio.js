@@ -89,6 +89,7 @@ export class Musica {
   update(speed, progreso, running) { this.vel = Math.max(0, speed || 0); this.progreso = progreso || 0; if (!running && this.activa) this.parar(); else if (running && !this.activa && this.sfx.ctx) this.iniciar(this.etapa + 1); }
   tick() {
     const c = this.sfx.ctx; if (!c || !this.activa) return;
+    if (this.sig < c.currentTime - 0.3) this.sig = c.currentTime; // tras un retraso largo (pestaña en segundo plano) no se programa una ráfaga
     while (this.sig < c.currentTime + 0.1) {
       this.bpm += (110 + 40 * Math.min(1, this.vel / 30) - this.bpm) * 0.05;
       this.nota(this.paso, this.sig); this.sig += 60 / this.bpm / 2; this.paso = (this.paso + 1) % 8;

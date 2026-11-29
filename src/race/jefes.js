@@ -36,7 +36,7 @@ export class Jefe {
   updateD4c(dt, pl, L) {
     this.edad += dt * (this.vida <= this.vidaMax / 2 ? 1.2 : 1); const c = this.edad % 9, ev = this.race.stands.events;
     if (this.aturdido > 0) { this.aturdido -= dt; return; }
-    if (c < 5) this.colocar(Math.min(this.tBase + 0.04, Math.max(this.tBase - 0.04, pl.t + 22 / L)));
+    if (c < 5 || c >= 7) this.colocar(Math.min(this.tBase + 0.04, Math.max(this.tBase - 0.04, pl.t + 22 / L)));
     // clones: 3 copias en abanico delante del jugador; cada una dispara una vez; desaparecen al tocarlas o a los 3 s
     if (c < 3 && !this.clonesHechos) {
       this.clonesHechos = true; const base = pl.dirMov ?? pl.heading;

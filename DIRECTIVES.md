@@ -39,6 +39,13 @@ y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP,
   - Mundo con límites naturales (mar, acantilados, cañones) y terreno variado por etapa (se integra con la tarea de `render/decor.js`).
   - La IA navega hacia la meta eligiendo su ruta (unos van por el camino y otros atajan) y evita obstáculos.
 
+  **5. Cámara y mira**
+  - Mira o retícula en pantalla para apuntar los Stands y técnicas de proyectil. Se enlaza con el punto 3.
+  - La mira indica si hay un rival en el cono de apuntado y a qué distancia: cambia de color cuando está a tiro y marca al rival fijado.
+  - Clic derecho mantenido + mover el ratón: la cámara gira libremente alrededor del jinete (órbita horizontal y algo de inclinación vertical, con límites). Al soltar vuelve suavemente detrás del jinete.
+  - Decidir y anotar en `DECISIONS.md` si se apunta hacia donde mira la cámara (más preciso, permite disparar a los lados) o hacia donde mira el caballo. Recomendado: hacia la cámara mientras se mantiene el clic derecho.
+  - Que el clic derecho no abra el menú contextual del navegador (`contextmenu` → `preventDefault`). Opcional: bloquear el puntero (pointer lock) mientras se gira la cámara.
+
   **Criterios generales:** el juego sigue jugable en cada commit y con los tests actualizados (la IA termina las 5 etapas y no se queda atascada en obstáculos). La UI sigue en español. Todo procedural, sin assets con copyright. Las decisiones de diseño se anotan en `DECISIONS.md`.
 
 ## Hechas

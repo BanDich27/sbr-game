@@ -1,4 +1,4 @@
-// Las 5 etapas: longitud razonable y carrera simulada que termina en 60-200 s.
+// Todas las etapas de STAGES: longitud razonable y carrera simulada que termina en 60-200 s.
 import { STAGES } from '../src/data/stages.js';
 import { getRacer } from '../src/data/racers.js';
 import { Track } from '../src/race/track.js';
@@ -16,4 +16,4 @@ for (const st of STAGES) {
   if (race.state !== 'resultados' || race.time < 60 || race.time > 200) { console.error('FALLO etapa', st.id, race.state, race.time); process.exit(1); }
   console.log('etapa', st.id, race.time.toFixed(1), 's');
 }
-console.log('OK: 5 etapas');
+console.log(`OK: ${STAGES.length} etapas`);

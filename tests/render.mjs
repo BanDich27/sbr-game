@@ -149,7 +149,7 @@ console.log('OK: fusión de corredores, StandFx y almacenamiento');
   const m2 = buildMeta({ decor: 'playa', cielo: 0xffffff }, { x: 0, z: 0 }, { x: 1, z: 0 }, 14);
   const eje = new THREE.Vector3(1, 0, 0).applyEuler(m2.rotation);
   if (Math.abs(eje.x) > 1e-6 || Math.abs(eje.z) < 0.99) fail('meta: el arco no es perpendicular a la tangente');
-  console.log('OK: meta gigante (5 etapas, orientación)');
+  console.log('OK: meta gigante (todas las etapas, orientación)');
 }
 
 // 5) Figuras de Stand: Tusk existe en actos 1-4 y fantasma() deja los materiales transparentes

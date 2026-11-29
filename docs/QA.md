@@ -1,5 +1,8 @@
 # QA log
 
+- 2026-11-29 (d8bf6d2, S4 etapas 5-7 + migración de récords): `npm ci`, build y test en verde (exit 0, 0, 0). Revisados `leerFantasmas` (migra una vez y guarda `_v`), `migrarEtapas`, decor/obstáculos/terreno de pantano e invierno y los textos de etapa (sin números fijos en menú, HUD ni campeón).
+- Bug [dev] QA-9 (media): la campaña guardada (`sbrSave`/`sbrCamp`) no se migra y las partidas a mitad de campaña saltan a Misisipi. Corregidos los textos «5 etapas» de `tests/stages.mjs` y `tests/render.mjs` (el test ya recorría las 7).
+
 - 2026-11-29 (8ad4a23, P10 tutorial contextual): `npm ci`, build y test en verde (exit 0, 0, 0). Revisado `siguienteConsejo` (sin solape con la presentación: el estado es 'cuenta' durante `pres`) y el renombre `letrero` en hud.js (ya resuelto).
 - Bug alta [dev]: `sbrConsejos` no-array en localStorage (p. ej. `5`) lanza `vistos.includes is not a function` en cada frame de la etapa 1 y detiene el juego (verificado con node). Media: consejo congelado al pausar o al reiniciar. Baja: faltan tests de `consejos` en options.mjs y de algunos consejos.
 - Pendiente de juego: si `combate` (rival a menos de 4 m) puede salir al inicio de la parrilla; no verificado en navegador.

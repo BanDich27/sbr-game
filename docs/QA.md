@@ -196,3 +196,6 @@
 - 2026-11-29 (2eb80bd, P5 equipamiento): `npm ci`, build y test en verde (exit 0, 0, 0); la migración de perfiles viejos (sin `equipo`) está cubierta por `tests/perfil.mjs` y devuelve equipo vacío.
 - Bugs [dev] añadidos en "Bugs (QA)": `catalejo` no tiene efecto porque nadie lee `mods.catalejo` (media) y el botón "Equipar" no avisa con las 2 ranuras llenas (baja).
 - Sin cambios en src/ ni tests/; `comprar`, `equipar`, `quitar`, tope de 2 ranuras y `mods` de equipo ya tienen test. Nota de diseño: "Tropiezos −35 %" solo acorta el aturdimiento, no la pérdida de velocidad.
+- 2026-11-29 (2b217f9, P6 presentación de parrilla y cámara lenta; edaa36c, música): `npm ci`, build y test en verde (exit 0, 0, 0). `pres`/`presK`/`slowT`/`slowHecho` se declaran antes de `start()` (sin TDZ); `start()` los reinicia y solo hay presentación en campaña sin `reducirDestellos`/`?sinpres`; la pausa congela la presentación (el `return` de `paused` va antes del decremento).
+- Bug [dev] de baja prioridad: la guarda de `Musica.tick` usa umbral de 0.3 s, así que un retraso corto aún da una ráfaga de ~2 notas; marcado en "Bugs (QA)" (línea de música). Tecla o clic de pausa cancelan la presentación (`pres = 0`), decisión menor sin bug.
+- Sin tests nuevos: P6 vive en `game.js` (DOM y WebGL), no es testable en Node; la guarda de música ya tiene cobertura en `tests/audio.mjs`.

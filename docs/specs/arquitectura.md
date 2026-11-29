@@ -5,9 +5,10 @@ Objetivo: que cada tarea toque pocos archivos y nadie reescriba `main.js` entero
 ```
 src/
   main.js              arranque, bucle, máquina de estados: 'menu' -> 'carrera' -> 'resultados'
-  data/racers.js       roster (10 corredores) + antagonistas   [HECHO, Director]
-  data/stands.js       10 Stands + 3 técnicas                  [HECHO, Director]
-  data/stages.js       etapas: terreno, longitud, decoración, peligros
+  data/racers.js       roster (11 corredores, Valentine incluido) + antagonistas [HECHO]
+  data/stands.js       10 Stands (8 de corredor, 2 peligros) + 3 técnicas [HECHO]
+  data/stages.js       5 etapas: trazado, terreno, decoración, peligros, puntos [HECHO]
+  race/stageRun.js     Campeonato: puntos y clasificación general
   render/toon.js       material toon + contorno (inverted hull)
   render/characters.js buildRacer(racerDef) -> THREE.Group (jinete + caballo)
   render/standFx.js    aparición del Stand, auras, proyectiles

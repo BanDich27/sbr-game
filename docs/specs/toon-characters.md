@@ -1,7 +1,7 @@
 # Spec: estilo toon + factoría de personajes
 
 ## Qué
-Los 10 corredores identificables de un vistazo (silueta + paleta + accesorio icónico), low-poly con cel-shading y contorno grueso. Nada realista, nada oficial.
+Los 11 corredores identificables de un vistazo (silueta + paleta + accesorio icónico), low-poly con cel-shading y contorno grueso. Nada realista, nada oficial.
 
 ## Cómo
 - `render/toon.js`:
@@ -21,9 +21,10 @@ Los 10 corredores identificables de un vistazo (silueta + paleta + accesorio ic�
     - Magent `cresta` (pelo en punta) + gafas de sol cian.
     - Pocoloco `vaquero_ancho` + sonrisa enorme (media luna blanca).
     - Norisuke `kasa` (sombrero cónico japonés) + barba blanca.
+    - Valentine `rizos_valentine`: SIN sombrero; melena rubia rizada a la altura de la barbilla (corona de 8-10 esferas pequeñas alrededor de la cabeza, más volumen a los lados). `chorrera`: pañuelo/jabot blanco de volantes en el cuello (3 conos aplastados). `hombreras`: traje azul marino con hombreras anchas y ribete rojo (`acento`). `bandera_capa`: pequeña capa/banderín de barras rojas y blancas con cuadro azul con estrellas a la espalda (CanvasTexture, sin texto). Caballo blanco de crin dorada. Silueta clave: pelo ancho rizado + hombros anchos.
   - Dorsal: plano con el texto `dorsal` dibujado en CanvasTexture en la espalda.
 - Sustituir el jinete placeholder de `main.js` por `buildRacer(getRacer('johnny'))`.
-- Página de prueba opcional: `?galeria` en la URL muestra los 10 en fila girando (útil para QA).
+- Página de prueba opcional: `?galeria` en la URL muestra los 11 en fila girando (útil para QA).
 
 ## Criterios de aceptación
 - En la galería, cada personaje se distingue por silueta y color sin leer el nombre.

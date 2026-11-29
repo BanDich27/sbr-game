@@ -1,7 +1,7 @@
 # Spec: rivales con IA
 
 ## Qué
-Los otros 9 corredores del roster compiten de verdad en la pista.
+Los otros 10 corredores (incluye a Funny Valentine) del roster compiten de verdad en la pista.
 
 ## Cómo
 - `race/ai.js`: `aiInput(racer, race) -> {acel, giro, sprint, stand}`.
@@ -14,5 +14,5 @@ Los otros 9 corredores del roster compiten de verdad en la pista.
 - Etiqueta flotante con nombre sobre cada rival (sprite CanvasTexture), visible a < 60 u.
 
 ## Criterios de aceptación
-- Los 9 rivales terminan la Etapa 1 sin quedarse atascados ni salirse de pista de forma continuada.
-- El jugador que no use sprint queda entre 6º y 10º; jugando bien puede ganar.
+- Los 10 rivales terminan la Etapa 1 sin quedarse atascados ni salirse de pista de forma continuada.
+- El jugador que no use sprint queda entre 6º y 11º; jugando bien puede ganar.

@@ -1,9 +1,43 @@
-// Etapas (datos puros). Puntos de control [x, z] del trazado.
+// Etapas (datos puros). Puntos de control [x, z] del trazado. Spec: docs/specs/stages.md.
+// terreno.fueraPista: multiplicador de vmax fuera de pista; terreno.resistencia: multiplicador de gasto.
+// peligro: id de stands.js (tipo 'peligro') o null; zona: [t0, t1] del trazado donde actúa.
 export const STAGES = [
   {
     id: 1, nombre: 'Etapa 1: Playa de San Diego', ancho: 14, escala: 1.5,
     puntos: [[0, 0], [0, 120], [60, 230], [170, 290], [290, 300], [390, 360], [420, 470],
       [350, 570], [230, 600], [110, 650], [60, 760], [120, 860], [240, 900]],
     suelo: 0xe0b878, cielo: 0xf2c98a, pista: 0xc9a56a,
+    terreno: { fueraPista: 0.6, resistencia: 1.0 }, decor: 'playa', peligro: null,
+  },
+  {
+    id: 2, nombre: 'Etapa 2: Desierto de Arizona', ancho: 14, escala: 1.5,
+    puntos: [[0, 0], [0, 220], [-70, 400], [10, 540], [150, 600], [290, 570], [390, 660],
+      [370, 820], [240, 900], [180, 1020]],
+    suelo: 0xd9824a, cielo: 0xffb070, pista: 0xb86a3a,
+    terreno: { fueraPista: 0.55, resistencia: 1.3 }, decor: 'desierto', peligro: null,
+  },
+  {
+    id: 3, nombre: 'Etapa 3: Montañas Rocosas', ancho: 12, escala: 1.5,
+    puntos: [[0, 0], [0, 120], [90, 180], [110, 280], [20, 340], [0, 440], [100, 500], [130, 600],
+      [40, 660], [20, 760], [110, 820], [150, 920], [80, 1000]],
+    suelo: 0x5a8a4a, cielo: 0x9ac0e0, pista: 0x8a7a6a,
+    terreno: { fueraPista: 0.45, resistencia: 1.1 }, decor: 'montana', peligro: 'catch_the_rainbow', zona: [0.35, 0.6],
+  },
+  {
+    id: 4, nombre: 'Etapa 4: Grandes Llanuras', ancho: 18, escala: 1.5,
+    puntos: [[0, 0], [0, 300], [60, 520], [200, 640], [380, 680], [520, 780], [560, 960]],
+    suelo: 0x9ac050, cielo: 0xa0d0ff, pista: 0xa08a5a,
+    terreno: { fueraPista: 0.75, resistencia: 0.9 }, decor: 'llanura', peligro: 'mandom', zona: [0.5, 0.52],
+  },
+  {
+    id: 5, nombre: 'Etapa 5: Nueva York', ancho: 14, escala: 1.5,
+    puntos: [[0, 0], [0, 160], [20, 180], [160, 180], [180, 200], [180, 360], [160, 380], [40, 380],
+      [20, 400], [20, 560], [40, 580], [200, 580], [220, 600], [220, 760], [240, 780], [360, 780]],
+    suelo: 0x7a7a80, cielo: 0xe0c0d0, pista: 0x5a5a60,
+    terreno: { fueraPista: 0.5, resistencia: 1.0 }, decor: 'ciudad', peligro: null,
   },
 ];
+
+// Clasificación general: puntos por puesto en cada etapa (11 corredores; del 9º en adelante, 0).
+export const PUNTOS_ETAPA = [10, 8, 6, 5, 4, 3, 2, 1];
+export const puntosPorPuesto = pos => PUNTOS_ETAPA[pos - 1] || 0;

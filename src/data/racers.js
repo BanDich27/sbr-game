@@ -84,11 +84,19 @@ export const RACERS = [
     look: { piel: 0xf0c8a0, ropa: 0x204070, acento: 0xd0d0d0, pelo: 0xdddddd,
       sombrero: 'kasa', accesorios: ['barba'] },
   },
+  {
+    // Directiva 2026-11-29: Valentine corre (jugable e IA). Sin dorsal oficial: 'P-1' (Presidente).
+    id: 'valentine', nombre: 'Funny Valentine', dorsal: 'P-1',
+    stats: { velocidad: 0.75, resistencia: 0.75, manejo: 0.75 },
+    stand: 'd4c', tecnica: null,
+    caballo: { nombre: 'Caballo presidencial', color: 0xf4f0e8, crin: 0xe8d070 },
+    look: { piel: 0xf5d6b8, ropa: 0x1e3a8a, acento: 0xc0182a, pelo: 0xf0d878,
+      sombrero: 'rizos_valentine', accesorios: ['chorrera', 'hombreras', 'bandera_capa'] },
+  },
 ];
 
 // Antagonistas que NO corren: aparecen como peligros de etapa (ver stages).
 export const ANTAGONISTAS = [
-  { id: 'valentine', nombre: 'Funny Valentine', stand: 'd4c' },
   { id: 'ringo', nombre: 'Ringo Roadagain', stand: 'mandom' },
   { id: 'blackmore', nombre: 'Blackmore', stand: 'catch_the_rainbow' },
 ];

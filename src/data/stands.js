@@ -1,6 +1,6 @@
 // Los 10 Stands del juego (datos puros). Mecánicas detalladas en docs/specs/stands.md.
 // tipo: 'activo' (tecla E / IA), 'pasivo', 'peligro' (zona de etapa de un antagonista).
-// efecto: primitivas del StandSystem: speedMult, staminaRestore, stun, invuln, projectile, pull, rewind, zone.
+// efecto: primitivas del StandSystem: speedMult, staminaRestore, stun, invuln, projectile, pull, swap, rewind, zone.
 // visual: color principal, color de aura y forma del Stand (para render/stands).
 
 export const STANDS = {
@@ -42,8 +42,11 @@ export const STANDS = {
     visual: { color: 0x707a90, aura: 0x20d0d0, forma: 'armadura' },
   },
   d4c: {
-    nombre: 'Dirty Deeds Done Dirt Cheap', usuario: 'valentine', tipo: 'peligro',
-    efecto: { tipo: 'zone', subtipo: 'obstaculos_paralelos', intervalo: 1.5 },
+    // Habilidad de corredor (directiva 2026-11-29): "salto entre mundos". Intercambia posición
+    // (t, x, z, heading) con el rival inmediatamente delante si está a <= alcance; ambos conservan
+    // su velocidad; Valentine queda invuln durante 'invuln' s. El rival intercambiado: stun 0.5 s.
+    nombre: 'D4C', usuario: 'valentine', tipo: 'activo', cooldown: 16,
+    efecto: { tipo: 'swap', alcance: 30, invuln: 1.0, stunRival: 0.5 },
     visual: { color: 0x4a7ad0, aura: 0xe0f0ff, forma: 'conejo_humanoide' },
   },
   mandom: {

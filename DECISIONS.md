@@ -8,3 +8,5 @@
 - 2026-11-29 (Director): Rivales del ROADMAP antiguo (Johnny, Gyro, Diego, Valentine) sustituidos por el roster de 10 de la directiva.
 - (2026-11-29) Etapa 1: escala x1.5 del trazado (~2200 u) y velocidad base 14+8*vel para que la carrera dure ~2 min. Jugador provisional = Johnny hasta el menú.
 - (2026-11-29) Fin de carrera: termina cuando llega el primero (race.some(finished)).
+- 2026-11-29 (Director): Directiva "Valentine corre": Funny Valentine es el 11º corredor (dorsal P-1, stats equilibradas 0.75) jugable y rival IA en todas las etapas. D4C pasa de peligro de etapa a habilidad activa (tecla E/IA) con primitiva nueva `swap`: intercambia posición con el rival de delante a ≤30 u, invuln 1 s, stun rival 0.5 s, cooldown 16 s. Motivo: identidad de D4C (saltar entre mundos paralelos) sin combate. Se elimina el peligro D4C de la etapa final; quedan 2 peligros (Mandom, Catch the Rainbow). Sustituye a la decisión anterior "Valentine no se añade como corredor".
+- 2026-11-29 (Director): Etapas: 5 etapas en `src/data/stages.js` con `terreno` y `decor`; GC por puntos 10-8-6-5-4-3-2-1 (9º-11º: 0), desempate por tiempo total. Spec `docs/specs/stages.md`.

@@ -28,7 +28,7 @@ Recorres EE. UU. de costa a costa en la carrera Steel Ball Run: etapas con terre
 
 ## Eficiencia de créditos (obligatorio)
 - Máximo 3 tareas por TANDA. En modo equipo (TEAM.md) el orquestador encadena tandas en bucle hasta agotar la ventana de uso o quedarse sin tareas; no pares tras la primera tanda.
-- Si `DIRECTIVES.md` no tiene pendientes y `ROADMAP.md` no tiene tareas sin marcar, no hagas nada y termina de inmediato.
+- Si `DIRECTIVES.md` no tiene pendientes y `ROADMAP.md` no tiene tareas sin marcar, el Director redacta una nueva fase de mejoras y se sigue trabajando (modo autónomo continuo: refinar y mejorar el juego sin parar hasta el límite de uso).
 - No releas el repo entero: lee solo los archivos que toques. No explores ni refactorices sin necesidad.
 - No reinstales dependencias ni reescribas archivos grandes por completo; usa ediciones puntuales.
 - Respuestas y logs breves. Sin narración innecesaria.

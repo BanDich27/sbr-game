@@ -16,7 +16,7 @@ Hay UNA sola rutina en la nube ("SBR Game - Equipo", modelo Sonnet) que se arran
 
 **PROHIBIDO parar por "tamaño de la sesión", contexto largo o número de tandas**: el contexto se resume solo. Mientras quede una sola tarea `[ ]` (incluidos bugs de prioridad baja) o una DIRECTIVA pendiente, sigue con otra tanda. Las únicas salidas válidas son: no queda trabajo, o un error real de límite de uso.
 
-Bucle: (0) `git checkout main && git pull --rebase origin main` (la nube arranca en HEAD separado); pon `activo: true` en `.team/state.json`; (1) (2) ¿hace falta Director? lánzalo; (3) tanda de hasta 3 tareas [dev] (build+test, commit, push); (4) QA con Haiku; (5) actualiza `.team/state.json`; (6) repite. Termina si no hay tareas, o si algo falla por límite de uso (NO reintentes: el reinicio de las 8 h continúa).
+Bucle: (0) `git checkout main && git pull --rebase origin main` (la nube arranca en HEAD separado); pon `activo: true` en `.team/state.json`; (1) (2) ¿hace falta Director? lánzalo; (3) tanda de hasta 3 tareas [dev] (build+test, commit, push); (4) QA con Haiku; (5) actualiza `.team/state.json`; (6) repite. NO termina nunca por falta de tareas: si el ROADMAP se vacía, lanza al Director para que redacte una nueva fase de mejoras (fidelidad visual, jugabilidad/diversión, pulido, rendimiento, bugs) basada en la visión y en DIRECTIVES (las Hechas siguen siendo objetivos de calidad) y continúa. Solo termina si algo falla por límite de uso (NO reintentes: el reinicio de las 8 h continúa).
 
 Estado en `.team/state.json`: `heartbeat` (UTC) se actualiza tras cada tanda. Al arrancar, SOLO si `activo` es `true` Y el heartbeat tiene <60 min, otra sesión del equipo está viva: termina sin hacer nada. Al terminar (por cualquier motivo, salvo corte por límite de uso), pon `activo: false`, commit y push.
 Los subagentes no lanzan a nadie: devuelven su informe al orquestador, que decide el siguiente paso.
@@ -25,7 +25,7 @@ Los subagentes no lanzan a nadie: devuelven su informe al orquestador, que decid
 - Antes de empezar: `git pull --rebase origin main`. Antes de push: `git pull --rebase origin main` otra vez. Si hay conflicto, resuélvelo conservando ambos cambios.
 - Nunca dejes `main` roto (`npm run build && npm test` en verde antes de cada push).
 - Cada rol edita SOLO lo suyo (ver abajo) para no pisarse.
-- Si no tienes nada que hacer en tu rol, termina de inmediato (ahorra créditos).
+- Subagentes (Director/QA): si no tienes nada que hacer en tu rol, devuelve el informe enseguida. El orquestador nunca para por falta de tareas.
 - Lee solo lo necesario; no explores el repo entero.
 
 ## Director (Opus)

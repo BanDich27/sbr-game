@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buildMeta } from '../render/meta.js';
 import { construirRios, construirPozos } from './terrain.js';
 
 const N = 400;
@@ -111,13 +112,9 @@ export class Track {
       const d = new THREE.Mesh(new THREE.CircleGeometry(w.r, 20), new THREE.MeshLambertMaterial({ color: 0x3aa0e8 })); d.rotation.x = -Math.PI / 2; d.position.set(w.x, 0.04, w.z); g.add(d);
       const a = new THREE.Mesh(new THREE.RingGeometry(w.r, w.r + 1.6, 20), new THREE.MeshLambertMaterial({ color: 0x3f9a3a })); a.rotation.x = -Math.PI / 2; a.position.set(w.x, 0.045, w.z); g.add(a);
     }
-    // Baliza de meta: columna de luz aditiva + bandera alta, visible desde lejos.
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 80, 10, 1, true), new THREE.MeshBasicMaterial({ color: this.stage.cielo ?? 0xffffff, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-    col.position.set(this.meta.x, 40, this.meta.z); g.add(col);
-    const mastil = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 22, 5), new THREE.MeshLambertMaterial({ color: 0xffffff }));
-    mastil.position.set(this.meta.x, 11, this.meta.z); g.add(mastil);
-    const bandera = new THREE.Mesh(new THREE.PlaneGeometry(9, 5), new THREE.MeshLambertMaterial({ color: 0xc0182a, side: THREE.DoubleSide }));
-    bandera.position.set(this.meta.x + 4.5, 19, this.meta.z); g.add(bandera);
+    // Meta gigante: monumento temático + baliza (render/meta.js), visible desde todo el mapa.
+    this.pointAt(0.997, q); this.tangentAt(0.997, tan);
+    this.monumento = buildMeta(this.stage, this.meta, tan, this.ancho); g.add(this.monumento);
     // Ríos (el camino pasa por encima como puente: la cinta está a y=0.05)
     this.rios ||= construirRios(this.stage, this);
     for (const r of this.rios) {

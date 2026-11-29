@@ -24,6 +24,11 @@ for (const d of RACERS) {
   const legs = g.userData.parts.horse?.userData.legs ?? g.userData.parts.legs;
   if (!legs || legs.length !== (d.caballo ? 4 : 2)) fail(`${d.id}: patas animadas no conservadas`);
   animateRacer(g, 1.3, 12); animateRacer(g, 2.1, 0);
+  // Detalle alto (jugador/galería/podio): cara y piezas finas, <= 90 mallas
+  const ga = buildRacer(d, { detalle: 'alto' });
+  let na = 0; ga.traverse(o => { if (o.isMesh) na++; });
+  if (na > 90) fail(`${d.id}: ${na} mallas en detalle alto (se esperan <= 90)`);
+  if (na < n) fail(`${d.id}: el detalle alto tiene menos mallas que el bajo`);
 }
 
 // 2) StandFx con escena y carrera falsas.
@@ -105,4 +110,16 @@ console.log('OK: fusión de corredores, StandFx y almacenamiento');
   if (!fx2.proj[0].visible || !kt.disco.visible || kt.bola.visible) fail('el proyectil de Tusk debe ser un disco y no una bola');
   fx2.dispose();
   console.log('OK: cuerda, concha y variantes de proyectil');
+}
+
+// 4) Meta gigante: monumento por etapa (<= 30 mallas)
+{
+  const { buildMeta } = await import('../src/render/meta.js');
+  for (const decor of ['playa', 'desierto', 'montana', 'llanura', 'ciudad']) {
+    const m = buildMeta({ decor, cielo: 0xffffff }, { x: 100, z: 50 }, { x: 0, z: 1 }, 14);
+    let n = 0; m.traverse(o => { if (o.isMesh) n++; });
+    if (n === 0 || n > 30) fail(`meta ${decor}: ${n} mallas`);
+    m.userData.update(1.2);
+  }
+  console.log('OK: meta gigante (5 etapas)');
 }

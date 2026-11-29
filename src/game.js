@@ -30,7 +30,7 @@ const stage = STAGES[Math.min(camp.etapaActual, STAGES.length - 1)];
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(stage.cielo);
 scene.fog = new THREE.Fog(stage.cielo, 60, 260);
-const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 600);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 2000);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 renderer.setSize(innerWidth, innerHeight);
@@ -54,7 +54,7 @@ const chev = buildChevrones(track); if (chev) scene.add(chev);
 // Corredor jugador
 const def = getRacer(chosen);
 const player = new Racer(def);
-const rider = buildRacer(def); scene.add(rider);
+const rider = buildRacer(def, { detalle: 'alto' }); scene.add(rider);
 let phase = 0;
 // Rivales
 const rivals = RACERS.filter(r => r.id !== def.id).map(d => { const r = new Racer(d); initAi(r, { dificultad: camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); m.add(nameTag(d.nombre)); return { r, m }; });
@@ -200,6 +200,7 @@ function frame() {
   if (DEBUG) { fpsN++; fpsT += dt; if (fpsT >= 0.5) { dbg.textContent = `${Math.round(fpsN / fpsT)} FPS · ${renderer.info.render.calls} draw calls · ${renderer.info.render.triangles} tris`; fpsN = 0; fpsT = 0; } }
   sfx.update(player.speed, race.state === 'carrera', race.stands.nPlayer);
   dustAcc += dt; if (dustAcc > 0.05) { dustAcc = 0; if (player.speed > 8) dust.emit(player.x, player.z, player.heading); for (const { r } of rivals) if (r.speed > 8 && Math.random() < 0.3) dust.emit(r.x, r.z, r.heading); }
+  track.monumento?.userData.update(performance.now() / 1000);
   dust.update(dt);
   fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
   hud.update(race, player, dt, camera);

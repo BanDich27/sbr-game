@@ -31,7 +31,7 @@ export function showMenu(onStart, saved, onContinue) {
   const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(5, 10, 8); scene.add(sun);
   let sel = RACERS[0], model = null;
   const pick = d => {
-    sel = d; if (model) { scene.remove(model); disposeModel(model); } model = buildRacer(d); scene.add(model);
+    sel = d; if (model) { scene.remove(model); disposeModel(model); } model = buildRacer(d, { detalle: 'alto' }); scene.add(model);
     const st = d.stand ? STANDS[d.stand] : null, bar = v => `<i style="width:${Math.round(v * 100)}px"></i>`;
     txt.innerHTML = `<h2 style="margin:8px 0 2px">${d.nombre}</h2><div>${st ? 'Stand: ' + st.nombre : 'Técnica: ' + String(d.tecnica).replace(/_/g, ' ')}</div>
 <div class="st">Velocidad ${bar(d.stats.velocidad)}</div><div class="st">Resistencia ${bar(d.stats.resistencia)}</div><div class="st">Manejo ${bar(d.stats.manejo)}</div>`;

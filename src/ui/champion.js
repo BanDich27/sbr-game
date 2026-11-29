@@ -24,7 +24,7 @@ export function showChampion(camp, playerId, nuevos, { onNuevo, onMenu, fanfare 
   const modelos = [];
   [[1, 1.4, 0xc0c0c8, -4], [0, 2, 0xd4af37, 0], [2, 1, 0xcd7f32, 4]].forEach(([k, h, col, x]) => {
     const b = new THREE.Mesh(new THREE.BoxGeometry(3, h, 3), toonMat(col)); b.position.set(x, h / 2, 0); addOutline(b, 0.03); scene.add(b);
-    const m = buildRacer(getRacer(gc[k].id)); m.position.set(x, h, 0); m.scale.setScalar(0.9); scene.add(m); modelos.push(m);
+    const m = buildRacer(getRacer(gc[k].id), { detalle: 'alto' }); m.position.set(x, h, 0); m.scale.setScalar(0.9); scene.add(m); modelos.push(m);
   });
   // Confeti: pool fijo de partículas que caen y se reciclan
   const N = 300, pos3 = new Float32Array(N * 3), col = new Float32Array(N * 3), vel = new Float32Array(N), c = new THREE.Color();

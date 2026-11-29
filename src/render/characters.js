@@ -22,6 +22,53 @@ function flagTex() {
   g.fillStyle = '#fff'; for (let i = 0; i < 6; i++) g.fillRect(4 + (i % 3) * 8, 4 + Math.floor(i / 3) * 10, 3, 3);
   return new THREE.CanvasTexture(c);
 }
+const CARAS = {
+  johnny: { ojos: 'redondo', cejas: 'arqueada', labios: '#c05a5a' },
+  gyro: { ojos: 'fino', cejas: 'arqueada', labios: null, marcas: ['dientes_go'] },
+  diego: { ojos: 'frio', cejas: 'fruncida', labios: '#5a1a2a', marcas: ['pintura_labios'] },
+  valentine: { ojos: 'frio', cejas: 'recta', labios: '#5a1a2a', marcas: ['pintura_labios'] },
+  mountain_tim: { ojos: 'fino', cejas: 'recta', labios: null, marcas: ['bigote'] },
+  wekapipo: { ojos: 'frio', cejas: 'fruncida', labios: null, marcas: ['bigote'] },
+  norisuke: { ojos: 'cerrado', cejas: 'recta', labios: null, marcas: ['barba'] },
+};
+const CARA_DEF = { ojos: 'fino', cejas: 'recta', labios: '#b05a5a', marcas: [] };
+const _caras = {};
+function caraTex(d) {
+  if (_caras[d.id]) return _caras[d.id];
+  const cr = { ...CARA_DEF, ...(d.look.cara || CARAS[d.id] || {}) };
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, 128, 128);
+  g.strokeStyle = '#1a1010'; g.fillStyle = '#1a1010'; g.lineWidth = 5; g.lineCap = 'round';
+  for (const sx of [34, 94]) { // ojos almendrados con pestañas y línea bajo el ojo
+    g.beginPath();
+    if (cr.ojos === 'cerrado') { g.moveTo(sx - 14, 56); g.lineTo(sx + 14, 56); }
+    else if (cr.ojos === 'redondo') g.arc(sx, 56, 9, 0, 6.3);
+    else { g.moveTo(sx - 16, 58); g.quadraticCurveTo(sx, cr.ojos === 'frio' ? 44 : 40, sx + 16, 58); g.quadraticCurveTo(sx, 66, sx - 16, 58); }
+    g.stroke(); g.fill();
+    g.lineWidth = 2.5; g.beginPath(); g.moveTo(sx - 14, 72); g.lineTo(sx + 14, 72); g.stroke(); g.lineWidth = 5;
+    g.beginPath();
+    const dir = sx < 64 ? 1 : -1;
+    if (cr.cejas === 'fruncida') { g.moveTo(sx - 18 * dir, 32); g.lineTo(sx + 18 * dir, 42); }
+    else if (cr.cejas === 'arqueada') { g.moveTo(sx - 18, 38); g.quadraticCurveTo(sx, 24, sx + 18, 38); }
+    else { g.moveTo(sx - 18, 36); g.lineTo(sx + 18, 36); }
+    g.stroke();
+  }
+  if (cr.labios) { g.fillStyle = cr.labios; g.fillRect(48, 94, 32, 8); }
+  for (const m of cr.marcas || []) {
+    if (m === 'dientes_go') { g.fillStyle = '#d4af37'; g.fillRect(40, 92, 48, 14); g.fillStyle = '#1a1010'; g.font = 'bold 9px sans-serif'; g.textAlign = 'center'; g.fillText('GO!GO!ZE-ZE', 64, 102); }
+    if (m === 'bigote') { g.fillStyle = '#1a1010'; g.fillRect(40, 84, 48, 7); }
+    if (m === 'barba') { g.fillStyle = '#f0f0f0'; g.fillRect(36, 100, 56, 24); }
+    if (m === 'cicatriz') { g.beginPath(); g.moveTo(90, 30); g.lineTo(100, 70); g.stroke(); }
+  }
+  return (_caras[d.id] = new THREE.CanvasTexture(c));
+}
+function textoTex(txt, fondo, color, w = 128, h = 32) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.fillStyle = fondo; g.fillRect(0, 0, w, h);
+  g.fillStyle = color; g.font = 'bold ' + Math.round(h * 0.7) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, h / 2 + 1);
+  return new THREE.CanvasTexture(c);
+}
 function star(r, color) {
   const s = new THREE.Shape();
   for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * rr, Math.cos(a) * rr); }
@@ -30,8 +77,18 @@ function star(r, color) {
 
 // Sombreros (relativos a la cabeza, centro en 0,0,0, radio ~0.38)
 const SOMBREROS = {
-  gorro_estrellas: (d, g) => { g.add(M(ico(0.42, 1), d.look.ropa, 0, 0.08, 0)); [-0.25, 0, 0.25].forEach(x => { const s = star(0.1, 0xf2d43a); s.position.set(x, 0.3, 0.3); g.add(s); }); },
-  gyro: (d, g) => { g.add(M(cyl(0.3, 0.3, 0.25), d.look.ropa, 0, 0.35, 0), M(cyl(0.7, 0.7, 0.06, 10), d.look.ropa, 0, 0.25, 0), M(cyl(0.72, 0.72, 0.03, 10), d.look.acento, 0, 0.22, 0, false)); },
+  gorro_estrellas: (d, g, alto) => { // gorro de punto redondo con borde, pompón, estrellas y lazo en la frente
+    g.add(M(ico(0.42, 1), d.look.ropa, 0, 0.08, 0), M(cyl(0.43, 0.43, 0.14, 10), 0xe8e8f0, 0, -0.1, 0), M(ico(0.12, 1), 0xf2d43a, 0, 0.55, 0));
+    [[-0.28, 0.3, 0.28], [0, 0.4, 0.3], [0.28, 0.3, 0.28], [-0.15, 0.15, 0.4], [0.15, 0.15, 0.4]].slice(0, alto ? 5 : 3).forEach(([x, y, z]) => { const s = star(0.09, 0xf2d43a); s.position.set(x, y, z); s.rotation.x = -0.4; g.add(s); });
+    g.add(M(new THREE.BoxGeometry(0.8, 0.07, 0.06), 0xc0182a, 0, -0.02, 0.36, false), M(cone(0.08, 0.16, 4), 0xc0182a, 0.2, -0.02, 0.4, false));
+    [-1, 1].forEach(sd => g.add(M(cone(0.1, 0.45, 4), d.look.pelo, sd * 0.36, -0.25, 0.05))); // mechones rubios
+  },
+  gyro: (d, g, alto) => { // sombrero de ala ancha con rejilla y banda GO!GO!
+    g.add(M(cyl(0.3, 0.3, 0.25), d.look.ropa, 0, 0.35, 0), M(cyl(0.7, 0.7, 0.06, 10), d.look.ropa, 0, 0.25, 0), M(cyl(0.72, 0.72, 0.03, 10), d.look.acento, 0, 0.22, 0, false));
+    for (const a of [0, Math.PI / 2]) { const b = M(new THREE.BoxGeometry(0.62, 0.04, 0.04), d.look.acento, 0, 0.49, 0, false); b.rotation.y = a; g.add(b); }
+    if (alto) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.1, 12, 1, true), new THREE.MeshBasicMaterial({ map: textoTex('GO!GO!', '#d4af37', '#1a3a1a', 256, 32) })); t.position.y = 0.3; g.add(t); }
+    g.add(M(ico(0.34, 1), d.look.pelo, 0, -0.12, -0.12));
+  },
   casco_jockey: (d, g) => { g.add(M(ico(0.42, 1), d.look.acento, 0, 0.1, 0)); },
   vaquero: (d, g) => { g.add(M(cyl(0.26, 0.3, 0.3), d.look.ropa, 0, 0.4, 0), M(cyl(0.65, 0.65, 0.05, 10), d.look.ropa, 0, 0.26, 0)); },
   vaquero_ancho: (d, g) => { g.add(M(cyl(0.3, 0.34, 0.34), d.look.ropa, 0, 0.42, 0), M(cyl(0.9, 0.9, 0.05, 10), d.look.acento, 0, 0.26, 0)); },
@@ -44,8 +101,8 @@ const SOMBREROS = {
 };
 // Accesorios (reciben el grupo del jinete; torso en y~0, cabeza en y~0.9)
 const PIEZAS = {
-  estrellas_gorro: () => {},
-  esferas_cinturon: (d, g) => { [-0.25, 0.25].forEach(x => g.add(M(ico(0.12, 1), 0xc0c8d0, x, -0.3, 0.32))); },
+  estrellas_gorro: (d, g, alto) => { if (!alto) return; [[-0.2, 0.2], [0.2, 0.05], [-0.1, -0.15]].forEach(([x, y]) => { const e = star(0.08, 0xf2d43a); e.position.set(x, y, 0.37); g.add(e); }); },
+  esferas_cinturon: (d, g) => { g.add(M(cyl(0.3, 0.3, 0.08, 8), 0x5a3a1a, 0, -0.4, 0, false)); [-0.25, 0.25].forEach(x => g.add(M(ico(0.12, 1), 0xc0c8d0, x, -0.3, 0.32))); if (d.id === 'gyro') [-1, -2, -3, -4].forEach(i => g.add(M(ico(0.1, 1), d.look.pelo, 0, 0.5 + i * 0.28, -0.4 - i * 0.04))); }, // + coleta trenzada de Gyro
   esferas_acero: (d, g) => PIEZAS.esferas_cinturon(d, g),
   dientes_oro: (d, g) => { g.add(M(new THREE.BoxGeometry(0.2, 0.06, 0.05), 0xd4af37, 0, 0.8, 0.36, false)); },
   latigo: (d, g) => { g.add(M(cyl(0.02, 0.02, 1.1), 0x6a3a1a, 0.55, -0.1, 0.4, false)); },
@@ -124,17 +181,18 @@ function mergeStatic(root, keep) {
   for (const [mat, gs] of porMat) { const mg = mergeGeometries(gs); if (mg) root.add(new THREE.Mesh(mg, mat)); }
 }
 
-export function buildRacer(d) {
+export function buildRacer(d, { detalle = 'bajo' } = {}) {
+  const alto = detalle === 'alto';
   const g = new THREE.Group(), parts = {};
   const rider = new THREE.Group();
   rider.position.y = d.caballo ? 2.2 : 1.3; parts.rider = rider;
   if (d.caballo) { parts.horse = horse(d); g.add(parts.horse); }
-  const torso = M(cyl(0.38, 0.28, 0.8), d.look.ropa, 0, 0, 0);
-  const head = new THREE.Group(); head.position.y = 0.9; parts.head = head;
-  head.add(M(ico(0.38, 1), d.look.piel));
-  const hat = new THREE.Group(); SOMBREROS[d.look.sombrero]?.(d, hat); head.add(hat);
+  const torso = M(cyl(0.42, 0.28, 0.8), d.look.ropa, 0, 0, 0); // hombros anchos, cintura estrecha
+  const head = new THREE.Group(); head.position.y = 0.98; parts.head = head;
+  head.add(M(ico(0.32, 1), d.look.piel), M(cyl(0.1, 0.12, 0.2), d.look.piel, 0, -0.3, 0, false)); // cabeza menor + cuello
+  const hat = new THREE.Group(); SOMBREROS[d.look.sombrero]?.(d, hat, alto); hat.scale.setScalar(0.85); head.add(hat);
   const acc = new THREE.Group();
-  d.look.accesorios.forEach(a => PIEZAS[a]?.(d, acc));
+  d.look.accesorios.forEach(a => PIEZAS[a]?.(d, acc, alto));
   rider.add(torso, head, acc);
   if (d.caballo) { // brazos hacia delante hasta las manos + riendas hasta la boca
     [-1, 1].forEach(sd => { const b = M(cyl(0.09, 0.08, 0.7).translate(0, -0.35, 0), d.look.ropa, sd * 0.42, 0.3, 0.05); b.rotation.x = -1.1; rider.add(b); });
@@ -157,6 +215,10 @@ export function buildRacer(d) {
   g.updateMatrixWorld(true);
   if (parts.horse) mergeStatic(parts.horse, keep);
   mergeStatic(rider, keep); // `rider` sube y baja al galopar: se fusiona en su propio sistema local
+  if (alto) { // cara pintada (solo en detalle alto); se añade tras fusionar para no mezclarla
+    const cara = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), new THREE.MeshBasicMaterial({ map: caraTex(d), transparent: true }));
+    cara.position.set(0, 0.02, 0.325); head.add(cara);
+  }
   return g;
 }
 

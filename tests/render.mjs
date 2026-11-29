@@ -48,6 +48,15 @@ S.proyectiles = [];
 fx.update(2); fx.update(0.01); // la figura se oculta en el frame siguiente a agotar t
 if (fig.visible || fx.aura.some(a => a.visible) || fx.proj[0].visible) fail('los efectos no se ocultan al terminar');
 
+// 2b) StandFx.dispose() retira de la escena todas las mallas creadas (pool, aura, figuras).
+const live = new Set();
+const scene2 = { add: o => live.add(o), remove: o => live.delete(o) };
+const fx2 = new StandFx(scene2, race, () => modelo);
+if (live.size === 0) fail('StandFx no añade mallas a la escena');
+S.events.push({ tipo: 'activar', racer }); fx2.update(0.1);
+fx2.dispose();
+if (live.size !== 0) fail(`dispose deja ${live.size} mallas en la escena`);
+
 // 3) Almacenamiento: ida y vuelta sin sessionStorage (Node) y con sessionStorage que lanza.
 store.set('k', 'v'); if (store.get('k') !== 'v') fail('store: ida y vuelta');
 store.remove('k'); if (store.get('k') !== null) fail('store: remove');

@@ -46,3 +46,6 @@ Prioridad (directiva 2026-11-29): carreras + personajes + Stands. Specs en `docs
 - [ ] [dev] Parámetro muerto (src/render/standFx.js): `modelOf` ya no se usa tras quitar la variable `m` (QA). Quitarlo del constructor y de la llamada en `src/main.js`, y el campo `this.fig` sin uso. Prioridad baja.
 - [ ] [dev] Defensa en fusión (src/render/characters.js `mergeStatic`): `mergeGeometries` puede devolver `null` (atributos distintos) y `new THREE.Mesh(null, mat)` rompería el render. Si es `null`, dejar las mallas sin fusionar. Prioridad baja.
 - [ ] [dev] Teclas atascadas (src/main.js): se limpia `keys` en `blur`, pero no en `visibilitychange` (pestaña oculta sin perder foco de ventana). Añadir el listener. Prioridad baja.
+- [ ] [dev] Sonido de Stand al reiniciar (src/game.js `start()` + src/audio.js `update`): `sfx.n` no se reinicia cuando `race.stands.nPlayer` vuelve a 0 en una nueva carrera, así que suena un `stand()` espurio al "Repetir"/siguiente etapa si el jugador usó un Stand antes. Fix: `sfx.n = 0` en `start()`. Prioridad baja.
+- [ ] [dev] Destello de Mandom (src/game.js, `flash`): el overlay se añade al final del `body` sin `z-index` y tiñe también el HUD durante el destello. Decidir si es intencionado; si no, colocarlo bajo el HUD. Prioridad baja.
+- [ ] [dev] Limpieza en src/audio.js: `this.noise = buf` no se usa. Eliminarlo. Prioridad baja.

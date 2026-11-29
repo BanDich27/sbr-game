@@ -80,3 +80,4 @@
 - (2026-11-29) Tecla R conserva el Spin (el aturdimiento de recolocación no lo penaliza). Chevrones: uno por curva (se saltan 60 u tras emitir).
 - (2026-11-29) «Nuevo campeonato» tras el campeón repite con el mismo corredor (sin pasar por el menú); «Menú» sí borra sbrPlayer. Motivo: es lo más simple y es lo que el botón promete.
 - (2026-11-29) El penalti `ganador + 30` de `Campeonato.calcular` se conserva como salvaguarda para corredores sin tiempo ni estimación; hoy no se activa porque Hud estima el tiempo de todos.
+- (2026-11-29) Dash lateral (H7) no se limita a la pista: es un movimiento corto (≈0,3 s·18 u/s) y el fuera de pista ya penaliza la velocidad después. Se acepta.

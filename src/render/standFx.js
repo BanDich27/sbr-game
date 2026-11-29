@@ -36,11 +36,12 @@ export class StandFx {
     const all = [...this.proj, ...(this.estela || []).map(x => x.m), ...this.aura, ...Object.values(this.figs), ...this.extra];
     all.forEach(o => { this.scene.remove(o); o.traverse(c => { if (c.geometry && !c.geometry.userData.compartida) c.geometry.dispose(); if (c.material) { c.material.map?.dispose(); if ((!c.material.isMeshToonMaterial || c.material.userData.propio) && c.material !== undefined && c.material.dispose) c.material.dispose(); } }); });
   }
+  _anillo() { return this.aura.find(x => !x.visible) || this.aura.reduce((m, x) => ((x.userData.t || 0) > (m.userData.t || 0) ? x : m)); } // libre o, si no, el más antiguo
   // G11: técnicas sin Stand. Sandman: estela de arena; Norisuke: estela de viento y aura; Wekapipo: ondas verdes. Pool fijo.
   tecnica(r) {
     const id = r.st.id, col = { carrera_a_pie: 0xd8b870, veterano: 0xcfe8ff, wrecking_ball: 0x60e090 }[id] || 0xffffff;
     this.tec = this.tec || {}; this.tec[r.id || r.def.id] = { r, t: 2.5, id, col };
-    const a = this.aura.find(x => !x.visible) || this.aura[0]; a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(col);
+    const a = this._anillo(); a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(col);
   }
   _estela(dt) {
     if (!this.estela) { this.estela = []; for (let i = 0; i < 30; i++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.25, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); m.visible = false; this.scene.add(m); this.estela.push({ m, t: 0 }); } this.ei = 0; }
@@ -62,14 +63,14 @@ export class StandFx {
     for (const e of ev) {
       if (['golpe', 'bloqueado', 'robo', 'esquiva', 'golpeFallo', 'jefe', 'jefeGolpe'].includes(e.tipo) && this.onEvento) this.onEvento(e.tipo === 'golpeFallo' ? 'dash' : e.tipo, e.racer, e);
       if (e.tipo === 'impacto' || e.tipo === 'bloqueo') { // onda de choque (anillo del pool de aura) en el objetivo
-        const a = this.aura.find(x => !x.visible); if (a) { a.visible = true; a.userData.t = 0; a.userData.racer = e.racer; a.material.color.setHex(e.tipo === 'bloqueo' ? 0x20d0d0 : 0xffffff); }
+        const a = this._anillo(); if (a) { a.visible = true; a.userData.t = 0; a.userData.racer = e.racer; a.material.color.setHex(e.tipo === 'bloqueo' ? 0x20d0d0 : 0xffffff); }
         if (this.onEvento) this.onEvento(e.tipo, e.racer, e);
       }
       if (e.tipo === 'activar' && e.definitivo && this.onEvento) this.onEvento('definitivo', e.racer, e);
       if (e.tipo !== 'activar') continue;
       const r = e.racer, v = r.st.def.visual; if (!v) { this.tecnica(r); continue; }
       const f = this.fig(r.st.id, v, r.st.act || 1); if (!(f.userData.t > 0.3)) f.userData.t0 = 0; f.userData.t = Math.max(1.2, e.dur || 1.2); f.userData.racer = r;
-      const a = this.aura.find(x => !x.visible) || this.aura[0]; a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(v.aura);
+      const a = this._anillo(); a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(v.aura);
       if (r.st.id === 'hey_ya' && e.valor) {
         const k = e.valor >= 1.6 ? 2 : e.valor >= 1.3 ? 1 : 0, key = 'ya' + k;
         if (!this.textos[key]) { const s = texto(['¡Suerte!', '¡Gran suerte!', '¡¡JACKPOT!!'][k], ['#ffe070', '#ffa030', '#ff4060'][k]); s.scale.set(5, 1.25, 1); s.visible = false; this.scene.add(s); this.extra.push(s); this.textos[key] = s; }

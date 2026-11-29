@@ -180,7 +180,7 @@ const viento = new Dust(scene, 0xffffff, 30); viento.pts.material.size = 0.5; vi
 let paused = false, pausaEl = null;
 const aplicarOpciones = () => {
   renderer.setPixelRatio(opts.calidad === 'baja' ? 1 : Math.min(devicePixelRatio || 1, 2));
-  renderer.setSize(innerWidth, innerHeight); scene.fog.near = opts.calidad === 'baja' ? 40 : 60; scene.fog.far = opts.calidad === 'baja' ? 180 : 260;
+  renderer.setSize(innerWidth, innerHeight); if (!(stage.id === 2 && player && player.t > 0.12 && player.t < 0.3)) { scene.fog.near = opts.calidad === 'baja' ? 40 : 60; scene.fog.far = opts.calidad === 'baja' ? 180 : 260; } // en plena tormenta lo gestiona frame
   document.body.classList.toggle('hud-grande', opts.hudGrande); sfx.aplicar();
 };
 function pausar(v) {

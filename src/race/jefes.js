@@ -49,7 +49,7 @@ export class Jefe {
     }
     if ((pl.t - this.t) * L > 90) { this.estado = 'superado'; return; }
     // daño por proyectiles del jugador que pasan cerca
-    race.stands.proyectiles = race.stands.proyectiles.filter(p => { if (p.owner !== pl || Math.hypot(p.x - this.x, p.z - this.z) > this.def.radio + 1) return true; this.dañar(1); return false; });
+    race.stands.proyectiles = race.stands.proyectiles.filter(p => { if (p.owner !== pl || Math.hypot(p.x - this.x, p.z - this.z) > this.def.radio + 1) return true; return !this.dañar(1); });
     if (this.estado !== 'activo') return;
     this.timer -= dt;
     this.cola = this.cola.filter(c => { c.t -= dt; if (c.t > 0) return true; c.f(); return false; });

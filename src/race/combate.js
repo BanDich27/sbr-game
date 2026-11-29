@@ -23,7 +23,7 @@ export function golpear(race, r) {
   cb.golpeCd = GOLPE.cd; r.stamina = Math.max(0, r.stamina - GOLPE.coste);
   const cono = GOLPE.cono * (tienePoder(race, r, 'ojos') ? 1.2 : 1);
   const o = race.stands.enConoMejor(r, cono, GOLPE.alcance, false);
-  if (!o && r === race.racers[0] && race.jefe?.estado === 'activo' && enCono(r, race.jefe, cono, GOLPE.alcance + 2)) { race.jefe.dañar(1); race.stands.events.push({ tipo: 'golpe', racer: race.jefe, por: r }); return 'jefe'; }
+  if (!o && r === race.racers[0] && race.jefe?.estado === 'activo' && enCono(r, race.jefe, cono, GOLPE.alcance + 2)) { if (race.jefe.dañar(1)) race.stands.events.push({ tipo: 'golpe', racer: race.jefe, por: r }); return 'jefe'; }
   if (!o) { race.stands.events.push({ tipo: 'golpeFallo', racer: r }); return 'fallo'; }
   if (o.cb?.bloqueo) {
     o.stamina = Math.max(0, o.stamina - 0.05); race.stands.add(r, { tipo: 'stun', restante: 0.3 }); ganarSpin(o, 0.1);

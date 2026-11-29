@@ -81,3 +81,5 @@
 - (2026-11-29) «Nuevo campeonato» tras el campeón repite con el mismo corredor (sin pasar por el menú); «Menú» sí borra sbrPlayer. Motivo: es lo más simple y es lo que el botón promete.
 - (2026-11-29) El penalti `ganador + 30` de `Campeonato.calcular` se conserva como salvaguarda para corredores sin tiempo ni estimación; hoy no se activa porque Hud estima el tiempo de todos.
 - (2026-11-29) Dash lateral (H7) no se limita a la pista: es un movimiento corto (≈0,3 s·18 u/s) y el fuera de pista ya penaliza la velocidad después. Se acepta.
+- (2026-11-29) Ríos y camino: la carretera cruza el río sin penalización (puentes implícitos); intencionado para que el camino sea la ruta segura frente a los atajos campo a través, que sí cruzan agua lenta.
+- (2026-11-29) Mira vs disparo: la retícula (cono 0.35 rad) es solo una ayuda visual; el proyectil sale hacia `r.aim` sin cono, y `pull` usa cono 0.7 al activar. Se mantiene: dispara quien quiere, la mira solo informa.

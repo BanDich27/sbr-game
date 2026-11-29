@@ -127,3 +127,24 @@ console.log('OK: fusión de corredores, StandFx y almacenamiento');
   if (Math.abs(eje.x) > 1e-6 || Math.abs(eje.z) < 0.99) fail('meta: el arco no es perpendicular a la tangente');
   console.log('OK: meta gigante (5 etapas, orientación)');
 }
+
+// 5) Figuras de Stand: Tusk existe en actos 1-4 y fantasma() deja los materiales transparentes
+{
+  const { FIGURAS, fantasma } = await import('../src/render/standFiguras.js');
+  const v = { color: 0x8040c0, aura: 0x40ffa0 };
+  for (let act = 1; act <= 4; act++) {
+    const g = FIGURAS.tusk(v, act);
+    if (!g || !g.isObject3D) fail(`tusk acto ${act}: no devuelve un grupo`);
+    let n = 0; g.traverse(o => { if (o.isMesh) n++; });
+    if (n === 0) fail(`tusk acto ${act}: sin mallas`);
+  }
+  const f = fantasma(FIGURAS.tusk(v, 2), v.aura);
+  let n = 0;
+  f.traverse(o => {
+    if (!o.isMesh) return;
+    n++;
+    if (!o.material.transparent || !(o.material.opacity < 1)) fail('fantasma: material opaco');
+  });
+  if (!f.userData.mats || f.userData.mats.length !== n) fail('fantasma: userData.mats incompleto');
+  console.log('OK: figuras Tusk actos 1-4 y fantasma()');
+}

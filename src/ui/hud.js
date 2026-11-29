@@ -19,7 +19,7 @@ export class Hud {
     const q = id => this.el.querySelector(id);
     this.t = q('#h-t'); this.pos = q('#h-pos'); this.vel = q('#h-vel'); this.bar = q('#h-bar i');
     this.cnt = q('#h-cnt'); this.res = q('#h-res'); this.table = q('table'); this.shown = false;
-    q('#h-rep').onclick = onRepeat; q('#h-menu').onclick = () => location.reload();
+    q('#h-rep').onclick = onRepeat; q('#h-menu').onclick = () => { sessionStorage.removeItem('sbrPlayer'); location.reload(); };
   }
   update(race, player) {
     this.t.textContent = fmt(race.time);

@@ -1,0 +1,39 @@
+import * as THREE from 'three';
+import { RACERS } from '../data/racers.js';
+import { STANDS } from '../data/stands.js';
+import { buildRacer, animateRacer } from '../render/characters.js';
+
+const css = `#menu{position:fixed;inset:0;background:linear-gradient(#1a2a5a,#c0482a);color:#fff;font-family:sans-serif;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:24px;padding:16px;overflow:auto}
+#menu h1{width:100%;text-align:center;margin:0;font-size:34px;text-shadow:3px 3px #000}
+#menu .lista{display:grid;grid-template-columns:repeat(2,170px);gap:6px}
+#menu button.r{padding:8px;font:bold 14px sans-serif;cursor:pointer;border:2px solid #fff;background:#0007;color:#fff;border-radius:6px}
+#menu button.r.sel{background:#f2d43a;color:#000}
+#menu .info{width:300px}#menu canvas{display:block;border-radius:8px;background:#bfe3ff}
+#menu .st{margin:4px 0}#menu .st i{display:inline-block;height:10px;background:#3c3;vertical-align:middle}
+#menu #go{margin-top:10px;font:bold 22px sans-serif;padding:10px 30px;cursor:pointer;background:#c0182a;color:#fff;border:3px solid #fff;border-radius:8px}`;
+
+// Menú principal: elige corredor y llama a onStart(id). Devuelve función para destruirlo.
+export function showMenu(onStart) {
+  const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
+  const el = document.createElement('div'); el.id = 'menu';
+  el.innerHTML = `<h1>STEEL BALL RUN · Fan Game</h1><div class="lista"></div><div class="info"><canvas width="300" height="260"></canvas><div class="txt"></div><button id="go">¡A CORRER!</button></div>`;
+  document.body.appendChild(el);
+  const cv = el.querySelector('canvas'), txt = el.querySelector('.txt'), lista = el.querySelector('.lista');
+  const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xbfe3ff); const cam = new THREE.PerspectiveCamera(40, 300 / 260, 0.1, 50);
+  cam.position.set(0, 3, 9); cam.lookAt(0, 2, 0);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x886644, 1.3));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(5, 10, 8); scene.add(sun);
+  let sel = RACERS[0], model = null;
+  const pick = d => {
+    sel = d; if (model) scene.remove(model); model = buildRacer(d); scene.add(model);
+    const st = d.stand ? STANDS[d.stand] : null, bar = v => `<i style="width:${Math.round(v * 100)}px"></i>`;
+    txt.innerHTML = `<h2 style="margin:8px 0 2px">${d.nombre}</h2><div>${st ? 'Stand: ' + st.nombre : 'Técnica: ' + String(d.tecnica).replace(/_/g, ' ')}</div>
+<div class="st">Velocidad ${bar(d.stats.velocidad)}</div><div class="st">Resistencia ${bar(d.stats.resistencia)}</div><div class="st">Manejo ${bar(d.stats.manejo)}</div>`;
+    lista.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.id === d.id));
+  };
+  RACERS.forEach(d => { const b = document.createElement('button'); b.className = 'r'; b.dataset.id = d.id; b.textContent = d.nombre; b.onclick = () => pick(d); lista.appendChild(b); });
+  pick(sel);
+  renderer.setAnimationLoop(t => { model.rotation.y = t / 1200; animateRacer(model, t / 150, 12); renderer.render(scene, cam); });
+  el.querySelector('#go').onclick = () => { renderer.setAnimationLoop(null); renderer.dispose(); el.remove(); onStart(sel.id); };
+}

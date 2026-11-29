@@ -8,9 +8,12 @@ import { Hud } from './ui/hud.js';
 import { initAi, aiInput } from './race/ai.js';
 import { RACERS } from './data/racers.js';
 import { buildRacer, animateRacer } from './render/characters.js';
+import { showMenu } from './ui/menu.js';
 import { runGallery } from './render/gallery.js';
 
+const chosen = sessionStorage.getItem('sbrPlayer');
 if (location.search.includes('galeria')) { runGallery(); throw new Error('galeria'); }
+if (!chosen || !getRacer(chosen)) { showMenu(id => { sessionStorage.setItem('sbrPlayer', id); location.reload(); }); throw new Error('menu'); }
 
 const stage = STAGES[0];
 const scene = new THREE.Scene();
@@ -54,7 +57,7 @@ sea.rotation.x = -Math.PI / 2; sea.position.set(-340, 0.02, 700); scene.add(sea)
 })();
 
 // Corredor jugador
-const def = getRacer('johnny');
+const def = getRacer(chosen);
 const player = new Racer(def);
 const rider = buildRacer(def); scene.add(rider);
 let phase = 0;

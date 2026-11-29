@@ -51,3 +51,6 @@
 - 2026-11-29 (030557b, b3e3e9e, dd2b21f: C1 proyectiles reales, C3 cono de apuntado, D1 mira): `npm ci`, `npm run build` y `npm test` en verde (salida 0); revisados `standSystem.js` (`enCono`, `enConoMejor`, proyectiles), `ai.js` (`aim` con fallback de alcance 400) y `hud.js` (`actualizarMira`, `#h-fijo` sin imports rotos ni variables sin uso).
 - Sin tests nuevos ni cambios de código: los tests existentes en `tests/stands.mjs` pasan, pero no cubren Tusk acto 4 cuando el disparador es el líder.
 - Bugs apuntados en "Bugs (QA)": regresión de Tusk acto 4 al quitar el chequeo de líder (media) y criterio de mira distinto al de `ready`/`activar` en proyectil y pull (baja).
+- 2026-11-29 (02a4059, d24e2ac: C2 apuntar con E, D2 cámara orbital, C4 costes/Hey Ya!/bloqueo, fix homing Tusk): `npm ci`, `npm run build` y `npm test` en verde (salida 0); revisados `game.js` (apuntado, guía, órbita), `standSystem.js` (coste, Hey Ya!, bloqueo, homing) y `hud.js` sin imports rotos ni variables sin uso.
+- Tests: `tests/stands.mjs` sin cambios (no cubre el chequeo de líder de Tusk acto 4 ni los modos de apuntado/órbita, que requieren DOM/WebGL); sin archivos nuevos.
+- Bugs apuntados en "Bugs (QA)": regresión Tusk acto 4 reabierta (el líder sigue disparando; media), órbita atascada al soltar fuera de ventana (baja) y E apuntable al soltar tras fin de carrera (baja).

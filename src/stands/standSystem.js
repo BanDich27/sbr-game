@@ -76,6 +76,7 @@ export class StandSystem {
         if (ef.opciones && r === race.racers[0] && race.clock !== undefined) { // Hey Ya!: timing con pulso (zona verde = mejor resultado)
           const verde = this.pulsoHeyYa(race.clock).verde, ops = ef.opciones; v = verde ? ops[ops.length - 1 - (Math.random() < 0.35 ? 1 : 0)] : ops[0];
         }
+        if (ef.opciones) v = potV(v, pot);
         this.lastV = v;
         this.add(r, { tipo: 'speedMult', restante: ef.duracion, v, noStamina: !!ef.sinGastoResistencia });
         if (ef.turnMult) this.add(r, { tipo: 'turn', restante: ef.duracion, v: ef.turnMult });

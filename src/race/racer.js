@@ -1,6 +1,7 @@
 import { TECNICAS } from '../data/stands.js';
 import { terrenoEn, construirRios, construirPozos } from './terrain.js';
 // Giro efectivo: a más velocidad, peor giro (B1).
+import { crearCb } from './combate.js';
 export function giroEfectivo(manejo, speed, vmaxBase) {
   const f = Math.min(1.4, Math.max(0, speed / vmaxBase));
   return manejo * (1 - 0.45 * f * f);
@@ -10,7 +11,7 @@ export class Racer {
   constructor(def) {
     this.def = def;
     this.x = 0; this.z = 0; this.heading = 0; this.speed = 0;
-    this.stamina = 1; this.exhausted = false; this.spin = 0; this.spinGanado = 0; this.maestria = 0; this.mods = { vel: 1, resist: 1, salto: 7, manejo: 1 }; // mejoras del establo (H5)
+    this.stamina = 1; this.exhausted = false; this.spin = 0; this.spinGanado = 0; this.maestria = 0; this.mods = { vel: 1, resist: 1, salto: 7, manejo: 1 }; this.cb = crearCb(); // mejoras del establo (H5)
     this.hint = 0; this.t = 0; this.restante = 0; this.derrape = false; this.y = 0; this.vy = 0; this.fatiga = 0; this.tropiezo = 0; this.dirMov = 0; this.offTrack = false;
     this.finished = false; this.time = 0; this.sprinting = false;
     this.terreno = { tipo: 'camino', vel: 1, resist: 1 };
@@ -22,6 +23,7 @@ export class Racer {
     if (this.exhausted) m *= 0.6;
     if (!(this.terreno.tipo === 'campo' && this.def.tecnica?.startsWith('carrera'))) m *= this.terreno.vel;
     if (this.fx) m *= this.fx.speedMult * this.fx.rebufo;
+    if (this.cb.bloqueo) m *= 0.85;
     return m;
   }
   update(dt, input, track) {
@@ -33,7 +35,7 @@ export class Racer {
     if (this.y > 0) { this.vy -= 20 * dt; this.y += this.vy * dt; if (this.y <= 0) { this.y = 0; this.vy = 0; } }
     const enAire = this.y > 0;
     if (enAire) input = { ...input, acel: 0, giro: input.giro * 0.3 };
-    const sprint = input.sprint && this.stamina > 0.02 && !this.exhausted && input.acel > 0;
+    const sprint = input.sprint && !this.cb.bloqueo && this.stamina > 0.02 && !this.exhausted && input.acel > 0;
     this.speed += input.acel * 22 * dt;
     this.speed *= 1 - 0.6 * dt;
     const max = this.maxSpeed(sprint);
@@ -51,6 +53,10 @@ export class Racer {
     }
     this.x += Math.sin(this.dirMov) * this.speed * dt;
     this.z += Math.cos(this.dirMov) * this.speed * dt;
+    if (this.cb.dashT > 0) { // dash lateral (H7)
+      this.cb.dashT -= dt;
+      if (this.cb.dashDir) { this.x += -Math.cos(this.heading) * 18 * dt * this.cb.dashDir; this.z += Math.sin(this.heading) * 18 * dt * this.cb.dashDir; }
+    }
 
     const L = track.limites;
     if (L) { // límites del mundo: se frena al tocar el borde

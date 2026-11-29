@@ -89,11 +89,11 @@ function nameTag(txt) {
 }
 
 const keys = {};
-let standPulse = false, resetPulse = false, movPulse = 0;
+let standPulse = false, resetPulse = false, movPulse = 0, golpePulse = false, dashPulse = null;
 const apuntable = () => ['projectile', 'pull', 'swap'].includes(player.st?.def?.efecto?.tipo) && race?.state === 'carrera';
 let tApunta = 0;
 addEventListener('keyup', e => { if (e.code === 'KeyE' && player.apuntando) { player.apuntando = false; player.carga = Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8)); standPulse = true; } });
-addEventListener('keydown', e => { if (['KeyQ', 'KeyF', 'KeyG'].includes(e.code) && !e.repeat && race?.state === 'carrera') movPulse = { KeyQ: 1, KeyF: 2, KeyG: 3 }[e.code]; if (e.code === 'KeyE' && !e.repeat) { if (apuntable()) { player.apuntando = true; tApunta = 0; } else standPulse = true; } if (e.code === 'KeyR' && !e.repeat) resetPulse = true; if (e.code === 'Space' && !e.repeat && race?.state === 'carrera' && document.activeElement?.tagName !== 'BUTTON') { saltoPulse = true; e.preventDefault(); } keys[e.code] = true; });
+addEventListener('keydown', e => { if (race?.state === 'carrera' && !e.repeat) { if (e.code === 'KeyV') golpePulse = true; if (e.code === 'KeyX') dashPulse = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0); } if (['KeyQ', 'KeyF', 'KeyG'].includes(e.code) && !e.repeat && race?.state === 'carrera') movPulse = { KeyQ: 1, KeyF: 2, KeyG: 3 }[e.code]; if (e.code === 'KeyE' && !e.repeat) { if (apuntable()) { player.apuntando = true; tApunta = 0; } else standPulse = true; } if (e.code === 'KeyR' && !e.repeat) resetPulse = true; if (e.code === 'Space' && !e.repeat && race?.state === 'carrera' && document.activeElement?.tagName !== 'BUTTON') { saltoPulse = true; e.preventDefault(); } keys[e.code] = true; });
 // C6: aviso de proyectil entrante (borde de pantalla en el lado de procedencia + sonido corto)
 const alertaEl = document.createElement('div'); document.body.appendChild(alertaEl);
 alertaEl.style.cssText = 'position:fixed;top:0;bottom:0;width:18%;pointer-events:none;z-index:1;opacity:0;transition:opacity .15s';
@@ -122,7 +122,7 @@ addEventListener('keydown', e => {
   ritmoEl.style.opacity = 1; clearTimeout(ritmoT); ritmoT = setTimeout(() => { ritmoEl.style.opacity = 0; }, 500);
 });
 addEventListener('keyup', e => (keys[e.code] = false));
-setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; }, () => { saltoPulse = true; }, n => { movPulse = n; });
+setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; }, () => { saltoPulse = true; }, n => { movPulse = n; }, () => { golpePulse = true; }, () => { dashPulse = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); });
 const clearKeys = () => { for (const k in keys) keys[k] = false; };
 addEventListener('blur', clearKeys);
 document.addEventListener('visibilitychange', clearKeys);
@@ -132,6 +132,7 @@ const input = { acel: 0, giro: 0, sprint: false, stand: false };
 const sfx = new Sfx();
 const dust = new Dust(scene, stage.suelo);
 let partesMesh = [];
+const escudo = new THREE.Mesh(new THREE.CircleGeometry(1.8, 20), new THREE.MeshBasicMaterial({ color: 0x4aa8ff, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); escudo.visible = false; scene.add(escudo); // H7: bloqueo
 // H9: textos flotantes proyectados sobre el objetivo (pool de 6 divs)
 const flotEls = []; let ultHit = 0, flotI = 0, hitStop = 0, fovPunch = 0; const vFlot = new THREE.Vector3();
 function flotar(txt, r, color) {
@@ -195,6 +196,12 @@ function start() {
   hz = buildHazards(race.hazards); if (hz) scene.add(hz);
   fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
     if (t === 'definitivo') { if (r === player) aviso('¡DEFINITIVO! ' + e.nombre); return; }
+    if (t === 'esquiva') { if (r === player) aviso('¡ESQUIVA!'); return; }
+    if (t === 'golpe' || t === 'bloqueado' || t === 'robo') { // H7/H8: feedback de combate
+      flotar(t === 'robo' ? '¡PARTE ROBADA!' : t === 'golpe' ? '¡PUM!' : '¡BLOQUEADO!', r, t === 'robo' ? '#ffd34a' : '#fff');
+      if (t === 'golpe' && r === player && !opts.reducirDestellos) shake = 0.15;
+      if (t === 'robo' && (r === player || e?.victima === player)) aviso(r === player ? '¡PARTE ROBADA!' : '¡TE HAN ROBADO UNA PARTE!');
+    }
     if (t === 'impacto' || t === 'bloqueo') { // H9: onomatopeya flotante; pausa de 80 ms y zoom si el jugador acierta
       flotar(t === 'bloqueo' ? '¡BLOQUEO!' : ['¡ZAS!', '¡PAM!', '¡BAM!'][Math.floor(Math.random() * 3)], r, t === 'bloqueo' ? '#20d0d0' : '#ffd800');
       if (t === 'impacto' && e?.por === player && !opts.reducirDestellos) { const n2 = performance.now(); if (n2 - ultHit > 600) { ultHit = n2; hitStop = 0.08; fovPunch = 0.2; } }
@@ -229,7 +236,7 @@ function frame() {
   input.acel = keys.KeyW || keys.ArrowUp ? 1 : keys.KeyS || keys.ArrowDown ? -1 : 0;
   input.giro = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
   input.salto = saltoPulse; saltoPulse = false;
-  input.stand = standPulse; standPulse = false; input.mov = movPulse; movPulse = 0;
+  input.stand = standPulse; standPulse = false; input.mov = movPulse; movPulse = 0; input.golpe = golpePulse; golpePulse = false; input.dash = dashPulse; dashPulse = null; input.bloqueo = !!keys.KeyC;
   input.sprint = !!(keys.ShiftLeft || keys.ShiftRight) && !(player.apuntando && tApunta > 0.4);
   if (player.apuntando) tApunta += dt;
   guia.visible = !!player.apuntando; if (player.apuntando) { const a = player.aim ?? player.heading, L = 80 * (1 + 0.5 * Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8))); guia.position.set(player.x + Math.sin(a) * L / 2, 0.3, player.z + Math.cos(a) * L / 2); guia.rotation.y = a; guia.scale.z = L; }
@@ -289,6 +296,7 @@ function frame() {
     scene.fog.near += (nTar - scene.fog.near) * k; scene.fog.far += (fTar - scene.fog.far) * k;
     if (stage.id === 2) { scene.fog.color.lerp(dentro ? tormentaCol : cieloCol, k); if (dentro && !tormentaAviso) { tormentaAviso = true; aviso('¡TORMENTA DE ARENA!'); } if (!dentro && player.t < 0.1) tormentaAviso = false; if (scene.background?.isColor) scene.background.copy(scene.fog.color); }
   }
+  escudo.visible = !!player.cb.bloqueo; if (escudo.visible) { escudo.position.set(player.x + Math.sin(player.heading) * 2.2, player.y + 2.2, player.z + Math.cos(player.heading) * 2.2); escudo.rotation.y = player.heading; }
   if (race.state === 'carrera') avisoProyectil(dt); else alertaEl.style.opacity = 0;
   if (player.draft && player.speed > 5 && !opts.reducirDestellos && Math.random() < 0.5) viento.emit(player.x, player.z, player.heading, 1.2 + Math.random() * 2, (Math.random() - 0.5) * 3.5);
   viento.update(dt); dust.update(dt);

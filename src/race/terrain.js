@@ -29,11 +29,11 @@ export function construirPozos(stage, track) {
 
 // Partes del Cadáver Santo (F5): 3 por etapa, fuera de ruta (30-40 u del camino). Se recogen al pasar a < r.
 export function construirPartes(stage, track) {
-  return [[0.2, -1, 30], [0.5, 1, 40], [0.8, -1, 35]].map(([t, lado, off]) => {
+  return [[0.2, -1, 30], [0.5, 1, 40], [0.8, -1, 35]].map(([t, lado, off], idx) => {
     const i = Math.round(t * (track.pts.length - 2)), p = track.pts[i], q = track.pts[i + 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1;
     track.rios ||= construirRios(stage, track);
     let o = off, x, z;
     for (let k = 0; k < 12; k++) { const d = (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 14; x = p.x - (q.z - p.z) / l * o * lado + (q.x - p.x) / l * d; z = p.z + (q.x - p.x) / l * o * lado + (q.z - p.z) / l * d; if (terrenoEn(stage, track.rios, x, z, 999) !== AGUA) break; } // evita el agua (los ríos cruzan el camino: se desliza a lo largo de él)
-    return { x, z, r: 5, dueño: null };
+    return { x, z, r: 5, dueño: null, poder: ['ojos', 'brazo', 'corazon'][idx] };
   });
 }

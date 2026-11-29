@@ -1,4 +1,5 @@
 import { STANDS, TECNICAS } from '../data/stands.js';
+import { robarParte, tienePoder } from '../race/combate.js';
 // Sistema de Stands/técnicas (sin Three.js). Spec: docs/specs/stands.md.
 // Cada corredor: r.st = {id, def, cd, efectos:[{tipo, restante, ...}]}; r.fx = multiplicadores derivados.
 const VEL_PROYECTIL = 60;
@@ -57,7 +58,7 @@ export class StandSystem {
   activar(r, slot = 0) {
     if (!this.ready(r, slot)) return false;
     const ab = r.st.def, mv = movimientosDe(ab)[slot], ef = mv.efecto, race = this.race, p = race.racers.length ? r.t : 0;
-    const cd = mv.cooldown, pot = 1 + 0.3 * (r.spin || 0); this.lastV = undefined; // pot: potencia por Spin
+    const cd = mv.cooldown * (tienePoder(race, r, 'brazo') ? 0.85 : 1), pot = 1 + 0.3 * (r.spin || 0); this.lastV = undefined; // pot: potencia por Spin
     // Coste de resistencia al activar (C4): ef.coste, por defecto 0.08 salvo restauradores.
     if (ef.tipo !== 'staminaRestore') r.stamina = Math.max(0, r.stamina - (ef.coste ?? 0.08));
     let ok = true;
@@ -65,7 +66,7 @@ export class StandSystem {
       case 'projectile': {
         if (slot === 0) r.st.act = Math.min(4, 1 + Math.floor(p * 4));
         const stun = (ef.porAct ? ef.porAct[r.st.act - 1] : ef.stun) * pot;
-        const act4 = (slot === 0 && ef.porAct && r.st.act === 4) || !!ef.homing, alcance = (act4 && ef.porAct ? 400 : (ef.alcance || 80)) * pot * (1 + 0.5 * (r.carga || 0)), ang0 = r.aim ?? r.heading, n = ef.n || 1;
+        const act4 = (slot === 0 && ef.porAct && r.st.act === 4) || !!ef.homing, alcance = (act4 && ef.porAct ? 400 : (ef.alcance || 80)) * pot * (tienePoder(race, r, 'ojos') ? 1.3 : 1) * (1 + 0.5 * (r.carga || 0)), ang0 = r.aim ?? r.heading, n = ef.n || 1;
         // Proyectil real en el mundo: sale hacia r.aim (en abanico si n > 1); si falla, el cooldown se gasta igual.
         for (let i = 0; i < n; i++) { const ang = ang0 + (i - (n - 1) / 2) * (ef.abanico || 0); this.proyectiles.push({ owner: r, x: r.x, z: r.z, vx: Math.sin(ang) * VEL_PROYECTIL, vz: Math.cos(ang) * VEL_PROYECTIL, recorrido: 0, alcance, radio: 1.5, stun, manejoMult: ef.manejoMult, dur: ef.duracion, homing: act4 }); }
         if (ef.speedMult) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: potV(ef.speedMult, pot) });
@@ -84,8 +85,8 @@ export class StandSystem {
       }
       case 'staminaRestore': r.stamina = Math.min(1, r.stamina + ef.cantidad); if (ef.speedMult) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult }); break;
       case 'melee': { // golpe cuerpo a cuerpo en cono; sin objetivo también gasta cooldown
-        const o = this.enConoMejor(r, ef.cono, ef.alcance, false);
-        if (o && this.add(o, { tipo: 'stun', restante: ef.stun * pot })) { o.speed *= 0.6; ganarSpin(r, 0.10); this.events.push({ tipo: 'impacto', racer: o, por: r }); }
+        const o = this.enConoMejor(r, ef.cono * (tienePoder(race, r, 'ojos') ? 1.2 : 1), ef.alcance, false);
+        if (o && this.add(o, { tipo: 'stun', restante: ef.stun * pot })) { o.speed *= 0.6; ganarSpin(r, 0.10); robarParte(race, r, o); this.events.push({ tipo: 'impacto', racer: o, por: r }); }
         break;
       }
       case 'invuln': this.add(r, { tipo: 'invuln', restante: ef.duracion, bloqueo: true }); if (ef.speedMult !== undefined) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult }); break;
@@ -144,9 +145,14 @@ export class StandSystem {
       p.x += p.vx * dt; p.z += p.vz * dt; p.recorrido += Math.hypot(p.vx, p.vz) * dt;
       for (const t of this.race.racers) {
         if (t === p.owner || Math.hypot(t.x - p.x, t.z - p.z) >= p.radio + 1) continue;
+        if (t.cb?.dashT > 0) { // dash: el proyectil atraviesa; esquiva si pasa muy cerca (una vez por proyectil)
+          if (!p.esquivado && Math.hypot(t.x - p.x, t.z - p.z) < 3) { p.esquivado = true; ganarSpin(t, 0.08); this.events.push({ tipo: 'esquiva', racer: t }); }
+          continue;
+        }
         if (t.fx.invuln && t.st.efectos.some(e => e.bloqueo)) { t.stamina = Math.min(1, t.stamina + 0.2); ganarSpin(t, 0.15); this.events.push({ tipo: 'bloqueo', racer: t }); }
         if (!t.fx.invuln) {
-          if (p.stun) this.add(t, { tipo: 'stun', restante: p.stun });
+          if (p.stun) { if (this.add(t, { tipo: 'stun', restante: p.stun * (t.cb?.bloqueo ? 0.5 : 1) }) && p.owner.cb) robarParte(this.race, p.owner, t); }
+          if (t.cb?.bloqueo) { this.events.push({ tipo: 'bloqueo', racer: t }); ganarSpin(t, 0.1); }
           ganarSpin(p.owner, 0.12);
           if (p.manejoMult) this.add(t, { tipo: 'turn', restante: p.dur, v: p.manejoMult });
         }

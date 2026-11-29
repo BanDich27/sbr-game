@@ -1,5 +1,5 @@
 // Controles táctiles: botones en pantalla que simulan teclas. Solo en dispositivos con pantalla táctil.
-export function setupTouch(keys, onStand, onReset, onSalto, onMov) {
+export function setupTouch(keys, onStand, onReset, onSalto, onMov, onGolpe, onDash) {
   if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) return;
   const css = 'position:fixed;z-index:5;width:64px;height:64px;border-radius:50%;border:3px solid #fff;background:#0007;color:#fff;font:bold 22px sans-serif;touch-action:none;user-select:none;';
   const mk = (txt, pos, down, up) => {
@@ -16,5 +16,8 @@ export function setupTouch(keys, onStand, onReset, onSalto, onMov) {
   if (onSalto) mk('⤒', 'right:14px;bottom:252px', onSalto, () => {});
   if (onMov) { mk('Q', 'right:96px;bottom:252px', () => onMov(1), () => {}); mk('F', 'right:178px;bottom:176px', () => onMov(2), () => {}); }
   if (onMov) { mk('G', 'right:178px;bottom:252px;border-color:#ffd700;color:#ffd700', () => onMov(3), () => {}); }
+  if (onGolpe) mk('👊', 'left:14px;bottom:172px', onGolpe, () => {});
+  mk('🛡', 'left:96px;bottom:172px', () => (keys.KeyC = true), () => (keys.KeyC = false));
+  if (onDash) mk('⇆', 'left:178px;bottom:172px', onDash, () => {});
   mk('E', 'right:14px;bottom:176px', onStand, () => {});
 }

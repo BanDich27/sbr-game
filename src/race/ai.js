@@ -66,5 +66,13 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     if (o) { const dist = Math.hypot(o.x - r.x, o.z - r.z), tv = dist / 60; r.aim = Math.atan2(o.x + Math.sin(o.heading) * o.speed * tv - r.x, o.z + Math.cos(o.heading) * o.speed * tv - r.z) + (Math.random() - 0.5) * (D.sigma ?? 0.15); }
     break;
   }
-  return { salto, acel: r.speed < target ? 1 : 0, giro: a.giro, sprint, stand: !!quiere, mov };
+  // H7: combate ligero. Golpea con probabilidad por segundo si hay rival al alcance; bloquea o esquiva proyectiles cercanos.
+  let golpe = false, bloqueo = false, dash = null;
+  if (race.state === 'carrera') {
+    if (race.stands.enConoMejor(r, 1.2, 5, false) && Math.random() < (D.agresividad ?? 1.5) * dt) golpe = true;
+    const amenaza = race.stands.proyectiles.some(p => p.owner !== r && Math.hypot(p.x - r.x, p.z - r.z) < 12 && (r.x - p.x) * p.vx + (r.z - p.z) * p.vz > 0);
+    if (amenaza && Math.random() > D.error) bloqueo = true;
+    else if (amenaza && Math.random() < 0.5 * (1 - D.error)) dash = Math.random() < 0.5 ? -1 : 1;
+  }
+  return { salto, acel: r.speed < target ? 1 : 0, giro: a.giro, sprint, stand: !!quiere, mov, golpe, bloqueo, dash };
 }

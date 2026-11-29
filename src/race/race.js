@@ -1,5 +1,6 @@
 // Orquesta la carrera: cuenta atrás, tiempos, posiciones y fin.
 import { Hazards } from './hazards.js';
+import { actualizarCombate, golpear, iniciarDash } from './combate.js';
 import { StandSystem, ganarSpin } from '../stands/standSystem.js';
 import { generarObstaculos, Rejilla } from './obstacles.js';
 import { construirPartes } from './terrain.js';
@@ -46,6 +47,8 @@ export class Race {
         r.fx.rebufo = Math.max(vet1, r.draft && r.speed > 5 ? 1.08 : 1);
       });
       this.stands.update(dt);
+      actualizarCombate(this, dt);
+      this.racers.forEach((r, i) => { r.cb.bloqueo = !!inputs[i]?.bloqueo && !r.fx.stun && !r.finished; if (inputs[i]?.golpe) golpear(this, r); if (inputs[i]?.dash !== undefined && inputs[i].dash !== null) iniciarDash(r, inputs[i].dash); });
       this.hazards.update(dt);
       this.racers.forEach((r, i) => { if (inputs[i]?.stand && !r.finished) this.stands.activar(r); if (inputs[i]?.mov && !r.finished) this.stands.activar(r, inputs[i].mov); });
     }

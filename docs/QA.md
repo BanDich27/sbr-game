@@ -155,3 +155,5 @@
 - 2026-11-29 (7aff0cd, audio: cancelar pitidos al pausar): `npm ci`, build y test en verde (exit 0: 0, 0, 0). Sin imports rotos ni variables sin uso; `suspender` solo lo llaman `game.js` (pausa y `onFin`).
 - Test ampliado en `tests/audio.mjs`: `retardo` dispara una vez y `suspender(true)` cancela el pendiente (pasa en Node sin WebAudio).
 - Bug [dev] añadido en "Bugs (QA)": pitidos programados con el juego ya pausado sonarían al reanudar (baja, a verificar).
+- 2026-11-29 (05f2d0c, órbita al perder foco, IA dirMov, clamp del minimapa): `npm ci`, build y test en verde (exit 0, 0, 0). Sin imports rotos ni variables sin uso; `blur`/`visibilitychange` liberan `orbita` y el clamp [3, S-3] del minimapa es correcto.
+- Bug [dev] nuevo en "Bugs (QA)": `o.dirMov ?? o.heading` en ai.js es código muerto (dirMov inicia en 0; baja). Sin cambios en `src/` ni `tests/`.

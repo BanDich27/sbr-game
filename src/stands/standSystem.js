@@ -121,7 +121,7 @@ export class StandSystem {
   update(dt) {
     const L = this.race.track.length;
     for (const r of this.race.racers) {
-      r.st.cd = Math.max(0, r.st.cd - dt); r.st.cds[1] = Math.max(0, r.st.cds[1] - dt); r.st.cds[2] = Math.max(0, r.st.cds[2] - dt); if (r.st.poseT > 0) r.st.poseT -= dt;
+      r.st.cds ??= [0, 0, 0]; r.st.cd = Math.max(0, r.st.cd - dt); r.st.cds[1] = Math.max(0, r.st.cds[1] - dt); r.st.cds[2] = Math.max(0, r.st.cds[2] - dt); if (r.st.poseT > 0) r.st.poseT -= dt;
       const fx = r.fx; Object.assign(fx, freshFx(), { rebufo: fx.rebufo });
       r.st.efectos = r.st.efectos.filter(e => (e.restante -= dt) > 0);
       for (const e of r.st.efectos) {

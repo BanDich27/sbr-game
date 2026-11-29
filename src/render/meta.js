@@ -103,5 +103,5 @@ export class Celebracion {
       this.chispas.instanceMatrix.needsUpdate = true;
     }
   }
-  dispose() { for (const o of [this.publico, this.confeti, this.chispas]) { this.scene.remove(o); o.geometry.dispose(); o.material.dispose(); } }
+  dispose() { for (const o of [this.publico, this.confeti, this.chispas]) { this.scene.remove(o); if (o.geometry !== this._gd) { o.geometry.dispose(); if (o !== this.publico) this._gd = o.geometry; } o.material.dispose(); } }
 }

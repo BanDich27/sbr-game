@@ -41,3 +41,5 @@
 - 2026-11-29 · E1 caballo con rig: el caballo nuevo (cuello, cabeza, 4 crines, 3 segmentos de cola, patas de 2 segmentos + casco) tiene partes animables sin fusionar. Pasa de ~30 a 37 mallas por corredor con jinete (contornos incluidos) frente al objetivo ideal ≤12; el test de render sube el límite a 40. Geometría compartida a nivel de módulo; se reducirá con instancing/contornos si el rendimiento lo exige.
 
 - 2026-11-29 · C1: los proyectiles viven en (x,z) y salen hacia `r.aim ?? r.heading`; activar un proyectil siempre gasta el cooldown aunque no haya objetivo. La IA fija `r.aim` hacia el rival más cercano por delante (sin error aún: C5).
+
+- 2026-11-29 · Tusk Act 4 siendo líder: dispara igualmente (vuela recto, sin homing) y gasta cooldown; coherente con "fallar cuesta" (C1). No es regresión.

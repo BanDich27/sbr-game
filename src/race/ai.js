@@ -36,8 +36,12 @@ export function aiInput(r, race, player) {
   const target = r.maxSpeed(false) * dif;
   const ahead = race.racers.some(o => o !== r && o.t > r.t && (o.t - r.t) * track.length < 10);
   const sprint = r.stamina > 0.6 && (r.stamina >= 0.35 || r.t > 0.9) && (r.t > 0.75 || (ahead && (D !== DIFICULTADES.dificil || Math.abs(a.giro) < 0.2)));
-  const quiere = race.stands.aiWants(r) && (a.standOk ??= Math.random() < D.standIA);
-  if (!race.stands.aiWants(r)) a.standOk = undefined;
+  const op = race.stands.aiWants(r);
+  // Retardo humano (1-4 s) tras salir del cooldown; el escudo reacciona al instante.
+  if (!race.stands.ready(r)) a.espera = undefined; else a.espera ??= 1 + Math.random() * 3;
+  if (a.espera > 0 && race.state === 'carrera' && r.st.def?.efecto?.tipo !== 'invuln') a.espera -= 1 / 60;
+  const quiere = op && !(a.espera > 0 && r.st.def?.efecto?.tipo !== 'invuln') && (a.standOk ??= Math.random() < D.standIA);
+  if (!op) a.standOk = undefined;
   // Salto: obstáculo bajo en la sonda frontal a 5-8 u; con `error` salta pronto o no salta.
   let salto = false;
   if (r.y === 0 && race.rejilla) {
@@ -48,6 +52,10 @@ export function aiInput(r, race, player) {
     } else a.saltoOk = undefined;
     if (a.saltoOk) { salto = true; a.saltoOk = undefined; }
   }
-  if (quiere) { const o = race.stands.rivalAhead(r, 80) || race.stands.rivalAhead(r, 400); if (o) r.aim = Math.atan2(o.x - r.x, o.z - r.z); } // C5 añadirá error de puntería
+  if (quiere) { const o = race.stands.rivalAhead(r, 80) || race.stands.rivalAhead(r, 400); if (o) { // puntería con anticipación lineal y error gaussiano (σ por dificultad)
+      const dist = Math.hypot(o.x - r.x, o.z - r.z), tv = dist / 60, px = o.x + Math.sin(o.heading) * o.speed * tv, pz = o.z + Math.cos(o.heading) * o.speed * tv;
+      const g = (Math.random() + Math.random() + Math.random() - 1.5) * 2; // ~N(0,1)
+      r.aim = Math.atan2(px - r.x, pz - r.z) + g * (D.sigma ?? 0.15);
+    } }
   return { salto, acel: r.speed < target ? 1 : 0, giro: a.giro, sprint, stand: !!quiere };
 }

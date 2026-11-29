@@ -93,7 +93,7 @@ export class StandFx {
       if (!a.visible) continue;
       a.userData.t += dt; const k = a.userData.t / 0.8, r = a.userData.racer;
       if (k >= 1) { a.visible = false; continue; }
-      a.position.set(r.x, 0.3, r.z); a.scale.setScalar(2 + k * 6); a.material.opacity = 1 - k;
+      a.position.set(r.x, 0.3, r.z); a.scale.setScalar(2 + k * 6); a.material.opacity = (1 - k) * (this.reducirDestellos ? 0.35 : 1);
     }
     for (const s of Object.values(this.textos)) { if (!s.visible) continue; s.userData.t -= dt; if (s.userData.t <= 0) { s.visible = false; continue; } const r = s.userData.racer; s.position.set(r.x, 7 + (1.2 - s.userData.t) * 1.5, r.z); }
     // Proyectiles con forma por Stand/técnica

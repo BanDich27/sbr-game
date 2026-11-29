@@ -11,7 +11,7 @@ Se paga con tu **suscripción de Claude** (límites de uso de claude.ai), no con
 - Carpeta en tu PC: `C:\Users\joseg\Desktop\sbr-game`
 
 ## El equipo
-Trabajan como UN equipo encadenado: cada agente lanza al siguiente hasta que se agota la ventana de uso (~5 h). El equipo se reactiva entero cada 8 h (09:07, 17:07 y 01:07 hora Madrid en invierno) = 3 ventanas al día. Solo el Desarrollador tiene horario (es el arranque del equipo); Director y QA los lanza la cadena.
+Trabajan como UN equipo en una sola sesión: un orquestador (Sonnet) llama a subagentes Opus (Director) y Haiku (QA) hasta que se agota la ventana de uso (~5 h). El equipo se reactiva entero cada 8 h (09:07, 17:07 y 01:07 hora Madrid en invierno) = 3 ventanas al día. Solo hay UNA rutina con horario ("Equipo", id del Desarrollador); las rutinas Director y QA quedan desactivadas, no se usan.
 
 | Rol | Modelo | Cuándo | ID de rutina |
 |---|---|---|---|

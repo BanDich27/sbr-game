@@ -1,30 +1,23 @@
 # Equipo de agentes (cada uno es una rutina en la nube con su modelo)
 
-**Funcionan como UN equipo, sin horarios individuales.** Trabajan encadenados (cada uno lanza al siguiente) hasta que se agota la ventana de uso (~5 h). Después el equipo se reactiva entero cada 8 h (00:07, 08:07 y 16:07 UTC = 3 ventanas al día).
+**Funcionan como UN equipo, sin horarios individuales.** Trabajan juntos en una sola sesión (un orquestador que llama a subagentes Opus/Sonnet/Haiku) hasta que se agota la ventana de uso (~5 h). Después el equipo se reactiva entero cada 8 h (00:07, 08:07 y 16:07 UTC = 3 ventanas al día).
 
 | Rol | Modelo | Frecuencia (UTC) | Función |
 |---|---|---|---|
-| Director | Opus | lo lanza la cadena (≈1/día) | Cerebro: convierte DIRECTIVES en tareas, revisa la calidad del trabajo del día, diseña specs, decide arquitectura |
-| Desarrollador | Sonnet | arranque del equipo cada 8 h + cadena | Implementa tareas `[dev]` del ROADMAP: código, escenas 3D, mecánicas |
-| QA / Mantenimiento | Haiku | lo lanza el Desarrollador | Build, tests, detectar bugs, tareas triviales y limpieza |
+| Director | Opus | subagente que llama el orquestador (≈1/día) | Cerebro: convierte DIRECTIVES en tareas, revisa la calidad del trabajo del día, diseña specs, decide arquitectura |
+| Desarrollador | Sonnet | orquestador; arranque cada 8 h | Implementa tareas `[dev]` del ROADMAP: código, escenas 3D, mecánicas |
+| QA / Mantenimiento | Haiku | subagente tras cada tanda | Build, tests, detectar bugs, tareas triviales y limpieza |
 
-## Cadena automática (los agentes se llaman entre sí)
-IDs de rutina (usa la herramienta del conector Claude_Code_Remote para lanzarlas con "run"):
-- Desarrollador: trig_0187KCahuWKfRU11dsTgdSrN
-- QA: trig_016xMVTNJkKEhnFzckWSFBmT
-- Director: trig_019bsbDbHtqsAx9Xq9yRv1oo
+## Cómo trabaja el equipo (UNA sesión, subagentes por modelo)
+Hay UNA sola rutina en la nube ("SBR Game - Equipo", modelo Sonnet) que se arranca cada 8 h. Esa sesión es el ORQUESTADOR (rol Desarrollador) y trabaja en bucle hasta que se agota la ventana de uso o no queda trabajo. Para los otros roles lanza SUBAGENTES con la herramienta Agent y el parámetro `model`:
+- Director -> `model: "opus"`: cuando haya DIRECTIVES pendientes, el ROADMAP tenga <3 tareas [dev] sin marcar, o `director_last` tenga >24 h. Se le pasa su sección de este archivo como instrucciones.
+- Desarrollador -> lo hace el propio orquestador (Sonnet), o `model: "sonnet"` para tareas independientes.
+- QA -> `model: "haiku"`: después de cada tanda de hasta 3 tareas con commits nuevos.
 
-Al TERMINAR tu trabajo (y haber hecho push), decide quién va después y lánzalo:
-- Desarrollador -> lanza QA (solo si hiciste commits nuevos).
-- QA -> si hay DIRECTIVES pendientes, o ROADMAP con menos de 3 tareas [dev] sin marcar, o `director_last` tiene más de 24 h: lanza Director. Si no, si quedan tareas [dev]: lanza Desarrollador.
-- Director -> lanza Desarrollador.
-- Si no había nada que hacer (sin cambios, sin tareas), NO lances a nadie: la cadena se detiene.
+Bucle: (1) `git pull --rebase`; (2) ¿hace falta Director? lánzalo; (3) tanda de hasta 3 tareas [dev] (build+test, commit, push); (4) QA con Haiku; (5) actualiza `.team/state.json`; (6) repite. Termina si no hay tareas, o si algo falla por límite de uso (NO reintentes: el reinicio de las 8 h continúa).
 
-Estado compartido en `.team/state.json`:
-- Al empezar: lee `heartbeat`. Si es de hace MENOS de 60 minutos y NO te ha lanzado otro agente (tu prompt no dice "lanzado por la cadena"), otra cadena está viva: termina sin hacer nada.
-- Al empezar y justo antes de lanzar al siguiente: actualiza `heartbeat` (hora UTC actual, comando `date -u +%Y-%m-%dT%H:%M:%SZ`) y `last_agent`, haz commit y push. El Director actualiza además `director_last`.
-
-Límites de uso: si algo falla por límite de uso o error al lanzar al siguiente, NO reintentes y termina. La cadena queda parada y el Desarrollador, que tiene el arranque programado del equipo cada 8 h, la reinicia. QA y Director ya NO tienen horario propio (solo los lanza la cadena).
+Estado en `.team/state.json`: `heartbeat` (UTC) se actualiza tras cada tanda. Al arrancar, si el heartbeat tiene <60 min, otra sesión del equipo está viva: termina sin hacer nada.
+Los subagentes no lanzan a nadie: devuelven su informe al orquestador, que decide el siguiente paso.
 
 ## Reglas comunes
 - Antes de empezar: `git pull --rebase origin main`. Antes de push: `git pull --rebase origin main` otra vez. Si hay conflicto, resuélvelo conservando ambos cambios.

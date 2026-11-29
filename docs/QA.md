@@ -230,3 +230,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build y test en verde (exit 0, 0, 0). Fallo corregido en `tests/ai.mjs`: el rango de Normal era el de antes de S8 (0.88-0.95); ahora se lee de `DIFICULTADES.normal.ritmo`.
 - Sin TDZ en `game.js`: todo lo que usa `start()` (llamado en línea 294) se declara antes, incl. `race` (234), `pres`/`presK`/`slowT` (253) y `charla` (import). `presentacion.js` cubre rivales vacíos y solo jugador; la tarjeta se oculta en el frame siguiente a la tecla (`pres = 0` + rama `else`).
 - Bugs apuntados en "Bugs (QA)": QA-1 (`start()` no reinicia `avisoP`/`avisoT0`, baja) y QA-2 (aviso sin cola frente a lo prometido en S1, baja). Pendiente de captura, no de QA: el `conLOD` de O9 clona mallas con esqueleto y no lo cubre ningún test de Node.
+
+## Revisión QA (2026-11-29, S6 logros)
+- `npm ci`, build y test en verde (exit 0, 0, 0). Sin dependencias circulares: `data/logros.js` importa `perfil.js`, que solo importa `data/equipo.js`. Sin doble cobro al reabrir: el bloque de recompensa corre una vez (`shown` y `premiado`). `velMax` es m/s x 3.6, coherente con el HUD.
+- Bugs apuntados en "Bugs (QA)": QA-3 (media, contrarreloj cobra logros en dólares pese a ser sin premio) y QA-4 (baja, logro con valor vacío en el perfil vuelve a cobrarse).
+- Sin cambios de código por QA: ambos bugs son de comportamiento y van a `dev`.

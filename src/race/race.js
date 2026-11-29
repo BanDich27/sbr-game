@@ -78,7 +78,7 @@ export class Race {
         const dx = r.x - o.x, dz = r.z - o.z, d = Math.hypot(dx, dz) || 0.01, min = o.r + 0.9;
         if (d >= min) { if (d < min + 1.5 && r.speed > 8 && !(r.roce > 0)) { r.roce = 1; r.stamina = Math.min(1, r.stamina + 0.05); ganarSpin(r, 0.05); } continue; } // roce sin chocar
         r.x += dx / d * (min - d); r.z += dz / d * (min - d);
-        if (r.speed > 8 && !r.tropiezo) { this.stands.add(r, { tipo: 'stun', restante: 0.6 }); r.speed *= 0.4; r.tropiezo = 0.6; }
+        if (r.speed > 8 && !r.tropiezo) { this.stands.add(r, { tipo: 'stun', restante: 0.6 * (r.mods?.tropiezo ?? 1) }); r.speed *= 0.4; r.tropiezo = 0.6; }
       }
     }
   }

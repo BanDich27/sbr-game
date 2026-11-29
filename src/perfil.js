@@ -1,16 +1,18 @@
+import { EQUIPO, MAX_PUESTOS } from './data/equipo.js';
 // Perfil del jugador (H4/H5/H6): dólares, XP, mejoras de caballo y desbloqueos. Lógica pura + localStorage con try/catch.
-export const PERFIL_VACIO = { v: 1, dolares: 0, xp: 0, spinXp: 0, mejoras: { velocidad: 0, resistencia: 0, salto: 0, manejo: 0 }, desbloqueados: [], desafios: {} };
+export const PERFIL_VACIO = { v: 1, dolares: 0, xp: 0, spinXp: 0, mejoras: { velocidad: 0, resistencia: 0, salto: 0, manejo: 0 }, desbloqueados: [], desafios: {}, equipo: { comprados: [], puestos: [] } };
 export const RANGOS = [[0, 'Novato'], [300, 'Jinete'], [800, 'Veterano'], [1600, 'As del galope'], [3000, 'Campeón'], [5000, 'Leyenda']];
 export const MEJORAS = { velocidad: 'Velocidad', resistencia: 'Resistencia', salto: 'Salto', manejo: 'Manejo' };
 export const MAX_MEJORA = 5;
 export const BLOQUEO = { diego: { rango: 1, precio: 1500 }, valentine: { rango: 3, precio: 4000 } };
-const copia = () => ({ ...PERFIL_VACIO, mejoras: { ...PERFIL_VACIO.mejoras }, desbloqueados: [], desafios: {} });
+const copia = () => ({ ...PERFIL_VACIO, mejoras: { ...PERFIL_VACIO.mejoras }, desbloqueados: [], desafios: {}, equipo: { comprados: [], puestos: [] } });
+const limpiaEquipo = e => { const ok = x => typeof x === 'string' && x in EQUIPO, c = Array.isArray(e?.comprados) ? [...new Set(e.comprados.filter(ok))] : [], p = Array.isArray(e?.puestos) ? [...new Set(e.puestos.filter(x => c.includes(x)))].slice(0, MAX_PUESTOS) : []; return { comprados: c, puestos: p }; };
 export function leerPerfil() {
   try {
     const p = JSON.parse(localStorage.getItem('sbrPerfil')); if (!p || typeof p !== 'object') return copia();
     const b = copia(), num = (v, def, max = Infinity) => (Number.isFinite(v) ? Math.min(max, Math.max(0, v)) : def);
     const mejoras = {}; for (const k of Object.keys(b.mejoras)) mejoras[k] = Math.floor(num(p.mejoras?.[k], 0, 5));
-    return { ...b, dolares: num(p.dolares, 0), xp: num(p.xp, 0), spinXp: num(p.spinXp, 0), mejoras, desbloqueados: Array.isArray(p.desbloqueados) ? p.desbloqueados.filter(x => typeof x === 'string') : [], desafios: p.desafios && typeof p.desafios === 'object' && !Array.isArray(p.desafios) ? Object.fromEntries(Object.entries(p.desafios).filter(([, v]) => v === true)) : {} };
+    return { ...b, dolares: num(p.dolares, 0), xp: num(p.xp, 0), spinXp: num(p.spinXp, 0), mejoras, desbloqueados: Array.isArray(p.desbloqueados) ? p.desbloqueados.filter(x => typeof x === 'string') : [], equipo: limpiaEquipo(p.equipo), desafios: p.desafios && typeof p.desafios === 'object' && !Array.isArray(p.desafios) ? Object.fromEntries(Object.entries(p.desafios).filter(([, v]) => v === true)) : {} };
   } catch { return copia(); }
 }
 export function guardarPerfil(p) { try { localStorage.setItem('sbrPerfil', JSON.stringify(p)); } catch {} }
@@ -35,7 +37,23 @@ export function comprarMejora(perfil, stat) {
   const c = costeMejora(n); if (perfil.dolares < c) return { ok: false, perfil };
   return { ok: true, perfil: { ...perfil, dolares: perfil.dolares - c, mejoras: { ...perfil.mejoras, [stat]: n + 1 } } };
 }
-export const modsDePerfil = p => { const n = p.mejoras; return { vel: 1 + 0.02 * n.velocidad, resist: 1 - 0.06 * n.resistencia, salto: 7 + 0.5 * n.salto, manejo: 1 + 0.04 * n.manejo }; };
+export const modsDePerfil = p => {
+  const n = p.mejoras, m = { vel: 1 + 0.02 * n.velocidad, resist: 1 - 0.06 * n.resistencia, salto: 7 + 0.5 * n.salto, manejo: 1 + 0.04 * n.manejo, acel: 1, recup: 1, tropiezo: 1, costeSalto: 1, spin: 1, catalejo: 1 };
+  for (const id of p.equipo?.puestos || []) for (const [k, v] of Object.entries(EQUIPO[id]?.mod || {})) m[k] *= v;
+  return m;
+};
+// P5: equipamiento. Inmutables: devuelven { ok, perfil }.
+export function comprarEquipo(perfil, id) {
+  const e = EQUIPO[id], eq = perfil.equipo || { comprados: [], puestos: [] };
+  if (!e || eq.comprados.includes(id) || perfil.dolares < e.precio) return { ok: false, perfil };
+  return { ok: true, perfil: { ...perfil, dolares: perfil.dolares - e.precio, equipo: { ...eq, comprados: [...eq.comprados, id] } } };
+}
+export function equipar(perfil, id) {
+  const eq = perfil.equipo || { comprados: [], puestos: [] };
+  if (!eq.comprados.includes(id) || eq.puestos.includes(id) || eq.puestos.length >= MAX_PUESTOS) return { ok: false, perfil };
+  return { ok: true, perfil: { ...perfil, equipo: { ...eq, puestos: [...eq.puestos, id] } } };
+}
+export const quitar = (perfil, id) => ({ ok: true, perfil: { ...perfil, equipo: { ...perfil.equipo, puestos: (perfil.equipo?.puestos || []).filter(x => x !== id) } } });
 // H6: desbloqueos
 export const desbloqueado = (perfil, id) => !BLOQUEO[id] || rangoDe(perfil.xp).nivel >= BLOQUEO[id].rango || perfil.desbloqueados.includes(id);
 export function comprarPersonaje(perfil, id) {

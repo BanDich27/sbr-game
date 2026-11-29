@@ -7,7 +7,8 @@ import { STAGES } from '../data/stages.js';
 import { DIFICULTADES } from '../data/dificultad.js';
 import { STANDS } from '../data/stands.js';
 import { buildRacer, animateRacer } from '../render/characters.js';
-import { leerPerfil, guardarPerfil, rangoDe, MEJORAS, MAX_MEJORA, costeMejora, comprarMejora, BLOQUEO, desbloqueado, comprarPersonaje, MAESTRIAS, nivelMaestria } from '../perfil.js';
+import { EQUIPO, MAX_PUESTOS } from '../data/equipo.js';
+import { comprarEquipo, equipar, quitar, leerPerfil, guardarPerfil, rangoDe, MEJORAS, MAX_MEJORA, costeMejora, comprarMejora, BLOQUEO, desbloqueado, comprarPersonaje, MAESTRIAS, nivelMaestria } from '../perfil.js';
 
 const css = `#menu{position:fixed;inset:0;background:linear-gradient(#1a2a5a,#c0482a);color:#fff;font-family:sans-serif;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:24px;padding:16px;overflow:auto}
 #menu h1{width:100%;text-align:center;margin:0;font-size:34px;text-shadow:3px 3px #000}
@@ -68,7 +69,11 @@ export function showMenu(onStart, saved, onContinue) {
         dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Establo · $' + perfil.dolares + '</h2>' + Object.entries(MEJORAS).map(([k, n]) => {
           const nv = perfil.mejoras[k], max = nv >= MAX_MEJORA, c = costeMejora(nv);
           return '<div>' + n + ' ' + '●'.repeat(nv) + '○'.repeat(MAX_MEJORA - nv) + ' <button class="r" data-k="' + k + '"' + (max || perfil.dolares < c ? ' disabled' : '') + '>' + (max ? 'MAX' : 'Mejorar $' + c) + '</button></div>';
+        }).join('') + '<h3 style="margin:6px 0 0;color:#ffd34a">Equipo (' + perfil.equipo.puestos.length + '/' + MAX_PUESTOS + ')</h3>' + Object.entries(EQUIPO).map(([id, e]) => {
+          const tengo = perfil.equipo.comprados.includes(id), pu = perfil.equipo.puestos.includes(id);
+          return '<div style="font-size:15px">' + e.nombre + ' · ' + e.efecto + ' <button class="r" data-e="' + id + '"' + (!tengo && perfil.dolares < e.precio ? ' disabled' : '') + '>' + (!tengo ? 'Comprar $' + e.precio : pu ? 'Quitar' : 'Equipar') + '</button></div>';
         }).join('') + '<button class="r cerrar">Cerrar</button>';
+        dlg.querySelectorAll('button[data-e]').forEach(b => { b.onclick = () => { const id = b.dataset.e, eq = perfil.equipo; const r = !eq.comprados.includes(id) ? comprarEquipo(perfil, id) : eq.puestos.includes(id) ? quitar(perfil, id) : equipar(perfil, id); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); pinta(); } }; });
         dlg.querySelectorAll('button[data-k]').forEach(b => { b.onclick = () => { const r = comprarMejora(perfil, b.dataset.k); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); pinta(); } }; });
         dlg.querySelector('.cerrar').onclick = () => dlg.remove();
       };

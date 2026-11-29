@@ -22,3 +22,16 @@ if (nivelMaestria(29) !== 0 || nivelMaestria(30) !== 1 || nivelMaestria(100) !==
   delete globalThis.localStorage;
 }
 console.log('OK: perfil');
+{ // P5: equipamiento
+  const { comprarEquipo, equipar, quitar } = await import('../src/perfil.js');
+  if (comprarEquipo(PERFIL_VACIO, 'espuelas').ok) fail('comprar equipo sin dinero');
+  let p = { ...PERFIL_VACIO, dolares: 5000 };
+  for (const id of ['espuelas', 'amuleto', 'silla']) { const r = comprarEquipo(p, id); if (!r.ok) fail('comprar ' + id); p = r.perfil; }
+  if (p.dolares !== 5000 - 600 - 1200 - 900) fail('descuento equipo');
+  p = equipar(p, 'espuelas').perfil; p = equipar(p, 'amuleto').perfil; if (equipar(p, 'silla').ok) fail('tercer equipo');
+  const m = modsDePerfil(p); if (Math.abs(m.acel - 1.1) > 1e-9 || Math.abs(m.spin - 1.2) > 1e-9 || m.costeSalto !== 1) fail('mods de equipo');
+  if (quitar(p, 'espuelas').perfil.equipo.puestos.length !== 1) fail('quitar');
+  globalThis.localStorage = { getItem: () => JSON.stringify({ dolares: 10 }), setItem() {} };
+  if (leerPerfil().equipo.puestos.length !== 0) fail('migración equipo'); delete globalThis.localStorage;
+}
+console.log('OK: equipamiento P5');

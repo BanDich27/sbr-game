@@ -19,7 +19,7 @@ export function movimientosDe(ab) {
 // H2: barra de Spin 0..1 (la maestría multiplica lo ganado)
 export function ganarSpin(r, v) {
   if (!r || r.spin === undefined) return;
-  const g = v * (1 + 0.15 * (r.maestria || 0)); r.spin = Math.min(1, Math.max(0, r.spin + g)); if (g > 0) r.spinGanado += g;
+  const g = v * (1 + 0.15 * (r.maestria || 0)) * (v > 0 ? (r.mods?.spin ?? 1) : 1); r.spin = Math.min(1, Math.max(0, r.spin + g)); if (g > 0) r.spinGanado += g;
 }
 const potV = (v, pot) => (v > 1 ? 1 + (v - 1) * pot : v);
 export const cdDe = (r, s) => (s === 0 ? r.st.cd : r.st.cds[s]);

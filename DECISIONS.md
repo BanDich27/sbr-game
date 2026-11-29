@@ -91,3 +91,4 @@
 - (2026-11-29, Director) ROADMAP: las tareas hechas de las fases 1-6 se archivan en `docs/historial-roadmap.md`; O7 y G14 (QA) se unen en Q1; C6b, F2b y F9 pasan a P2, P1 y P11 de la Fase 7.
 - (2026-11-29) P3 combos: implementado el sistema para todos los corredores (potencia, Spin x3, definitivo +1 s, letrero y acorde del jugador, `mejorCombo`). La prioridad de slot distinto por parte de la IA queda pendiente (la IA ya encadena de forma natural por sus esperas por slot). También se reenvía 'fallo' desde StandFx (antes no llegaba a game.js).
 - (2026-11-29) P4: cuenta animada de $/XP, letrero de rango y resumen (vel. máx, aciertos, partes, mejor combo). Sin barra de rango ni adelantamientos (pendiente baja prioridad).
+- (2026-11-29) P5: 6 objetos de equipo con 2 ranuras (src/data/equipo.js, perfil.js, pestaña en el Establo). El efecto del Catalejo solo existe como mod (`mods.catalejo`); la mira y la brújula aún no lo usan (pendiente).

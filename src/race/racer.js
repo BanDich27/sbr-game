@@ -11,7 +11,7 @@ export class Racer {
   constructor(def) {
     this.def = def;
     this.x = 0; this.z = 0; this.heading = 0; this.speed = 0;
-    this.stamina = 1; this.exhausted = false; this.spin = 0; this.spinGanado = 0; this.maestria = 0; this.mods = { vel: 1, resist: 1, salto: 7, manejo: 1 }; this.cb = crearCb(); // mejoras del establo (H5)
+    this.stamina = 1; this.exhausted = false; this.spin = 0; this.spinGanado = 0; this.maestria = 0; this.mods = { vel: 1, resist: 1, salto: 7, manejo: 1, acel: 1, recup: 1, tropiezo: 1, costeSalto: 1, spin: 1, catalejo: 1 }; this.cb = crearCb(); // mejoras del establo (H5)
     this.hint = 0; this.t = 0; this.restante = 0; this.derrape = false; this.y = 0; this.vy = 0; this.fatiga = 0; this.tropiezo = 0; this.dirMov = 0; this.offTrack = false;
     this.finished = false; this.time = 0; this.sprinting = false;
     this.terreno = { tipo: 'camino', vel: 1, resist: 1 };
@@ -31,12 +31,12 @@ export class Racer {
     if (fx?.stun) { input = { acel: 0, giro: 0, sprint: false }; this.speed *= Math.max(0, 1 - 8 * dt); }
     // Salto (B3): por flanco, en suelo y con resistencia; en el aire casi no hay control.
     const aire = this.y > 0;
-    if (input.salto && !aire && this.stamina > 0.08) { this.vy = this.mods.salto; this.y = 0.001; this.stamina -= 0.08; }
+    if (input.salto && !aire && this.stamina > 0.08) { this.vy = this.mods.salto; this.y = 0.001; this.stamina -= 0.08 * (this.mods.costeSalto ?? 1); }
     if (this.y > 0) { this.vy -= 20 * dt; this.y += this.vy * dt; if (this.y <= 0) { this.y = 0; this.vy = 0; } }
     const enAire = this.y > 0;
     if (enAire) input = { ...input, acel: 0, giro: input.giro * 0.3 };
     const sprint = input.sprint && !this.cb.bloqueo && this.stamina > 0.02 && !this.exhausted && input.acel > 0;
-    this.speed += input.acel * 22 * dt;
+    this.speed += input.acel * 22 * (this.mods.acel ?? 1) * dt;
     this.speed *= 1 - 0.6 * dt;
     const max = this.maxSpeed(sprint);
     if (this.speed > max) this.speed += (max - this.speed) * Math.min(1, 4 * dt);
@@ -70,7 +70,7 @@ export class Racer {
     const k = this.terreno.resist * (track.stage.terreno?.resistencia ?? 1) * (1.5 - this.def.stats.resistencia) * this.mods.resist * (fx?.noStamina ? 0 : 1) * (this.def.tecnica === 'carrera_a_pie' ? TECNICAS.carrera_a_pie.efecto.resistenciaMult : 1);
     // Fatiga (B4): sube al esprintar y baja al no hacerlo; encarece el sprint y frena la recuperación.
     this.fatiga = Math.min(1, Math.max(0, this.fatiga + (sprint ? 0.05 : -0.03) * dt));
-    if (input.acel <= 0) this.stamina += 0.15 * (1 - 0.5 * this.fatiga) * dt;
+    if (input.acel <= 0) this.stamina += 0.15 * (1 - 0.5 * this.fatiga) * (this.mods.recup ?? 1) * dt;
     else this.stamina -= (sprint ? 0.25 * (1 + this.fatiga) : 0.03) * k * dt;
     this.stamina = Math.min(1, Math.max(0, this.stamina));
     if (this.stamina < 0.15) this.exhausted = true;

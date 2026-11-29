@@ -35,6 +35,7 @@ export class Sfx {
     if (tipo === 'cuenta') this.beep(300, 0.2);
     else if (tipo === 'ya') this.beep(900, 0.5);
     else if (tipo === 'meta') [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => this.beep(f, 0.25, 0.2, 'triangle'), i * 120));
+    else if (tipo === 'alerta') { this.beep(660, 0.08, 0.15, 'square'); setTimeout(() => this.beep(880, 0.08, 0.15, 'square'), 90); }
     else if (tipo === 'cansancio') this.beep(110, 0.35, 0.3, 'sawtooth');
   }
   stand() {

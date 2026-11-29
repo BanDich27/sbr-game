@@ -90,6 +90,20 @@ const apuntable = () => ['projectile', 'pull', 'swap'].includes(player.st?.def?.
 let tApunta = 0;
 addEventListener('keyup', e => { if (e.code === 'KeyE' && player.apuntando) { player.apuntando = false; player.carga = Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8)); standPulse = true; } });
 addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat) { if (apuntable()) { player.apuntando = true; tApunta = 0; } else standPulse = true; } if (e.code === 'KeyR' && !e.repeat) resetPulse = true; if (e.code === 'Space' && !e.repeat) { saltoPulse = true; e.preventDefault(); } keys[e.code] = true; });
+// C6: aviso de proyectil entrante (borde de pantalla en el lado de procedencia + sonido corto)
+const alertaEl = document.createElement('div'); document.body.appendChild(alertaEl);
+alertaEl.style.cssText = 'position:fixed;top:0;bottom:0;width:18%;pointer-events:none;z-index:1;opacity:0;transition:opacity .15s';
+let alertaCd = 0;
+function avisoProyectil(dt) {
+  alertaCd -= dt; let mejor = null, md = 40;
+  for (const p of race.stands.proyectiles) { if (p.owner === player) continue; const dx = player.x - p.x, dz = player.z - p.z, d = Math.hypot(dx, dz); if (d < md && dx * p.vx + dz * p.vz > 0) { md = d; mejor = p; } }
+  if (!mejor) { alertaEl.style.opacity = 0; return; }
+  // lado: producto cruzado entre la dirección de cámara (hacia delante del jinete + camYaw) y el vector al proyectil
+  const ang = Math.atan2(mejor.x - player.x, mejor.z - player.z) - (player.heading + camYaw);
+  const izq = Math.sin(ang) < 0; // sin(rel) > 0 = a la derecha de la cámara alertaEl.style.left = izq ? '0' : 'auto'; alertaEl.style.right = izq ? 'auto' : '0';
+  alertaEl.style.background = 'linear-gradient(' + (izq ? '90deg' : '270deg') + ',rgba(255,40,40,.55),rgba(255,40,40,0))'; alertaEl.style.opacity = opts.reducirDestellos ? 0.5 : 1;
+  if (alertaCd <= 0) { sfx.evento('alerta'); alertaCd = 0.8; }
+}
 // F4: galope rítmico. Shift al compás de la pisada (ventana 0.15 s) da impulso y resistencia; fallar cansa algo más.
 const ritmoEl = document.createElement('div'); document.body.appendChild(ritmoEl);
 ritmoEl.style.cssText = 'position:fixed;bottom:22%;left:0;right:0;text-align:center;font:bold 22px sans-serif;color:#7CFC8A;text-shadow:0 0 6px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .2s';
@@ -246,6 +260,7 @@ function frame() {
   dustAcc += dt; if (dustAcc > 0.05) { dustAcc = 0; if (player.speed > 8) dust.emit(player.x, player.z, player.heading); for (const { r } of rivals) if (r.speed > 8 && Math.random() < 0.3) dust.emit(r.x, r.z, r.heading); }
   track.monumento?.userData.update(performance.now() / 1000);
   celeb?.update(dt, performance.now() / 1000);
+  if (race.state === 'carrera') avisoProyectil(dt); else alertaEl.style.opacity = 0;
   if (player.draft && player.speed > 5 && !opts.reducirDestellos && Math.random() < 0.5) viento.emit(player.x, player.z, player.heading, 1.2 + Math.random() * 2, (Math.random() - 0.5) * 3.5);
   viento.update(dt); dust.update(dt);
   fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);

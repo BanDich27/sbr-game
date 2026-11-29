@@ -5,6 +5,18 @@ La IA las lee ANTES que el ROADMAP, las ejecuta primero, las traduce a tareas en
 y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP, gana la orden.
 
 ## Pendientes
+- (2026-11-29) INSPIRACIÓN EN LOS JUEGOS DE ROBLOX DE STEEL BALL RUN: QUE SEA UNA BOMBA. Objetivo de calidad permanente para el Director al diseñar cada fase.
+  **Qué tomar:** la sensación y las mecánicas que hacen adictivos los juegos de JoJo/SBR de Roblox. No se copian código, modelos, texturas, sonidos, UI ni nombres de esos juegos. Todo se hace nuevo, por código y con identidad propia. Las mecánicas y el género sí se pueden tomar como referencia.
+  **Mecánicas de referencia a valorar e integrar:**
+  - **Stands con varios movimientos asignados a teclas** (E, R, T, F…), cada uno con su cooldown visible en la barra de habilidades, en vez de una sola habilidad. Combos y un movimiento definitivo que se carga.
+  - **Rotación de acero (Spin)** como recurso que se entrena y mejora: barra de "Spin" que sube con buenas acciones (galope rítmico, esquivas, aciertos) y potencia las habilidades. Los niveles de maestría se desbloquean (estilo Golden Spin).
+  - **Progresión entre partidas:** dinero o puntos de la carrera para comprar o mejorar caballos (velocidad, resistencia, salto) y equipamiento. Desbloqueo de personajes y Stands. Rangos o niveles del jugador. Se guarda en localStorage.
+  - **Partes del Cadáver Santo** como objetivo central del mundo abierto: aparecen en sitios del mapa, dan poderes y se pueden robar a los rivales al golpearlos.
+  - **Combate rápido entre jinetes durante la carrera:** golpear, bloquear y esquivar con un "dash" a caballo. Es ligero y no es un juego de lucha. Amplía la orden de "nada de combates complejos": se permite combate ligero integrado en la carrera.
+  - **Jefes o encuentros de Stand en el mundo:** Blackmore, Ringo y Sandman como enemigos con patrones, a lo Roblox.
+  - **Sensación muy "juicy":** grandes letreros de Stand al activarlo, números de daño o impacto, efectos exagerados, ondas de choque, cámara dinámica, sonidos contundentes, menús llamativos con colores fuertes y animaciones al pasar el ratón.
+  - **Modos extra:** contrarreloj, carrera libre por el mapa sin rivales (exploración), y en el futuro opcionalmente desafíos diarios generados por fecha (con semilla, sin servidor).
+  **Prioridad:** el Director lo convierte en tareas por valor y diversión, empezando por lo que más cambia la sensación de juego (varios movimientos por Stand, barra de Spin, progresión y mejoras de caballo). Anota las decisiones en `DECISIONS.md`.
 
 
 ## Hechas

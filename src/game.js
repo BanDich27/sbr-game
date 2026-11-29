@@ -386,7 +386,7 @@ function frame() {
   viento.update(dt); dust.update(dt); dustCampo.update(dt); splash.update(dt);
   if (race.hazards.aviso && race.hazards.avisado !== race.hazards.nAvisos) { race.hazards.avisado = race.hazards.nAvisos; aviso(race.hazards.aviso === 'estampida' ? '¡ESTAMPIDA!' : '¡CARRUAJES!'); }
   hz?.userData.update?.(race.clock || 0); fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
-  hud.update(race, player, dt, camera);
+  hud.update(race, player, dt, camera); if (pres > 0) hud.cnt.textContent = ''; // Q1: sin «4» de cuenta durante la presentación
   renderer.render(scene, camera);
 }
 aplicarOpciones();

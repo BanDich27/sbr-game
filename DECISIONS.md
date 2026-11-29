@@ -97,3 +97,5 @@
 - (2026-11-29) P8: calidad 'auto' (nuevo defecto) baja sola con <30 FPS 5 s: pixelRatio 1, niebla 40/180 e impostor a 40 u. Pendiente (baja prioridad): decor al 60 %, polvo al 50 %, contador de sessionStorage entre carreras.
 - (2026-11-29) Quien ya tenía sbrOpts guardado conserva 'alta' (se respeta su elección); 'Automática' es el defecto solo para perfiles nuevos.
 - (2026-11-29) P10: consejos contextuales (src/tutorial.js) con 6 de los 7 de la spec (falta «atasco», que ya avisa Recovery con «Pulsa R»); vistos en localStorage 'sbrConsejos' (no en el perfil) y opción «Mostrar consejos» en Opciones.
+- (2026-11-29) Director Q1: la cuenta atrás se oculta durante la presentación de parrilla (game.js, tras `hud.update`); `Race.count` sigue en 3.99 para no tocar tiempos de los tests.
+- (2026-11-29) Fase 8: la campaña pasa a 7 etapas (Misisipi y Lago Michigan antes de Nueva York, que queda id 7 con migración de récords); jefe final D4C en Nueva York; récords por `modo|dificultad|etapa` (cierra el bug de Contrarreloj). El bug de migración `sbrOpts` se cierra: ya decidido conservar 'alta'.

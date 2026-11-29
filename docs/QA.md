@@ -214,3 +214,10 @@
 Bot «jugador medio» (ritmo 0.9, IA propia) con Johnny/Gyro/Diego, 6 carreras por celda, etapas 1 y 4:
 Fácil: 3/6 victorias (puesto medio 2.3 y 3.3) · Normal: 0/6 (5.7 y 6.3) · Difícil: 0-1/6 (5.8 y 7.5).
 Conclusión: Fácil se gana con regularidad, Normal exige mejorar el ritmo y Difícil exige ritmo + Stand. Sin cambios en `dificultad.js`.
+
+## Q1 Revisión visual y de rendimiento (Director, 2026-11-29)
+Chromium headless + SwiftShader, 1280×720 (`npm run captura` y carrera con `?debug`/`?procedural`). Consola limpia en las 5 páginas.
+- Galería: 11 corredores con GLB, colores y accesorios reconocibles; Stands: Tusk Act 1 y Hey Ya! demasiado pequeños para leerse (O8).
+- Rendimiento salida etapa 1: GLB 365-366 draw calls y ~133 400 triángulos; `?procedural` 454 draw calls y ~51 400 triángulos; ~20-22 FPS (software, no representativo). Triángulos del GLB → O9.
+- Bug corregido: la cuenta atrás mostraba «4» durante toda la presentación de parrilla (la `Race` está congelada con `count = 3.99`); ahora se oculta mientras dura.
+- Saturación en la salida: 6-8 bocadillos + 4 avisos centrales superpuestos y un bocadillo gigante pegado a la cámara (S1). Presentación de 11 corredores en 2.5 s ilegible (S2). Nombres de rivales solapados en la parrilla y botón E sin nombre (S12).

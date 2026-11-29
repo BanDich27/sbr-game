@@ -44,3 +44,9 @@ console.log(`OK: impostor LOD (${RACERS.length} corredores), bocadillos F7 (${cl
   if (rc.racers[0].partes !== 1 || rc.racers[1].partes !== 0 || rc.racers[0].stamina < 0.49) { console.error('FALLO partes: recogida'); process.exit(1); }
   console.log('OK: partes del Cadáver Santo');
 }
+// F5: ninguna parte cae en el agua
+{
+  const { Track } = await import('../src/race/track.js'), { construirPartes, construirRios, terrenoEn } = await import('../src/race/terrain.js'), { STAGES } = await import('../src/data/stages.js');
+  for (const st of STAGES) { const t = new Track(st); for (const p of construirPartes(st, t)) if (terrenoEn(st, construirRios(st, t), p.x, p.z, 999).tipo === 'agua') { console.error('FALLO partes en agua', st.id); process.exit(1); } }
+  console.log('OK: partes fuera del agua');
+}

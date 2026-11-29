@@ -40,7 +40,7 @@ Prioridad (directiva 2026-11-29): carreras + personajes + Stands. Specs en `docs
 Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculos.md` (B), `caballo-anim.md` (E), `stands-apuntado.md` (C/D).
 - [x] [dev] A1 Progreso por distancia restante a meta: `Track.acum`/`restante()` con búsqueda global, `r.t` derivado, `r.restante`, meta por radio + tests → `mundo-abierto.md` §A1
 - [x] [dev] B1 Inercia de giro y derrape (`giroEfectivo`, `dirMov`) + `tests/fisica.mjs` → `fisica-obstaculos.md` §B1
-- [ ] [dev] E1 Caballo low-poly nuevo con rig (cuello, cabeza, orejas, crin y cola segmentadas, patas de 2 segmentos + casco), geometría compartida, medir draw calls → `caballo-anim.md` §E1
+- [x] [dev] E1 Caballo low-poly nuevo con rig (cuello, cabeza, orejas, crin y cola segmentadas, patas de 2 segmentos + casco), geometría compartida, medir draw calls → `caballo-anim.md` §E1
 - [ ] [dev] A2 Terreno por zonas (`race/terrain.js`: camino/campo/agua, ríos en `stages.js`, `terreno.campo` sustituye `fueraPista`) + recuperación sin "Fuera de pista" (sentido contrario respecto a meta, atascado) → `mundo-abierto.md` §A2
 - [ ] [dev] B2 Obstáculos deterministas (`race/obstacles.js` + rejilla, render InstancedMesh) y tropiezo al chocar a velocidad → `fisica-obstaculos.md` §B2
 - [ ] [dev] E2 Ciclo de marcha paso/trote/galope (`render/anim.js` puro + `tests/anim.mjs`), bob, cabeceo, crin y cola con inercia → `caballo-anim.md` §E2

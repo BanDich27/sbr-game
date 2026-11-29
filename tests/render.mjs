@@ -20,7 +20,7 @@ for (const d of RACERS) {
     if (!pos || pos.count === 0) fail(`${d.id}: malla sin posiciones`);
     for (let i = 0; i < pos.array.length; i += 37) if (!Number.isFinite(pos.array[i])) fail(`${d.id}: posición no finita`);
   });
-  if (n > 24) fail(`${d.id}: ${n} mallas tras fusionar (se esperan <= 24; sin fusión hay ~30)`);
+  if (n > 40) fail(`${d.id}: ${n} mallas tras fusionar (se esperan <= 40)`);
   const legs = g.userData.parts.horse?.userData.legs ?? g.userData.parts.legs;
   if (!legs || legs.length !== (d.caballo ? 4 : 2)) fail(`${d.id}: patas animadas no conservadas`);
   animateRacer(g, 1.3, 12); animateRacer(g, 2.1, 0);

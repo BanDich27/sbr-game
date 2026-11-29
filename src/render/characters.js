@@ -63,15 +63,44 @@ const PIEZAS = {
   bandera_capa: (d, g) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.8), new THREE.MeshBasicMaterial({ map: flagTex(), side: THREE.DoubleSide })); m.position.set(0, 0.1, -0.38); g.add(m); },
 };
 
+// Geometría del caballo: compartida a nivel de módulo (se crea una vez); solo cambia el material por corredor.
+const HG = {};
+function horseGeo() {
+  return HG.ok ? HG : Object.assign(HG, {
+    ok: true,
+    barril: new THREE.BoxGeometry(0.9, 0.95, 1.5), pecho: ico(0.55, 1), grupa: ico(0.52, 1),
+    cuello: new THREE.BoxGeometry(0.4, 0.9, 0.4).translate(0, 0.45, 0),
+    craneo: new THREE.BoxGeometry(0.32, 0.7, 0.36).translate(0, 0.3, 0),
+    hocico: new THREE.BoxGeometry(0.22, 0.3, 0.26).translate(0, 0.78, 0),
+    oreja: cone(0.07, 0.22, 4).rotateX(-Math.PI / 2),
+    crin: new THREE.BoxGeometry(0.1, 0.24, 0.2).translate(0, 0.1, 0),
+    cola: new THREE.BoxGeometry(0.16, 0.5, 0.16).translate(0, -0.25, 0),
+    muslo: cyl(0.13, 0.1, 0.55).translate(0, -0.275, 0),
+    cana: cyl(0.09, 0.07, 0.5).translate(0, -0.25, 0),
+    casco: cyl(0.1, 0.11, 0.12).translate(0, -0.5, 0),
+  });
+}
+const piv = (x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); return g; };
 function horse(d) {
-  const h = new THREE.Group(), c = d.caballo.color, legs = [];
-  h.add(M(new THREE.BoxGeometry(0.9, 1, 2.2), c, 0, 1.2, 0));
-  const neck = M(new THREE.BoxGeometry(0.5, 1, 0.5), c, 0, 1.9, 1.2); neck.rotation.x = -0.5; h.add(neck);
-  h.add(M(new THREE.BoxGeometry(0.4, 0.45, 0.9), c, 0, 2.3, 1.7));
-  h.add(M(new THREE.BoxGeometry(0.12, 0.9, 0.3), d.caballo.crin, 0, 2.1, 1.0, false));
-  h.add(M(new THREE.BoxGeometry(0.15, 0.15, 0.5), d.caballo.crin, 0, 1.4, -1.3, false));
-  [[-0.3, 0.9], [0.3, 0.9], [-0.3, -0.9], [0.3, -0.9]].forEach(([x, z]) => { const l = M(cyl(0.12, 0.1, 1.0).translate(0, -0.5, 0), c, x, 1.0, z); h.add(l); legs.push(l); });
-  h.userData.legs = legs; return h;
+  const G = horseGeo(), h = new THREE.Group(), c = d.caballo.color, cr = d.caballo.crin;
+  const cuerpo = new THREE.Group(); h.add(cuerpo);
+  cuerpo.add(M(G.barril, c, 0, 1.55, 0), M(G.pecho, c, 0, 1.55, 0.7), M(G.grupa, c, 0, 1.6, -0.7));
+  const cuello = piv(0, 1.75, 0.95); cuello.rotation.x = 0.6; cuerpo.add(cuello);
+  cuello.add(M(G.cuello, c));
+  const cabeza = piv(0, 0.9, 0); cabeza.rotation.x = 0.9; cuello.add(cabeza);
+  cabeza.add(M(G.craneo, c), M(G.hocico, c, 0, 0, 0, false));
+  [-1, 1].forEach(sd => { const o = M(G.oreja, c, sd * 0.1, 0.02, -0.2, false); cabeza.add(o); });
+  const crin = [0, 1, 2, 3].map(i => { const p = piv(0, 0.12 + i * 0.2, -0.22); p.add(M(G.crin, cr, 0, 0, 0, false)); cuello.add(p); return p; });
+  const cola = []; let padre = cuerpo;
+  for (let i = 0; i < 3; i++) { const p = piv(0, i ? -0.5 : 1.7, i ? 0 : -1.15); p.rotation.x = i ? 0.2 : 0.6; p.add(M(G.cola, cr, 0, 0, 0, false)); padre.add(p); padre = p; cola.push(p); }
+  const patas = [[-0.3, 0.65], [0.3, 0.65], [-0.3, -0.65], [0.3, -0.65]].map(([x, z]) => {
+    const muslo = piv(x, 1.1, z); muslo.add(M(G.muslo, c));
+    const cn = piv(0, -0.55, 0); cn.add(M(G.cana, c, 0, 0, 0, false), M(G.casco, 0x1a1a1a, 0, 0, 0, false)); muslo.add(cn);
+    cuerpo.add(muslo); return { muslo, cana: cn };
+  });
+  h.userData.legs = patas.map(p => p.muslo);
+  h.userData.rig = { cuerpo, cuello, cabeza, crin, cola, patas };
+  return h;
 }
 
 // Fusiona las mallas estáticas por material (menos draw calls). Las patas animadas se dejan aparte.
@@ -113,7 +142,8 @@ export function buildRacer(d) {
   const dors = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.25), new THREE.MeshBasicMaterial({ map: dorsalTex(d.dorsal) }));
   dors.position.set(0, 0.1, -0.4); dors.rotation.y = Math.PI; rider.add(dors);
   g.add(rider); g.userData.parts = parts;
-  const keep = new Set([...(parts.horse?.userData.legs || []), ...(parts.legs || [])]);
+  const rig = parts.horse?.userData.rig;
+  const keep = new Set([...(rig ? [rig.cuello, rig.cola[0], ...rig.patas.map(p => p.muslo)] : []), ...(parts.legs || [])]);
   g.updateMatrixWorld(true);
   if (parts.horse) mergeStatic(parts.horse, keep);
   mergeStatic(rider, keep); // `rider` sube y baja al galopar: se fusiona en su propio sistema local

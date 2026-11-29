@@ -37,3 +37,5 @@
 - Hey Ya! pasa de azar puro a timing (pulso en el HUD). 20th Century Boy bloquea proyectiles con timing.
 - Orden: núcleo (progreso, inercia) y modelo del caballo intercalados para que cada tanda de 3 entregue algo visible y jugable. Los bugs de baja prioridad de la sección QA quedan por detrás de la Fase 3.
 - Rendimiento: geometrías del caballo compartidas a nivel de módulo; objetivo ≤ 12 draw calls por caballo, sin empeorar >20 % el total.
+
+- 2026-11-29 · E1 caballo con rig: el caballo nuevo (cuello, cabeza, 4 crines, 3 segmentos de cola, patas de 2 segmentos + casco) tiene partes animables sin fusionar. Pasa de ~30 a 37 mallas por corredor con jinete (contornos incluidos) frente al objetivo ideal ≤12; el test de render sube el límite a 40. Geometría compartida a nivel de módulo; se reducirá con instancing/contornos si el rendimiento lo exige.

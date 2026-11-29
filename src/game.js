@@ -59,6 +59,11 @@ const rider = buildRacer(def, { detalle: 'alto' }); scene.add(rider);
 let phase = 0;
 // Rivales
 const rivals = RACERS.filter(r => r.id !== def.id).map(d => { const r = new Racer(d); initAi(r, { dificultad: camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(d.nombre)); const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
+// F2: avisos grandes y temblor de cámara
+const avisoEl = document.createElement('div'); document.body.appendChild(avisoEl);
+avisoEl.style.cssText = 'position:fixed;top:22%;left:0;right:0;text-align:center;font:900 40px sans-serif;color:#ffe070;-webkit-text-stroke:2px #000;text-shadow:0 0 10px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s';
+const now2 = () => performance.now() / 1000; let lastAviso = 0, avisoT = 0, shake = 0, tropPrev = 0;
+function aviso(txt) { avisoEl.textContent = txt; avisoEl.style.opacity = 1; clearTimeout(avisoT); avisoT = setTimeout(() => { avisoEl.style.opacity = 0; }, 1100); }
 // F7: bocadillos de rivalidad al adelantar / ser adelantado (frases cortas, canvas redibujado solo al activarse)
 const FRASES = { diego: ['¡Quítate de mi camino!', '¡Yo soy el mejor!'], gyro: ['¡Nyo ho ho!', '¡GO! GO!'], johnny: ['No me rendiré...', '¡Voy a ganar!'], valentine: ['Por mi nación.', 'Nada personal.'], default: ['¡Te alcanzaré!', '¡Adiós!', '¡Cuidado!'] };
 function bocadillo() {
@@ -187,7 +192,7 @@ function frame() {
     const { r, m, imp, bub } = rv;
     if (race.state === 'carrera') { // adelantamientos entre el jugador y el rival
       const d = r.t > player.t; rv.cd -= dt;
-      if (rv.delante !== null && d !== rv.delante && rv.cd <= 0 && Math.hypot(r.x - player.x, r.z - player.z) < 25) { decir(rv, r.def.id); rv.cd = 8; }
+      if (rv.delante !== null && d !== rv.delante && rv.cd <= 0 && Math.hypot(r.x - player.x, r.z - player.z) < 25) { decir(rv, r.def.id); rv.cd = 8; if (!d && now2() - lastAviso > 2) { aviso('¡ADELANTAMIENTO!'); lastAviso = now2(); } }
       rv.delante = d;
     }
     if (bub.userData.t > 0 && (bub.userData.t -= dt) <= 0) bub.visible = false;
@@ -209,7 +214,9 @@ function frame() {
   const vk = Math.min(1, Math.max(0, player.speed) / player.maxSpeed(true));
   camera.fov += (70 + 10 * vk - camera.fov) * 0.08; camera.updateProjectionMatrix();
   if (player.sprinting) camera.position.y += (Math.random() - 0.5) * 0.1;
-  camera.lookAt(player.x, 2.5, player.z);
+  if ((player.tropiezo || 0) > 0.5 && tropPrev <= 0.5 && !opts.reducirDestellos) shake = 0.4; tropPrev = player.tropiezo || 0;
+  shake = Math.max(0, shake - dt); const sj = shake * 2.5;
+  camera.lookAt(player.x + (Math.random() - 0.5) * sj, 2.5 + (Math.random() - 0.5) * sj, player.z + (Math.random() - 0.5) * sj);
   sea.position.y = 0.02 + Math.sin(clock.elapsedTime * 1.5) * 0.05;
   const cnt = race.state === 'cuenta' ? Math.ceil(race.count) : 0;
   if (cnt !== lastCnt) { if (cnt > 0) sfx.evento('cuenta'); else if (!yaHecho) { sfx.evento('ya'); yaHecho = true; } lastCnt = cnt; }

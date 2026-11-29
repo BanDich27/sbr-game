@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
 // IA de rivales: sigue la pista con carril propio, ritmo por stats y goma elástica suave.
-export function initAi(r, i) {
+export function initAi(r) {
   r.ai = { carril: (Math.random() - 0.5) * 8, carrilObj: 0, dif: 0.88 + Math.random() * 0.07, giro: 0, nombre: r.def.nombre };
 }
 export function aiInput(r, race, player) {

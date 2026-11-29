@@ -3,3 +3,6 @@
 - 2026-11-29 (f8fca00, núcleo de carrera): `npm ci`, build y test en verde; smoke + simulación de carrera (123 s) + nuevas comprobaciones de cuenta atrás, posiciones y resultados en `tests/race.mjs`.
 - Sin imports rotos ni bucles pesados; se quitó la variable sin uso `pt` de `tests/race.mjs`.
 - Bugs apuntados en "Bugs (QA)" del ROADMAP: fin de carrera ligado a `racers[0]`, teclas atascadas al perder el foco, limpieza de campos en `src/race`.
+- 2026-11-29 (3c9ef97, menú + IA + toon): `npm ci`, build y test en verde. Quitadas variables/parámetros sin uso (`inputs` en `src/main.js`, `i` en `initAi`); sin imports rotos.
+- Tests ampliados (sin WebGL) en `tests/race.mjs` y `tests/ai.mjs`: forma de Racer/Track, sprint y cansancio, colisiones, orden de resultados, formato de tiempo, rango de entradas IA.
+- Pendiente en ROADMAP "Bugs (QA)": fuga de geometrías en el menú, `throw` como control de flujo y `sessionStorage` sin try/catch en `main.js`, coste de contornos por corredor (rendimiento).

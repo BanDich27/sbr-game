@@ -17,3 +17,18 @@ for (let i = 0; i < 60 * 300 && rs.some(r => !r.finished); i++) {
 const fin = rs.filter(r => r.finished).length;
 if (fin < rs.length) { console.error('FALLO IA: terminaron', fin, 'de', rs.length); process.exit(1); }
 console.log('OK: los', fin, 'corredores terminan la etapa 1');
+
+// Regresión QA: entradas de la IA siempre en rango y sin NaN durante un tramo de carrera.
+const track2 = new Track(STAGES[0]);
+const p = new Racer(RACERS[0]), ia = new Racer(RACERS[1]);
+initAi(ia);
+const race2 = new Race(track2, [p, ia]);
+race2.state = 'carrera';
+for (let i = 0; i < 60 * 20; i++) {
+  const inp = aiInput(ia, race2, p);
+  if (![0, 1].includes(inp.acel) || inp.giro < -1 || inp.giro > 1 || typeof inp.sprint !== 'boolean') { console.error('FALLO IA: entrada fuera de rango', inp); process.exit(1); }
+  race2.update(1 / 60, [{ acel: 1, giro: 0, sprint: false }, inp]);
+  if (!Number.isFinite(ia.x) || !Number.isFinite(ia.z)) { console.error('FALLO IA: posición no finita'); process.exit(1); }
+}
+if (!(ia.ai.dif >= 0.88 && ia.ai.dif <= 0.95)) { console.error('FALLO IA: dificultad fuera de rango'); process.exit(1); }
+console.log('OK: entradas de IA en rango y posiciones finitas');

@@ -34,3 +34,27 @@ if (pos.position(a) !== 1 || pos.position(b) !== 2) { console.error('FALLO posic
 a.finished = true; a.time = 80; b.finished = true; b.time = 90;
 if (pos.results()[0] !== a || pos.position(b) !== 2 || pos.position(a) !== 1) { console.error('FALLO resultados'); process.exit(1); }
 console.log('OK: cuenta atrás, posiciones y resultados');
+
+// Regresiones QA: forma de Racer/Track, límites de velocidad y resistencia, colisiones y orden de resultados.
+const q1 = new Racer(getRacer('johnny'));
+if (q1.sprinting !== false || q1.offTrack !== false || q1.finished !== false) { console.error('FALLO forma de Racer'); process.exit(1); }
+if (track._tan !== undefined || track.pts.length !== 401) { console.error('FALLO forma de Track'); process.exit(1); }
+if (!(q1.maxSpeed(true) > q1.maxSpeed(false))) { console.error('FALLO sprint no aumenta velocidad'); process.exit(1); }
+const q2 = new Racer(getRacer('johnny')); q2.exhausted = true;
+if (!(q2.maxSpeed(false) < q1.maxSpeed(false))) { console.error('FALLO cansancio no reduce velocidad'); process.exit(1); }
+const q3 = new Racer(getRacer('johnny')); q3.stamina = 0.01;
+for (let i = 0; i < 600; i++) q3.update(1 / 60, { acel: 1, giro: 0, sprint: true }, track);
+if (q3.stamina < 0 || q3.stamina > 1 || !q3.exhausted) { console.error('FALLO resistencia al agotarse'); process.exit(1); }
+const ca = new Racer(getRacer('johnny')), cb = new Racer(getRacer('johnny'));
+const colision = new Race(track, [ca, cb]);
+ca.x = 0; ca.z = 0; cb.x = 0.5; cb.z = 0;
+colision.collide();
+if (Math.hypot(cb.x - ca.x, cb.z - ca.z) < 2.39) { console.error('FALLO colisión: no separa'); process.exit(1); }
+const x1 = new Racer(getRacer('johnny')), x2 = new Racer(getRacer('johnny')), x3 = new Racer(getRacer('johnny'));
+const orden = new Race(track, [x1, x2, x3]);
+x1.finished = true; x1.time = 95; x2.t = 0.8; x3.t = 0.9;
+const ord = orden.results();
+if (ord[0] !== x1 || ord[1] !== x3 || ord[2] !== x2) { console.error('FALLO orden de resultados'); process.exit(1); }
+const { fmt } = await import('../src/race/race.js');
+if (fmt(75.5) !== '1:15.5' || fmt(5) !== '0:05.0') { console.error('FALLO formato de tiempo', fmt(75.5), fmt(5)); process.exit(1); }
+console.log('OK: regresiones de Racer, Track, colisiones, resultados y formato');

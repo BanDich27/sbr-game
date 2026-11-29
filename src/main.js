@@ -62,7 +62,7 @@ const player = new Racer(def);
 const rider = buildRacer(def); scene.add(rider);
 let phase = 0;
 // Rivales
-const rivals = RACERS.filter(r => r.id !== def.id).map((d, i) => { const r = new Racer(d); initAi(r, i); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); m.add(nameTag(d.nombre)); return { r, m }; });
+const rivals = RACERS.filter(r => r.id !== def.id).map(d => { const r = new Racer(d); initAi(r); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); m.add(nameTag(d.nombre)); return { r, m }; });
 function nameTag(txt) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 48; const g = c.getContext('2d');
   g.font = 'bold 28px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 5;
@@ -87,7 +87,7 @@ start();
 
 const clock = new THREE.Clock();
 const NOIN = { acel: 0, giro: 0, sprint: false };
-const back = new THREE.Vector3(), target = new THREE.Vector3(), inputs = [input];
+const back = new THREE.Vector3(), target = new THREE.Vector3();
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);
   input.acel = keys.KeyW || keys.ArrowUp ? 1 : keys.KeyS || keys.ArrowDown ? -1 : 0;

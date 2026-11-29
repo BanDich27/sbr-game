@@ -77,3 +77,32 @@ console.log('OK: fusión de corredores, StandFx y almacenamiento');
   for (const [id, st] of Object.entries(STANDS)) if (st.tipo === 'activo' && !FIGURAS[id]) fail('sin figura para ' + id);
   console.log('OK: figuras de Stand por id');
 }
+// 5) Cuerda (pull), concha (invuln de 20th Century Boy) y variantes de proyectil, sin WebGL.
+{
+  const sc = { add() {}, remove() {} };
+  const ro = { def: { id: 'mt' }, x: 1, z: 2, heading: 0, st: { id: 'oh_lonesome_me', efectos: [], def: { visual: { color: 0xc08a40, aura: 0xffe0a0 } } } };
+  const rc = { def: { id: 'mg' }, x: 3, z: 4, heading: 0, st: { id: 'twentieth_century_boy', efectos: [], def: { visual: { color: 0x707a90, aura: 0x20d0d0 } } } };
+  const rt = { def: { id: 'js' }, x: 0, z: 0, heading: 0, st: { id: 'tusk', efectos: [], def: { visual: { color: 0xd4af37, aura: 0xfff2a0 } } } };
+  const Sx = { events: [], proyectiles: [] };
+  const rx = { stands: Sx, racers: [ro, rc, rt], track: { length: 100, pointAt: (pt, P) => P.set(pt, 0, 0), tangentAt: (pt, T) => T.set(1, 0, 0) } };
+  const fx2 = new StandFx(sc, rx);
+  ro.st.efectos.push({ tipo: 'pull', restante: 1, target: { x: 9, z: 6 } });
+  fx2.update(0.01);
+  const cu = fx2.cuerdas[ro.def.id];
+  if (!cu || !cu.visible) fail('la cuerda de Oh! Lonesome Me no aparece');
+  const pa = cu.geometry.attributes.position;
+  if (pa.getX(1) !== 9 || pa.getZ(1) !== 6 || pa.getX(0) !== 1) fail('la cuerda no une al corredor con su objetivo');
+  ro.st.efectos.length = 0; fx2.update(0.01);
+  if (cu.visible) fail('la cuerda sigue visible tras acabar el pull');
+  rc.st.efectos.push({ tipo: 'invuln', restante: 1 }); fx2.update(0.01);
+  const co = fx2.conchas[rc.def.id];
+  if (!co || !co.visible) fail('la concha de 20th Century Boy no aparece con invulnerabilidad');
+  rc.st.efectos.length = 0; fx2.update(0.01);
+  if (co.visible) fail('la concha sigue visible sin invulnerabilidad');
+  Sx.proyectiles.push({ owner: rt, pt: 10, target: ro });
+  fx2.update(0.01);
+  const kt = fx2.proj[0].userData.k;
+  if (!fx2.proj[0].visible || !kt.disco.visible || kt.bola.visible) fail('el proyectil de Tusk debe ser un disco y no una bola');
+  fx2.dispose();
+  console.log('OK: cuerda, concha y variantes de proyectil');
+}

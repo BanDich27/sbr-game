@@ -36,3 +36,6 @@
 - 2026-11-29 (77b6e70, pausa/opciones + pantalla de campeón + récords): `npm ci`, build y test en verde; revisados `options.js`, `optionsPanel.js`, pausa en `game.js`, volumen en `audio.js`, `records.js`, `champion.js`, botón Siguiente/Terminar de `hud.js` y `menu.js`: sin imports rotos ni variables sin uso.
 - Tests: `tests/records.mjs` ampliado (sin WebGL, sin archivos nuevos) con persistencia de récords sin localStorage y con almacenamiento que lanza; `package.json` sin cambios.
 - Bugs apuntados en "Bugs (QA)": "Nuevo campeonato" no borra `sbrPlayer` (baja, decisión de diseño) y sonidos de fanfarria programados tras pausa (baja).
+- 2026-11-29 (9be8f2c, efectos de Stand con identidad propia): `npm ci`, build y test en verde; revisados `standFx.js` (FIGURAS, proyectiles, cuerda, concha, textos), `gallery.js` (`?galeria=stands`), `standSystem.js` (`valor` en eventos) y `data/stands.js`: claves de FIGURAS y STANDS alineadas, sin imports rotos.
+- Tests: `tests/render.mjs` ampliado (sin WebGL, sin archivos nuevos; `package.json` sin cambios) con cuerda de Oh! Lonesome Me, concha de 20th Century Boy y variante disco de Tusk.
+- Bugs apuntados en "Bugs (QA)": color de proyectil perdido por bloque vacío (baja) y `visual.proyectil` sin uso (baja).

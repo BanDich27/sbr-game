@@ -37,4 +37,5 @@ Specs: `fase8-legibilidad.md` (S1/S2/S12), `fase8-jefe-d4c.md` (S3), `fase8-etap
 - Eventos entre etapas (diálogos, decisiones)
 
 ## Bugs (QA)
-(ninguno abierto: los bajos están agrupados en B1)
+- [ ] [dev] QA-1 (baja) `src/game.js` `start()`: reiniciar `avisoP = 0; avisoT0 = -1e9` junto a `avisoEl.style.opacity = 0`; hoy un reintento puede suprimir un aviso de prioridad menor durante hasta 600 ms.
+- [ ] [dev] QA-2 (baja) `aviso()` no encola: S1 promete «cola de avisos centrales», pero un aviso de menor prioridad dentro de 600 ms se descarta sin mostrarse después. Elegir: encolarlo o dejar el descarte y anotarlo en `DECISIONS.md`.

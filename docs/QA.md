@@ -225,3 +225,8 @@ Chromium headless + SwiftShader, 1280×720 (`npm run captura` y carrera con `?de
 ## S8 Balance de dificultad (2026-11-29)
 Ajuste de `ritmo`: Fácil [0.78, 0.84] (antes 0.82-0.88), Normal [0.84, 0.91] (antes 0.88-0.95); Difícil sin cambios.
 Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victorias (puesto medio 2.0 y 2.8) · Normal 1/6 y 2/6 (3.8 y 5.2) · Difícil 0/6 y 0/6 (7.0 y 9.5).
+
+## Revisión QA (2026-11-29, tanda S1/S2/S8/O8/O9)
+- `npm ci`, build y test en verde (exit 0, 0, 0). Fallo corregido en `tests/ai.mjs`: el rango de Normal era el de antes de S8 (0.88-0.95); ahora se lee de `DIFICULTADES.normal.ritmo`.
+- Sin TDZ en `game.js`: todo lo que usa `start()` (llamado en línea 294) se declara antes, incl. `race` (234), `pres`/`presK`/`slowT` (253) y `charla` (import). `presentacion.js` cubre rivales vacíos y solo jugador; la tarjeta se oculta en el frame siguiente a la tecla (`pres = 0` + rama `else`).
+- Bugs apuntados en "Bugs (QA)": QA-1 (`start()` no reinicia `avisoP`/`avisoT0`, baja) y QA-2 (aviso sin cola frente a lo prometido en S1, baja). Pendiente de captura, no de QA: el `conLOD` de O9 clona mallas con esqueleto y no lo cubre ningún test de Node.

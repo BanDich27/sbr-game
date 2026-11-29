@@ -5,6 +5,7 @@ import { Track } from '../src/race/track.js';
 import { Racer } from '../src/race/racer.js';
 import { Race } from '../src/race/race.js';
 import { initAi, aiInput } from '../src/race/ai.js';
+import { DIFICULTADES } from '../src/data/dificultad.js';
 const track = new Track(STAGES[0]);
 const rs = RACERS.map(d => new Racer(d)); rs.slice(1).forEach(initAi);
 const race = new Race(track, rs);
@@ -30,7 +31,8 @@ for (let i = 0; i < 60 * 20; i++) {
   race2.update(1 / 60, [{ acel: 1, giro: 0, sprint: false }, inp]);
   if (!Number.isFinite(ia.x) || !Number.isFinite(ia.z)) { console.error('FALLO IA: posición no finita'); process.exit(1); }
 }
-if (!(ia.ai.dif >= 0.88 && ia.ai.dif <= 0.95)) { console.error('FALLO IA: dificultad fuera de rango'); process.exit(1); }
+const [ritmoLo, ritmoHi] = DIFICULTADES.normal.ritmo; // rango de Normal (S8 lo ajustó a 0.84-0.91)
+if (!(ia.ai.dif >= ritmoLo && ia.ai.dif <= ritmoHi)) { console.error('FALLO IA: dificultad fuera de rango'); process.exit(1); }
 console.log('OK: entradas de IA en rango y posiciones finitas');
 
 // A6: la IA (mezcla de camino y atajo) termina las 5 etapas en 60-260 s sin atascarse.

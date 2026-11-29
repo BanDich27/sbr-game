@@ -156,7 +156,10 @@ export class Hud {
           const a = aplicarRecompensa(leerPerfil(), rec, pl.spinGanado || 0);
           if (this.modo === 'desafio' && this.desafioOk) { a.perfil.desafios[fechaHoy()] = true; }
           guardarPerfil(a.perfil);
-          prem.innerHTML = '+$' + rec.dolares + ' · +' + rec.xp + ' XP' + extraTxt + (a.subeRango ? '<br>¡NUEVO RANGO: ' + a.rango.nombre + '!' : '');
+          const fin = (d, x) => '+$' + d + ' · +' + x + ' XP', resto = extraTxt + (a.subeRango ? '<br>¡SUBES DE RANGO: ' + a.rango.nombre + '!' : '')
+            + '<br><small style="font:14px sans-serif;color:#fff">Vel. máx ' + Math.round((pl.velMax || 0) * 3.6) + ' km/h · Aciertos ' + (pl.aciertos || 0) + ' · Partes ' + (pl.partes || 0) + ' · Mejor combo x' + (pl.mejorCombo || 0) + '</small>';
+          if (opts.reducirDestellos) prem.innerHTML = fin(rec.dolares, rec.xp) + resto; // P4: cuenta animada (se salta con clic o con reducirDestellos)
+          else { const t0 = performance.now(); let hecho = false; const paso = () => { if (hecho) return; const k = Math.min(1, (performance.now() - t0) / 1200); prem.innerHTML = fin(Math.round(rec.dolares * k), Math.round(rec.xp * k)) + (k >= 1 ? resto : ''); if (k < 1) requestAnimationFrame(paso); }; paso(); prem.onclick = () => { hecho = true; prem.innerHTML = fin(rec.dolares, rec.xp) + resto; }; }
         } else if (!(mi && mi.finished)) prem.textContent = '';
       }
     }

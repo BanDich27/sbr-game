@@ -59,7 +59,7 @@ export class StandSystem {
   // P3: combos. Acertar con un slot distinto al anterior en <= 1.5 s sube n; mismo slot o tarde, n = 1.
   comboN(r) { const c = r.combo; return c && c.n > 0 && this.race.time - c.t <= 1.5 ? c.n : 0; }
   acierto(r, slot) {
-    const c = r.combo; if (!c) return; const now = this.race.time || 0;
+    r.aciertos = (r.aciertos || 0) + 1; const c = r.combo; if (!c) return; const now = this.race.time || 0;
     c.n = slot !== c.ultimo && now - c.t <= 1.5 && c.n > 0 ? c.n + 1 : 1; c.ultimo = slot; c.t = now; r.mejorCombo = Math.max(r.mejorCombo || 0, c.n);
     if (c.n >= 3) ganarSpin(r, 0.1);
     if (c.n >= 2) this.events.push({ tipo: 'combo', racer: r, n: c.n });

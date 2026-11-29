@@ -36,7 +36,7 @@ export class Race {
     if (this.state === 'carrera') {
       this.time += dt;
       const vet = TECNICAS.veterano.efecto;
-      this.racers.forEach(r => {
+      this.racers.forEach(r => { r.velMax = Math.max(r.velMax || 0, r.speed);
         const vet1 = r.def.tecnica === 'veterano' && this.racers.some(o => o !== r && o.t > r.t && (o.t - r.t) * this.track.length < vet.distancia) ? vet.rebufoMult : 1;
         r.draft = this.racers.some(o => { // rebufo general: pegado (< 8 u) detrás de un rival en cono de 20°
           if (o === r) return false;

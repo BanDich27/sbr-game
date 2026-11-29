@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RACERS } from '../data/racers.js';
+import { openOptions } from './optionsPanel.js';
 import { DIFICULTADES } from '../data/dificultad.js';
 import { STANDS } from '../data/stands.js';
 import { buildRacer, animateRacer } from '../render/characters.js';
@@ -20,7 +21,7 @@ function disposeModel(m) {
 export function showMenu(onStart, saved, onContinue) {
   const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
   const el = document.createElement('div'); el.id = 'menu';
-  el.innerHTML = `<h1>STEEL BALL RUN · Fan Game</h1><div class="lista"></div><div class="info"><canvas width="300" height="260"></canvas><div class="txt"></div><button id="go">¡A CORRER!</button><div class="dif" style="margin-top:10px"></div></div>`;
+  el.innerHTML = `<h1>STEEL BALL RUN · Fan Game</h1><div class="lista"></div><div class="info"><canvas width="300" height="260"></canvas><div class="txt"></div><button id="go">¡A CORRER!</button><div class="dif" style="margin-top:10px"></div><button id="opc" class="r" style="margin-top:10px">Opciones</button></div>`;
   document.body.appendChild(el);
   const cv = el.querySelector('canvas'), txt = el.querySelector('.txt'), lista = el.querySelector('.lista');
   const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
@@ -40,6 +41,7 @@ export function showMenu(onStart, saved, onContinue) {
   RACERS.forEach(d => { const b = document.createElement('button'); b.className = 'r'; b.dataset.id = d.id; b.textContent = d.nombre; b.onclick = () => pick(d); lista.appendChild(b); });
   let dif = 'normal'; const difEl = el.querySelector('.dif');
   Object.entries(DIFICULTADES).forEach(([k, v]) => { const b = document.createElement('button'); b.className = 'r'; b.style.margin = '0 4px'; b.textContent = v.nombre; b.onclick = () => { dif = k; [...difEl.children].forEach(c => c.classList.toggle('sel', c === b)); }; if (k === dif) b.classList.add('sel'); difEl.appendChild(b); });
+  el.querySelector('#opc').onclick = () => openOptions(el);
   pick(sel);
   renderer.setAnimationLoop(t => { model.rotation.y = t / 1200; animateRacer(model, t / 150, 12); renderer.render(scene, cam); });
   const arrancar = () => { renderer.setAnimationLoop(null); renderer.dispose(); el.remove(); onStart(sel.id, dif); };

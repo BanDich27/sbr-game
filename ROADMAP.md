@@ -28,7 +28,7 @@ Prioridad (directiva 2026-11-29): carreras + personajes + Stands. Specs en `docs
 - [x] [dev] Minimapa del trazado, tabla de posiciones en vivo con distancias y barra de progreso → spec `hud-minimapa.md`
 - [ ] [dev] Efectos con identidad propia por Stand (figuras, proyectiles y efectos distintos, `?galeria=stands`) → spec `stand-fx-v2.md`
 - [ ] [dev] Pantalla de campeón: podio 3D con top 3, confeti, resumen de GC, récords en localStorage, fanfarria → spec `campeon.md`
-- [ ] [dev] Pausa (Esc/P/botón táctil) y opciones: volumen/silencio, calidad gráfica, reducir destellos, HUD grande → spec `pausa-opciones.md`
+- [x] [dev] Pausa (Esc/P/botón táctil) y opciones: volumen/silencio, calidad gráfica, reducir destellos, HUD grande → spec `pausa-opciones.md`
 - [x] [dev] Recuperación: si el jugador está fuera de pista >6 u del borde durante 3 s o va en sentido contrario (`cos(heading - tangente) < -0.3` durante 1.5 s) mostrar "¡Sentido contrario!" / "Pulsa R"; tecla R (y botón táctil) recoloca en el punto de pista más cercano mirando a la tangente con `speed = 0` y 1.5 s de penalización (stun). Test en `tests/race.mjs` de la función pura de recolocación.
 - [x] [dev] Sensación de velocidad: FOV de cámara 70→80 según `speed / maxSpeed(true)` con suavizado, sacudida leve (±0.05) al esprintar, cámara más baja y cercana en sprint; respetar `reducirDestellos` si existe (sin sacudida).
 - [x] [dev] Audio de carrera: pitidos de cuenta atrás (3 graves + 1 agudo en "¡YA!"), sonido al cruzar meta, aviso grave cuando la resistencia baja de 0.2 (una vez por bajada). Todo WebAudio en `audio.js`, silencioso sin contexto (test en `tests/audio.mjs`).

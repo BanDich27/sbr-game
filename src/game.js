@@ -13,6 +13,8 @@ import { setupTouch } from './ui/touch.js';
 import { Dust } from './render/dust.js';
 import { DIFICULTADES } from './data/dificultad.js';
 import { Recovery, recolocar } from './race/recovery.js';
+import { opts, setOpcion } from './options.js';
+import { openOptions } from './ui/optionsPanel.js';
 import { Hud } from './ui/hud.js';
 import { initAi, aiInput } from './race/ai.js';
 import { RACERS } from './data/racers.js';
@@ -74,6 +76,36 @@ const input = { acel: 0, giro: 0, sprint: false, stand: false };
 const sfx = new Sfx();
 const dust = new Dust(scene, stage.suelo);
 let dustAcc = 0;
+// Pausa y opciones
+let paused = false, pausaEl = null;
+const aplicarOpciones = () => {
+  renderer.setPixelRatio(opts.calidad === 'baja' ? 1 : Math.min(devicePixelRatio || 1, 2));
+  renderer.setSize(innerWidth, innerHeight); scene.fog.near = opts.calidad === 'baja' ? 40 : 60; scene.fog.far = opts.calidad === 'baja' ? 180 : 260;
+  document.body.classList.toggle('hud-grande', opts.hudGrande); sfx.aplicar();
+};
+function pausar(v) {
+  if (v === paused || !race || race.state === 'resultados') return;
+  paused = v; sfx.suspender(v);
+  if (!v) { pausaEl?.remove(); pausaEl = null; return; }
+  pausaEl = document.createElement('div'); pausaEl.id = 'pausa';
+  pausaEl.style.cssText = 'position:fixed;inset:0;z-index:15;background:#000a;color:#fff;font:bold 22px sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px';
+  pausaEl.innerHTML = '<h1>Pausa</h1>' + ['Continuar', 'Reiniciar etapa', 'Opciones', 'Menú'].map((t, i) => `<button data-i="${i}" style="font:inherit;padding:8px 28px;cursor:pointer;min-width:240px">${t}</button>`).join('');
+  pausaEl.addEventListener('click', e => {
+    const i = e.target.dataset?.i; if (i === undefined) return;
+    if (i === '0') pausar(false);
+    else if (i === '1') { pausar(false); start(); }
+    else if (i === '2') openOptions(pausaEl, aplicarOpciones);
+    else { store.remove('sbrPlayer'); location.reload(); }
+  });
+  document.body.appendChild(pausaEl); pausaEl.querySelector('button').focus();
+}
+addEventListener('keydown', e => { if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) pausar(!paused); if (e.code === 'KeyM' && !e.repeat) { setOpcion('silencio', !opts.silencio); sfx.aplicar(); } });
+addEventListener('blur', () => pausar(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) pausar(true); });
+const pb = Object.assign(document.createElement('div'), { textContent: 'II' });
+pb.style.cssText = 'position:fixed;top:140px;right:12px;z-index:6;width:40px;height:40px;border-radius:50%;border:2px solid #fff;color:#fff;background:#0007;font:bold 16px sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none';
+pb.onclick = () => pausar(true); document.body.appendChild(pb);
+const stHud = document.createElement('style'); stHud.textContent = 'body.hud-grande #hud{zoom:1.3}'; document.head.appendChild(stHud);
 const DEBUG = location.search.includes('debug');
 const dbg = document.createElement('div'); dbg.style.cssText = 'position:fixed;bottom:4px;left:50%;transform:translateX(-50%);color:#0f0;font:12px monospace;z-index:9;background:#0008;padding:2px 6px';
 if (DEBUG) document.body.appendChild(dbg);
@@ -106,6 +138,7 @@ const NOIN = { acel: 0, giro: 0, sprint: false };
 const back = new THREE.Vector3(), target = new THREE.Vector3();
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);
+  if (paused) { renderer.render(scene, camera); return; }
   input.acel = keys.KeyW || keys.ArrowUp ? 1 : keys.KeyS || keys.ArrowDown ? -1 : 0;
   input.giro = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
   input.stand = standPulse; standPulse = false;
@@ -142,9 +175,10 @@ function frame() {
   sfx.update(player.speed, race.state === 'carrera', race.stands.nPlayer);
   dustAcc += dt; if (dustAcc > 0.05) { dustAcc = 0; if (player.speed > 8) dust.emit(player.x, player.z, player.heading); for (const { r } of rivals) if (r.speed > 8 && Math.random() < 0.3) dust.emit(r.x, r.z, r.heading); }
   dust.update(dt);
-  fx.update(dt); flash.style.opacity = race.hazards.flash;
+  fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
   hud.update(race, player, dt);
   renderer.render(scene, camera);
 }
+aplicarOpciones();
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 renderer.setAnimationLoop(frame);

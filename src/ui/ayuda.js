@@ -1,0 +1,14 @@
+// Panel «Controles» (H12): todas las teclas del juego. Se abre desde el menú y desde la pausa.
+const FILAS = [
+  ['W / ↑', 'Acelerar'], ['A D / ← →', 'Girar'], ['Shift', 'Esprintar (púlsalo al compás de la pisada: ¡RITMO!)'], ['Espacio', 'Saltar'],
+  ['E', 'Stand / habilidad 1 (mantén para apuntar)'], ['Q', 'Movimiento 2'], ['F', 'Movimiento 3'], ['G', 'Definitivo (barra de Spin llena)'],
+  ['V / clic', 'Golpear'], ['C (mantener)', 'Bloquear'], ['X', 'Dash lateral (A/D) o adelante'], ['Clic derecho + ratón', 'Orbitar la cámara'],
+  ['R', 'Recolocarte en el camino'], ['P / Esc', 'Pausa'], ['M', 'Silencio'],
+];
+export function openControles(parent) {
+  const d = document.createElement('div');
+  d.style.cssText = 'position:absolute;inset:0;z-index:30;background:#000e;color:#fff;font:15px sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:auto;padding:12px';
+  d.innerHTML = '<h2 style="margin:0 0 8px;color:#ffd34a">Controles</h2><table style="border-collapse:collapse">' + FILAS.map(([k, t]) => `<tr><td style="padding:3px 12px;text-align:right"><b style="background:#fff;color:#000;border-radius:4px;padding:1px 6px">${k}</b></td><td style="padding:3px 6px">${t}</td></tr>`).join('') + '</table><button style="margin-top:10px;font:bold 16px sans-serif;padding:6px 24px;cursor:pointer">Cerrar</button>';
+  d.querySelector('button').onclick = () => d.remove();
+  (parent || document.body).appendChild(d);
+}

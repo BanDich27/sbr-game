@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RACERS } from '../data/racers.js';
 import { openOptions } from './optionsPanel.js';
+import { openControles } from './ayuda.js';
 import { STAGES } from '../data/stages.js';
 import { DIFICULTADES } from '../data/dificultad.js';
 import { STANDS } from '../data/stands.js';
@@ -57,6 +58,7 @@ export function showMenu(onStart, saved, onContinue) {
   Object.entries(DIFICULTADES).forEach(([k, v]) => { const b = document.createElement('button'); b.className = 'r'; b.style.margin = '0 4px'; b.textContent = v.nombre; b.onclick = () => { dif = k; [...difEl.children].forEach(c => c.classList.toggle('sel', c === b)); }; if (k === dif) b.classList.add('sel'); difEl.appendChild(b); });
   el.querySelector('#opc').onclick = () => openOptions(el);
   { // H5: establo de mejoras de caballo
+    const bc = document.createElement('button'); bc.className = 'r'; bc.textContent = 'Controles'; bc.style.marginLeft = '8px'; bc.onclick = () => openControles(el); el.querySelector('#opc').after(bc);
     const bt = document.createElement('button'); bt.className = 'r'; bt.textContent = 'Establo'; bt.style.marginLeft = '8px'; el.querySelector('#opc').after(bt);
     bt.onclick = () => {
       const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:18px;z-index:5';

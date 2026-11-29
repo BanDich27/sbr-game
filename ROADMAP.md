@@ -50,7 +50,7 @@ Orden por valor de sensación de juego. Specs: `moveset.md` (H1/H3), `spin.md` (
 - [x] [dev] H10 Encuentros de Stand: Sandman (etapa 2), Blackmore (etapa 3), Ringo (etapa 4) con patrones, vida 3, letrero de encuentro y recompensa (parte extra, Spin, +$300) → `jefes.md`
 - [x] [dev] H11 Modos extra en el menú (selector «Campeonato / Contrarreloj / Exploración»): Contrarreloj = etapa elegida sin rivales, con fantasma del mejor tiempo (absorbe F8b: muestreo 5 Hz en localStorage `sbrFantasma`, modelo semitransparente) y récord propio; Exploración = sin rivales ni tiempo, partes y jefes activos, recompensa solo por partes/jefes. Reutilizar `Race` con `racers = [player]`; anotar en DECISIONS.md
 - [x] [dev] H6 Desbloqueos: Diego (rango Jinete o $1500) y Valentine (rango As del galope o $4000) con candado en el menú; `?todos` desbloquea → `progresion.md` §H6
-- [ ] [dev] H12 Táctil y ayuda: botones Q/F/G/👊/🛡/⇆ ordenados sin solaparse en móvil (probar 360×640) y panel «Controles» en el menú/pausa con todas las teclas (E/Q/F/G, V/clic, C, X, Espacio, Shift al ritmo, R, P, M)
+- [x] [dev] H12 Táctil y ayuda: botones Q/F/G/👊/🛡/⇆ ordenados sin solaparse en móvil (probar 360×640) y panel «Controles» en el menú/pausa con todas las teclas (E/Q/F/G, V/clic, C, X, Espacio, Shift al ritmo, R, P, M)
 - [ ] [dev] H13 Desafío diario: semilla = fecha (AAAAMMDD) que fija etapa, corredor rival némesis, condición (p. ej. «gana sin usar E», «coge 3 partes») y premio doble; sin servidor, guardado del completado en el perfil
 - [ ] [qa] H14 Revisión de Fase 5: balance con `tests/balance.mjs` (con Q/F/G y combate, ningún corredor > 50 % de victorias), rendimiento (draw calls con `?debug`), y que todo respete `reducirDestellos`; registrar en `docs/QA.md`
 

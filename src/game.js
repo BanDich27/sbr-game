@@ -17,6 +17,7 @@ import { buildObstacles } from './render/obstaclesFx.js';
 import { generarObstaculos } from './race/obstacles.js';
 import { Recovery, recolocar } from './race/recovery.js';
 import { ganarSpin } from './stands/standSystem.js';
+import { openControles } from './ui/ayuda.js';
 import { JEFES } from './race/jefes.js';
 import { leerPerfil, modsDePerfil, nivelMaestria } from './perfil.js';
 import { leerRecords } from './records.js';
@@ -185,12 +186,13 @@ function pausar(v) {
   if (!v) { pausaEl?.remove(); pausaEl = null; return; }
   pausaEl = document.createElement('div'); pausaEl.id = 'pausa';
   pausaEl.style.cssText = 'position:fixed;inset:0;z-index:15;background:#000a;color:#fff;font:bold 22px sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px';
-  pausaEl.innerHTML = '<h1>Pausa</h1>' + ['Continuar', 'Reiniciar etapa', 'Opciones', 'Menú'].map((t, i) => `<button data-i="${i}" style="font:inherit;padding:8px 28px;cursor:pointer;min-width:240px">${t}</button>`).join('');
+  pausaEl.innerHTML = '<h1>Pausa</h1>' + ['Continuar', 'Reiniciar etapa', 'Opciones', 'Menú', 'Controles'].map((t, i) => `<button data-i="${i}" style="font:inherit;padding:8px 28px;cursor:pointer;min-width:240px">${t}</button>`).join('');
   pausaEl.addEventListener('click', e => {
     const i = e.target.dataset?.i; if (i === undefined) return;
     if (i === '0') pausar(false);
     else if (i === '1') { pausar(false); start(); }
     else if (i === '2') openOptions(pausaEl, aplicarOpciones);
+    else if (i === '4') openControles(pausaEl);
     else { store.remove('sbrPlayer'); location.reload(); }
   });
   document.body.appendChild(pausaEl); pausaEl.querySelector('button').focus();

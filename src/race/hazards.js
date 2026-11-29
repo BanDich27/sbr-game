@@ -4,9 +4,9 @@ const P = new THREE.Vector3(), T = new THREE.Vector3();
 export class Hazards {
   constructor(race) {
     this.race = race; const st = race.track.stage; this.tipo = st.peligro; this.zona = st.zona; this.drops = []; this.hist = []; this.hecho = false; this.flash = 0; this.acc = 0;
-    if (this.tipo === 'catch_the_rainbow') {
+    if (this.tipo === 'catch_the_rainbow' || this.tipo === 'desprendimientos') { // F6: gotas (montaña) o rocas caídas (desierto)
       let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0, n = this.tipo === 'desprendimientos' ? 24 : 40; i < n; i++) {
         const t = this.zona[0] + rnd() * (this.zona[1] - this.zona[0]), off = (rnd() - 0.5) * race.track.ancho;
         race.track.pointAt(t, P); race.track.tangentAt(t, T);
         this.drops.push({ x: P.x - T.z * off, z: P.z + T.x * off, cd: 0 });
@@ -20,7 +20,7 @@ export class Hazards {
       d.cd = Math.max(0, d.cd - dt);
       if (d.cd > 0) continue;
       for (const r of R) if (Math.hypot(r.x - d.x, r.z - d.z) < 2.2 && !r.fx.invuln) {
-        this.race.stands.add(r, { tipo: 'speedMult', restante: 1, v: 0.5 }); d.cd = 2; break;
+        this.race.stands.add(r, { tipo: 'speedMult', restante: this.tipo === 'desprendimientos' ? 1.5 : 1, v: this.tipo === 'desprendimientos' ? 0.4 : 0.5 }); d.cd = 2; break;
       }
     }
     if (this.tipo === 'mandom') {

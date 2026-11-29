@@ -14,7 +14,7 @@ export const STAGES = [
     puntos: [[0, 0], [0, 220], [-70, 400], [10, 540], [150, 600], [290, 570], [390, 660],
       [370, 820], [240, 900], [180, 1020]],
     suelo: 0xd9824a, cielo: 0xffb070, pista: 0xb86a3a,
-    terreno: { resistencia: 1.3 }, rios: [{ t: 0.4, largo: 220, ancho: 10 }], decor: 'desierto', peligro: null,
+    terreno: { resistencia: 1.3 }, rios: [{ t: 0.4, largo: 220, ancho: 10 }], decor: 'desierto', peligro: 'desprendimientos', zona: [0.55, 0.8],
   },
   {
     id: 3, nombre: 'Etapa 3: Montañas Rocosas', ancho: 12, escala: 1.5,

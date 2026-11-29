@@ -3,9 +3,9 @@ import * as THREE from 'three';
 export function buildHazards(h) {
   const g = new THREE.Group();
   if (h.drops.length) {
-    const im = new THREE.InstancedMesh(new THREE.SphereGeometry(0.8, 8, 6), new THREE.MeshBasicMaterial({ color: 0x80c8ff, transparent: true, opacity: 0.75 }), h.drops.length);
+    const im = new THREE.InstancedMesh(h.tipo === 'desprendimientos' ? new THREE.DodecahedronGeometry(1.1, 0) : new THREE.SphereGeometry(0.8, 8, 6), h.tipo === 'desprendimientos' ? new THREE.MeshLambertMaterial({ color: 0x8a6a4a }) : new THREE.MeshBasicMaterial({ color: 0x80c8ff, transparent: true, opacity: 0.75 }), h.drops.length);
     const m = new THREE.Matrix4();
-    h.drops.forEach((d, i) => { m.makeTranslation(d.x, 1.6, d.z); im.setMatrixAt(i, m); });
+    h.drops.forEach((d, i) => { m.makeTranslation(d.x, h.tipo === 'desprendimientos' ? 0.8 : 1.6, d.z); im.setMatrixAt(i, m); });
     g.add(im); return g;
   }
   if (h.clock) {

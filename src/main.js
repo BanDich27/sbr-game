@@ -5,6 +5,10 @@ import { Track } from './race/track.js';
 import { Racer } from './race/racer.js';
 import { Race } from './race/race.js';
 import { Hud } from './ui/hud.js';
+import { buildRacer, animateRacer } from './render/characters.js';
+import { runGallery } from './render/gallery.js';
+
+if (location.search.includes('galeria')) { runGallery(); throw new Error('galeria'); }
 
 const stage = STAGES[0];
 const scene = new THREE.Scene();
@@ -47,15 +51,11 @@ sea.rotation.x = -Math.PI / 2; sea.position.set(-340, 0.02, 700); scene.add(sea)
   scene.add(trunks, leaves, rocks);
 })();
 
-// Corredor jugador (placeholder hasta la factoría toon)
+// Corredor jugador
 const def = getRacer('johnny');
 const player = new Racer(def);
-const rider = new THREE.Group();
-const horse = new THREE.Mesh(new THREE.BoxGeometry(1, 1.2, 2.4), new THREE.MeshLambertMaterial({ color: def.caballo.color }));
-horse.position.y = 1;
-const jockey = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1, 0.6), new THREE.MeshLambertMaterial({ color: def.look.ropa }));
-jockey.position.y = 2.1;
-rider.add(horse, jockey); scene.add(rider);
+const rider = buildRacer(def); scene.add(rider);
+let phase = 0;
 
 const keys = {};
 addEventListener('keydown', e => (keys[e.code] = true));
@@ -81,6 +81,7 @@ function frame() {
   race.update(dt, race.state === 'resultados' ? [{ acel: 0, giro: 0, sprint: false }] : inputs);
   rider.position.set(player.x, 0, player.z); rider.rotation.y = player.heading;
   back.set(-Math.sin(player.heading) * 9, 5, -Math.cos(player.heading) * 9);
+  phase += dt * (6 + player.speed * 0.5); animateRacer(rider, phase, player.speed);
   camera.position.lerp(target.copy(rider.position).add(back), 0.1);
   camera.lookAt(player.x, 2.5, player.z);
   sea.position.y = 0.02 + Math.sin(clock.elapsedTime * 1.5) * 0.05;

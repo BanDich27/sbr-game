@@ -6,7 +6,7 @@ Prioridad (directiva 2026-11-29): carreras + personajes + Stands. Specs en `docs
 - [x] [opus] Arquitectura de módulos y datos del roster (10 corredores) y de los 10 Stands → `src/data/`, `docs/specs/arquitectura.md`
 - [x] [dev] Núcleo de carrera Etapa 1 (San Diego): pista con curva, salida/meta, cuenta atrás, HUD (tiempo, posición, velocidad), resultados → spec `race-core.md` (sin resistencia aún)
 - [x] [dev] Resistencia del caballo con sprint (Shift) y barra en HUD → spec `race-core.md` §Resistencia
-- [ ] [dev] Estilo toon (`render/toon.js`) + factoría `buildRacer` con los 11 personajes identificables (incl. Valentine: melena rizada, traje azul con hombreras, chorrera, banderín) y galería `?galeria` → spec `toon-characters.md`
+- [x] [dev] Estilo toon (`render/toon.js`) + factoría `buildRacer` con los 11 personajes identificables (incl. Valentine: melena rizada, traje azul con hombreras, chorrera, banderín) y galería `?galeria` → spec `toon-characters.md`
 - [ ] [dev] Rivales IA: los 10 corredores restantes del roster (incl. Valentine) compiten, colisiones y etiquetas de nombre → spec `rivals-ai.md`
 - [ ] [dev] Menú principal y selección de personaje (11 corredores, Valentine jugable, muestra modelo girando, Stand/técnica y stats)
 - [ ] [dev] Núcleo `standSystem` + tecla E + icono de cooldown en HUD + Tusk, Ball Breaker y Scary Monsters (jugador e IA) → spec `stands.md`

@@ -1,0 +1,104 @@
+import * as THREE from 'three';
+import { toonMesh } from './toon.js';
+
+const M = (geo, color, x = 0, y = 0, z = 0, outline = true) => { const m = toonMesh(geo, color, outline); m.position.set(x, y, z); return m; };
+const cyl = (r1, r2, h, s = 6) => new THREE.CylinderGeometry(r1, r2, h, s);
+const ico = (r, d = 1) => new THREE.IcosahedronGeometry(r, d);
+const cone = (r, h, s = 6) => new THREE.ConeGeometry(r, h, s);
+
+function dorsalTex(txt) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 64;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 64);
+  g.fillStyle = '#111'; g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 64, 34);
+  return new THREE.CanvasTexture(c);
+}
+function flagTex() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 48;
+  const g = c.getContext('2d');
+  for (let i = 0; i < 7; i++) { g.fillStyle = i % 2 ? '#fff' : '#c0182a'; g.fillRect(0, i * 7, 64, 7); }
+  g.fillStyle = '#1e3a8a'; g.fillRect(0, 0, 28, 28);
+  g.fillStyle = '#fff'; for (let i = 0; i < 6; i++) g.fillRect(4 + (i % 3) * 8, 4 + Math.floor(i / 3) * 10, 3, 3);
+  return new THREE.CanvasTexture(c);
+}
+function star(r, color) {
+  const s = new THREE.Shape();
+  for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * rr, Math.cos(a) * rr); }
+  return M(new THREE.ExtrudeGeometry(s, { depth: 0.06, bevelEnabled: false }), color, 0, 0, 0, false);
+}
+
+// Sombreros (relativos a la cabeza, centro en 0,0,0, radio ~0.38)
+const SOMBREROS = {
+  gorro_estrellas: (d, g) => { g.add(M(ico(0.42, 1), d.look.ropa, 0, 0.08, 0)); [-0.25, 0, 0.25].forEach(x => { const s = star(0.1, 0xf2d43a); s.position.set(x, 0.3, 0.3); g.add(s); }); },
+  gyro: (d, g) => { g.add(M(cyl(0.3, 0.3, 0.25), d.look.ropa, 0, 0.35, 0), M(cyl(0.7, 0.7, 0.06, 10), d.look.ropa, 0, 0.25, 0), M(cyl(0.72, 0.72, 0.03, 10), d.look.acento, 0, 0.22, 0, false)); },
+  casco_jockey: (d, g) => { g.add(M(ico(0.42, 1), d.look.acento, 0, 0.1, 0)); },
+  vaquero: (d, g) => { g.add(M(cyl(0.26, 0.3, 0.3), d.look.ropa, 0, 0.4, 0), M(cyl(0.65, 0.65, 0.05, 10), d.look.ropa, 0, 0.26, 0)); },
+  vaquero_ancho: (d, g) => { g.add(M(cyl(0.3, 0.34, 0.34), d.look.ropa, 0, 0.42, 0), M(cyl(0.9, 0.9, 0.05, 10), d.look.acento, 0, 0.26, 0)); },
+  pluma: (d, g) => { g.add(M(cyl(0.38, 0.38, 0.1, 8), d.look.acento, 0, 0.25, 0), M(cone(0.07, 0.6, 4), d.look.acento, 0.2, 0.55, 0)); },
+  casco_plumas: (d, g) => { g.add(M(ico(0.42, 1), 0xe0e0e8, 0, 0.1, 0)); for (let i = 0; i < 4; i++) g.add(M(cone(0.08, 0.5, 4), d.look.ropa, (i - 1.5) * 0.12, 0.6, 0)); },
+  bombin: (d, g) => { g.add(M(ico(0.38, 1), 0x222222, 0, 0.3, 0), M(cyl(0.5, 0.5, 0.04, 10), 0x222222, 0, 0.2, 0)); },
+  cresta: (d, g) => { for (let i = 0; i < 5; i++) g.add(M(cone(0.1, 0.5, 4), d.look.pelo, 0, 0.45 - Math.abs(i - 2) * 0.05, (i - 2) * 0.16)); },
+  kasa: (d, g) => { g.add(M(cone(0.8, 0.45, 10), 0xd8c070, 0, 0.45, 0)); },
+  rizos_valentine: (d, g) => { for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; g.add(M(ico(0.17, 1), d.look.pelo, Math.sin(a) * 0.42, 0.1 + (i % 2) * 0.1, Math.cos(a) * 0.42)); } g.add(M(ico(0.36, 1), d.look.pelo, 0, 0.25, 0)); },
+};
+// Accesorios (reciben el grupo del jinete; torso en y~0, cabeza en y~0.9)
+const PIEZAS = {
+  estrellas_gorro: () => {},
+  esferas_cinturon: (d, g) => { [-0.25, 0.25].forEach(x => g.add(M(ico(0.12, 1), 0xc0c8d0, x, -0.3, 0.32))); },
+  esferas_acero: (d, g) => PIEZAS.esferas_cinturon(d, g),
+  dientes_oro: (d, g) => { g.add(M(new THREE.BoxGeometry(0.2, 0.06, 0.05), 0xd4af37, 0, 0.8, 0.36, false)); },
+  latigo: (d, g) => { g.add(M(cyl(0.02, 0.02, 1.1), 0x6a3a1a, 0.55, -0.1, 0.4, false)); },
+  botas_altas: (d, g) => { [-0.2, 0.2].forEach(x => g.add(M(cyl(0.16, 0.18, 0.5), 0x111111, x, -0.95, 0.1))); },
+  lazo: (d, g) => { const t = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.06, 6, 12), new THREE.MeshToonMaterial({ color: 0xd8c090 })); t.position.set(-0.45, 0.35, 0); t.rotation.y = Math.PI / 2; g.add(t); },
+  chaleco_flecos: () => {},
+  pelo_largo: (d, g) => { g.add(M(cyl(0.3, 0.2, 0.9), d.look.pelo, 0, 0.5, -0.3)); },
+  collar: (d, g) => { const t = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.05, 6, 12), new THREE.MeshToonMaterial({ color: d.look.acento })); t.position.y = 0.5; t.rotation.x = Math.PI / 2; g.add(t); },
+  spray: (d, g) => { g.add(M(cyl(0.07, 0.07, 0.3), 0xffffff, 0.45, -0.1, 0.35)); },
+  bigote: (d, g) => { g.add(M(new THREE.BoxGeometry(0.34, 0.06, 0.05), 0x111111, 0, 0.75, 0.38, false)); },
+  gafas_sol: (d, g) => { g.add(M(new THREE.BoxGeometry(0.5, 0.1, 0.05), d.look.acento, 0, 0.95, 0.38, false)); },
+  sonrisa: (d, g) => { g.add(M(new THREE.TorusGeometry(0.16, 0.04, 4, 8, Math.PI), 0xffffff, 0, 0.78, 0.38, false)).rotation.z = Math.PI; },
+  barba: (d, g) => { g.add(M(cone(0.2, 0.4, 5), 0xf0f0f0, 0, 0.55, 0.3)); },
+  chorrera: (d, g) => { for (let i = 0; i < 3; i++) g.add(M(cone(0.18 - i * 0.02, 0.16, 6), 0xffffff, 0, 0.5 - i * 0.14, 0.3)); },
+  hombreras: (d, g) => { [-1, 1].forEach(s => g.add(M(new THREE.BoxGeometry(0.4, 0.12, 0.5), d.look.acento, s * 0.55, 0.38, 0))); },
+  bandera_capa: (d, g) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.8), new THREE.MeshBasicMaterial({ map: flagTex(), side: THREE.DoubleSide })); m.position.set(0, 0.1, -0.38); g.add(m); },
+};
+
+function horse(d) {
+  const h = new THREE.Group(), c = d.caballo.color, legs = [];
+  h.add(M(new THREE.BoxGeometry(0.9, 1, 2.2), c, 0, 1.2, 0));
+  const neck = M(new THREE.BoxGeometry(0.5, 1, 0.5), c, 0, 1.9, 1.2); neck.rotation.x = -0.5; h.add(neck);
+  h.add(M(new THREE.BoxGeometry(0.4, 0.45, 0.9), c, 0, 2.3, 1.7));
+  h.add(M(new THREE.BoxGeometry(0.12, 0.9, 0.3), d.caballo.crin, 0, 2.1, 1.0, false));
+  h.add(M(new THREE.BoxGeometry(0.15, 0.15, 0.5), d.caballo.crin, 0, 1.4, -1.3, false));
+  [[-0.3, 0.9], [0.3, 0.9], [-0.3, -0.9], [0.3, -0.9]].forEach(([x, z]) => { const l = M(cyl(0.12, 0.1, 1.0), c, x, 0.5, z); l.geometry = l.geometry.clone().translate(0, -0.5, 0); l.children[0].geometry = l.geometry; l.position.y = 1.0; h.add(l); legs.push(l); });
+  h.userData.legs = legs; return h;
+}
+
+export function buildRacer(d) {
+  const g = new THREE.Group(), parts = {};
+  const rider = new THREE.Group();
+  rider.position.y = d.caballo ? 2.2 : 1.3; parts.rider = rider;
+  if (d.caballo) { parts.horse = horse(d); g.add(parts.horse); }
+  const torso = M(cyl(0.38, 0.28, 0.8), d.look.ropa, 0, 0, 0);
+  const head = new THREE.Group(); head.position.y = 0.9; parts.head = head;
+  head.add(M(ico(0.38, 1), d.look.piel));
+  const hat = new THREE.Group(); SOMBREROS[d.look.sombrero]?.(d, hat); head.add(hat);
+  const acc = new THREE.Group();
+  d.look.accesorios.forEach(a => PIEZAS[a]?.(d, acc));
+  rider.add(torso, head, acc);
+  [-1, 1].forEach(s => rider.add(M(cyl(0.09, 0.09, 0.7), d.look.ropa, s * 0.5, 0, 0.1)));
+  if (!d.caballo) { // piernas a pie
+    parts.legs = [-1, 1].map(s => { const l = M(cyl(0.12, 0.1, 0.9), d.look.ropa, s * 0.2, -0.85, 0); rider.add(l); return l; });
+  } else [-1, 1].forEach(s => rider.add(M(cyl(0.11, 0.09, 0.8), d.look.ropa, s * 0.45, -0.6, 0.15)));
+  const dors = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.25), new THREE.MeshBasicMaterial({ map: dorsalTex(d.dorsal) }));
+  dors.position.set(0, 0.1, -0.4); dors.rotation.y = Math.PI; rider.add(dors);
+  g.add(rider); g.userData.parts = parts;
+  return g;
+}
+
+// Animación de galope: ph = fase acumulada, v = velocidad.
+export function animateRacer(g, ph, v) {
+  const p = g.userData.parts, k = Math.min(1, Math.abs(v) / 20);
+  p.horse?.userData.legs.forEach((l, i) => { l.rotation.x = Math.sin(ph + (i === 1 || i === 2 ? Math.PI : 0)) * 0.7 * k; });
+  p.legs?.forEach((l, i) => { l.rotation.x = Math.sin(ph + i * Math.PI) * 0.8 * k; });
+  p.rider.position.y = (p.horse ? 2.2 : 1.3) + Math.abs(Math.sin(ph)) * 0.15 * k;
+}

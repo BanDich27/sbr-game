@@ -1,0 +1,18 @@
+import * as THREE from 'three';
+import { RACERS } from '../data/racers.js';
+import { buildRacer, animateRacer } from './characters.js';
+
+export function runGallery() {
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xbfe3ff);
+  const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 200);
+  camera.position.set(0, 4, 24); camera.lookAt(0, 2, 0);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(innerWidth, innerHeight); document.body.appendChild(renderer.domElement);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x886644, 1.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.3); sun.position.set(10, 20, 10); scene.add(sun);
+  const models = RACERS.map((d, i) => { const m = buildRacer(d); m.position.x = (i - (RACERS.length - 1) / 2) * 4.2; scene.add(m); return m; });
+  renderer.setAnimationLoop(t => {
+    models.forEach((m, i) => { m.rotation.y = t / 1500 + i; animateRacer(m, t / 120, 18); });
+    renderer.render(scene, camera);
+  });
+}

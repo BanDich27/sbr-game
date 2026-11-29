@@ -15,3 +15,12 @@
 - Pulido visual: solo polvo (Points). Cielo dinámico y sombras en tiempo real descartados: coste en móvil sin aportar jugabilidad.
 - '¡A CORRER!' sobrescribe el campeonato guardado sin aviso (opción más simple). El Director puede pedir confirmación.
 - Parrilla: el jugador sale en la fila trasera (z=0, rivales por delante) para que la salida esté dentro de la pista.
+
+## 2026-11-29 · Director: Fase 2 (pulido de carreras)
+- ROADMAP repuesto con 12 tareas [dev] dentro de la directiva vigente (carreras + personajes + Stands). Orden por valor: justicia del resultado/GC > dificultad > legibilidad (minimapa/tabla) > identidad de Stands > recompensa (campeón) > calidad de vida (pausa/opciones, recuperación) > sensación (cámara, audio) > rendimiento.
+- Fin de carrera: se mantiene "termina al llegar el jugador" (no hacer esperar), pero los rivales sin llegar reciben tiempo estimado por distancia restante y velocidad, en vez de `ganador + 30` fijo, que igualaba a todos en la GC y hacía inútil el desempate por tiempo.
+- Dificultad: 3 niveles en datos (`src/data/dificultad.js`) con rampa por etapa; Normal reproduce el comportamiento actual para no romper tests. Se guarda en el campeonato.
+- "¡A CORRER!" con guardado existente: se pedirá confirmación con diálogo propio (sustituye la decisión del Dev de sobrescribir sin aviso).
+- Accesibilidad: opción "reducir destellos" (Mandom, sacudida de cámara) y HUD grande. Sin `confirm()`/`alert()` nativos.
+- Specs nuevos: `dificultad.md`, `hud-minimapa.md`, `stand-fx-v2.md`, `campeon.md`, `pausa-opciones.md`.
+- Revisión de código: sin bugs críticos abiertos. Observado que "Repetir" permite repetir etapa sin límite antes de registrar (aceptado: juego casual).

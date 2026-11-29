@@ -22,6 +22,20 @@ Prioridad (directiva 2026-11-29): carreras + personajes + Stands. Specs en `docs
 - [x] [dev] Pulido visual: partículas de polvo (cielo dinámico y sombras descartados por rendimiento móvil)
 - [x] [dev] Optimización y soporte móvil (controles táctiles)
 
+## Fase 2: pulido de carreras (Director 2026-11-29, ordenado por valor)
+- [ ] [dev] Resultados justos: cuando el jugador llega y la carrera termina, los rivales sin llegar reciben un tiempo estimado (`time = race.time + (1 - r.t) * track.length / max(r.speed, 0.6 * r.maxSpeed(false))`) marcado como "≈" en la tabla, en vez de "—" y de `ganador + 30` en `Campeonato.calcular`. Orden de resultados por ese tiempo. Exportar `estimarTiempo` puro y testearlo en `tests/race.mjs`. Ver DECISIONS.md.
+- [ ] [dev] Dificultad Fácil/Normal/Difícil + rampa por etapa + IA de resistencia más lista → spec `dificultad.md`
+- [ ] [dev] Minimapa del trazado, tabla de posiciones en vivo con distancias y barra de progreso → spec `hud-minimapa.md`
+- [ ] [dev] Efectos con identidad propia por Stand (figuras, proyectiles y efectos distintos, `?galeria=stands`) → spec `stand-fx-v2.md`
+- [ ] [dev] Pantalla de campeón: podio 3D con top 3, confeti, resumen de GC, récords en localStorage, fanfarria → spec `campeon.md`
+- [ ] [dev] Pausa (Esc/P/botón táctil) y opciones: volumen/silencio, calidad gráfica, reducir destellos, HUD grande → spec `pausa-opciones.md`
+- [ ] [dev] Recuperación: si el jugador está fuera de pista >6 u del borde durante 3 s o va en sentido contrario (`cos(heading - tangente) < -0.3` durante 1.5 s) mostrar "¡Sentido contrario!" / "Pulsa R"; tecla R (y botón táctil) recoloca en el punto de pista más cercano mirando a la tangente con `speed = 0` y 1.5 s de penalización (stun). Test en `tests/race.mjs` de la función pura de recolocación.
+- [ ] [dev] Sensación de velocidad: FOV de cámara 70→80 según `speed / maxSpeed(true)` con suavizado, sacudida leve (±0.05) al esprintar, cámara más baja y cercana en sprint; respetar `reducirDestellos` si existe (sin sacudida).
+- [ ] [dev] Audio de carrera: pitidos de cuenta atrás (3 graves + 1 agudo en "¡YA!"), sonido al cruzar meta, aviso grave cuando la resistencia baja de 0.2 (una vez por bajada). Todo WebAudio en `audio.js`, silencioso sin contexto (test en `tests/audio.mjs`).
+- [ ] [dev] Confirmación en el menú: si existe guardado y se pulsa "¡A CORRER!", mostrar "Se borrará tu campeonato en curso (etapa N). ¿Continuar?" con botones Sí/No (sin `confirm()` nativo). Ver DECISIONS.md.
+- [ ] [dev] Rendimiento: `setPixelRatio(min(devicePixelRatio, 2))`, contador de FPS y draw calls con `?debug` (`renderer.info.render.calls`), ocultar contornos de rivales a >80 u de la cámara. Anotar medidas antes/después en DECISIONS.md.
+- [ ] [dev] Indicadores en curvas: flechas/chevrones (InstancedMesh) en el exterior de las curvas cerradas (cambio de tangente > 25° en 40 u) y postes de borde de pista cada 20 u para leer el trazado a alta velocidad. Test en `tests/decor.mjs` (nº de chevrones > 0 en etapas 3 y 5).
+
 ## Aparcado (por directiva: nada de combates ni historia hasta nueva orden)
 - Eventos entre etapas (diálogos, decisiones)
 - Combates/encuentros con Stands

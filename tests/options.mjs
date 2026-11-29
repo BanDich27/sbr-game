@@ -7,4 +7,7 @@ if (JSON.stringify(leerOpciones(mem(null))) !== JSON.stringify(DEFECTO)) fail('n
 const s = mem(null); guardarOpciones({ ...DEFECTO, volumen: 0.2, calidad: 'baja', hudGrande: true }, s);
 const o = leerOpciones({ getItem: () => s.v }); if (o.volumen !== 0.2 || o.calidad !== 'baja' || !o.hudGrande) fail('ida y vuelta');
 if (leerOpciones(mem('{"volumen":9}')).volumen !== 1) fail('clamp');
+if (DEFECTO.calidad !== 'auto') fail('defecto de calidad no es auto');
+if (leerOpciones(mem('{"calidad":"raro"}')).calidad !== 'auto') fail('valor de calidad desconocido');
+if (leerOpciones(mem('{"calidad":"alta"}')).calidad !== 'alta') fail('alta guardada se pierde');
 console.log('OK: opciones');

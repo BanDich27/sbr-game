@@ -157,3 +157,5 @@
 - Bug [dev] añadido en "Bugs (QA)": pitidos programados con el juego ya pausado sonarían al reanudar (baja, a verificar).
 - 2026-11-29 (05f2d0c, órbita al perder foco, IA dirMov, clamp del minimapa): `npm ci`, build y test en verde (exit 0, 0, 0). Sin imports rotos ni variables sin uso; `blur`/`visibilitychange` liberan `orbita` y el clamp [3, S-3] del minimapa es correcto.
 - Bug [dev] nuevo en "Bugs (QA)": `o.dirMov ?? o.heading` en ai.js es código muerto (dirMov inicia en 0; baja). Sin cambios en `src/` ni `tests/`.
+- 2026-11-29 (af2d317, libera materiales fantasma, fade al reactivar, público a 20 Hz en reposo): `npm ci`, build y test en verde (exit 0, 0, 0). Sin imports rotos ni variables sin uso; `userData.propio` se copia en `clone()` y `dispose()` libera solo los clones propios, no el `toonMat` compartido.
+- `Celebracion.update` limita `upd` a ~20 Hz en reposo (`_ult`) y sigue a 60 Hz durante la celebración; el `now` llega de `performance.now()` en game.js. Sin bugs nuevos: no hay cambios en `src/` ni `tests/`.

@@ -91,7 +91,7 @@ export class Hud {
     this.pos.textContent = `${race.position(player)}º / ${race.racers.length}`;
     this.vel.textContent = `${Math.round(Math.max(0, player.speed) * 3.6)} km/h`;
     this.bar.style.width = `${player.stamina * 100}%`;
-    this.bar.style.background = player.exhausted ? '#c33' : player.sprinting ? '#fc3' : '#3c3';
+    this.bar.style.background = opts.daltonico ? (player.exhausted ? 'repeating-linear-gradient(45deg,#8a2be2,#8a2be2 6px,#2b1450 6px,#2b1450 12px)' : player.sprinting ? '#ff9a00' : '#1e88e5') : player.exhausted ? '#c33' : player.sprinting ? '#fc3' : '#3c3'; // S9: azul / naranja / morado rayado
     this.cnt.textContent = race.label;
     const st = player.st, ab = st?.def;
     this.ico.style.display = ab && ab.tipo === 'activo' ? 'block' : 'none';

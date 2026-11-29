@@ -195,7 +195,7 @@ let paused = false, pausaEl = null;
 const aplicarOpciones = () => {
   renderer.setPixelRatio(esBaja() ? 1 : Math.min(devicePixelRatio || 1, 2));
   renderer.setSize(innerWidth, innerHeight); if (!(stage.id === 2 && player && player.t > 0.12 && player.t < 0.3)) { scene.fog.near = esBaja() ? 40 : 60; scene.fog.far = esBaja() ? 180 : 260; } // en plena tormenta lo gestiona frame
-  document.body.classList.toggle('hud-grande', opts.hudGrande); sfx.aplicar();
+  document.body.classList.toggle('hud-grande', opts.hudGrande); document.body.classList.toggle('daltonico', !!opts.daltonico); document.body.style.setProperty('--hud-escala', opts.hudEscala ?? 1); sfx.aplicar();
 };
 function pausar(v) {
   if (v === paused || !race || race.state === 'resultados') return;
@@ -220,7 +220,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pausa
 const pb = Object.assign(document.createElement('div'), { textContent: 'II' });
 pb.style.cssText = 'position:fixed;top:140px;right:12px;z-index:6;width:40px;height:40px;border-radius:50%;border:2px solid #fff;color:#fff;background:#0007;font:bold 16px sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none';
 pb.onclick = () => pausar(true); document.body.appendChild(pb);
-const stHud = document.createElement('style'); stHud.textContent = 'body.hud-grande #hud{zoom:1.3}'; document.head.appendChild(stHud);
+const stHud = document.createElement('style'); stHud.textContent = '#hud{zoom:var(--hud-escala,1)}body.hud-grande #hud{zoom:1.3}body.daltonico #h-mira{border-color:#ff0 !important;box-shadow:0 0 0 2px #000}body.daltonico #h-mira.on{border-color:#fff !important;box-shadow:0 0 0 3px #000,0 0 0 5px #ff0}'; document.head.appendChild(stHud);
 const DEBUG = location.search.includes('debug');
 const dbg = document.createElement('div'); dbg.style.cssText = 'position:fixed;bottom:4px;left:50%;transform:translateX(-50%);color:#0f0;font:12px monospace;z-index:9;background:#0008;padding:2px 6px';
 if (DEBUG) document.body.appendChild(dbg);

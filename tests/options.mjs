@@ -11,3 +11,8 @@ if (DEFECTO.calidad !== 'auto') fail('defecto de calidad no es auto');
 if (leerOpciones(mem('{"calidad":"raro"}')).calidad !== 'auto') fail('valor de calidad desconocido');
 if (leerOpciones(mem('{"calidad":"alta"}')).calidad !== 'alta') fail('alta guardada se pierde');
 console.log('OK: opciones');
+{ // S9: opciones de accesibilidad
+  const o = leerOpciones({ getItem: () => JSON.stringify({ daltonico: 1, hudEscala: 9 }) }); if (o.daltonico !== true || o.hudEscala !== 1.4) fail('accesibilidad clamp');
+  const d = leerOpciones({ getItem: () => JSON.stringify({}) }); if (d.daltonico !== false || d.hudEscala !== 1) fail('accesibilidad defecto');
+}
+console.log('OK: opciones de accesibilidad');

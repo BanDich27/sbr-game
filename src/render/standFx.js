@@ -24,6 +24,7 @@ function texto(txt, color) {
 
 export class StandFx {
   constructor(scene, race) {
+    this.reducirDestellos = false;
     this.scene = scene; this.race = race; this.aura = []; this.proj = []; this.figs = {}; this.cuerdas = {}; this.conchas = {}; this.textos = {};
     for (let i = 0; i < 24; i++) { const m = proyectil(); m.visible = false; scene.add(m); this.proj.push(m); }
     const ring = new THREE.RingGeometry(0.8, 1, 24);

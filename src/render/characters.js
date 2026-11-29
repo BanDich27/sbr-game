@@ -185,6 +185,22 @@ function mergeStatic(root, keep) {
   for (const [mat, gs] of porMat) { const mg = mergeGeometries(gs); if (mg) root.add(new THREE.Mesh(mg, mat)); }
 }
 
+function escamasTex() {
+  const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64; const g = cv.getContext('2d');
+  g.fillStyle = '#3fa04a'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#2c7a38';
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) g.fillRect(x * 8 + (y % 2) * 4, y * 8, 5, 4);
+  return new THREE.CanvasTexture(cv);
+}
+// Diego-raptor (G8): humanoide con hocico, dientes, cola rígida y garras; casco con "D" encogido. Origen = el del jinete.
+function dino(d) {
+  const g = new THREE.Group(), v = 0x3fa04a;
+  g.add(M(cyl(0.42, 0.3, 0.9), v, 0, 0, 0.1), M(new THREE.BoxGeometry(0.4, 0.4, 0.9), v, 0, 0.95, 0.35), M(new THREE.BoxGeometry(0.3, 0.2, 0.5), v, 0, 0.9, 0.95));
+  g.add(M(cone(0.3, 1.8, 5), v, 0, -0.1, -0.95)).rotation.x = -1.75;
+  for (let i = 0; i < 4; i++) g.add(M(cone(0.04, 0.12, 4), 0xffffff, (i - 1.5) * 0.07, 0.78, 1.0, false)).rotation.x = Math.PI;
+  for (const s of [-1, 1]) { g.add(M(cone(0.06, 0.25, 4), 0xf0f0e0, s * 0.45, -0.2, 0.75, false)).rotation.x = Math.PI / 2; g.add(M(cyl(0.1, 0.08, 0.7), v, s * 0.4, -0.7, 0.1, false)); g.add(M(ico(0.35, 1), d.look.acento, 0, 1.3, 0.3)).scale.setScalar(0.55); }
+  g.visible = false; return g;
+}
+
 export function buildRacer(d, { detalle = 'bajo' } = {}) {
   const alto = detalle === 'alto';
   const g = new THREE.Group(), parts = {};
@@ -214,11 +230,14 @@ export function buildRacer(d, { detalle = 'bajo' } = {}) {
   const dors = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.25), new THREE.MeshBasicMaterial({ map: dorsalTex(d.dorsal) }));
   dors.position.set(0, 0.1, -0.4); dors.rotation.y = Math.PI; rider.add(dors);
   g.add(rider); g.userData.parts = parts;
+  const esDino = d.stand === 'scary_monsters';
   const rig = parts.horse?.userData.rig;
   const keep = new Set([...(rig ? [rig.cuello, rig.cola[0], ...rig.patas.map(p => p.muslo)] : []), ...(parts.legs || [])]);
   g.updateMatrixWorld(true);
   if (parts.horse) mergeStatic(parts.horse, keep);
+  if (esDino) parts.humano = null;
   mergeStatic(rider, keep); // `rider` sube y baja al galopar: se fusiona en su propio sistema local
+  if (esDino) { parts.humano = rider.children.slice(); parts.dino = dino(d); rider.add(parts.dino); }
   if (alto) { // cara pintada (solo en detalle alto); se añade tras fusionar para no mezclarla
     const cara = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), new THREE.MeshBasicMaterial({ map: caraTex(d), transparent: true }));
     cara.position.set(0, 0.02, 0.325); head.add(cara);
@@ -230,6 +249,11 @@ export function buildRacer(d, { detalle = 'bajo' } = {}) {
 export function animateRacer(g, ph, v, dt = 1 / 60, giro = 0, vmax = 20, est = null) {
   const p = g.userData.parts, k = Math.min(1, Math.abs(v) / 20);
   const rig = p.horse?.userData.rig;
+  if (p.dino) { // transformación en dinosaurio (0.3 s)
+    const A0 = g.userData.dino ||= { k: 0 }; A0.k = Math.max(0, Math.min(1, A0.k + (est?.dino ? dt : -dt) / 0.3));
+    p.dino.visible = A0.k > 0; p.dino.scale.setScalar(0.4 + 0.6 * A0.k);
+    p.humano.forEach(o => { if (o !== p.dino) o.visible = A0.k < 0.5; });
+  }
   if (rig) {
     const A = g.userData.anim ||= { fase: Math.random(), v, mez: 1, m: 'paso', crin: [0, 0, 0, 0], cola: [0, 0, 0] };
     const rel = Math.max(0, v) / vmax, m = marcha(rel);

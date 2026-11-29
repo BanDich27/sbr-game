@@ -51,3 +51,56 @@ export function buildMeta(stage, meta, tangente, ancho = 14) {
   root.userData.update = t => banderas.forEach(b => { b.rotation.y = Math.sin(t * 3 + b.userData.ph) * 0.25; b.scale.x = 1 + Math.sin(t * 5 + b.userData.ph) * 0.06; });
   return root;
 }
+
+// Celebración (G13): gradas con público, confeti y fuegos artificiales en pools fijos (sin mallas nuevas por frame).
+export class Celebracion {
+  constructor(scene, meta, tangente, reducir = () => false) {
+    this.reducir = reducir; this.t = -1; this.grande = false; this.meta = meta;
+    const ang = Math.atan2(tangente.x, tangente.z), sn = Math.sin(ang), cs = Math.cos(ang);
+    // Público: 100 figuras (cápsula + cabeza fusionadas) a ambos lados del tramo final
+    const fig = mergeGeometries([new THREE.CapsuleGeometry(0.35, 0.8, 2, 5).toNonIndexed().translate(0, 0.8, 0), new THREE.IcosahedronGeometry(0.3, 0).translate(0, 1.7, 0)]);
+    this.publico = new THREE.InstancedMesh(fig, new THREE.MeshLambertMaterial({ color: 0xffffff }), 100);
+    this.base = []; const col = new THREE.Color(), pal = [0xe04040, 0x3a6ad0, 0xf0c030, 0x3aa860, 0xe080c0, 0xf0f0f0];
+    for (let i = 0; i < 100; i++) {
+      const lado = i % 2 ? 1 : -1, fila = Math.floor(i / 2) % 5, k = Math.floor(i / 10);
+      const lx = lado * (12 + fila * 1.6), lz = -40 + k * 5 + (i % 3);
+      this.base.push({ x: meta.x + cs * lx + sn * lz, y: fila * 0.9, z: meta.z - sn * lx + cs * lz, ph: Math.random() * 6 });
+      this.publico.setColorAt(i, col.setHex(pal[i % pal.length]));
+    }
+    scene.add(this.publico); this.mat = new THREE.Matrix4(); this.pos = new THREE.Vector3(); this.upd(0);
+    // Confeti (200 quads) y chispas de fuegos (6 estallidos x 24)
+    const quad = new THREE.PlaneGeometry(0.5, 0.5);
+    this.confeti = new THREE.InstancedMesh(quad, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), 200);
+    this.chispas = new THREE.InstancedMesh(quad, new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), 144);
+    this.cf = Array.from({ length: 200 }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), r: 0 }));
+    this.ch = Array.from({ length: 144 }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), t0: 0 }));
+    const c2 = new THREE.Color();
+    for (let i = 0; i < 200; i++) this.confeti.setColorAt(i, c2.setHex(pal[i % pal.length]));
+    for (let i = 0; i < 144; i++) this.chispas.setColorAt(i, c2.setHSL((i / 24 | 0) / 6, 1, 0.6));
+    this.confeti.visible = this.chispas.visible = false; this.confeti.frustumCulled = this.chispas.frustumCulled = false;
+    scene.add(this.confeti, this.chispas); this.scene = scene;
+  }
+  upd(t) { // público saltando; con brazos arriba (más amplitud) durante la celebración
+    const amp = this.t >= 0 ? 0.7 : 0.08;
+    this.base.forEach((b, i) => { this.pos.set(b.x, b.y + Math.abs(Math.sin(t * 6 + b.ph)) * amp, b.z); this.mat.makeTranslation(this.pos.x, this.pos.y, this.pos.z); this.publico.setMatrixAt(i, this.mat); });
+    this.publico.instanceMatrix.needsUpdate = true;
+  }
+  celebrar(grande = true) {
+    this.t = 0; this.grande = grande; const M = this.meta, n = grande ? 200 : 60;
+    this.cf.forEach((c, i) => { c.p.set(M.x + (Math.random() - 0.5) * 40, 25 + Math.random() * 20, M.z + (Math.random() - 0.5) * 40); c.v.set((Math.random() - 0.5) * 4, -3 - Math.random() * 3, (Math.random() - 0.5) * 4); c.r = Math.random() * 6; c.on = i < n; });
+    this.ch.forEach((c, i) => { const b = i / 24 | 0, a = Math.random() * 6.28, e = Math.random() * 3.14, s = 18 + Math.random() * 8; c.t0 = 0.2 + b * 0.3; c.p.set(M.x + (b % 2 ? 18 : -18), 110 + (b % 3) * 12, M.z); c.v.set(Math.cos(a) * Math.sin(e) * s, Math.cos(e) * s, Math.sin(a) * Math.sin(e) * s); });
+    this.confeti.visible = true; this.chispas.visible = grande && !this.reducir();
+  }
+  update(dt, now = 0) {
+    this.upd(now); if (this.t < 0) return;
+    this.t += dt; const m = this.mat, q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(1, 1, 1);
+    if (this.t > 3.2) { this.t = -1; this.confeti.visible = this.chispas.visible = false; return; }
+    this.cf.forEach((c, i) => { if (c.on) { c.p.addScaledVector(c.v, dt); c.r += dt * 5; } sc.setScalar(c.on ? 1 : 0); e.set(c.r, c.r * 0.7, 0); m.compose(c.p, q.setFromEuler(e), sc); this.confeti.setMatrixAt(i, m); });
+    this.confeti.instanceMatrix.needsUpdate = true;
+    if (this.chispas.visible) {
+      this.ch.forEach((c, i) => { const k = this.t - c.t0, on = k > 0 && k < 2; if (on) { c.p.addScaledVector(c.v, dt); c.v.y -= 14 * dt; c.v.multiplyScalar(1 - dt * 0.8); } sc.setScalar(on ? Math.max(0.1, 1.6 - k * 0.8) : 0); m.compose(c.p, q.identity(), sc); this.chispas.setMatrixAt(i, m); });
+      this.chispas.instanceMatrix.needsUpdate = true;
+    }
+  }
+  dispose() { for (const o of [this.publico, this.confeti, this.chispas]) { this.scene.remove(o); o.geometry.dispose(); o.material.dispose(); } }
+}

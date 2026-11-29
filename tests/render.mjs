@@ -148,3 +148,27 @@ console.log('OK: fusión de corredores, StandFx y almacenamiento');
   if (!f.userData.mats || f.userData.mats.length !== n) fail('fantasma: userData.mats incompleto');
   console.log('OK: figuras Tusk actos 1-4 y fantasma()');
 }
+
+// 6) Celebración en meta: pools y ciclo de vida
+{
+  const { Celebracion } = await import('../src/render/meta.js');
+  const sc = { add() {}, remove() {} };
+  const c = new Celebracion(sc, { x: 0, z: 0 }, { x: 0, z: 1 }, () => false);
+  c.celebrar(true); if (!c.confeti.visible || !c.chispas.visible) fail('celebración no visible');
+  for (let i = 0; i < 400; i++) c.update(0.01, i * 0.01);
+  if (c.confeti.visible) fail('la celebración no termina');
+  const c2 = new Celebracion(sc, { x: 0, z: 0 }, { x: 0, z: 1 }, () => true); c2.celebrar(true);
+  if (c2.chispas.visible) fail('reducirDestellos debe ocultar fuegos');
+  console.log('OK: celebración');
+}
+
+// 7) Diego-raptor: la transformación alterna jinete y dinosaurio
+{
+  const g = buildRacer(RACERS.find(d => d.id === 'diego'));
+  const p = g.userData.parts; if (!p.dino) fail('Diego sin modelo dino');
+  animateRacer(g, 1, 10, 0.5, 0, 20, { dino: true });
+  if (!p.dino.visible || p.humano.some(o => o !== p.dino && o.visible)) fail('transformación a dino incorrecta');
+  animateRacer(g, 1, 10, 0.5, 0, 20, { dino: false });
+  if (p.dino.visible) fail('el dino no se oculta');
+  console.log('OK: Diego-raptor');
+}

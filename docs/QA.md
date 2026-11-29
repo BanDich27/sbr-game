@@ -152,3 +152,6 @@
 - 2026-11-29 (330b29a + 3b20f54, chevrones + tecla R): `npm ci`, build y test en verde (exit 0); 330b29a había roto el build (un `//` en línea se comía `rec.reset(); }`), arreglado en 3b20f54.
 - Revisados `decor.js` (un chevrón por curva, correcto) y `game.js` (R conserva Spin restaurando `player.spin` tras el stun, correcto); sin bugs nuevos que apuntar.
 - Test ampliado en `tests/decor.mjs`: dos chevrones consecutivos deben distar >= 40 u (un chevrón por curva). Sin archivos nuevos.
+- 2026-11-29 (7aff0cd, audio: cancelar pitidos al pausar): `npm ci`, build y test en verde (exit 0: 0, 0, 0). Sin imports rotos ni variables sin uso; `suspender` solo lo llaman `game.js` (pausa y `onFin`).
+- Test ampliado en `tests/audio.mjs`: `retardo` dispara una vez y `suspender(true)` cancela el pendiente (pasa en Node sin WebAudio).
+- Bug [dev] añadido en "Bugs (QA)": pitidos programados con el juego ya pausado sonarían al reanudar (baja, a verificar).

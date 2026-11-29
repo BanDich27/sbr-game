@@ -9,4 +9,15 @@ s.update(0, false, 0);
 if (s.n !== 0) fail('el contador de Stand no debería cambiar sin contexto');
 for (const ev of ['cuenta', 'ya', 'meta', 'alerta', 'impacto', 'bloqueo', 'cansancio', 'desconocido']) s.evento(ev);
 s.beep(440);
-console.log('OK: audio sin WebAudio');
+// Retardos: se disparan si no hay pausa, y suspender(true) cancela los pendientes.
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let disparos = 0;
+s.retardo(() => disparos++, 5);
+await sleep(30);
+if (disparos !== 1) fail(`retardo debería dispararse una vez (${disparos})`);
+s.retardo(() => disparos++, 20);
+s.suspender(true);
+await sleep(50);
+if (disparos !== 1) fail(`suspender(true) debería cancelar el retardo pendiente (${disparos})`);
+s.suspender(false);
+console.log('OK: audio sin WebAudio y retardos cancelables');

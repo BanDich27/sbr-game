@@ -10,6 +10,7 @@ const css = `#hud{z-index:1;position:fixed;inset:0;pointer-events:none;color:#ff
 #h-bar i{display:block;height:100%;background:#3c3;transition:background .2s}
 #h-st2{bottom:44px;left:12px;width:56px;height:56px;border-radius:50%;border:3px solid #fff;overflow:hidden;text-align:center;line-height:50px;font-size:14px}
 #h-st2 b{position:absolute;left:0;right:0;bottom:0;background:#000a}#h-shout{top:22%;left:0;right:0;text-align:center;font-size:64px;font-style:italic;color:#ffd800;-webkit-text-stroke:2px #000}
+#h-meta{top:10px;left:0;right:0;text-align:center;font-size:20px}#h-meta span{display:inline-block;font-size:30px;transition:transform .1s}
 #h-cnt{top:35%;left:0;right:0;text-align:center;font-size:90px}
 #h-res{inset:0;overflow:auto;display:none;background:#000b;pointer-events:auto;text-align:center;padding-top:60px}
 #h-res table{margin:16px auto;font-size:20px}#h-res td{padding:3px 18px}#h-res button{font:inherit;margin:8px;padding:8px 18px;cursor:pointer}`;
@@ -20,13 +21,13 @@ export class Hud {
     const old = document.getElementById('hud'); if (old) old.remove();
     this.el = document.createElement('div'); this.el.id = 'hud';
     this.el.innerHTML = `<div id="h-st">${stageName}</div><div id="h-t"></div><div id="h-pos"></div>
-<div id="h-vel"></div><div id="h-bar"><i></i></div><div id="h-cnt"></div><div id="h-st2"><span></span><b></b></div><div id="h-shout"></div>
+<div id="h-vel"></div><div id="h-bar"><i></i></div><div id="h-meta"><span>▲</span> <em></em></div><div id="h-cnt"></div><div id="h-st2"><span></span><b></b></div><div id="h-shout"></div>
 <div id="h-res"><h1>Resultados</h1><table></table><div id="h-gc"></div><button id="h-rep">Repetir</button><button id="h-next">Siguiente etapa</button><button id="h-menu">Menú</button></div>`;
     document.body.appendChild(this.el);
     this.map = track ? new Minimap(track, this.el) : null;
     const q = id => this.el.querySelector(id);
     this.t = q('#h-t'); this.pos = q('#h-pos'); this.vel = q('#h-vel'); this.bar = q('#h-bar i');
-    this.cnt = q('#h-cnt'); this.ico = q('#h-st2'); this.shout = q('#h-shout'); this.res = q('#h-res'); this.table = q('table'); this.shown = false;
+    this.metaF = q('#h-meta span'); this.metaT = q('#h-meta em'); this.cnt = q('#h-cnt'); this.ico = q('#h-st2'); this.shout = q('#h-shout'); this.res = q('#h-res'); this.table = q('table'); this.shown = false;
     this.gc = q('#h-gc'); this.next = q('#h-next'); q('#h-rep').onclick = onRepeat;
     this.next.onclick = () => {
       const ultima = camp.etapaActual >= 4, id = store.get('sbrPlayer'), tiempos = {}, mi = this.lastRes.find(r => r.id === id);
@@ -44,6 +45,9 @@ export class Hud {
   }
   update(race, player, dt = 0.016) {
     if (this.map) { this.map.show(race.state !== 'resultados'); this.map.update(race, player, dt); }
+    const mx = race.track.meta.x - player.x, mz = race.track.meta.z - player.z;
+    this.metaF.style.transform = `rotate(${Math.atan2(Math.sin(player.heading) * mz - Math.cos(player.heading) * mx, Math.cos(player.heading) * mz + Math.sin(player.heading) * mx)}rad)`;
+    this.metaT.textContent = `Meta: ${Math.round(Math.hypot(mx, mz))} m`;
     this.t.textContent = fmt(race.time);
     this.pos.textContent = `${race.position(player)}º / ${race.racers.length}`;
     this.vel.textContent = `${Math.round(Math.max(0, player.speed) * 3.6)} km/h`;

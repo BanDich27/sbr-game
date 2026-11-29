@@ -94,6 +94,13 @@ export class Track {
       arch.position.copy(q); arch.rotation.y = Math.atan2(tan.x, tan.z);
       g.add(arch);
     }
+    // Baliza de meta: columna de luz aditiva + bandera alta, visible desde lejos.
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 80, 10, 1, true), new THREE.MeshBasicMaterial({ color: this.stage.cielo ?? 0xffffff, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    col.position.set(this.meta.x, 40, this.meta.z); g.add(col);
+    const mastil = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 22, 5), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+    mastil.position.set(this.meta.x, 11, this.meta.z); g.add(mastil);
+    const bandera = new THREE.Mesh(new THREE.PlaneGeometry(9, 5), new THREE.MeshLambertMaterial({ color: 0xc0182a, side: THREE.DoubleSide }));
+    bandera.position.set(this.meta.x + 4.5, 19, this.meta.z); g.add(bandera);
     // Ríos (el camino pasa por encima como puente: la cinta está a y=0.05)
     this.rios ||= construirRios(this.stage, this);
     for (const r of this.rios) {

@@ -48,7 +48,7 @@ console.log('OK: F6b estampida y carruajes');
   const NO3 = { acel: 0, giro: 0, sprint: false };
   const tr = new Track(STAGES[3]), c = new Racer(getRacer('gyro')), rc = new Race(tr, [c]); rc.state = 'carrera'; c.t = 0.2;
   for (let i = 0; i < 60 * 3.2; i++) { c.t = 0.2; rc.update(1 / 60, [NO3]); }
-  if (rc.hazards.aviso !== 'tren' && rc.hazards.nAvisos < 1) fail('sin aviso de tren');
+  if (rc.hazards.aviso !== 'tren' || rc.hazards.nAvisos < 1) fail('sin aviso de tren');
   for (let i = 0; i < 30; i++) rc.update(1 / 60, [NO3]);
   const v = rc.hazards.moviles.filter(m => m.tipo === 'vagon'); if (v.length !== 6) fail('vagones ' + v.length);
   c.x = v[2].x; c.z = v[2].z; c.y = 0; rc.update(1 / 60, [NO3]); rc.update(1 / 60, [NO3]); if (!c.fx.stun) fail('vagón no aturde');

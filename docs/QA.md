@@ -1,5 +1,9 @@
 # QA log
 
+- 2026-11-29 (5b19b5a + 1038e7a, S5 parcial tren y viento, HUD): `npm ci`, build y test en verde (exit 0, 0, 0). Revisado el tren: el aviso y la estampida no se pisan (zonas [0.25,0.3] y [0.45,0.65]), la IA atraviesa el tren y se aturde sin atascarse, y `start()` recrea `Hazards` y los vagones.
+- Bug media latente [dev] QA-14: si `tren` es el primer evento de una etapa, los vagones no se mueven ni caducan (medido). Baja [dev] QA-15 (hueco 1 u, no 4 u), QA-16 (IA no espera el tren, según spec), QA-17 (cooldown compartido), QA-18 (viento sin test). Corregido `&&` por `||` en la comprobación del aviso de `tests/hazards.mjs`.
+- Viento: solo actúa sin `reducirDestellos` (correcto, no desorienta). MAX (32) y el InstancedMesh de vagones (8) no desbordan: máximo 6 vagones vivos.
+
 - 2026-11-29 (d8bf6d2, S4 etapas 5-7 + migración de récords): `npm ci`, build y test en verde (exit 0, 0, 0). Revisados `leerFantasmas` (migra una vez y guarda `_v`), `migrarEtapas`, decor/obstáculos/terreno de pantano e invierno y los textos de etapa (sin números fijos en menú, HUD ni campeón).
 - Bug [dev] QA-9 (media): la campaña guardada (`sbrSave`/`sbrCamp`) no se migra y las partidas a mitad de campaña saltan a Misisipi. Corregidos los textos «5 etapas» de `tests/stages.mjs` y `tests/render.mjs` (el test ya recorría las 7).
 

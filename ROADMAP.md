@@ -132,6 +132,7 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - (Combate ligero y encuentros de Stand ya permitidos por la directiva 2026-11-29 → Fase 5)
 
 ## Bugs (QA)
+- [ ] [dev] `StandFx._anillo` (src/render/standFx.js): en un Stand con aura muy activa el reduce sin valor inicial lanza si el pool estuviera vacío (hoy el pool tiene 6 anillos, así que no ocurre). Añadir valor inicial/guarda para robustez. Prioridad baja.
 - [x] [dev] Hey Ya! (pocoloco, src/stands/standSystem.js, `activar` caso `speedMult`): el bonus elegido de `opciones` (1.15/1.3/1.6) no pasa por `potV(v, pot)`, así que con Spin no se potencia (con Spin 1 devuelve 1.3 en lugar de 1.78). Aplicar `potV` al valor final de `v`, tanto en la rama aleatoria como en la del pulso. Prioridad media. Verificado con script. → spec `bugs-medios.md`
 - [x] [dev] Botón táctil G (src/ui/touch.js): está siempre visible. La spec (docs/specs/spin.md, H3) pide mostrarlo solo con `player.spin >= 1` (función `visible()` o actualización desde `frame`). Prioridad baja-media.
 - [x] [dev] Barra de Spin (src/ui/hud.js): faltan el `id` `#h-spin` y la clase `.llena` con brillo pulsante (`animation 0.6s infinite alternate`), que debe respetar `reducirDestellos`. Ahora el brillo es un `box-shadow` fijo. Prioridad baja.

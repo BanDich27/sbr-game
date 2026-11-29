@@ -53,6 +53,12 @@ S.proyectiles = [];
 fx.update(2); fx.update(0.01); // la figura se oculta en el frame siguiente a agotar t
 if (fig.visible || fx.aura.some(a => a.visible) || fx.proj[0].visible) fail('los efectos no se ocultan al terminar');
 
+// 2c) _anillo(): usa un anillo libre; si todos están ocupados, recicla el más antiguo (mayor t).
+fx.aura.forEach((a, i) => { a.visible = true; a.userData.t = i * 0.1; });
+if (fx._anillo() !== fx.aura[5]) fail('_anillo no recicla el anillo más antiguo');
+fx.aura[2].visible = false;
+if (fx._anillo() !== fx.aura[2]) fail('_anillo no prefiere un anillo libre');
+
 // 2b) StandFx.dispose() retira de la escena todas las mallas creadas (pool, aura, figuras).
 const live = new Set();
 const scene2 = { add: o => live.add(o), remove: o => live.delete(o) };

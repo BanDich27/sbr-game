@@ -164,3 +164,5 @@
 - 2026-11-29 (a0c4dda, medalla por puesto compartido, E solo dispara si está listo, riendas con material compartido): `npm ci`, build y test en verde (exit 0, 0, 0). `RIENDAS` se define a nivel de módulo (línea 267) y solo se usa dentro de funciones llamadas en runtime, sin TDZ; `race.stands.ready(player, 0)` existe en standSystem.js.
 - Keyup de E: si el Stand no está listo al soltar, no dispara; el keydown sigue disparando sin comprobar `ready` cuando no es apuntable (la comprobación ya está en `activar`), así que no hay regresión.
 - Bug [dev] nuevo en "Bugs (QA)": empate en la tabla de resultados muestra posiciones distintas (1º, 2º) con la misma medalla de oro (baja prioridad).
+- 2026-11-29 (74493a2, niebla en tormenta + pool de anillos): `npm ci`, build y test en verde (exit 0, 0, 0). Revisado `aplicarOpciones` (guarda de niebla coherente con `frame`, variables `stage`/`player` definidas antes de uso) y `_anillo` (libre o más antiguo, correcto con pool de 6).
+- Test nuevo en `tests/render.mjs` (2c) para `_anillo`. Bug [dev] baja prioridad añadido en "Bugs (QA)": `reduce` sin valor inicial en `_anillo` (latente).

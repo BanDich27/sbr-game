@@ -38,7 +38,7 @@ export class Race {
     this.racers.forEach((r, i) => {
       if (r.finished) { r.update(dt, { acel: 0, giro: 0, sprint: false }, this.track); return; }
       r.update(dt, inputs[i], this.track);
-      if (r.t >= 0.995) { r.finished = true; r.estimado = false; r.time = this.state === 'carrera' ? this.time : this.time + (this.clock - this.clockFin); }
+      if (r.t >= 0.995 || Math.hypot(r.x - this.track.meta.x, r.z - this.track.meta.z) < this.track.radioMeta) { r.finished = true; r.estimado = false; r.time = this.state === 'carrera' ? this.time : this.time + (this.clock - this.clockFin); }
     });
     this.collide();
     if (this.racers[0].finished) { if (this.state === 'carrera') { this.state = 'resultados'; this.clockFin = this.clock; this.racers.forEach(r => { if (!r.finished) { r.estimado = true; r.time = estimarTiempo(this.time, r, this.track.length); } }); } }

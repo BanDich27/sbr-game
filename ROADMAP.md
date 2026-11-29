@@ -38,7 +38,7 @@ Prioridad (directiva 2026-11-29): carreras + personajes + Stands. Specs en `docs
 
 ## Fase 3: Mundo abierto, habilidad, Stands con puntería y animación (directiva 2026-11-29, PRIORIDAD ALTA: antes que los bugs de baja prioridad)
 Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculos.md` (B), `caballo-anim.md` (E), `stands-apuntado.md` (C/D).
-- [ ] [dev] A1 Progreso por distancia restante a meta: `Track.acum`/`restante()` con búsqueda global, `r.t` derivado, `r.restante`, meta por radio + tests → `mundo-abierto.md` §A1
+- [x] [dev] A1 Progreso por distancia restante a meta: `Track.acum`/`restante()` con búsqueda global, `r.t` derivado, `r.restante`, meta por radio + tests → `mundo-abierto.md` §A1
 - [ ] [dev] B1 Inercia de giro y derrape (`giroEfectivo`, `dirMov`) + `tests/fisica.mjs` → `fisica-obstaculos.md` §B1
 - [ ] [dev] E1 Caballo low-poly nuevo con rig (cuello, cabeza, orejas, crin y cola segmentadas, patas de 2 segmentos + casco), geometría compartida, medir draw calls → `caballo-anim.md` §E1
 - [ ] [dev] A2 Terreno por zonas (`race/terrain.js`: camino/campo/agua, ríos en `stages.js`, `terreno.campo` sustituye `fueraPista`) + recuperación sin "Fuera de pista" (sentido contrario respecto a meta, atascado) → `mundo-abierto.md` §A2

@@ -8,6 +8,29 @@ export class Track {
     this.curve = new THREE.CatmullRomCurve3(stage.puntos.map(([x, z]) => new THREE.Vector3(x * (stage.escala || 1), 0, z * (stage.escala || 1))));
     this.pts = this.curve.getSpacedPoints(N);
     this.length = this.curve.getLength();
+    // Longitud de arco acumulada hasta cada muestra, meta y radio de llegada.
+    this.acum = [0];
+    for (let i = 1; i <= N; i++) this.acum.push(this.acum[i - 1] + this.pts[i].distanceTo(this.pts[i - 1]));
+    this.meta = this.pts[N];
+    this.radioMeta = this.ancho * 1.5;
+  }
+  // Progreso en mundo abierto: punto del camino más cercano (local ±12 salvo `global`) y distancia restante a meta.
+  restante(x, z, hint, global) {
+    const p = this.pts;
+    let lo = Math.max(0, hint - 12), hi = Math.min(N, hint + 12);
+    let r = this._scan(x, z, lo, hi);
+    if (global || r.dist > this.ancho * 2) r = this._scan(x, z, 0, N);
+    r.restante = r.dist + (this.acum[N] - this.acum[r.i]);
+    return r;
+  }
+  _scan(x, z, lo, hi) {
+    const p = this.pts;
+    let best = lo, bd = Infinity;
+    for (let i = lo; i <= hi; i++) {
+      const dx = p[i].x - x, dz = p[i].z - z, d = dx * dx + dz * dz;
+      if (d < bd) { bd = d; best = i; }
+    }
+    return { i: best, dist: Math.sqrt(bd) };
   }
   // Busca localmente alrededor de `hint` (índice). Devuelve {i, t, dist}.
   nearest(x, z, hint) {

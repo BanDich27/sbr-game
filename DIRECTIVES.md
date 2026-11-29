@@ -5,7 +5,41 @@ La IA las lee ANTES que el ROADMAP, las ejecuta primero, las traduce a tareas en
 y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP, gana la orden.
 
 ## Pendientes
-(ninguna)
+- (2026-11-29) MODELOS, JUGABILIDAD CON HABILIDAD Y CARRERAS DE MUNDO ABIERTO. Prioridad alta: va antes que el resto del ROADMAP. El Director la parte en tareas `[dev]`/`[opus]` con spec en `docs/specs/`. Hay que tocar el núcleo (`Track`, `Racer`, `ai.js`, `standSystem`), así que necesita diseño previo.
+
+  **1. Modelos y animaciones de personajes y caballos** (`src/render/characters.js`)
+  - Caballo: hoy son cajas con 4 patas rígidas. Hay que hacer uno low-poly con más forma: pecho, grupa, cuello curvado, cabeza con hocico y orejas, crin y cola en varios segmentos, y patas con 2 segmentos (muslo + caña con rodilla/corvejón) y casco.
+  - Galope de verdad: un ciclo de 4 tiempos con desfase entre patas, que cambie según la velocidad (paso, trote, galope). Que el cuerpo suba y baje y se incline, que la cabeza y el cuello cabeceen, y que la crin y la cola se muevan con inercia.
+  - Jinete: piernas en los estribos, brazos que sujetan riendas visibles hasta la boca del caballo, torso que se inclina hacia delante al esprintar y hacia los lados al girar. Que acompañe el rebote del galope.
+  - Animaciones de estado: al arrancar, al frenar, al saltar (ver punto 2), al tropezar o quedar aturdido, al estar agotado (el caballo baja la cabeza y va más lento) y al activar el Stand (pose propia de cada personaje).
+  - Sandman (a pie) necesita su propia animación de carrera con zancada larga.
+  - Se mantienen el estilo toon, las siluetas y los colores identificables (spec `toon-characters.md`). Las geometrías se comparten entre corredores para no empeorar el rendimiento (ver bug QA de las ~660 llamadas de dibujo).
+
+  **2. Jugabilidad que pida habilidad**
+  - Física del caballo con inercia: cuanto más rápido vas, peor giras. Derrapes o pérdida de velocidad en giros cerrados a toda velocidad.
+  - Obstáculos en el terreno (rocas, cactus, árboles, vallas, troncos, ríos). Chocar a velocidad hace tropezar: aturdimiento corto y pérdida de velocidad.
+  - Salto con Espacio para superar obstáculos bajos y zanjas. Gasta resistencia y exige calcular el momento.
+  - Más profundidad en la resistencia: esprintar todo el rato no debe compensar, y el terreno (agua, arena, cuesta) cuenta.
+  - La IA juega con las mismas reglas: esquiva obstáculos, salta y a veces se equivoca, según su dificultad.
+
+  **3. Stands que no sean triviales**
+  - Hoy, si no hay objetivo, no se gasta el cooldown, y los proyectiles siguen el progreso `t` y aciertan casi seguro. Eso tiene que cambiar.
+  - Proyectiles reales en el mundo (x, z) que salen hacia donde mira el jinete. Hay que apuntar y pueden fallar. Si fallas, se gasta el cooldown igual. Mantener E muestra una guía de apuntado y al soltar se dispara. La carga es opcional y da más alcance o potencia. Tusk Act 4 puede ser el único que persigue al objetivo.
+  - Oh! Lonesome Me y D4C solo funcionan sobre un rival dentro de un cono de apuntado y a cierta distancia.
+  - Cada habilidad tiene un coste o riesgo. Por ejemplo: gastar resistencia al activarla; con Scary Monsters se gira peor; 20th Century Boy deja quieto y hay que usarlo justo cuando llega un proyectil (que ahora se ve venir); Hey Ya! premia algún tipo de timing en vez de ser solo azar.
+  - Efectos visuales y de sonido claros para leer y esquivar los ataques: se enlaza con la tarea pendiente `render/standFx.js`.
+  - La IA apunta con error humano y no usa la habilidad en cuanto sale del cooldown.
+
+  **4. Carreras de mundo abierto**
+  - Cada etapa tiene una salida y una meta, pero entre ambas hay terreno abierto. No hay que seguir un camino ni hay penalización general por salirse de la pista.
+  - El trazado actual (`stage.puntos`) pasa a ser un camino de tierra opcional: más rápido y seguro, pero más largo. Hay atajos campo a través con terreno lento, obstáculos, ríos o pendientes. Elegir la ruta es parte de la habilidad.
+  - Opcional: algún punto de control obligatorio o pozo de agua para recuperar resistencia, para que haya decisiones de ruta.
+  - El progreso y la posición se calculan por la distancia que queda hasta la meta, no por el índice del trazado. El `StandSystem` y los tests usan `r.t` y `track.length`: se adaptan sin romper nada.
+  - Orientación: baliza visible en la meta (columna de luz o bandera alta), brújula o flecha en el HUD con la distancia a la meta, y opcionalmente un minimapa.
+  - Mundo con límites naturales (mar, acantilados, cañones) y terreno variado por etapa (se integra con la tarea de `render/decor.js`).
+  - La IA navega hacia la meta eligiendo su ruta (unos van por el camino y otros atajan) y evita obstáculos.
+
+  **Criterios generales:** el juego sigue jugable en cada commit y con los tests actualizados (la IA termina las 5 etapas y no se queda atascada en obstáculos). La UI sigue en español. Todo procedural, sin assets con copyright. Las decisiones de diseño se anotan en `DECISIONS.md`.
 
 ## Hechas
 - (2026-11-29) VALENTINE CORRE. Funny Valentine pasa a ser un corredor más del roster, jugable y rival de IA en todas las carreras (no solo antagonista de etapa). Su Stand D4C pasa a ser habilidad de corredor (tecla E / IA) en vez de peligro de etapa: actualiza `src/data/racers.js`, `src/data/stands.js`, los specs en `docs/specs/` y las tareas del ROADMAP en consecuencia, y anota la decisión en `DECISIONS.md`. Mantén su identidad visual (traje, peinado y colores propios) en estilo toon.

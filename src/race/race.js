@@ -16,7 +16,7 @@ export class Race {
     this.state = 'cuenta'; this.count = 3.99; this.time = 0;
     racers.forEach((r, i) => {
       r.x = (i % 2 ? 3 : -3) + track.pts[0].x; r.z = 4 * Math.floor(i / 2); r.heading = 0;
-      r.speed = 0; r.hint = 0; r.estimado = false; r.t = 0; r.finished = false; r.stamina = 1; r.exhausted = false; r.fatiga = 0; r.y = 0; r.vy = 0;
+      r.speed = 0; r.hint = 0; r.estimado = false; r.t = 0; r.finished = false; r.stamina = 1; r.exhausted = false; r.fatiga = 0; r.y = 0; r.vy = 0; r.velMax = 0; r.aciertos = 0; r.mejorCombo = 0;
     });
     this.partes = construirPartes(track.stage, track); racers.forEach(r => { r.partes = 0; r.usosE = 0; r.spin = 0; r.spinGanado = 0; });
     this.stands = new StandSystem(this); this.jefe = track.stage.jefe ? new Jefe(this, track.stage.jefe) : null; racers.forEach(r => { r.jefes = 0; });

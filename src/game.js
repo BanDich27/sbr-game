@@ -221,7 +221,9 @@ let race, hud, fx, hz;
 const flash = Object.assign(document.createElement('div'), {});
 flash.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:#b08a50;opacity:0;mix-blend-mode:multiply;z-index:0';
 document.body.appendChild(flash);
+let pres = 0, presK = -1, slowT = 0, slowHecho = false;
 function start() {
+  pres = modo === 'campeonato' && !opts.reducirDestellos && !new URLSearchParams(location.search).has('sinpres') ? 2.5 : 0; presK = -1; slowT = 0; slowHecho = false;
   sfx.reset(); rec.reset(); lastCnt = 4; lastStam = 1; metaHecho = false; yaHecho = false;
   if (fx) fx.dispose();
   if (hz) { scene.remove(hz); hz.traverse(c => { if (!c.geometry?.userData.compartida) c.geometry?.dispose(); if (c.material !== MATERIAL_MOVIL) c.material?.dispose(); }); }
@@ -258,8 +260,8 @@ function start() {
 start();
 
 const clock = new THREE.Clock();
-addEventListener('keydown', () => sfx.start());
-addEventListener('pointerdown', () => sfx.start());
+addEventListener('keydown', () => { sfx.start(); pres = 0; });
+addEventListener('pointerdown', () => { sfx.start(); pres = 0; });
 const NOIN = { acel: 0, giro: 0, sprint: false };
 // Cámara orbital (D2): clic derecho mantenido + ratón gira alrededor del jinete; al soltar vuelve detrás.
 let orbita = false, camYaw = 0, camPitch = 0;
@@ -276,7 +278,7 @@ const guia = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 1).rotateX(-Math.PI / 2
 const estadoAnim = r => ({ pose: r.st?.poseT > 0 ? (r.def.look.pose || 'generica') : null, aire: r.y > 0, stun: r.fx?.stun || r.tropiezo > 0.3, agotado: r.exhausted, freno: r.speed > 6 && r._vPrev - r.speed > 0.4, dino: r.st?.id === 'scary_monsters' && r.st.efectos.some(e => e.tipo === 'speedMult'), arranque: race.state === 'carrera' && race.time < 1 && r.speed < 8, _: (r._vPrev = r.speed) });
 const back = new THREE.Vector3(), target = new THREE.Vector3();
 function frame() {
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const dt0 = Math.min(clock.getDelta(), 0.05), dt = dt0 * (slowT > 0 ? 0.3 : 1); if (slowT > 0) slowT -= dt0; // P6: cámara lenta en finales ajustados
   if (paused) { renderer.render(scene, camera); return; }
   input.acel = keys.KeyW || keys.ArrowUp ? 1 : keys.KeyS || keys.ArrowDown ? -1 : 0;
   input.giro = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
@@ -287,7 +289,8 @@ function frame() {
   guia.visible = !!player.apuntando; if (player.apuntando) { const a = player.aim ?? player.heading, L = 80 * (1 + 0.5 * Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8))); guia.position.set(player.x + Math.sin(a) * L / 2, 0.3, player.z + Math.cos(a) * L / 2); guia.rotation.y = a; guia.scale.z = L; }
   const done = race.state === 'resultados';
   const ins = [done ? NOIN : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player, dt))];
-  if (hitStop > 0) hitStop -= dt; else race.update(dt, ins); // H9: pausa breve al acertar
+  if (hitStop > 0) hitStop -= dt; else if (pres <= 0) race.update(dt, ins); // H9: pausa breve al acertar
+  if (player.finished && !slowHecho) { slowHecho = true; if (!opts.reducirDestellos && race.racers.some(r => r !== player && !r.finished && r.restante / Math.max(r.speed, 1) < 1)) slowT = 0.6; }
   actualizarFantasma(dt);
   fovPunch = Math.max(0, fovPunch - dt);
   for (const rv of rivals) {
@@ -319,6 +322,11 @@ function frame() {
   if ((player.tropiezo || 0) > 0.5 && tropPrev <= 0.5 && !opts.reducirDestellos) shake = 0.4; tropPrev = player.tropiezo || 0;
   shake = opts.reducirDestellos ? 0 : Math.max(0, shake - dt); const sj = shake * 2.5;
   camera.lookAt(player.x + (Math.random() - 0.5) * sj, 2.5 + (Math.random() - 0.5) * sj, player.z + (Math.random() - 0.5) * sj);
+  if (pres > 0) { // P6: presentación de la parrilla, un corredor tras otro (cualquier tecla o toque la salta)
+    pres -= dt0; const n = race.racers.length, k = Math.min(n - 1, Math.floor((1 - Math.max(0, pres) / 2.5) * n)), o = race.racers[n - 1 - k];
+    if (k !== presK) { presK = k; aviso(o.def.nombre + (o.def.dorsal ? ' · ' + o.def.dorsal : '')); }
+    camera.position.set(o.x + 7 * Math.cos(o.heading), 5, o.z - 7 * Math.sin(o.heading)); camera.lookAt(o.x, 2, o.z);
+  }
   sea.position.y = 0.02 + Math.sin(clock.elapsedTime * 1.5) * 0.05;
   const cnt = race.state === 'cuenta' ? Math.ceil(race.count) : 0;
   if (cnt !== lastCnt) { if (cnt > 0) sfx.evento('cuenta'); else if (!yaHecho) { sfx.evento('ya'); yaHecho = true; } lastCnt = cnt; }

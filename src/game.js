@@ -67,8 +67,8 @@ function bocadillo() {
 }
 function decir(rv, id) {
   const b = rv.bub, f = FRASES[id] || FRASES.default, u = b.userData, g = u.c.getContext('2d'); g.clearRect(0, 0, 256, 56);
-  g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 4; g.beginPath(); g.roundRect(4, 4, 248, 40, 14); g.fill(); g.stroke();
-  g.fillStyle = '#111'; g.font = 'bold 22px sans-serif'; g.textAlign = 'center'; g.fillText(f[Math.floor(Math.random() * f.length)], 128, 32);
+  g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 4; g.beginPath(); if (g.roundRect) g.roundRect(4, 4, 248, 40, 14); else g.rect(4, 4, 248, 40); g.fill(); g.stroke();
+  g.fillStyle = '#111'; g.font = 'bold 22px sans-serif'; g.textAlign = 'center'; g.fillText(f[Math.floor(Math.random() * f.length)], 128, 32, 236);
   u.tex.needsUpdate = true; u.t = 2; b.visible = true;
 }
 function nameTag(txt) {
@@ -143,7 +143,7 @@ function start() {
   sfx.reset(); rec.reset(); lastCnt = 4; lastStam = 1; metaHecho = false; yaHecho = false;
   if (fx) fx.dispose();
   if (hz) { scene.remove(hz); hz.traverse(c => { c.geometry?.dispose(); c.material?.dispose(); }); }
-  race = new Race(track, [player, ...rivals.map(x => x.r)]);
+  race = new Race(track, [player, ...rivals.map(x => x.r)]); rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
   hz = buildHazards(race.hazards); if (hz) scene.add(hz);
   fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos;
   celeb?.dispose(); { const tn = new THREE.Vector3(); track.tangentAt(0.997, tn); celeb = new Celebracion(scene, track.meta, tn, () => opts.reducirDestellos); }

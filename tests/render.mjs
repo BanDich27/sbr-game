@@ -28,7 +28,7 @@ for (const d of RACERS) {
 
 // 2) StandFx con escena y carrera falsas.
 const scene = { add() {} };
-const racer = { x: 5, z: 5, heading: 0, st: { def: { visual: { forma: 'dinosaurio', color: 0x3fa04a, aura: 0xb0ff80 } } } };
+const racer = { def: { id: 'test' }, x: 5, z: 5, heading: 0, st: { def: { visual: { forma: 'dinosaurio', color: 0x3fa04a, aura: 0xb0ff80 } } } };
 const modelo = new THREE.Object3D();
 const S = { events: [], proyectiles: [] };
 const race = { stands: S, track: { length: 100, pointAt: (pt, P) => P.set(pt, 0, 0), tangentAt: (pt, T) => T.set(1, 0, 0) } };

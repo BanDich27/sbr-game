@@ -25,13 +25,13 @@ export class StandFx {
     const all = [...this.proj, ...this.aura, ...Object.values(this.figs).map(x => x[0])];
     all.forEach(o => { this.scene.remove(o); o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material) c.material.dispose(); }); });
   }
-  getFig(v) { const k = v.forma + v.color; if (!this.figs[k]) { const f = figura(v.forma, v.color); f.visible = false; f.userData.t = 0; this.scene.add(f); this.figs[k] = [f]; } return this.figs[k][0]; }
+  getFig(v, id) { const k = id + v.forma + v.color; if (!this.figs[k]) { const f = figura(v.forma, v.color); f.visible = false; f.userData.t = 0; this.scene.add(f); this.figs[k] = [f]; } return this.figs[k][0]; }
   update(dt) {
     const S = this.race.stands, ev = S.events.splice(0);
     for (const e of ev) {
       if (e.tipo !== 'activar') continue;
       const v = e.racer.st.def.visual; if (!v) continue;
-      const r = e.racer, f = this.getFig(v); f.userData.t = 1; f.userData.racer = r;
+      const r = e.racer, f = this.getFig(v, r.def.id); f.userData.t = 1; f.userData.racer = r;
       const a = this.aura.find(x => !x.visible) || this.aura[0]; a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(v.aura);
     }
     for (const f of Object.values(this.figs).map(x => x[0])) {

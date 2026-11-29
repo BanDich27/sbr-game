@@ -8,7 +8,7 @@ const TIPOS = {
   desierto: [{ geo: cyl(0.5, 0.6, 6), color: 0x3a8a3a, n: 70, y: 3, g: 'cactus' }, { geo: cyl(0.3, 0.3, 2.5), color: 0x3a8a3a, n: 70, y: 4, g: 'cactus', dx: 0.9 }, { geo: box(12, 10, 12), color: 0xb04a2a, n: 40, y: 5, sc: [0.8, 2], dist: [20, 80] }, { geo: new THREE.DodecahedronGeometry(1.2), color: 0xa06a40, n: 60, y: 0.5, sc: [0.5, 1.5] }],
   montana: [{ geo: cyl(0.3, 0.4, 3), color: 0x5a3a20, n: 100, y: 1.5, g: 'pino' }, { geo: cone(2.2, 6, 7), color: 0x1f6a3a, n: 100, y: 5.5, g: 'pino' }, { geo: cone(25, 50, 5), color: 0x8a8f98, n: 14, y: 25, sc: [0.8, 1.6], dist: [60, 160] }, { geo: new THREE.DodecahedronGeometry(1.2), color: 0x777777, n: 60, y: 0.5, sc: [0.5, 1.8] }],
   llanura: [{ geo: cone(0.4, 1.6, 4), color: 0xb0c050, n: 120, y: 0.8, sc: [0.8, 1.6] }, { geo: box(8, 4, 6), color: 0xa03a2a, n: 10, y: 2, dist: [25, 70], g: 'granja' }, { geo: box(8.5, 1.5, 6.5), color: 0x6a3a2a, n: 10, y: 4.5, dist: [25, 70], g: 'granja' }, { geo: cyl(0.4, 0.8, 12), color: 0xe8e8e8, n: 8, y: 6, dist: [30, 90], g: 'molino' }, { geo: box(0.3, 9, 1.5), color: 0xdddddd, n: 8, y: 12, dist: [30, 90], g: 'molino' }],
-  ciudad: [{ geo: box(10, 1, 10), color: 0x8a8a96, n: 60, y: 0.5, g: 'edif', alt: [12, 40] }, { geo: box(10.4, 1, 10.4), color: 0x4a6a9a, n: 60, y: 0.5, g: 'edif', alt: [12, 40], ventana: true }],
+  ciudad: [{ geo: box(10, 1, 10), color: 0x8a8a96, n: 110, y: 0.5, g: 'edif', alt: [12, 40] }],
 };
 export function buildDecor(stage, track) {
   const grupo = new THREE.Group(), defs = TIPOS[stage.decor] || [];

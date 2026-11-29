@@ -27,3 +27,13 @@
 
 ## 2026-11-29 · Rendimiento (Dev)
 - `setPixelRatio(min(dpr, 2))` y contador `?debug` (FPS, draw calls, triángulos) añadidos. Los contornos de los corredores ya van fusionados por material (`mergeStatic`), por lo que ocultarlos a distancia no es posible sin deshacer la fusión; descartado (el coste ya es ~3-5 draw calls por corredor).
+
+## 2026-11-29 · Director: directiva "Modelos, habilidad y mundo abierto"
+- Progreso = distancia restante por el camino: `restante = dist(punto más cercano del camino) + arco restante desde él`; `r.t = 1 - restante/length`. Se conserva la semántica de `r.t`/`track.length` para no romper `StandSystem`, minimapa ni tests. Atajar una curva hace avanzar el punto más cercano, así que el atajo cuenta como progreso. Meta por radio (1.5×ancho) alrededor del último punto.
+- Se elimina la penalización general "fuera de pista": el camino da vel 1.0 y el campo un multiplicador por etapa (`terreno.campo`), más agua en ríos. Recuperación (R) solo por sentido contrario respecto a la meta o atascado.
+- Obstáculos deterministas por semilla de etapa (tests reproducibles), con rejilla espacial.
+- Apuntado: hacia la cámara mientras se mantiene clic derecho; si no, hacia donde mira el caballo (recomendación del jefe).
+- Fallar cuesta: los proyectiles y los Stands de cono (Oh! Lonesome Me, D4C) gastan el cooldown completo aunque no haya objetivo; la mira avisa antes si hay rival a tiro. Solo Tusk Act 4 persigue.
+- Hey Ya! pasa de azar puro a timing (pulso en el HUD). 20th Century Boy bloquea proyectiles con timing.
+- Orden: núcleo (progreso, inercia) y modelo del caballo intercalados para que cada tanda de 3 entregue algo visible y jugable. Los bugs de baja prioridad de la sección QA quedan por detrás de la Fase 3.
+- Rendimiento: geometrías del caballo compartidas a nivel de módulo; objetivo ≤ 12 draw calls por caballo, sin empeorar >20 % el total.

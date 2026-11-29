@@ -5,6 +5,9 @@ La IA las lee ANTES que el ROADMAP, las ejecuta primero, las traduce a tareas en
 y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP, gana la orden.
 
 ## Pendientes
+
+
+## Hechas
 - (2026-11-29) MODELOS, JUGABILIDAD CON HABILIDAD Y CARRERAS DE MUNDO ABIERTO. Prioridad alta: va antes que el resto del ROADMAP. El Director la parte en tareas `[dev]`/`[opus]` con spec en `docs/specs/`. Hay que tocar el núcleo (`Track`, `Racer`, `ai.js`, `standSystem`), así que necesita diseño previo.
 
   **1. Modelos y animaciones de personajes y caballos** (`src/render/characters.js`)
@@ -59,8 +62,7 @@ y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP,
   - Equilibrio: playtest automático en los tests (simular carreras con IA de distinta dificultad). Ningún personaje debe ganar siempre y ninguna habilidad debe ser inútil. Los resultados se anotan en `docs/QA.md`.
 
   **Criterios generales:** el juego sigue jugable en cada commit y con los tests actualizados (la IA termina las 5 etapas y no se queda atascada en obstáculos). La UI sigue en español. Todo procedural, sin assets con copyright. Las decisiones de diseño se anotan en `DECISIONS.md`.
-
-## Hechas
+  → Hecha 2026-11-29 (Director): partida en 32 tareas [dev] (Fase 3 del ROADMAP: A mundo abierto, B física/obstáculos/salto, C Stands con puntería, D mira/cámara, E caballo y animaciones, F diversión), ordenadas por dependencias y antes que los bugs de baja prioridad. Specs: mundo-abierto.md, fisica-obstaculos.md, caballo-anim.md, stands-apuntado.md. Decisiones en DECISIONS.md.
 - (2026-11-29) VALENTINE CORRE. Funny Valentine pasa a ser un corredor más del roster, jugable y rival de IA en todas las carreras (no solo antagonista de etapa). Su Stand D4C pasa a ser habilidad de corredor (tecla E / IA) en vez de peligro de etapa: actualiza `src/data/racers.js`, `src/data/stands.js`, los specs en `docs/specs/` y las tareas del ROADMAP en consecuencia, y anota la decisión en `DECISIONS.md`. Mantén su identidad visual (traje, peinado y colores propios) en estilo toon.
   → Hecha 2026-11-29 (Director): Valentine añadido a RACERS (11 corredores), D4C = habilidad activa `swap` en stands.js; specs stands/toon/rivals/race-core/arquitectura actualizados; peligro D4C eliminado del ROADMAP; decisión en DECISIONS.md.
 - (2026-11-29) CARRERAS Y PERSONAJES. Prioridad alta, antes que el resto del ROADMAP:

@@ -36,6 +36,41 @@ Prioridad (directiva 2026-11-29): carreras + personajes + Stands. Specs en `docs
 - [x] [dev] Rendimiento: `setPixelRatio(min(devicePixelRatio, 2))`, contador de FPS y draw calls con `?debug` (`renderer.info.render.calls`), ocultar contornos de rivales a >80 u de la cámara. Anotar medidas antes/después en DECISIONS.md.
 - [x] [dev] Indicadores en curvas: flechas/chevrones (InstancedMesh) en el exterior de las curvas cerradas (cambio de tangente > 25° en 40 u) y postes de borde de pista cada 20 u para leer el trazado a alta velocidad. Test en `tests/decor.mjs` (nº de chevrones > 0 en etapas 3 y 5).
 
+## Fase 3: Mundo abierto, habilidad, Stands con puntería y animación (directiva 2026-11-29, PRIORIDAD ALTA: antes que los bugs de baja prioridad)
+Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculos.md` (B), `caballo-anim.md` (E), `stands-apuntado.md` (C/D).
+- [ ] [dev] A1 Progreso por distancia restante a meta: `Track.acum`/`restante()` con búsqueda global, `r.t` derivado, `r.restante`, meta por radio + tests → `mundo-abierto.md` §A1
+- [ ] [dev] B1 Inercia de giro y derrape (`giroEfectivo`, `dirMov`) + `tests/fisica.mjs` → `fisica-obstaculos.md` §B1
+- [ ] [dev] E1 Caballo low-poly nuevo con rig (cuello, cabeza, orejas, crin y cola segmentadas, patas de 2 segmentos + casco), geometría compartida, medir draw calls → `caballo-anim.md` §E1
+- [ ] [dev] A2 Terreno por zonas (`race/terrain.js`: camino/campo/agua, ríos en `stages.js`, `terreno.campo` sustituye `fueraPista`) + recuperación sin "Fuera de pista" (sentido contrario respecto a meta, atascado) → `mundo-abierto.md` §A2
+- [ ] [dev] B2 Obstáculos deterministas (`race/obstacles.js` + rejilla, render InstancedMesh) y tropiezo al chocar a velocidad → `fisica-obstaculos.md` §B2
+- [ ] [dev] E2 Ciclo de marcha paso/trote/galope (`render/anim.js` puro + `tests/anim.mjs`), bob, cabeceo, crin y cola con inercia → `caballo-anim.md` §E2
+- [ ] [dev] B3 Salto con Espacio (y botón táctil): `r.y/vy`, coste de resistencia, ignora obstáculos bajos y ríos estrechos; IA salta con `error` por dificultad → `fisica-obstaculos.md` §B3
+- [ ] [dev] A4 Orientación: baliza de luz y bandera en la meta, brújula HUD con distancia, minimapa con meta, ríos y posiciones libres → `mundo-abierto.md` §A4
+- [ ] [dev] A6 IA navega a la meta (ruta camino/atajo, 3 sondas para evitar obstáculos, fallback al camino si se atasca) + test: la IA termina las 5 etapas sin atascarse → `mundo-abierto.md` §A6
+- [ ] [dev] C1 Proyectiles reales en (x, z) hacia `r.aim`, fallo gasta cooldown, solo Tusk Act 4 persigue; `standFx` los dibuja en su posición → `stands-apuntado.md` §C1
+- [ ] [dev] D1 Mira/retícula en HUD: roja con rival a tiro, rombo y distancia sobre el rival fijado → `stands-apuntado.md` §D1
+- [ ] [dev] C2 Mantener E = guía de apuntado, soltar = disparo, carga opcional (alcance) → `stands-apuntado.md` §C2
+- [ ] [dev] C3 Cono de apuntado para Oh! Lonesome Me y D4C (`enCono`), sin objetivo gasta cooldown → `stands-apuntado.md` §C3
+- [ ] [dev] D2 Cámara en órbita con clic derecho (límites, vuelta suave, `contextmenu` bloqueado, pointer lock opcional), `r.aim` = cámara al orbitar → `stands-apuntado.md` §D2
+- [ ] [dev] C4 Coste/riesgo por habilidad (resistencia, Scary Monsters gira peor, 20th Century Boy bloqueo con timing, Hey Ya! con pulso de timing) → `stands-apuntado.md` §C4
+- [ ] [dev] C5 IA de Stands humana: retardo tras cooldown, solo con oportunidad, error de puntería σ por dificultad → `stands-apuntado.md` §C5
+- [ ] [dev] C6 Lectura de ataques: estela y color por Stand, aviso de proyectil entrante, sonidos de disparo/impacto/fallo → `stands-apuntado.md` §C6
+- [ ] [dev] E3 Jinete: estribos, riendas visibles hasta la boca, inclinación en sprint y giro, acompaña el bob → `caballo-anim.md` §E3
+- [ ] [dev] A3 Límites del mundo (bbox + 250 u, clamp) y borde natural por etapa (mar/acantilados) → `mundo-abierto.md` §A3
+- [ ] [dev] E4 Animaciones de estado: arranque, freno, salto, tropiezo, agotado, pose de Stand por personaje → `caballo-anim.md` §E4
+- [ ] [dev] E5 Sandman: animación de carrera a pie con zancada larga → `caballo-anim.md` §E5
+- [ ] [dev] B4 Fatiga por sprint continuo (test: dosificar gana a esprintar siempre) → `fisica-obstaculos.md` §B4
+- [ ] [dev] F1 Pozos de agua/oasis (1-2 por etapa, fuera del camino): pasar a < 8 u/s recarga resistencia; en minimapa
+- [ ] [dev] F2 Sensación de impacto: temblor de cámara al tropezar/recibir golpe, pausa de 80 ms al acertar un Stand, polvo/agua bajo los cascos, avisos "¡ADELANTAMIENTO!", "¡ESQUIVA!", "¡RÉCORD!" (respeta `reducirDestellos`)
+- [ ] [dev] F3 Rebufo general (pegado < 8 u detrás de un rival en cono 20° → +8 % vel, líneas de viento) y roce sin chocar (obstáculo/rival a < 1.5 u) recarga 0.05 resistencia o 1 s de cooldown
+- [ ] [dev] F4 Galope rítmico: pulsar Shift al compás de la pisada (ventana 0.15 s, señal visual y clic sutil) da impulso y ahorra resistencia; fallar cansa algo más. Opcional
+- [ ] [dev] F5 Partes del Cadáver Santo: 3 por etapa en zonas arriesgadas/fuera de ruta, ventaja temporal (+resistencia/cooldown) y +2 puntos de GC cada una
+- [ ] [dev] F6 Eventos dinámicos por etapa: tormenta de arena (desierto, visibilidad), estampida (llanuras, bisontes móviles), desprendimientos (montaña), carruajes (Nueva York); uno aleatorio por carrera
+- [ ] [dev] F7 Rivalidad viva: bocadillos con frases cortas en español al adelantar/ser adelantado, némesis (Diego vs Johnny/Gyro), IA agresiva/defensiva según posición
+- [ ] [dev] F8 Rejugabilidad: medallas bronce/plata/oro por etapa, fantasma del mejor tiempo (localStorage, muestreo 5 Hz), retos opcionales por etapa
+- [ ] [dev] F9 Dificultad: ajustar `dificultad.js` con precisión (σ), agresividad y `error` de salto; revisar goma elástica con el mundo abierto
+- [ ] [dev] F10 Playtest automático de equilibrio en tests (simular N carreras por dificultad): ningún personaje gana siempre, ninguna habilidad inútil; resultados en `docs/QA.md`
+
 ## Aparcado (por directiva: nada de combates ni historia hasta nueva orden)
 - Eventos entre etapas (diálogos, decisiones)
 - Combates/encuentros con Stands

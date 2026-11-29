@@ -124,6 +124,14 @@ export const POSES = {
   esfera: [-2.3, 0, 0, -0.8, 0, 0, 0, 0, 0, 0.45],      // Gyro: echa atrás el brazo para lanzar la esfera
   felina: [-0.7, 0, 0, 0.5, -0.7, 0, 0, 0.5, 0.35, 0],    // Diego: garras al frente, encorvado
   generica: [-1.8, 0, 0, 0.3, 0, 0, 0, 0, 0, 0],           // brazo en alto
+  lazo: [-2.5, 0, 0.35, 0.5, 0, 0, 0, 0, -0.1, -0.2],      // Mountain Tim: voltea el lazo por encima de la cabeza
+  spray: [-0.35, -0.35, 0, 0.1, 0, 0, 0, 0, 0.05, -0.35],   // Hot Pants: brazo estirado al frente con el spray
+  bola: [-1.4, 0.7, 0, -0.2, 0, 0, 0, 0, 0.05, 0.55],      // Wekapipo: lanzamiento lateral de la bola de acero
+  guardia: [-0.5, 0.5, 0, 1.4, -0.5, -0.5, 0, 1.4, 0.4, 0], // Magent: brazos cruzados, encogido dentro de la armadura
+  alegre: [-2.6, 0, 0.4, 0.2, -2.6, 0, -0.4, 0.2, -0.2, 0], // Pocoloco: celebra con los dos brazos en alto
+  sereno: [0, 0, 0, 0, -0.6, -0.25, 0, 0.9, -0.15, 0.15],   // Norisuke: mano en alto, calmado y erguido
+  presidente: [-0.4, 0.9, 0, 1.6, 0, 0, 0, 0, -0.2, 0],     // Valentine: mano al pecho, pecho fuera
+  arena: [0.7, 0, 0, -0.6, 0.7, 0, 0, -0.6, 0.45, 0],       // Sandman: brazos atrás, se lanza hacia delante
 };
 
 // ---- Caballo (Quaternius, Ultimate Animated Animal Pack). Mira a +Z; 5.7 u de largo -> escala 0.5.
@@ -195,10 +203,28 @@ const PALETA = {
   hombre: l => ({ Suit: l.ropa, Tie: l.acento, White: 0xf0eee8, Skin: l.piel, Hair: l.pelo, Eyebrows: mezcla(l.pelo, 0x000000, 0.5), Eye: 0x1a1010, Black: 0x2a2018 }),
   mujer: l => ({ Green: l.ropa, LightGreen: mezcla(l.ropa, 0xffffff, 0.2), Gold: l.acento, White: 0xf0eee8, Skin: l.piel, Hair_Brown: l.pelo, Brown: mezcla(l.pelo, 0x000000, 0.6), Brown_02: 0x5a3a20, Brown2: 0x3a2414 }),
 };
+// La Adventurer trae una mochila a la espalda que no pega con Hot Pants: se quitan sus triángulos
+// (centro detrás del torso: Z < -0.125, |X| < 0.14, Y 1.15..1.5 en el modelo) y la manta enrollada encima
+// (materiales Green/LightGreen, Y 1.44..1.6, Z < -0.035). Geometría cacheada y compartida.
+const _sinMochila = new WeakMap();
+function sinMochila(geo, manta) {
+  if (_sinMochila.has(geo)) return _sinMochila.get(geo);
+  const P = geo.attributes.position, idx = geo.index ? Array.from(geo.index.array) : [...Array(P.count).keys()], keep = [];
+  for (let i = 0; i < idx.length; i += 3) {
+    let x = 0, y = 0, z = 0;
+    for (let j = 0; j < 3; j++) { x += P.getX(idx[i + j]); y += P.getY(idx[i + j]); z += P.getZ(idx[i + j]); }
+    // Malla girada -90° en X y escalada ×100: (x, y, z) local -> (x, z, -y) del modelo.
+    const X = x * 33.33, Y = z * 33.33, Z = -y * 33.33;
+    if (!(Z < -0.125 && Math.abs(X) < 0.14 && Y > 1.15 && Y < 1.5) && !(manta && (Z < -0.035 || Math.abs(X) > 0.17) && Y > 1.44 && Y < 1.6)) keep.push(idx[i], idx[i + 1], idx[i + 2]);
+  }
+  const g = geo.clone(); g.setIndex(keep); g.userData.compartida = true;
+  _sinMochila.set(geo, g); return g;
+}
 // Devuelve { modelo, cabeza (soporte alineado con el modelo en el centro de la cabeza, en unidades procedurales), manos }.
 export function jineteGLB(d, montado) {
   const tipo = d.look.modelo === 'mujer' ? 'mujer' : 'hombre', g = MODELOS[tipo]; if (!g) return null;
   const m = cloneSkel(g.scene);
+  if (tipo === 'mujer') m.traverse(o => { if (o.isMesh && o.name.startsWith('Adventurer_Body')) o.geometry = sinMochila(o.geometry, /Green/.test(o.material.name)); });
   recolorear(m, PALETA[tipo](d.look));
   const H = {}; m.traverse(o => { if (o.isBone) H[o.name] = o; });
   m.updateWorldMatrix(true, true);

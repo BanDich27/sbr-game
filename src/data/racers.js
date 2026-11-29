@@ -34,7 +34,7 @@ export const RACERS = [
     stand: 'oh_lonesome_me', tecnica: null,
     caballo: { nombre: 'Caballo de Tim', color: 0x7a4a24, crin: 0x2a1a0c, patron: 'pio' },
     look: { piel: 0xe0b08a, ropa: 0x8a5a2b, acento: 0xe0c080, pelo: 0x2a1a0c,
-      sombrero: 'vaquero', accesorios: ['lazo', 'chaleco_flecos', 'bigote', 'panuelo'] },
+      pose: 'lazo', sombrero: 'vaquero', accesorios: ['lazo', 'chaleco_flecos', 'bigote', 'panuelo'] },
   },
   {
     id: 'sandman', nombre: 'Sandman', dorsal: 'E-1',
@@ -42,7 +42,7 @@ export const RACERS = [
     stand: null, tecnica: 'carrera_a_pie',
     caballo: null, // corre a pie: modelo sin caballo
     look: { piel: 0x9a5a34, ropa: 0xc89a5a, acento: 0x3aa0a0, pelo: 0x1a1010,
-      sombrero: 'pluma', accesorios: ['pelo_largo', 'collar', 'peto_sandman'] },
+      pose: 'arena', sombrero: 'pluma', accesorios: ['pelo_largo', 'collar', 'peto_sandman'] },
   },
   {
     id: 'hot_pants', nombre: 'Hot Pants', dorsal: 'F-1',
@@ -50,7 +50,7 @@ export const RACERS = [
     stand: 'cream_starter', tecnica: null,
     caballo: { nombre: 'Caballo de Hot Pants', color: 0xf0e8dc, crin: 0xc0b0a0, crinEstilo: 'trenzada' },
     look: { modelo: 'mujer', piel: 0xf3cfb0, ropa: 0xd86aa8, acento: 0xffffff, pelo: 0xe8c070,
-      sombrero: 'casco_plumas', accesorios: ['spray', 'cruces_rosas'] },
+      pose: 'spray', sombrero: 'casco_plumas', accesorios: ['spray', 'cruces_rosas'] },
   },
   {
     id: 'wekapipo', nombre: 'Wekapipo', dorsal: 'G-1',
@@ -58,7 +58,7 @@ export const RACERS = [
     stand: null, tecnica: 'wrecking_ball',
     caballo: { nombre: 'Caballo de Wekapipo', color: 0x4a3020, crin: 0x1a1008, calcetines: true },
     look: { piel: 0xe0b48c, ropa: 0x3a3a5a, acento: 0x9a9aa8, pelo: 0x1a1a1a,
-      sombrero: 'bombin', accesorios: ['bigote', 'esferas_acero', 'galones'] },
+      pose: 'bola', sombrero: 'bombin', accesorios: ['bigote', 'esferas_acero', 'galones'] },
   },
   {
     id: 'magent', nombre: 'Magent Magent', dorsal: 'H-1',
@@ -66,7 +66,7 @@ export const RACERS = [
     stand: 'twentieth_century_boy', tecnica: null,
     caballo: { nombre: 'Caballo de Magent', color: 0x5a3a2a, crin: 0x222222, lucero: true },
     look: { piel: 0xe8c0a0, ropa: 0x6a2a8a, acento: 0x20d0d0, pelo: 0x222222,
-      sombrero: 'cresta', accesorios: ['gafas_sol', 'traje_magent'] },
+      pose: 'guardia', sombrero: 'cresta', accesorios: ['gafas_sol', 'traje_magent'] },
   },
   {
     id: 'pocoloco', nombre: 'Pocoloco', dorsal: 'I-1',
@@ -74,7 +74,7 @@ export const RACERS = [
     stand: 'hey_ya', tecnica: null,
     caballo: { nombre: 'Caballo de Pocoloco', color: 0xc08a50, crin: 0xf0e0a0, patron: 'pio' },
     look: { piel: 0x8a5030, ropa: 0xf08a20, acento: 0x20a050, pelo: 0x1a1010,
-      sombrero: 'vaquero_ancho', accesorios: ['sonrisa', 'chaleco_pocoloco'] },
+      pose: 'alegre', sombrero: 'vaquero_ancho', accesorios: ['sonrisa', 'chaleco_pocoloco'] },
   },
   {
     id: 'norisuke', nombre: 'Norisuke Higashikata', dorsal: 'J-1',
@@ -82,7 +82,7 @@ export const RACERS = [
     stand: null, tecnica: 'veterano',
     caballo: { nombre: 'Caballo de Norisuke', color: 0x2a2a2a, crin: 0xdddddd, lucero: true, crinEstilo: 'larga' },
     look: { piel: 0xf0c8a0, ropa: 0x204070, acento: 0xd0d0d0, pelo: 0xdddddd,
-      sombrero: 'kasa', accesorios: ['barba', 'haori'] },
+      pose: 'sereno', sombrero: 'kasa', accesorios: ['barba', 'haori'] },
   },
   {
     // Directiva 2026-11-29: Valentine corre (jugable e IA). Sin dorsal oficial: 'P-1' (Presidente).
@@ -91,7 +91,7 @@ export const RACERS = [
     stand: 'd4c', tecnica: null,
     caballo: { nombre: 'Caballo presidencial', color: 0xf4f0e8, crin: 0xe8d070, crinEstilo: 'larga' },
     look: { piel: 0xf5d6b8, ropa: 0x1e3a8a, acento: 0xc0182a, pelo: 0xf0d878,
-      sombrero: 'rizos_valentine', accesorios: ['chorrera', 'hombreras', 'bandera_capa'] },
+      pose: 'presidente', sombrero: 'rizos_valentine', accesorios: ['chorrera', 'hombreras', 'bandera_capa'] },
   },
 ];
 

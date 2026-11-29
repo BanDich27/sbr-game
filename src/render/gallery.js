@@ -27,6 +27,7 @@ export function runGallery() {
   const q = new URLSearchParams(location.search), rot = q.get('rot'), vel = q.get('vel'); // ?rot=1.57 fija el giro; ?vel=0 en reposo; ?pose=brazo fuerza la pose de Stand
   const solo = q.get('id'), lista = RACERS.filter(d => !solo || d.id === solo);
   if (solo && lista.length) { camera.position.set(0, 3.2, 7); camera.lookAt(0, 2.4, 0); }
+  if (solo && q.has('torso')) { camera.position.set(0, 2.9, 4.2); camera.lookAt(0, 2.4, 0); } // primer plano del torso (ropa)
   if (solo && q.has('cerca')) { camera.position.set(0, 3.6, 3); camera.lookAt(0, 3.4, 0); } // primer plano de la cara
   const models = lista.map((d, i) => { const m = buildRacer(d, { detalle: 'alto' }); m.position.x = (i - (lista.length - 1) / 2) * 4.2; scene.add(m); return m; });
   renderer.setAnimationLoop(t => {

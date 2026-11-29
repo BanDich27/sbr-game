@@ -101,7 +101,8 @@ const SOMBREROS = {
   vaquero: (d, g) => { g.add(M(cyl(0.26, 0.3, 0.3), d.look.ropa, 0, 0.4, 0), M(cyl(0.65, 0.65, 0.05, 10), d.look.ropa, 0, 0.26, 0)); },
   vaquero_ancho: (d, g) => { g.add(M(cyl(0.3, 0.34, 0.34), d.look.ropa, 0, 0.42, 0), M(cyl(1.0, 1.0, 0.05, 12), d.look.acento, 0, 0.26, 0), M(cyl(0.34, 0.34, 0.06, 8), 0xf0e0a0, 0, 0.3, 0)); },
   pluma: (d, g) => { g.add(M(cyl(0.4, 0.4, 0.1, 8), d.look.acento, 0, 0.18, 0), M(cone(0.07, 0.6, 4), 0xf0e0c0, 0.25, 0.5, 0), M(cone(0.07, 0.5, 4), 0xc0182a, 0.35, 0.45, 0.05)); },
-  casco_plumas: (d, g) => { g.add(M(ico(0.42, 1), 0xf4f4f8, 0, 0.1, 0)); for (let i = 0; i < 5; i++) { const f = M(cone(0.09, 0.6 - Math.abs(i - 2) * 0.08, 4), d.look.ropa, 0, 0.55, (i - 2) * 0.14); f.rotation.x = (i - 2) * 0.2; g.add(f); } },
+  casco_plumas: (d, g) => { g.add(M(new THREE.SphereGeometry(0.45, 10, 5, 0, Math.PI * 2, 0, Math.PI * 0.5), 0xf4f4f8, 0, 0.1, -0.04), M(new THREE.BoxGeometry(0.5, 0.25, 0.08), 0xf4f4f8, 0, 0.0, -0.38, false)); // casquete que deja la cara a la vista
+ for (let i = 0; i < 5; i++) { const f = M(cone(0.09, 0.6 - Math.abs(i - 2) * 0.08, 4), d.look.ropa, 0, 0.55, (i - 2) * 0.14); f.rotation.x = (i - 2) * 0.2; g.add(f); } },
   bombin: (d, g) => { g.add(M(ico(0.38, 1), 0x222222, 0, 0.3, 0), M(cyl(0.5, 0.5, 0.04, 10), 0x222222, 0, 0.2, 0)); },
   cresta: (d, g) => { for (let i = 0; i < 6; i++) { const c = M(cone(0.1, 0.7 - Math.abs(i - 2.5) * 0.08, 4), d.look.pelo, 0, 0.5 - Math.abs(i - 2.5) * 0.05, (i - 2.5) * 0.15); c.rotation.x = (i - 2.5) * 0.18; g.add(c); } },
   kasa: (d, g) => { g.add(M(cone(0.8, 0.45, 10), 0xd8c070, 0, 0.45, 0), M(cyl(0.3, 0.3, 0.06, 8), 0xf0f0f0, 0, 0.18, 0), M(ico(0.3, 1), d.look.pelo, 0, -0.15, -0.1)); },
@@ -229,6 +230,27 @@ const PIEZAS_GLB = {
     if (alto) { const t = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.06), new THREE.MeshBasicMaterial({ map: textoTex('GO!GO!', '#d4af37', '#1a1010', 128, 40) })); t.position.set(0, 0.77, 0.325); g.add(t); }
   },
   peto_sandman: (d, g) => { g.add(M(new THREE.BoxGeometry(0.5, 0.42, 0.05), 0x8a5a2a, 0, 0.12, 0.3, false)); [-1, 0, 1].forEach(i => g.add(M(cone(0.04, 0.22, 4), 0xf0e0c0, i * 0.15, -0.16, 0.32, false))); },
+  // Ropa sobre el traje GLB (que ya lleva el color `ropa`): paneles finos pegados al pecho en vez de cajas.
+  chaleco_flecos: (d, g) => { // Mountain Tim: chaleco de cuero abierto con flecos
+    const c = 0x5a3418, f = 0xe0c080;
+    [-1, 1].forEach(sd => { A(g, M(new THREE.BoxGeometry(0.2, 0.56, 0.04), c, sd * 0.21, 0.06, 0.29, false)).rotation.y = sd * 0.3; A(g, M(new THREE.BoxGeometry(0.04, 0.5, 0.42), c, sd * 0.39, 0.06, -0.02, false));
+      for (let i = 0; i < 3; i++) A(g, M(cone(0.03, 0.18, 3), f, sd * (0.13 + i * 0.07), -0.3, 0.3 - i * 0.02, false)).rotation.x = Math.PI; });
+    g.add(M(new THREE.BoxGeometry(0.74, 0.56, 0.04), c, 0, 0.06, -0.3, false));
+    for (let i = 0; i < 6; i++) A(g, M(cone(0.03, 0.18, 3), f, (i - 2.5) * 0.12, -0.3, -0.31, false)).rotation.x = Math.PI;
+  },
+  chaleco_pocoloco: (d, g) => { // Pocoloco: chaleco abierto más oscuro con botones dorados
+    [-1, 1].forEach(sd => { A(g, M(new THREE.BoxGeometry(0.2, 0.52, 0.04), 0xb05a10, sd * 0.2, 0.06, 0.3, false)).rotation.y = sd * 0.3; for (let i = 0; i < 3; i++) g.add(M(ico(0.03, 0), 0xf2d43a, sd * 0.12, 0.2 - i * 0.14, 0.33, false)); });
+    g.add(M(new THREE.BoxGeometry(0.7, 0.52, 0.04), 0xb05a10, 0, 0.06, -0.3, false), M(new THREE.BoxGeometry(0.66, 0.07, 0.6), 0x5a3418, 0, -0.26, 0, false));
+  },
+  traje_magent: (d, g) => { // Magent: solapas oscuras y pañuelo de bolsillo turquesa
+    [-1, 1].forEach(sd => A(g, M(new THREE.BoxGeometry(0.09, 0.42, 0.04), 0x3a1050, sd * 0.11, 0.18, 0.31, false)).rotation.z = -sd * 0.35);
+    g.add(M(new THREE.BoxGeometry(0.1, 0.06, 0.03), d.look.acento, 0.24, 0.24, 0.32, false));
+  },
+  haori: (d, g) => { // Norisuke: cuello blanco cruzado (eri), faja gris y blasón blanco a la espalda
+    [-1, 1].forEach(sd => A(g, M(new THREE.BoxGeometry(0.08, 0.6, 0.04), 0xf0f0f0, sd * 0.08, 0.12, 0.31, false)).rotation.z = sd * 0.32);
+    g.add(M(new THREE.BoxGeometry(0.72, 0.1, 0.64), d.look.acento, 0, -0.26, 0, false));
+    A(g, M(cyl(0.1, 0.1, 0.03, 10), 0xf0f0f0, 0, 0.2, -0.32, false)).rotation.x = Math.PI / 2;
+  },
   hombreras: (d, g) => { [-1, 1].forEach(s => { g.add(M(new THREE.BoxGeometry(0.3, 0.1, 0.42), d.look.acento, s * 0.42, 0.4, 0, false)); for (let i = 0; i < 3; i++) g.add(M(ico(0.045, 0), 0xd4af37, s * 0.52, 0.32, (i - 1) * 0.14, false)); }); },
 };
 // Directiva 2026-11-29: caballo y jinete CC0 (.glb) recoloreados + accesorios propios. Respaldo: procedural.

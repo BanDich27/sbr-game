@@ -179,3 +179,4 @@
 - 2026-11-29 (6571238, catch de arranque en main.js): `npm ci` (exit 0), `npm run build` (exit 0) y `npm test` (exit 0) en verde; sin imports rotos ni variables sin uso nuevas.
 - Bug apuntado en "Bugs (QA)": `import('./game.js')` no se devuelve en el `then`, así que el `.catch` no cubre fallos de carga de `game.js` (media).
 - Sin cambios funcionales nuevos desde 0157a8f; sin tests nuevos (el arranque depende del DOM).
+- 2026-11-29 (Director, D3): `?debug` en la salida de la etapa 1 con Johnny (Chromium headless + SwiftShader, 1280×720): GLB 363-364 draw calls, 133 590 triángulos; `?procedural` 495-565 draw calls, 54 316 triángulos. FPS ~20 en ambos (render por software, no representativo). Umbral 450 no superado: impostor a 60 u.

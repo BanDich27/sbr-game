@@ -1,3 +1,4 @@
+import { MODELOS } from '../render/modelos.js';
 import * as THREE from 'three';
 import { RACERS } from '../data/racers.js';
 import { openOptions } from './optionsPanel.js';
@@ -19,7 +20,7 @@ const css = `#menu{position:fixed;inset:0;background:linear-gradient(#1a2a5a,#c0
 #menu #go{margin-top:10px;font:bold 22px sans-serif;padding:10px 30px;cursor:pointer;background:#c0182a;color:#fff;border:3px solid #fff;border-radius:8px}`;
 
 function disposeModel(m) {
-  m.traverse(o => { if (o.geometry) o.geometry.dispose(); const mat = o.material; if (mat && mat.map) { mat.map.dispose(); mat.dispose(); } });
+  m.traverse(o => { if (o.geometry && !o.isSkinnedMesh && !o.geometry.userData.compartida) o.geometry.dispose(); const mat = o.material; if (mat && mat.map) { mat.map.dispose(); mat.dispose(); } });
 }
 // Menú principal: elige corredor y llama a onStart(id). Devuelve función para destruirlo.
 export function showMenu(onStart, saved, onContinue) {
@@ -31,6 +32,7 @@ export function showMenu(onStart, saved, onContinue) {
   const cab = document.createElement('div'); cab.className = 'cab'; el.querySelector('h1').after(cab);
   const pintaCab = () => { const r = rangoDe(perfil.xp); cab.innerHTML = '$' + perfil.dolares.toLocaleString('es') + ' · ' + r.nombre + ' · ' + MAESTRIAS[nivelMaestria(perfil.spinXp || 0)] + '<em><i style="width:' + Math.round(r.progreso * 100) + '%"></i></em>'; };
   pintaCab();
+  if (MODELOS.incompleto) { const av = document.createElement('div'); av.textContent = 'Modelos simplificados'; av.style.cssText = 'position:absolute;top:8px;right:12px;font:12px sans-serif;opacity:.8;color:#f2d43a'; el.appendChild(av); setTimeout(() => av.remove(), 3000); }
   const cv = el.querySelector('canvas'), txt = el.querySelector('.txt'), lista = el.querySelector('.lista');
   const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0xbfe3ff); const cam = new THREE.PerspectiveCamera(40, 300 / 260, 0.1, 50);

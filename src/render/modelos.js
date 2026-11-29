@@ -10,14 +10,17 @@ const RUTAS = { caballo: 'models/caballos/caballo.glb', hombre: 'models/jinetes/
 export const MODELOS = {};
 let promesa = null;
 
-export function precargarModelos(timeout = 10000) {
+export function precargarModelos(timeout = 10000, onProgreso) {
   if (promesa) return promesa;
   if (typeof window === 'undefined' || new URLSearchParams(location.search).has('procedural')) return (promesa = Promise.resolve(MODELOS));
   const base = import.meta.env?.BASE_URL ?? './', loader = new GLTFLoader();
+  const total = Object.keys(RUTAS).length; let hechos = 0, fallos = 0;
+  const avance = () => { hechos++; onProgreso?.(hechos, total); };
   const todo = Promise.all(Object.entries(RUTAS).map(([k, r]) => loader.loadAsync(base + r)
-    .then(g => { MODELOS[k] = g; })
-    .catch(e => console.warn('Modelo no cargado (se usa respaldo):', r, e?.message))));
-  return (promesa = Promise.race([todo, new Promise(res => setTimeout(res, timeout))]).then(() => MODELOS));
+    .then(g => { g.scene.traverse(o => { if (o.geometry) o.geometry.userData.compartida = true; }); MODELOS[k] = g; })
+    .catch(e => { fallos++; console.warn('Modelo no cargado (se usa respaldo):', r, e?.message); })
+    .then(avance)));
+  return (promesa = Promise.race([todo, new Promise(res => setTimeout(res, timeout))]).then(() => { MODELOS.incompleto = fallos > 0 || hechos < total; return MODELOS; }));
 }
 
 const col = c => new THREE.Color(c);

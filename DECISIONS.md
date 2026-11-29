@@ -51,3 +51,4 @@
 - 2026-11-29 (Director): Meta gigante en `render/meta.js`: monumento por `stage.decor` con `fog:false` y `camera.far` ≥ 1500 para verse desde todo el mapa; la baliza y la brújula existentes se mantienen (apuntan a `track.meta`).
 - 2026-11-29 G1b: LOD manual en game.js: a >60 u de la cámara el rival usa un impostor de 2 mallas (caballo+jinete) y no se anima; cerca, modelo 'bajo'. Reduce draw calls (no se midió con renderer.info: sin GPU en CI). Motivo: más simple que THREE.LOD porque m.children[-1] es la etiqueta.
 - 2026-11-29 F10: tests/balance.mjs simula 8 carreras IA; Diego ganaba 7/8, se bajó su velocidad 0.9→0.82 (ahora Diego 4, Pocoloco 3, Gyro 1). Pendiente ampliar a otras etapas.
+- 2026-11-29 F10: Diego velocidad 0.82→0.78 (semilla fija: Diego 3, Pocoloco 3, Sandman 1, Gyro 1).

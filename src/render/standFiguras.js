@@ -82,7 +82,7 @@ export function fantasma(g, aura) {
   const mats = [];
   g.traverse(o => {
     if (!o.isMesh || !o.material) return;
-    const m = o.material.clone(); m.transparent = true; m.depthWrite = false;
+    const m = o.material.clone(); m.userData.propio = true; m.transparent = true; m.depthWrite = false;
     const base = m.isMeshBasicMaterial ? 0.5 : 0.6;
     if (m.emissive) { m.emissive.setHex(aura); m.emissiveIntensity = 0.6; }
     m.opacity = base; o.material = m; mats.push([m, base]);

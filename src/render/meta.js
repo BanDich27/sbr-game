@@ -92,7 +92,8 @@ export class Celebracion {
     this.confeti.visible = true; this.chispas.visible = grande && !this.reducir();
   }
   update(dt, now = 0) {
-    this.upd(now); if (this.t < 0) return;
+    if (this.t >= 0 || now - (this._ult ?? -1) > 0.05) { this._ult = now; this.upd(now); } // en reposo, el público se actualiza a ~20 Hz
+    if (this.t < 0) return;
     this.t += dt; const m = this.mat, q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(1, 1, 1);
     if (this.t > 3.2) { this.t = -1; this.confeti.visible = this.chispas.visible = false; return; }
     this.cf.forEach((c, i) => { if (c.on) { c.p.addScaledVector(c.v, dt); c.r += dt * 5; } sc.setScalar(c.on ? 1 : 0); e.set(c.r, c.r * 0.7, 0); m.compose(c.p, q.setFromEuler(e), sc); this.confeti.setMatrixAt(i, m); });

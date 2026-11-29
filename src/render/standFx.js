@@ -34,7 +34,7 @@ export class StandFx {
   fig(id, v, act = 1) { const key = id === 'tusk' ? id + act : id; if (!this.figs[key]) { const f = fantasma((FIGURAS[id] || FIGURAS.d4c)(v, act), v.aura); f.visible = false; f.userData.t = 0; this.scene.add(f); this.figs[key] = f; } return this.figs[key]; }
   dispose() {
     const all = [...this.proj, ...(this.estela || []).map(x => x.m), ...this.aura, ...Object.values(this.figs), ...this.extra];
-    all.forEach(o => { this.scene.remove(o); o.traverse(c => { if (c.geometry && !c.geometry.userData.compartida) c.geometry.dispose(); if (c.material) { c.material.map?.dispose(); if (!c.material.isMeshToonMaterial && c.material !== undefined && c.material.dispose) c.material.dispose(); } }); });
+    all.forEach(o => { this.scene.remove(o); o.traverse(c => { if (c.geometry && !c.geometry.userData.compartida) c.geometry.dispose(); if (c.material) { c.material.map?.dispose(); if ((!c.material.isMeshToonMaterial || c.material.userData.propio) && c.material !== undefined && c.material.dispose) c.material.dispose(); } }); });
   }
   // G11: técnicas sin Stand. Sandman: estela de arena; Norisuke: estela de viento y aura; Wekapipo: ondas verdes. Pool fijo.
   tecnica(r) {
@@ -68,7 +68,7 @@ export class StandFx {
       if (e.tipo === 'activar' && e.definitivo && this.onEvento) this.onEvento('definitivo', e.racer, e);
       if (e.tipo !== 'activar') continue;
       const r = e.racer, v = r.st.def.visual; if (!v) { this.tecnica(r); continue; }
-      const f = this.fig(r.st.id, v, r.st.act || 1); if (!(f.userData.t > 0)) f.userData.t0 = 0; f.userData.t = Math.max(1.2, e.dur || 1.2); f.userData.racer = r;
+      const f = this.fig(r.st.id, v, r.st.act || 1); if (!(f.userData.t > 0.3)) f.userData.t0 = 0; f.userData.t = Math.max(1.2, e.dur || 1.2); f.userData.racer = r;
       const a = this.aura.find(x => !x.visible) || this.aura[0]; a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(v.aura);
       if (r.st.id === 'hey_ya' && e.valor) {
         const k = e.valor >= 1.6 ? 2 : e.valor >= 1.3 ? 1 : 0, key = 'ya' + k;

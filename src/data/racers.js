@@ -49,7 +49,7 @@ export const RACERS = [
     stats: { velocidad: 0.7, resistencia: 0.75, manejo: 0.75 },
     stand: 'cream_starter', tecnica: null,
     caballo: { nombre: 'Caballo de Hot Pants', color: 0xf0e8dc, crin: 0xc0b0a0, crinEstilo: 'trenzada' },
-    look: { piel: 0xf3cfb0, ropa: 0xd86aa8, acento: 0xffffff, pelo: 0xe8c070,
+    look: { modelo: 'mujer', piel: 0xf3cfb0, ropa: 0xd86aa8, acento: 0xffffff, pelo: 0xe8c070,
       sombrero: 'casco_plumas', accesorios: ['spray', 'cruces_rosas'] },
   },
   {

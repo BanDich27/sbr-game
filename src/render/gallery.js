@@ -18,11 +18,12 @@ export function runGallery() {
     renderer.setAnimationLoop(t => { figs.forEach((f, i) => { f.rotation.y = t / 1200 + i; f.position.y = Math.sin(t / 300 + i) * 0.2; }); renderer.render(scene, camera); });
     return;
   }
-  const solo = new URLSearchParams(location.search).get('id'), lista = RACERS.filter(d => !solo || d.id === solo);
+  const q = new URLSearchParams(location.search), rot = q.get('rot'), vel = q.get('vel'); // ?rot=1.57 fija el giro; ?vel=0 en reposo
+  const solo = q.get('id'), lista = RACERS.filter(d => !solo || d.id === solo);
   if (solo && lista.length) { camera.position.set(0, 3.2, 7); camera.lookAt(0, 2.4, 0); }
   const models = lista.map((d, i) => { const m = buildRacer(d, { detalle: 'alto' }); m.position.x = (i - (lista.length - 1) / 2) * 4.2; scene.add(m); return m; });
   renderer.setAnimationLoop(t => {
-    models.forEach((m, i) => { m.rotation.y = t / 1500 + i; animateRacer(m, t / 120, 18); });
+    models.forEach((m, i) => { m.rotation.y = rot != null ? +rot : t / 1500 + i; animateRacer(m, t / 120, vel != null ? +vel : 18, 1 / 60, 0, 20, q.has('dino') ? { dino: true } : null); });
     renderer.render(scene, camera);
   });
 }

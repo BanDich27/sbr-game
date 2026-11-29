@@ -5,6 +5,9 @@ La IA las lee ANTES que el ROADMAP, las ejecuta primero, las traduce a tareas en
 y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP, gana la orden.
 
 ## Pendientes
+(ninguna)
+
+## Hechas
 - (2026-11-29) MODELOS 3D CC0 EN VEZ DE GEOMETRÍA A MANO, Y LOS ASSETS LOS HACE OPUS. Prioridad MÁXIMA, por delante de todo lo demás. Los personajes, caballos y Stands hechos con primitivas por código se ven mal. Esta orden anula la regla "todo modelado por código" de la directiva de fidelidad visual.
   **1. Assets CC0 reales.** Se sustituyen los modelos procedurales de `src/render/characters.js` (jinetes, caballos) y de `render/standFx.js` (figuras de Stand) por modelos low-poly `.glb` con licencia CC0: por ejemplo Quaternius (personajes animados, animales, caballo), Kenney o Poly Pizza (filtrar solo CC0). Se cargan con `GLTFLoader` de `three/examples/jsm` (ya viene con three, no es dependencia nueva). Se guardan en `public/models/` y cada archivo se anota en `CREDITS.md` (autor, pack, URL, licencia).
   - Se aprovechan los esqueletos y animaciones que traigan (correr, galopar, idle) con `AnimationMixer`.
@@ -14,8 +17,7 @@ y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP,
   **2. Opus es el dueño de los assets.** Todo el trabajo de assets lo hace el Director (Opus), no el Desarrollador (Sonnet): buscar y elegir los modelos CC0, descargarlos, revisarlos, prepararlos (escala, orientación, recoloreado, accesorios, ajuste de animaciones), integrarlos en `src/render/` y registrarlos en `CREDITS.md`. El Director crea estas tareas con la etiqueta `[opus]` y las resuelve él mismo. Sonnet no toca los modelos ni sus materiales; solo programa la lógica de juego que los usa.
   **3. Revisión visual.** Antes de dar por buena una tarea de assets, Opus saca una captura de la galería `?galeria` y de una carrera (navegador headless) y comprueba que se ve bien. Si no, lo corrige antes del commit.
   **Prioridad:** caballo y jinete base primero (es lo que más se ve), luego los rasgos de cada personaje, luego las figuras de Stand. Decisiones en `DECISIONS.md`.
-
-## Hechas
+  → Hecha 2026-11-29 (Director): Fase 6 del ROADMAP. O1 caballo + jinete base Quaternius CC0 integrados (`src/render/modelos.js`, `public/models/`, CREDITS.md) y O3a raptor de Diego, revisados con capturas headless; pendientes como tareas [opus] O2 (rasgos por personaje), O4 (figuras de Stand), O5 (animación del jinete), O6 (bisontes/carruajes) y [dev] D1-D3 (carga, memoria, rendimiento). **La propiedad de los assets por Opus sigue vigente.**
 - (2026-11-29) INSPIRACIÓN EN LOS JUEGOS DE ROBLOX DE STEEL BALL RUN: QUE SEA UNA BOMBA. Objetivo de calidad permanente para el Director al diseñar cada fase.
   **Qué tomar:** la sensación y las mecánicas que hacen adictivos los juegos de JoJo/SBR de Roblox. No se copian código, modelos, texturas, sonidos, UI ni nombres de esos juegos. Todo se hace nuevo, por código y con identidad propia. Las mecánicas y el género sí se pueden tomar como referencia.
   **Mecánicas de referencia a valorar e integrar:**

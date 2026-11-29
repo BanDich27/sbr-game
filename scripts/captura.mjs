@@ -5,7 +5,7 @@
 // Salida: capturas/*.png (ignorada por git). Errores de consola en capturas/consola.txt.
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { RACERS } from '../src/data/racers.js';
 
@@ -16,7 +16,10 @@ mkdirSync(out, { recursive: true });
 const server = await createServer({ server: { port: 5178, strictPort: false }, logLevel: 'error' });
 await server.listen();
 const base = server.resolvedUrls.local[0];
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+// Si Playwright no pudo descargar su Chromium, usa el Chrome del sistema (CHROME_PATH o /usr/bin/google-chrome).
+const sistema = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium'].find(p => p && existsSync(p));
+let exe; try { exe = existsSync(chromium.executablePath()) ? undefined : sistema; } catch { exe = sistema; }
+const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const logs = [];
 
 async function shot(nombre, ruta, { espera = 4000, jugador } = {}) {

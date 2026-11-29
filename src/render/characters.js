@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toonMesh, toonMat } from './toon.js';
 import { marcha, fasePatas, frecuencia, BOB } from './anim.js';
+import { caballoGLB, animarCaballoGLB, jineteGLB, zancada, raptorGLB, ESC_JINETE, CADERA, ESC_CABALLO } from './modelos.js';
 
 const M = (geo, color, x = 0, y = 0, z = 0, outline = true) => { const m = toonMesh(geo, color, outline); m.position.set(x, y, z); return m; };
 const cyl = (r1, r2, h, s = 6) => new THREE.CylinderGeometry(r1, r2, h, s);
@@ -213,8 +214,43 @@ function dino(d) {
   mergeStatic(g, new Set()); g.visible = false; return g;
 }
 
+// Piezas que van en la cara (se cuelgan del hueso de la cabeza en el modelo GLB).
+const PIEZAS_CARA = new Set(['dientes_oro', 'bigote', 'gafas_sol', 'sonrisa', 'barba']);
+// Directiva 2026-11-29: caballo y jinete CC0 (.glb) recoloreados + accesorios propios. Respaldo: procedural.
+function buildRacerGLB(d, alto) {
+  const J = jineteGLB(d, !!d.caballo); if (!J) return null;
+  const hz = d.caballo ? caballoGLB(d.caballo) : null; if (d.caballo && !hz) return null;
+  const g = new THREE.Group(), parts = { glb: true }, s = ESC_JINETE;
+  const rider = new THREE.Group(); parts.rider = rider;
+  // Origen del grupo `rider` = centro del torso procedural; las caderas quedan 0.4 por debajo.
+  const riderY = d.caballo ? 1.62 + 0.4 : 0.4 + CADERA * s; parts.riderY = riderY; rider.position.y = riderY;
+  if (hz) { parts.horse = hz; g.add(hz); }
+  J.modelo.scale.setScalar(s); J.modelo.position.y = -0.4 - CADERA * s; J.modelo.position.z = d.caballo ? -0.1 : 0; rider.add(J.modelo);
+  const hat = new THREE.Group(); SOMBREROS[d.look.sombrero]?.(d, hat, alto); hat.scale.setScalar(0.85); J.cabeza.add(hat);
+  const cara = new THREE.Group(); cara.position.y = -0.98; J.cabeza.add(cara); parts.head = J.cabeza;
+  const acc = new THREE.Group(); acc.scale.set(0.5 * s, 0.57 * s, 0.5 * s); acc.position.y = J.modelo.position.y + (CADERA + 0.4 * 0.57) * s;
+  d.look.accesorios.forEach(a => PIEZAS[a]?.(d, PIEZAS_CARA.has(a) ? cara : acc, alto));
+  const dors = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.25), new THREE.MeshBasicMaterial({ map: dorsalTex(d.dorsal) }));
+  dors.position.set(0, 0.1, -0.42); dors.rotation.y = Math.PI; acc.add(dors);
+  rider.add(acc);
+  if (d.caballo) { // riendas de las manos a la boca del caballo
+    const off = new THREE.Vector3(0, J.modelo.position.y, J.modelo.position.z);
+    const mano = J.manos.map(v => v.clone().multiplyScalar(s).add(off));
+    const boca = [-1, 1].map(sd => new THREE.Vector3(sd * 0.1, 3.55 * ESC_CABALLO - riderY, 3.25 * ESC_CABALLO));
+    const lg = new THREE.BufferGeometry().setFromPoints([mano[1], boca[0], mano[0], boca[1]]);
+    rider.add(new THREE.LineSegments(lg, RIENDAS));
+  }
+  g.add(rider); g.userData.parts = parts;
+  parts.legs = d.caballo ? null : J.piernas;
+  mergeStatic(rider, new Set([J.modelo]));
+  if (d.stand === 'scary_monsters') { parts.humano = rider.children.slice(); parts.dino = raptorGLB(!!d.caballo) || dino(d); rider.add(parts.dino); }
+  return g;
+}
+const RIENDAS = new THREE.LineBasicMaterial({ color: 0x3a2412 });
+
 export function buildRacer(d, { detalle = 'bajo' } = {}) {
   const alto = detalle === 'alto';
+  const glb = buildRacerGLB(d, alto); if (glb) return glb;
   const g = new THREE.Group(), parts = {};
   const rider = new THREE.Group();
   rider.position.y = d.caballo ? 2.2 : 1.3; parts.rider = rider;
@@ -266,6 +302,7 @@ export function animateRacer(g, ph, v, dt = 1 / 60, giro = 0, vmax = 20, est = n
     p.dino.visible = A0.k > 0; p.dino.scale.setScalar(0.4 + 0.6 * A0.k);
     p.humano.forEach(o => { if (o !== p.dino) o.visible = A0.k < 0.5; });
   }
+  if (p.glb) { animarGLB(g, p, ph, v, dt, giro, vmax, est, k); return; }
   if (rig) {
     const A = g.userData.anim ||= { fase: Math.random(), v, mez: 1, m: 'paso', crin: [0, 0, 0, 0], cola: [0, 0, 0] };
     const rel = Math.max(0, v) / vmax, m = marcha(rel);
@@ -302,6 +339,31 @@ export function animateRacer(g, ph, v, dt = 1 / 60, giro = 0, vmax = 20, est = n
     p.legs?.forEach((l, i) => { l.rotation.x = Math.sin(ph + i * Math.PI) * 1.15 * k; });
     p.rider.position.y = 1.3 + Math.abs(Math.sin(ph)) * 0.22 * k;
     p.rider.rotation.x += (0.3 * k - p.rider.rotation.x) * Math.min(1, dt * 6);
+  }
+}
+
+function animarGLB(g, p, ph, v, dt, giro, vmax, est, k) {
+  const A = g.userData.anim ||= { lean: 0, side: 0, px: 0, pz: 0 };
+  const rel = Math.max(0, v) / vmax;
+  if (p.horse) {
+    animarCaballoGLB(p.horse, rel, dt, est);
+    const bob = est?.aire ? 0.25 : rel > 0.5 ? 0.12 : rel > 0.04 ? 0.05 : 0;
+    p.rider.position.y = p.riderY + Math.abs(Math.sin(ph)) * bob;
+    A.lean += (0.35 * Math.min(1, Math.max(0, (rel - 0.8) / 0.4)) - A.lean) * Math.min(1, dt * 6);
+    A.side += (-giro * 0.25 - A.side) * Math.min(1, dt * 6);
+    const pose = est?.pose ? { brazo: [-0.25, 0.1], esfera: [0.1, 0.45], felina: [0.55, 0] }[est.pose] || [0.3, 0] : [0, 0];
+    A.px += (pose[0] - A.px) * Math.min(1, dt * 12); A.pz += (pose[1] - A.pz) * Math.min(1, dt * 12);
+    p.rider.rotation.x = A.lean + A.px; p.rider.rotation.z = A.side + A.pz;
+  } else { // a pie (Sandman): zancada larga sobre la pose de reposo
+    p.legs?.forEach((l, i) => zancada(l, Math.sin(ph + i * Math.PI) * 0.9 * k));
+    p.rider.position.y = p.riderY + Math.abs(Math.sin(ph)) * 0.22 * k;
+    p.rider.rotation.x += (0.3 * k - p.rider.rotation.x) * Math.min(1, dt * 6);
+  }
+  if (p.dino) {
+    const D = g.userData.dino ||= { k: 0 }; D.k = Math.max(0, Math.min(1, D.k + (est?.dino ? dt : -dt) / 0.3));
+    p.dino.visible = D.k > 0; p.dino.scale.setScalar(0.4 + 0.6 * D.k);
+    p.humano.forEach(o => { if (o !== p.dino) o.visible = D.k < 0.5; });
+    if (p.dino.visible) p.dino.userData.mixer?.update(dt);
   }
 }
 

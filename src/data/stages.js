@@ -1,6 +1,6 @@
 // Etapas (datos puros). Puntos de control [x, z] del trazado. Spec: docs/specs/stages.md.
 // terreno.campo {vel,resist}: campo a través (opcional; por defecto según decor); rios [{t,largo,ancho}]; terreno.resistencia: multiplicador de gasto.
-// peligro: id de stands.js (tipo 'peligro') o null; zona: [t0, t1] del trazado donde actúa.
+// peligro: id de stands.js (tipo 'peligro') o 'desprendimientos' (evento propio de Hazards) o null; zona: [t0, t1] del trazado donde actúa.
 export const STAGES = [
   {
     id: 1, nombre: 'Etapa 1: Playa de San Diego', ancho: 14, escala: 1.5,

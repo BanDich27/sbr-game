@@ -1,0 +1,41 @@
+// Audio procedural WebAudio: viento (ruido filtrado), galope (golpes sintetizados) y sonido de Stand. Sin assets.
+export class Sfx {
+  constructor() { this.ctx = null; this.next = 0; this.n = 0; }
+  start() {
+    if (this.ctx) { this.ctx.resume?.(); return; }
+    try {
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      const ctx = this.ctx = new C(), len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this.noise = buf;
+      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const f = this.windF = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 500; f.Q.value = 0.6;
+      const g = this.windG = ctx.createGain(); g.gain.value = 0;
+      src.connect(f); f.connect(g); g.connect(ctx.destination); src.start();
+      this.master = ctx.createGain(); this.master.gain.value = 0.5; this.master.connect(ctx.destination);
+    } catch { this.ctx = null; }
+  }
+  thump() {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+    o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(50, t + 0.1);
+    g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.13);
+  }
+  stand() {
+    const c = this.ctx, t = c.currentTime;
+    [220, 330, 440].forEach((fr, i) => {
+      const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(fr * 2, t + 0.4);
+      g.gain.setValueAtTime(0.12, t + i * 0.04); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+      o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.55);
+    });
+  }
+  // speed en u/s; running: la carrera está en marcha; nStand: contador de activaciones del jugador
+  update(speed, running, nStand) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, v = running ? Math.max(0, speed) : 0;
+    this.windG.gain.setTargetAtTime(Math.min(0.25, v / 100), t, 0.1);
+    this.windF.frequency.setTargetAtTime(300 + v * 25, t, 0.1);
+    if (v > 2 && t >= this.next) { this.thump(); this.next = t + Math.max(0.12, 0.5 - v * 0.016); }
+    if (nStand !== this.n) { this.n = nStand; this.stand(); }
+  }
+}

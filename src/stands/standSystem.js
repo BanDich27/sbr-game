@@ -7,7 +7,7 @@ export function abilityOf(def) { return def.stand ? STANDS[def.stand] : (def.tec
 export function freshFx() { return { speedMult: 1, stun: false, invuln: false, noStamina: false, turnMult: 1, rebufo: 1 }; }
 
 export class StandSystem {
-  constructor(race) { this.race = race; this.proyectiles = []; this.events = []; this.shout = null; race.racers.forEach(r => this.init(r)); }
+  constructor(race) { this.race = race; this.proyectiles = []; this.events = []; this.nPlayer = 0; this.shout = null; race.racers.forEach(r => this.init(r)); }
   init(r) {
     const ab = abilityOf(r.def);
     r.st = { id: r.def.stand || r.def.tecnica, def: ab, cd: 0, efectos: [], act: 1 };
@@ -68,6 +68,7 @@ export class StandSystem {
     if (!ok) return false;
     r.st.cd = cd;
     this.events.push({ tipo: 'activar', racer: r, nombre: ab.nombre });
+    if (r === this.race.racers[0]) this.nPlayer++;
     if (r === this.race.racers[0]) this.shout = { texto: `¡${ab.nombre}!`, t: 1 };
     return true;
   }

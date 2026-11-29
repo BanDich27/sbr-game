@@ -1,4 +1,5 @@
 // Orquesta la carrera: cuenta atrás, tiempos, posiciones y fin.
+import { Hazards } from './hazards.js';
 import { StandSystem } from '../stands/standSystem.js';
 import { TECNICAS } from '../data/stands.js';
 export class Race {
@@ -10,6 +11,7 @@ export class Race {
       r.speed = 0; r.hint = 0; r.t = 0; r.finished = false; r.stamina = 1; r.exhausted = false;
     });
     this.stands = new StandSystem(this);
+    this.hazards = new Hazards(this);
   }
   get label() { return this.state === 'cuenta' ? String(Math.ceil(this.count)) : this.time < 1 ? '¡YA!' : ''; }
   position(r) { return 1 + this.racers.filter(o => o !== r && (o.finished ? (!r.finished || o.time < r.time) : !r.finished && o.t > r.t)).length; }
@@ -25,6 +27,7 @@ export class Race {
       const vet = TECNICAS.veterano.efecto;
       this.racers.forEach(r => { r.fx.rebufo = r.def.tecnica === 'veterano' && this.racers.some(o => o !== r && o.t > r.t && (o.t - r.t) * this.track.length < vet.distancia) ? vet.rebufoMult : 1; });
       this.stands.update(dt);
+      this.hazards.update(dt);
       this.racers.forEach((r, i) => { if (inputs[i]?.stand && !r.finished) this.stands.activar(r); });
     }
     this.racers.forEach((r, i) => {

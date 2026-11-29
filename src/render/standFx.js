@@ -21,6 +21,10 @@ export class StandFx {
     for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.visible = false; m.userData.t = 0; scene.add(m); this.aura.push(m); }
     this.figs = {}; // por forma+color
   }
+  dispose() {
+    const all = [...this.proj, ...this.aura, ...Object.values(this.figs).map(x => x[0])];
+    all.forEach(o => { this.scene.remove(o); o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material) c.material.dispose(); }); });
+  }
   getFig(v) { const k = v.forma + v.color; if (!this.figs[k]) { const f = figura(v.forma, v.color); f.visible = false; f.userData.t = 0; this.scene.add(f); this.figs[k] = [f]; } return this.figs[k][0]; }
   update(dt) {
     const S = this.race.stands, ev = S.events.splice(0);

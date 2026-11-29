@@ -78,3 +78,6 @@
 - 2026-11-29 (65c2f8d + c710458, G4b piezas + G11 estela): `npm ci`, build y test en verde; piezas nuevas (traje_magent, chaleco_pocoloco, haori) y helpers `M/cyl/ico/cone` revisados, sin imports rotos.
 - Test nuevo en `tests/render.mjs` (sin WebGL): estela de técnica sin Stand en pool fijo de 30, expira y `dispose()` libera las mallas.
 - Bug [dev] en "Bugs (QA)": G11 solo dispara para habilidades activas; la estela de Sandman (carrera a pie) y Norisuke (veterano) nunca aparece (media).
+- 2026-11-29 (76fd87e, F7 bocadillos + G1b impostor): `npm ci`, build y test en verde; sin imports rotos ni variables sin uso en lo nuevo.
+- Test nuevo `tests/qa.mjs` (en `npm test`): impostor LOD de los 11 corredores (1-2 mallas, finitas), ids de `FRASES` válidos y bocadillo añadido antes que nameTag (`children[último]`).
+- Bugs [dev] en "Bugs (QA)": `roundRect` sin fallback (media), bocadillo espurio al reiniciar etapa y texto recortado (bajas).

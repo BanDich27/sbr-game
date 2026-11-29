@@ -99,7 +99,6 @@ export class StandFx {
       const id = p.owner.st.id, show = KIND[id] || ['bola'], k = m.userData.k;
       for (const key of Object.keys(k)) k[key].visible = show.includes(key);
       k.disco.rotation.y = now * 20; k.anillos.rotation.y = now * 8; k.sats.rotation.y = now * 6; m.rotation.y = 0;
-      const col = p.owner.st.def.visual?.color; if (col !== undefined && k.bola.material && id !== 'ball_breaker') { /* color por toonMat compartido: se mantiene el original */ }
     });
     // Cuerda discontinua (Oh! Lonesome Me) y concha metálica (20th Century Boy)
     for (const r of this.race.racers) {

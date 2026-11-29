@@ -6,7 +6,7 @@ export function initAi(r, opts = { dificultad: 'normal', etapa: 0 }) {
   const D = DIFICULTADES[opts.dificultad] || DIFICULTADES.normal, [lo, hi] = D.ritmo;
   r.ai = { carril: (Math.random() - 0.5) * 8, carrilObj: 0, dif: lo + Math.random() * (hi - lo) + (opts.etapa || 0) * D.rampaEtapa, giro: 0, nombre: r.def.nombre, D, ruta: Math.random() < 0.4 ? 'atajo' : 'camino', atasco: 0 };
 }
-export function aiInput(r, race, player) {
+export function aiInput(r, race, player, dt = 1 / 60) {
   const track = race.track, a = r.ai;
   if (Math.random() < 0.01) a.carrilObj = (Math.random() - 0.5) * 8;
   a.carril += (a.carrilObj - a.carril) * 0.02;
@@ -26,7 +26,7 @@ export function aiInput(r, race, player) {
     if (!libre(0)) { const L = libre(0.44), R = libre(-0.44); d = L ? 0.8 : R ? -0.8 : 0.8; }
   }
   // Atasco: velocidad casi nula 2 s => vuelve al camino.
-  a.atasco = r.speed < 1.5 && race.state === 'carrera' ? a.atasco + 1 / 60 : 0;
+  a.atasco = r.speed < 1.5 && race.state === 'carrera' ? a.atasco + dt : 0;
   if (a.atasco > 2) { a.ruta = 'camino'; a.atasco = 0; }
   a.giro += (Math.max(-1, Math.min(1, d * 3)) - a.giro) * 0.3;
   let dif = a.dif;

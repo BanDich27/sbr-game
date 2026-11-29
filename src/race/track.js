@@ -104,7 +104,7 @@ export class Track {
     const matB = mar ? new THREE.MeshLambertMaterial({ color: 0x2f8fd0 }) : new THREE.MeshLambertMaterial({ color: 0x6b5a48 });
     const cx = (L.xMin + L.xMax) / 2, cz = (L.zMin + L.zMax) / 2, w = L.xMax - L.xMin, h = L.zMax - L.zMin;
     for (const [bx, bz, sx, sz] of [[cx, L.zMin - grosor / 2, w + 2 * grosor, grosor], [cx, L.zMax + grosor / 2, w + 2 * grosor, grosor], [L.xMin - grosor / 2, cz, grosor, h], [L.xMax + grosor / 2, cz, grosor, h]]) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(sx, alto, sz), matB); m.position.set(bx, alto / 2 - (mar ? 0 : 0), bz); g.add(m);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(sx, alto, sz), matB); m.position.set(bx, alto / 2, bz); g.add(m);
     }
     // Oasis: disco de agua con borde
     this.pozos ||= construirPozos(this.stage, this);

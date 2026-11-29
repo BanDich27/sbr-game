@@ -37,7 +37,7 @@ export class Minimap {
   }
   show(v) { this.cv.style.display = this.tabla.style.display = this.prog.style.display = v ? 'block' : 'none'; }
   update(race, player, dt) {
-    const tr = this.track, n = tr.pts.length - 1;
+    const tr = this.track;
     if ((this.frame++ & 1) === 0) {
       const c = this.ctx; c.clearRect(0, 0, this.S, this.S); c.drawImage(this.bg, 0, 0);
       for (const r of race.racers) {

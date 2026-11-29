@@ -53,3 +53,4 @@
 - 2026-11-29 F10: tests/balance.mjs simula 8 carreras IA; Diego ganaba 7/8, se bajó su velocidad 0.9→0.82 (ahora Diego 4, Pocoloco 3, Gyro 1). Pendiente ampliar a otras etapas.
 - 2026-11-29 F10: Diego velocidad 0.82→0.78 (semilla fija: Diego 3, Pocoloco 3, Sandman 1, Gyro 1).
 - 2026-11-29 F5: 3 partes por etapa a 30-40 u del camino; primero en pasar la recoge (+0.3 resistencia, +2 pts GC). Robarlas a rivales y poderes únicos: pendiente.
+- 2026-11-29 Proyectil: el color por Stand no se aplica (bola compartida); se eliminó el bloque vacío. Pendiente en C6b.

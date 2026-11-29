@@ -63,7 +63,7 @@ const rivals = RACERS.filter(r => r.id !== def.id).map(d => { const r = new Race
 // F2: avisos grandes y temblor de cámara
 const avisoEl = document.createElement('div'); document.body.appendChild(avisoEl);
 avisoEl.style.cssText = 'position:fixed;top:22%;left:0;right:0;text-align:center;font:900 40px sans-serif;color:#ffe070;-webkit-text-stroke:2px #000;text-shadow:0 0 10px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s';
-const now2 = () => performance.now() / 1000; let lastAviso = 0, avisoT = 0, shake = 0, tropPrev = 0;
+const now2 = () => performance.now() / 1000; let recordT = 0, lastAviso = 0, avisoT = 0, shake = 0, tropPrev = 0;
 function aviso(txt) { avisoEl.textContent = txt; avisoEl.style.opacity = 1; clearTimeout(avisoT); avisoT = setTimeout(() => { avisoEl.style.opacity = 0; }, 1100); }
 // F7: bocadillos de rivalidad al adelantar / ser adelantado (frases cortas, canvas redibujado solo al activarse)
 const FRASES = { diego: ['¡Quítate de mi camino!', '¡Yo soy el mejor!'], gyro: ['¡Nyo ho ho!', '¡GO! GO!'], johnny: ['No me rendiré...', '¡Voy a ganar!'], valentine: ['Por mi nación.', 'Nada personal.'], default: ['¡Te alcanzaré!', '¡Adiós!', '¡Cuidado!'] };
@@ -178,10 +178,10 @@ function start() {
   sfx.reset(); rec.reset(); lastCnt = 4; lastStam = 1; metaHecho = false; yaHecho = false;
   if (fx) fx.dispose();
   if (hz) { scene.remove(hz); hz.traverse(c => { c.geometry?.dispose(); c.material?.dispose(); }); }
-  race = new Race(track, [player, ...rivals.map(x => x.r)]); shake = 0; lastAviso = 0; clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
+  race = new Race(track, [player, ...rivals.map(x => x.r)]); shake = 0; lastAviso = 0; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
   hz = buildHazards(race.hazards); if (hz) scene.add(hz);
-  fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos; fx.onEvento = (t, r) => { if (Math.hypot(r.x - player.x, r.z - player.z) < 80) sfx.evento(t); };
+  fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r) => { const n = performance.now(); if (n - ultSfx > 120 && Math.hypot(r.x - player.x, r.z - player.z) < 80) { ultSfx = n; sfx.evento(t); } };
   celeb?.dispose(); { const tn = new THREE.Vector3(); track.tangentAt(0.997, tn); celeb = new Celebracion(scene, track.meta, tn, () => opts.reducirDestellos); }
   if (!hud) hud = new Hud(`${stage.nombre} · ${DIFICULTADES[camp.dificultad]?.nombre || 'Normal'}`, start, camp, track);
   hud.fanfare = () => sfx.evento('meta'); hud.onFin = () => { renderer.setAnimationLoop(null); sfx.suspender(true); };
@@ -251,7 +251,7 @@ function frame() {
   sea.position.y = 0.02 + Math.sin(clock.elapsedTime * 1.5) * 0.05;
   const cnt = race.state === 'cuenta' ? Math.ceil(race.count) : 0;
   if (cnt !== lastCnt) { if (cnt > 0) sfx.evento('cuenta'); else if (!yaHecho) { sfx.evento('ya'); yaHecho = true; } lastCnt = cnt; }
-  if (player.finished && !metaHecho) { metaHecho = true; sfx.evento('meta'); celeb?.celebrar(true); const mejor = leerRecords()?.mejorTiempoEtapa?.[camp.etapaActual + 1]; if (mejor === undefined || player.time < mejor) setTimeout(() => aviso('¡RÉCORD!'), 700); }
+  if (player.finished && !metaHecho) { metaHecho = true; sfx.evento('meta'); celeb?.celebrar(true); const mejor = leerRecords()?.mejorTiempoEtapa?.[camp.etapaActual + 1]; if (mejor === undefined || player.time < mejor) recordT = setTimeout(() => aviso('¡RÉCORD!'), 700); }
   if (player.stamina < 0.2 && lastStam >= 0.2) sfx.evento('cansancio');
   lastStam = player.stamina;
   if (race.state === 'carrera' && !player.finished) {

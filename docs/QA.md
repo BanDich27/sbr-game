@@ -9,3 +9,6 @@
 - 2026-11-29 (4a466c6, campeonato + stands + etapas): `npm ci`, build y test en verde; imports sin uso y rotos: ninguno en los archivos nuevos o cambiados.
 - Tests ampliados en `tests/stands.mjs` (invulnerabilidad vs stun, cooldown a 0, Tusk sin objetivo, IA a 10/60 u, pesos de `pick`) y `tests/campeonato.mjs` (vistaPrevia sin mutar, desempate por tiempo). Sin archivos nuevos.
 - Bugs apuntados en "Bugs (QA)" del ROADMAP: Tusk acto 4 apunta al objetivo equivocado, E mantenida dispara sola, guarda de invulnerabilidad con flag obsoleto (baja), constante duplicada de carrera a pie (baja).
+- 2026-11-29 (f47792c, decoración por etapa + Tusk acto 4 + tecla E): `npm ci`, build y test en verde; sin imports rotos. Quitada variable sin uso `mp` en `src/render/decor.js`.
+- Tests nuevos en `tests/decor.mjs` (enlazado en `package.json`): instancias finitas, <=300 por malla, fuera de la pista y deterministas en las 5 etapas.
+- Bugs apuntados en "Bugs (QA)": `leader()` quedó sin uso tras el fix de Tusk y la capa "ventana" de la ciudad no dibuja ventanas (prioridad baja).

@@ -1,0 +1,27 @@
+// Decoración por etapa (sin WebGL): instancias finitas, <=300 por malla, fuera de la pista y determinista.
+import * as THREE from 'three';
+import { STAGES } from '../src/data/stages.js';
+import { Track } from '../src/race/track.js';
+import { buildDecor } from '../src/render/decor.js';
+const fail = m => { console.error('FALLO decor:', m); process.exit(1); };
+const mat = new THREE.Matrix4();
+const firstMatrix = g => { g.children[0].getMatrixAt(0, mat); return mat.elements.join(','); };
+for (const st of STAGES) {
+  const track = new Track(st);
+  const g = buildDecor(st, track);
+  if (!g.children.length) fail(`etapa ${st.id} sin decoración`);
+  for (const im of g.children) {
+    if (im.count > 300) fail(`etapa ${st.id}: ${im.count} instancias`);
+    for (let i = 0; i < im.count; i++) {
+      im.getMatrixAt(i, mat);
+      if (!mat.elements.every(Number.isFinite)) fail(`etapa ${st.id}: matriz no finita`);
+      const x = mat.elements[12], z = mat.elements[14];
+      let best = Infinity;
+      for (const p of track.pts) best = Math.min(best, Math.hypot(p.x - x, p.z - z));
+      if (best < track.ancho / 2) fail(`etapa ${st.id}: decoración sobre la pista (${best.toFixed(1)} u)`);
+    }
+  }
+  const a = firstMatrix(g);
+  if (a !== firstMatrix(buildDecor(st, track))) fail(`etapa ${st.id}: no determinista`);
+}
+console.log('OK: decoración por etapa');

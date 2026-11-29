@@ -12,7 +12,7 @@ const TIPOS = {
 };
 export function buildDecor(stage, track) {
   const grupo = new THREE.Group(), defs = TIPOS[stage.decor] || [];
-  const m = new THREE.Matrix4(), p = new THREE.Vector3(), tan = new THREE.Vector3(), mp = {};
+  const m = new THREE.Matrix4(), p = new THREE.Vector3(), tan = new THREE.Vector3();
   let seed = 7 + stage.id; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const share = {}; // semilla compartida por grupo: mismas posiciones para las piezas de un mismo objeto
   for (const d of defs) {

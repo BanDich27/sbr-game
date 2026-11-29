@@ -161,3 +161,6 @@
 - `Celebracion.update` limita `upd` a ~20 Hz en reposo (`_ult`) y sigue a 60 Hz durante la celebración; el `now` llega de `performance.now()` en game.js. Sin bugs nuevos: no hay cambios en `src/` ni `tests/`.
 - 2026-11-29 (fa985ef, dispose único en Celebracion y cds defensivo): `npm ci`, build y test en verde (exit 0, 0, 0). Sin imports rotos ni variables sin uso; `cds ??= [0,0,0]` es inocuo porque `activar` ya lo inicializa.
 - `Celebracion.dispose` libera la geometría compartida una sola vez (correcto hoy), pero depende del orden del array: bug [dev] de baja prioridad añadido para simplificarlo con un `Set`.
+- 2026-11-29 (a0c4dda, medalla por puesto compartido, E solo dispara si está listo, riendas con material compartido): `npm ci`, build y test en verde (exit 0, 0, 0). `RIENDAS` se define a nivel de módulo (línea 267) y solo se usa dentro de funciones llamadas en runtime, sin TDZ; `race.stands.ready(player, 0)` existe en standSystem.js.
+- Keyup de E: si el Stand no está listo al soltar, no dispara; el keydown sigue disparando sin comprobar `ready` cuando no es apuntable (la comprobación ya está en `activar`), así que no hay regresión.
+- Bug [dev] nuevo en "Bugs (QA)": empate en la tabla de resultados muestra posiciones distintas (1º, 2º) con la misma medalla de oro (baja prioridad).

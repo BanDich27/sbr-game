@@ -144,13 +144,15 @@ export class Hud {
           let extraTxt = '';
           if (this.modo === 'desafio') { // H13: premio doble si se cumple la condición del día; se guarda en el perfil
             const d = desafioDe(fechaHoy(), id), ok = cumple(d.condicion, { puesto, finished: true, partes: pl.partes || 0, usosE: pl.usosE || 0 });
-            if (ok) { rec = { dolares: rec.dolares * 2, xp: rec.xp * 2 }; }
+            const yaCobrado = !!leerPerfil().desafios?.[fechaHoy()]; // el premio doble solo se cobra una vez al día
+            if (ok && !yaCobrado) { rec = { dolares: rec.dolares * 2, xp: rec.xp * 2 }; }
+            else if (ok) { /* ya cobrado: premio normal */ }
             else rec = { dolares: Math.round(rec.dolares / 2), xp: Math.round(rec.xp / 2) };
             extraTxt = '<br>' + (ok ? '¡DESAFÍO CUMPLIDO!' : 'Desafío fallido') + ' · ' + d.condicion.texto; this.desafioOk = ok;
           }
           if (this.modo === 'contrarreloj') rec = { dolares: 0, xp: 0 }; // sin premio: solo récord y fantasma
           else if (this.modo === 'exploracion') { const d = 150 * (pl.partes || 0) + 300 * (pl.jefes || 0); rec = { dolares: d, xp: Math.round(d / 5) }; }
-          const a = aplicarRecompensa(leerPerfil(), rec, pl.spinGanado || 0); guardarPerfil(a.perfil);
+          const a = aplicarRecompensa(leerPerfil(), rec, pl.spinGanado || 0);
           if (this.modo === 'desafio' && this.desafioOk) { a.perfil.desafios[fechaHoy()] = true; }
           guardarPerfil(a.perfil);
           prem.innerHTML = '+$' + rec.dolares + ' · +' + rec.xp + ' XP' + extraTxt + (a.subeRango ? '<br>¡NUEVO RANGO: ' + a.rango.nombre + '!' : '');

@@ -11,7 +11,8 @@ const mulberry = a => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a
 export function desafioDe(fecha, jugadorId) {
   const rnd = mulberry(fecha), otros = RACERS.filter(r => r.id !== jugadorId).map(r => r.id);
   const nemesis = otros[Math.floor(rnd() * otros.length)];
-  const resto = otros.filter(i => i !== nemesis).sort(() => rnd() - 0.5).slice(0, 3);
+  const pool = otros.filter(i => i !== nemesis); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; } // Fisher-Yates determinista
+  const resto = pool.slice(0, 3);
   return { fecha, etapa: Math.floor(rnd() * 5), nemesis, rivales: [nemesis, ...resto], condicion: CONDICIONES[Math.floor(rnd() * CONDICIONES.length)] };
 }
 // stats: { puesto, finished, partes, usosE }

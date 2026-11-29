@@ -88,3 +88,5 @@
 - Bugs [dev] en "Bugs (QA)": el keydown de Shift no respeta la pausa (media) y el feedback de ritmo no se limpia en `start()` (baja). No se tocó `src/` (propiedad del Desarrollador); sin test nuevo porque el handler depende de DOM y `race`.
 - 2026-11-29 (4634e9f F8a medallas): `npm ci`, build y test en verde (salida 0); sin imports rotos ni variables sin uso. Puesto = 1 + finalizados con tiempo menor (empates comparten puesto, no finalizados sin medalla), medallas solo suben y récords antiguos sin `medallas` funcionan.
 - Test ampliado en `tests/records.mjs`: `medallaDePuesto` (1-3 medalla, 4+ null) y récord antiguo sin `medallas`. Sin bugs nuevos: empates de 1.º dan oro a ambos (diseño, no bug, anotado aquí).
+- 2026-11-29 (842de61 F8b medalla, dc4215c F10 equilibrio): `npm ci`, build y test en verde; imports de hud.js (`medallaDePuesto`, `store`) correctos.
+- Flaky corregido en `tests/balance.mjs`: la IA usa `Math.random` sin semilla y el test fallaba ~1 de cada 30 (8/8 victorias de Diego). Ahora usa semilla fija (reproducible, ~5 s). Bugs [dev] apuntados: Diego domina el playtest y la medalla usa índice en vez de puesto compartido.

@@ -50,3 +50,19 @@ console.log(`OK: impostor LOD (${RACERS.length} corredores), bocadillos F7 (${cl
   for (const st of STAGES) { const t = new Track(st); for (const p of construirPartes(st, t)) if (terrenoEn(st, construirRios(st, t), p.x, p.z, 999).tipo === 'agua') { console.error('FALLO partes en agua', st.id); process.exit(1); } }
   console.log('OK: partes fuera del agua');
 }
+// H11: carrera de un solo corredor (Contrarreloj/Exploración, sin rivales) completa la etapa
+{
+  const { Track } = await import('../src/race/track.js'), { Racer } = await import('../src/race/racer.js'), { Race } = await import('../src/race/race.js');
+  const { STAGES } = await import('../src/data/stages.js'), { RACERS } = await import('../src/data/racers.js');
+  const track = new Track(STAGES[0]), p = new Racer(RACERS[0]), race = new Race(track, [p]);
+  for (let i = 0; i < 60 * 400 && race.state !== 'resultados'; i++) {
+    const q = track.pts[Math.min(400, p.hint + 6)];
+    let d = Math.atan2(q.x - p.x, q.z - p.z) - p.heading; d = Math.atan2(Math.sin(d), Math.cos(d));
+    race.update(1 / 60, [{ acel: 1, giro: Math.max(-1, Math.min(1, d * 3)), sprint: i % 600 < 200 }]);
+  }
+  if (race.state !== 'resultados' || !p.finished) fail('un solo corredor no completa la etapa');
+  const res = race.results();
+  if (res.length !== 1 || res[0] !== p) fail('results() de un solo corredor incorrecto');
+  if (race.position(p) !== 1 || p.estimado || !(race.time > 0) || !Number.isFinite(p.time)) fail('posición/tiempo de un solo corredor incorrectos');
+  console.log('OK: carrera de un solo corredor completa la etapa');
+}

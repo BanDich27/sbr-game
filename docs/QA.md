@@ -189,3 +189,6 @@
 - 2026-11-29 (6780a31, P4 recompensa animada + resumen de carrera): `npm ci`, build y test en verde (exit 0, 0, 0). Conversión km/h (×3.6) coherente con el HUD existente; el conteo animado usa rAF con salida por clic y respeta `reducirDestellos`.
 - Bug [dev] media añadido en "Bugs (QA)": `velMax`/`aciertos` no se reinician en `Race`, así que se acumulan entre reintentos del mismo corredor (campaña/desafío).
 - Sin cambios en tests/ (el bug está en src/, propiedad del Desarrollador; un test ahora fallaría y dejaría main roto).
+- 2026-11-29 (2eb80bd, P5 equipamiento): `npm ci`, build y test en verde (exit 0, 0, 0); la migración de perfiles viejos (sin `equipo`) está cubierta por `tests/perfil.mjs` y devuelve equipo vacío.
+- Bugs [dev] añadidos en "Bugs (QA)": `catalejo` no tiene efecto porque nadie lee `mods.catalejo` (media) y el botón "Equipar" no avisa con las 2 ranuras llenas (baja).
+- Sin cambios en src/ ni tests/; `comprar`, `equipar`, `quitar`, tope de 2 ranuras y `mods` de equipo ya tienen test. Nota de diseño: "Tropiezos −35 %" solo acorta el aturdimiento, no la pérdida de velocidad.

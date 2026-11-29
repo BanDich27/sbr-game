@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { toonMesh } from './toon.js';
+import { toonMesh, toonMat } from './toon.js';
 
 const M = (geo, color, x = 0, y = 0, z = 0, outline = true) => { const m = toonMesh(geo, color, outline); m.position.set(x, y, z); return m; };
 const cyl = (r1, r2, h, s = 6) => new THREE.CylinderGeometry(r1, r2, h, s);
@@ -49,7 +49,7 @@ const PIEZAS = {
   dientes_oro: (d, g) => { g.add(M(new THREE.BoxGeometry(0.2, 0.06, 0.05), 0xd4af37, 0, 0.8, 0.36, false)); },
   latigo: (d, g) => { g.add(M(cyl(0.02, 0.02, 1.1), 0x6a3a1a, 0.55, -0.1, 0.4, false)); },
   botas_altas: (d, g) => { [-0.2, 0.2].forEach(x => g.add(M(cyl(0.16, 0.18, 0.5), 0x111111, x, -0.95, 0.1))); },
-  lazo: (d, g) => { const t = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.06, 6, 12), new THREE.MeshToonMaterial({ color: 0xd8c090 })); t.position.set(-0.45, 0.35, 0); t.rotation.y = Math.PI / 2; g.add(t); },
+  lazo: (d, g) => { const t = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.06, 6, 12), toonMat(0xd8c090)); t.position.set(-0.45, 0.35, 0); t.rotation.y = Math.PI / 2; g.add(t); },
   chaleco_flecos: () => {},
   pelo_largo: (d, g) => { g.add(M(cyl(0.3, 0.2, 0.9), d.look.pelo, 0, 0.5, -0.3)); },
   collar: (d, g) => { const t = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.05, 6, 12), new THREE.MeshToonMaterial({ color: d.look.acento })); t.position.y = 0.5; t.rotation.x = Math.PI / 2; g.add(t); },
@@ -70,7 +70,7 @@ function horse(d) {
   h.add(M(new THREE.BoxGeometry(0.4, 0.45, 0.9), c, 0, 2.3, 1.7));
   h.add(M(new THREE.BoxGeometry(0.12, 0.9, 0.3), d.caballo.crin, 0, 2.1, 1.0, false));
   h.add(M(new THREE.BoxGeometry(0.15, 0.15, 0.5), d.caballo.crin, 0, 1.4, -1.3, false));
-  [[-0.3, 0.9], [0.3, 0.9], [-0.3, -0.9], [0.3, -0.9]].forEach(([x, z]) => { const l = M(cyl(0.12, 0.1, 1.0), c, x, 0.5, z); l.geometry = l.geometry.clone().translate(0, -0.5, 0); l.children[0].geometry = l.geometry; l.position.y = 1.0; h.add(l); legs.push(l); });
+  [[-0.3, 0.9], [0.3, 0.9], [-0.3, -0.9], [0.3, -0.9]].forEach(([x, z]) => { const l = M(cyl(0.12, 0.1, 1.0).translate(0, -0.5, 0), c, x, 1.0, z); h.add(l); legs.push(l); });
   h.userData.legs = legs; return h;
 }
 

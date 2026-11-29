@@ -24,7 +24,7 @@ export class StandSystem {
     }
     return best;
   }
-  add(r, e) { if (e.tipo === 'stun' && r.fx.invuln) return false; r.st.efectos.push(e); return true; }
+  add(r, e) { if (e.tipo === 'stun' && (r.fx.invuln || r.st.efectos.some(x => x.tipo === 'invuln'))) return false; r.st.efectos.push(e); return true; }
   activar(r) {
     if (!this.ready(r)) return false;
     const ab = r.st.def, ef = ab.efecto, race = this.race, p = race.racers.length ? r.t : 0;

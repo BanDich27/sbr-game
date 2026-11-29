@@ -10,6 +10,7 @@ import { StandFx } from './render/standFx.js';
 import { buildHazards } from './render/hazardsFx.js';
 import { Sfx } from './audio.js';
 import { setupTouch } from './ui/touch.js';
+import { Dust } from './render/dust.js';
 import { Hud } from './ui/hud.js';
 import { initAi, aiInput } from './race/ai.js';
 import { RACERS } from './data/racers.js';
@@ -67,6 +68,8 @@ document.addEventListener('visibilitychange', clearKeys);
 const input = { acel: 0, giro: 0, sprint: false, stand: false };
 
 const sfx = new Sfx();
+const dust = new Dust(scene, stage.suelo);
+let dustAcc = 0;
 let race, hud, fx, hz;
 const flash = Object.assign(document.createElement('div'), {});
 flash.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:#b08a50;opacity:0;mix-blend-mode:multiply;z-index:0';
@@ -77,7 +80,7 @@ function start() {
   if (hz) { scene.remove(hz); hz.traverse(c => { c.geometry?.dispose(); c.material?.dispose(); }); }
   race = new Race(track, [player, ...rivals.map(x => x.r)]);
   hz = buildHazards(race.hazards); if (hz) scene.add(hz);
-  fx = new StandFx(scene, race, r => (r === player ? rider : rivals.find(x => x.r === r)?.m));
+  fx = new StandFx(scene, race);
   if (!hud) hud = new Hud(stage.nombre, start, camp);
   hud.shown = false; hud.res.style.display = 'none';
 }
@@ -109,6 +112,8 @@ function frame() {
   camera.lookAt(player.x, 2.5, player.z);
   sea.position.y = 0.02 + Math.sin(clock.elapsedTime * 1.5) * 0.05;
   sfx.update(player.speed, race.state === 'carrera', race.stands.nPlayer);
+  dustAcc += dt; if (dustAcc > 0.05) { dustAcc = 0; if (player.speed > 8) dust.emit(player.x, player.z, player.heading); for (const { r } of rivals) if (r.speed > 8 && Math.random() < 0.3) dust.emit(r.x, r.z, r.heading); }
+  dust.update(dt);
   fx.update(dt); flash.style.opacity = race.hazards.flash;
   hud.update(race, player);
   renderer.render(scene, camera);

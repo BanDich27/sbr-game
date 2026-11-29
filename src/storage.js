@@ -2,7 +2,7 @@
 const mem = {};
 // Progreso persistente (localStorage): {player, camp}.
 export const save = {
-  get() { try { const s = JSON.parse(localStorage.getItem('sbrSave')); return s && s.player ? s : null; } catch { return null; } },
+  get() { try { const s = JSON.parse(localStorage.getItem('sbrSave')); return s && s.player && s.camp && Number.isInteger(s.camp.etapaActual) ? s : null; } catch { return null; } },
   set(player, camp) { try { localStorage.setItem('sbrSave', JSON.stringify({ player, camp })); } catch {} },
   clear() { try { localStorage.removeItem('sbrSave'); } catch {} },
 };

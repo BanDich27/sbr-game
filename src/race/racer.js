@@ -1,3 +1,4 @@
+import { TECNICAS } from '../data/stands.js';
 // Estado físico de un corredor. Entrada = {acel, giro, sprint}.
 export class Racer {
   constructor(def) {
@@ -33,7 +34,7 @@ export class Racer {
     this.z += Math.cos(this.heading) * this.speed * dt;
 
     // Resistencia
-    const k = this.terreno.resistencia * (1.5 - this.def.stats.resistencia) * (fx?.noStamina ? 0 : 1) * (this.def.tecnica === 'carrera_a_pie' ? 0.6 : 1);
+    const k = this.terreno.resistencia * (1.5 - this.def.stats.resistencia) * (fx?.noStamina ? 0 : 1) * (this.def.tecnica === 'carrera_a_pie' ? TECNICAS.carrera_a_pie.efecto.resistenciaMult : 1);
     if (input.acel <= 0) this.stamina += 0.15 * dt;
     else this.stamina -= (sprint ? 0.25 : 0.03) * k * dt;
     this.stamina = Math.min(1, Math.max(0, this.stamina));

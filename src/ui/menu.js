@@ -35,9 +35,9 @@ export function showMenu(onStart, saved, onContinue) {
 <div class="st">Velocidad ${bar(d.stats.velocidad)}</div><div class="st">Resistencia ${bar(d.stats.resistencia)}</div><div class="st">Manejo ${bar(d.stats.manejo)}</div>`;
     lista.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.id === d.id));
   };
-  if (saved && onContinue) { const b = document.createElement('button'); b.id = 'go'; b.style.cssText = 'grid-column:1/3;font-size:16px;padding:8px'; b.textContent = `Continuar campeonato (etapa ${saved.camp.etapaActual + 1})`; b.onclick = () => { renderer.setAnimationLoop(null); onContinue(saved); }; lista.appendChild(b); }
+  if (saved && onContinue) { const b = document.createElement('button'); b.id = 'cont'; b.style.cssText = 'grid-column:1/3;font-size:16px;padding:8px'; b.textContent = `Continuar campeonato (etapa ${saved.camp.etapaActual + 1})`; b.onclick = () => { renderer.setAnimationLoop(null); onContinue(saved); }; lista.appendChild(b); }
   RACERS.forEach(d => { const b = document.createElement('button'); b.className = 'r'; b.dataset.id = d.id; b.textContent = d.nombre; b.onclick = () => pick(d); lista.appendChild(b); });
   pick(sel);
   renderer.setAnimationLoop(t => { model.rotation.y = t / 1200; animateRacer(model, t / 150, 12); renderer.render(scene, cam); });
-  el.querySelector('.info #go').onclick = () => { renderer.setAnimationLoop(null); renderer.dispose(); el.remove(); onStart(sel.id); };
+  el.querySelector('#go').onclick = () => { renderer.setAnimationLoop(null); renderer.dispose(); el.remove(); onStart(sel.id); };
 }

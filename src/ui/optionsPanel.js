@@ -7,7 +7,7 @@ export function openOptions(parent, onChange, onClose) {
 <label>Volumen <input id="o-vol" type="range" min="0" max="1" step="0.05"></label>
 <label>Música <input id="o-mus" type="range" min="0" max="1" step="0.05"></label>
 <label><input id="o-sil" type="checkbox"> Silencio (M)</label>
-<label>Calidad <select id="o-cal"><option value="alta">Alta</option><option value="baja">Baja (más fluido)</option></select> <small>(el antialias requiere recargar)</small></label>
+<label>Calidad <select id="o-cal"><option value="auto">Automática</option><option value="alta">Alta</option><option value="baja">Baja (más fluido)</option></select> <small>(el antialias requiere recargar)</small></label>
 <label><input id="o-fla" type="checkbox"> Reducir destellos</label>
 <label><input id="o-hud" type="checkbox"> HUD grande</label>
 <button id="o-ok" style="font:bold 18px sans-serif;padding:8px 24px;cursor:pointer">Cerrar</button>`;

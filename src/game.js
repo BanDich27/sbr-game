@@ -13,6 +13,7 @@ import { MATERIAL_MOVIL } from './render/modelos.js';
 import { Sfx } from './audio.js';
 import { setupTouch } from './ui/touch.js';
 import { Dust } from './render/dust.js';
+import { decidirCalidad } from './calidad.js';
 import { DIFICULTADES } from './data/dificultad.js';
 import { buildObstacles } from './render/obstaclesFx.js';
 import { generarObstaculos } from './race/obstacles.js';
@@ -180,8 +181,8 @@ const viento = new Dust(scene, 0xffffff, 30); viento.pts.material.size = 0.5; vi
 // Pausa y opciones
 let paused = false, pausaEl = null;
 const aplicarOpciones = () => {
-  renderer.setPixelRatio(opts.calidad === 'baja' ? 1 : Math.min(devicePixelRatio || 1, 2));
-  renderer.setSize(innerWidth, innerHeight); if (!(stage.id === 2 && player && player.t > 0.12 && player.t < 0.3)) { scene.fog.near = opts.calidad === 'baja' ? 40 : 60; scene.fog.far = opts.calidad === 'baja' ? 180 : 260; } // en plena tormenta lo gestiona frame
+  renderer.setPixelRatio(esBaja() ? 1 : Math.min(devicePixelRatio || 1, 2));
+  renderer.setSize(innerWidth, innerHeight); if (!(stage.id === 2 && player && player.t > 0.12 && player.t < 0.3)) { scene.fog.near = esBaja() ? 40 : 60; scene.fog.far = esBaja() ? 180 : 260; } // en plena tormenta lo gestiona frame
   document.body.classList.toggle('hud-grande', opts.hudGrande); sfx.aplicar();
 };
 function pausar(v) {
@@ -211,7 +212,8 @@ const stHud = document.createElement('style'); stHud.textContent = 'body.hud-gra
 const DEBUG = location.search.includes('debug');
 const dbg = document.createElement('div'); dbg.style.cssText = 'position:fixed;bottom:4px;left:50%;transform:translateX(-50%);color:#0f0;font:12px monospace;z-index:9;background:#0008;padding:2px 6px';
 if (DEBUG) document.body.appendChild(dbg);
-let fpsN = 0, fpsT = 0, sprintK = 0;
+let fpsN = 0, fpsT = 0, sprintK = 0, bajaAuto = false, fpsMed = 60, calEst = { bajo: 0, hecho: false };
+const esBaja = () => opts.calidad === 'baja' || bajaAuto; // P8: 'auto' baja sola si los FPS caen
 const rec = new Recovery();
 const msg = Object.assign(document.createElement('div'), {});
 msg.style.cssText = 'position:fixed;top:30%;left:0;right:0;text-align:center;font:bold 34px sans-serif;color:#fff;text-shadow:0 0 6px #000;z-index:2;pointer-events:none';
@@ -301,7 +303,7 @@ function frame() {
       rv.delante = d;
     }
     if (bub.userData.t > 0 && (bub.userData.t -= dt) <= 0) bub.visible = false;
-    const lejos = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 60; // G1b: LOD (impostor de 2 mallas)
+    const lejos = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > (esBaja() ? 40 : 60); // G1b: LOD (impostor de 2 mallas)
     m.visible = !lejos; imp.visible = lejos; imp.position.set(r.x, r.y, r.z); imp.rotation.y = r.heading;
     if (lejos) continue;
     m.position.set(r.x, r.y, r.z); m.rotation.y = r.heading;
@@ -338,6 +340,8 @@ function frame() {
     if (resetPulse) { recolocar(player, track); { const sp0 = player.spin; race.stands.add(player, { tipo: 'stun', restante: 1.5 }); player.spin = sp0; } rec.reset(); }
   } else msg.textContent = '';
   resetPulse = false;
+  fpsMed += (1 / Math.max(dt0, 1e-3) - fpsMed) * 0.05; // media móvil de FPS
+  if (opts.calidad === 'auto' && race.state === 'carrera' && pres <= 0 && decidirCalidad(calEst, fpsMed, dt0)) { bajaAuto = true; aplicarOpciones(); aviso('Calidad reducida para ir más fluido'); }
   if (DEBUG) { fpsN++; fpsT += dt; if (fpsT >= 0.5) { dbg.textContent = `${Math.round(fpsN / fpsT)} FPS · ${renderer.info.render.calls} draw calls · ${renderer.info.render.triangles} tris`; fpsN = 0; fpsT = 0; } }
   sfx.update(player.speed, race.state === 'carrera' && !paused, race.stands.nPlayer, player.t, stage.id);
   dustAcc += dt; if (dustAcc > 0.05) { dustAcc = 0; if (player.speed > 8 || (player.terreno?.tipo === 'agua' && player.speed > 4)) polvo(player); for (const { r } of rivals) if ((r.speed > 8 || (r.terreno?.tipo === 'agua' && r.speed > 4)) && Math.random() < 0.3) polvo(r); }
@@ -345,7 +349,7 @@ function frame() {
   celeb?.update(dt, performance.now() / 1000);
   race.partes.forEach((p, i) => { const m = partesMesh[i]; if (!m) return; m.visible = !p.dueño; m.rotation.y += dt * 2; m.position.y = 2.2 + Math.sin(performance.now() / 400 + i) * 0.3; if (p.dueño === player && !p.avisada) { p.avisada = true; aviso('¡PARTE DEL CADÁVER SANTO!'); } });
   { // F6b: tormenta de arena en el desierto (etapa 2): la niebla se cierra y se tiñe de arena entre t 0.12 y 0.3
-    const baja = opts.calidad === 'baja', dentro = stage.id === 2 && player.t > 0.12 && player.t < 0.3, k = Math.min(1, dt * 1.5);
+    const baja = esBaja(), dentro = stage.id === 2 && player.t > 0.12 && player.t < 0.3, k = Math.min(1, dt * 1.5);
     const nTar = dentro ? 8 : baja ? 40 : 60, fTar = dentro ? 75 : baja ? 180 : 260;
     scene.fog.near += (nTar - scene.fog.near) * k; scene.fog.far += (fTar - scene.fog.far) * k;
     if (stage.id === 2) { scene.fog.color.lerp(dentro ? tormentaCol : cieloCol, k); if (dentro && !tormentaAviso) { tormentaAviso = true; aviso('¡TORMENTA DE ARENA!'); } if (!dentro && player.t < 0.1) tormentaAviso = false; if (scene.background?.isColor) scene.background.copy(scene.fog.color); }

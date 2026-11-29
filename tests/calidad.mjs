@@ -1,0 +1,10 @@
+import { decidirCalidad } from '../src/calidad.js';
+const fail = m => { console.error('FALLO calidad:', m); process.exit(1); };
+let e = { bajo: 0, hecho: false }, r = false;
+for (let i = 0; i < 60 * 6 && !r; i++) r = decidirCalidad(e, 25, 1 / 60);
+if (!r) fail('25 FPS durante 6 s no baja');
+if (decidirCalidad(e, 25, 1)) fail('baja dos veces');
+e = { bajo: 0, hecho: false }; r = false;
+for (let i = 0; i < 600; i++) r ||= decidirCalidad(e, i % 100 === 0 ? 10 : 60, 1 / 60);
+if (r) fail('picos sueltos bajan la calidad');
+console.log('OK: calidad automática');

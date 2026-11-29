@@ -1,11 +1,16 @@
 import { TECNICAS } from '../data/stands.js';
+// Giro efectivo: a más velocidad, peor giro (B1).
+export function giroEfectivo(manejo, speed, vmaxBase) {
+  const f = Math.min(1.4, Math.max(0, speed / vmaxBase));
+  return manejo * (1 - 0.45 * f * f);
+}
 // Estado físico de un corredor. Entrada = {acel, giro, sprint}.
 export class Racer {
   constructor(def) {
     this.def = def;
     this.x = 0; this.z = 0; this.heading = 0; this.speed = 0;
     this.stamina = 1; this.exhausted = false;
-    this.hint = 0; this.t = 0; this.restante = 0; this.offTrack = false;
+    this.hint = 0; this.t = 0; this.restante = 0; this.derrape = false; this.dirMov = 0; this.offTrack = false;
     this.finished = false; this.time = 0; this.sprinting = false;
     this.terreno = { fueraPista: 0.6, resistencia: 1 };
   }
@@ -29,9 +34,17 @@ export class Racer {
     if (this.speed > max) this.speed += (max - this.speed) * Math.min(1, 4 * dt);
     this.speed = Math.max(-5, this.speed);
     const manejo = (1.4 + 0.8 * this.def.stats.manejo) * (fx ? fx.turnMult : 1);
-    this.heading += input.giro * manejo * dt * Math.min(1, Math.abs(this.speed) / 8);
-    this.x += Math.sin(this.heading) * this.speed * dt;
-    this.z += Math.cos(this.heading) * this.speed * dt;
+    const vmaxBase = 14 + 8 * this.def.stats.velocidad;
+    this.heading += input.giro * giroEfectivo(manejo, this.speed, vmaxBase) * dt * Math.min(1, Math.abs(this.speed) / 8);
+    this.derrape = Math.abs(input.giro) > 0.8 && this.speed > 0.85 * vmaxBase;
+    if (this.derrape) this.speed *= 1 - 0.5 * dt;
+    if (this.speed < 6 || !this.derrape && Math.abs(Math.atan2(Math.sin(this.heading - this.dirMov), Math.cos(this.heading - this.dirMov))) < 0.01) this.dirMov = this.heading;
+    else {
+      let dd = Math.atan2(Math.sin(this.heading - this.dirMov), Math.cos(this.heading - this.dirMov));
+      this.dirMov += dd * Math.min(1, 6 * dt);
+    }
+    this.x += Math.sin(this.dirMov) * this.speed * dt;
+    this.z += Math.cos(this.dirMov) * this.speed * dt;
 
     // Resistencia
     const k = this.terreno.resistencia * (1.5 - this.def.stats.resistencia) * (fx?.noStamina ? 0 : 1) * (this.def.tecnica === 'carrera_a_pie' ? TECNICAS.carrera_a_pie.efecto.resistenciaMult : 1);

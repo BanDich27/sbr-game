@@ -51,7 +51,7 @@ Specs: `personajes-fieles.md` (G1-G5), `stands-figuras.md` (G6-G11), `meta-gigan
 - [x] [dev] G5 Caballos fieles: `patron/calcetines/lucero/crinEstilo` en racers.js; Slow Dancer appaloosa, Valkyrie castaño oscuro, Silver Bullet tordo plateado y fino, rasgo propio para el resto (≤ +4 mallas) → `personajes-fieles.md` §G5
 - [x] [dev] G10 Hey Ya! (animador pequeño en el hombro), Cream Starter (spray + nube de carne), Oh! Lonesome Me (troceado unido por cuerda), Ball Breaker (figura dorada desde la esfera) → `stands-figuras.md` §G10
 - [x] [dev] G4a Resto del roster fiel (1/2): Mountain Tim, Sandman, Hot Pants, Wekapipo con sus piezas clave → `personajes-fieles.md` §G2-G4
-- [ ] [dev] G4b Resto del roster fiel (2/2): Magent Magent, Pocoloco, Norisuke → `personajes-fieles.md` §G2-G4
+- [x] [dev] G4b Resto del roster fiel (2/2): Magent Magent, Pocoloco, Norisuke → `personajes-fieles.md` §G2-G4
 - [ ] [dev] G11 Efectos de técnicas sin Stand: Wekapipo (esfera con satélites y distorsión del lado izquierdo), Sandman (estela de arena), Norisuke (estela de viento y aura) → `stands-figuras.md` §G11
 - [ ] [qa] G14 Revisión en `?galeria` y `?galeria&stands`: reconocibilidad de Johnny/Gyro/Diego/Valentine y Stands, conteo de mallas y FPS en carrera; anotar en `docs/QA.md`
 

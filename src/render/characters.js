@@ -96,12 +96,12 @@ const SOMBREROS = {
     if (alto) { const t = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), new THREE.MeshBasicMaterial({ map: textoTex('D', '#c0182a', '#fff', 64, 64) })); t.position.set(0, 0.2, 0.42); t.rotation.x = -0.3; g.add(t); }
   },
   vaquero: (d, g) => { g.add(M(cyl(0.26, 0.3, 0.3), d.look.ropa, 0, 0.4, 0), M(cyl(0.65, 0.65, 0.05, 10), d.look.ropa, 0, 0.26, 0)); },
-  vaquero_ancho: (d, g) => { g.add(M(cyl(0.3, 0.34, 0.34), d.look.ropa, 0, 0.42, 0), M(cyl(0.9, 0.9, 0.05, 10), d.look.acento, 0, 0.26, 0)); },
+  vaquero_ancho: (d, g) => { g.add(M(cyl(0.3, 0.34, 0.34), d.look.ropa, 0, 0.42, 0), M(cyl(1.0, 1.0, 0.05, 12), d.look.acento, 0, 0.26, 0), M(cyl(0.34, 0.34, 0.06, 8), 0xf0e0a0, 0, 0.3, 0)); },
   pluma: (d, g) => { g.add(M(cyl(0.4, 0.4, 0.1, 8), d.look.acento, 0, 0.18, 0), M(cone(0.07, 0.6, 4), 0xf0e0c0, 0.25, 0.5, 0), M(cone(0.07, 0.5, 4), 0xc0182a, 0.35, 0.45, 0.05)); },
   casco_plumas: (d, g) => { g.add(M(ico(0.42, 1), 0xf4f4f8, 0, 0.1, 0)); for (let i = 0; i < 5; i++) { const f = M(cone(0.09, 0.6 - Math.abs(i - 2) * 0.08, 4), d.look.ropa, 0, 0.55, (i - 2) * 0.14); f.rotation.x = (i - 2) * 0.2; g.add(f); } },
   bombin: (d, g) => { g.add(M(ico(0.38, 1), 0x222222, 0, 0.3, 0), M(cyl(0.5, 0.5, 0.04, 10), 0x222222, 0, 0.2, 0)); },
-  cresta: (d, g) => { for (let i = 0; i < 5; i++) g.add(M(cone(0.1, 0.5, 4), d.look.pelo, 0, 0.45 - Math.abs(i - 2) * 0.05, (i - 2) * 0.16)); },
-  kasa: (d, g) => { g.add(M(cone(0.8, 0.45, 10), 0xd8c070, 0, 0.45, 0)); },
+  cresta: (d, g) => { for (let i = 0; i < 6; i++) { const c = M(cone(0.1, 0.7 - Math.abs(i - 2.5) * 0.08, 4), d.look.pelo, 0, 0.5 - Math.abs(i - 2.5) * 0.05, (i - 2.5) * 0.15); c.rotation.x = (i - 2.5) * 0.18; g.add(c); } },
+  kasa: (d, g) => { g.add(M(cone(0.8, 0.45, 10), 0xd8c070, 0, 0.45, 0), M(cyl(0.3, 0.3, 0.06, 8), 0xf0f0f0, 0, 0.18, 0), M(ico(0.3, 1), d.look.pelo, 0, -0.15, -0.1)); },
   rizos_valentine: (d, g) => { for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.add(M(ico(0.2, 1), d.look.pelo, Math.sin(a) * 0.5, -0.15 - (i % 3) * 0.12, Math.cos(a) * 0.45 - 0.05)); } for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; g.add(M(ico(0.17, 1), d.look.pelo, Math.sin(a) * 0.42, 0.1 + (i % 2) * 0.1, Math.cos(a) * 0.42)); } g.add(M(ico(0.36, 1), d.look.pelo, 0, 0.25, 0)); },
 };
 // Accesorios (reciben el grupo del jinete; torso en y~0, cabeza en y~0.9)
@@ -114,6 +114,9 @@ const PIEZAS = {
   botas_altas: (d, g) => { [-0.2, 0.2].forEach(x => g.add(M(cyl(0.16, 0.18, 0.5), 0x111111, x, -0.95, 0.1))); },
   lazo: (d, g) => { const t = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.06, 6, 12), toonMat(0xd8c090)); t.position.set(-0.45, 0.35, 0); t.rotation.y = Math.PI / 2; g.add(t); },
   chaleco_flecos: (d, g) => { g.add(M(new THREE.BoxGeometry(0.78, 0.55, 0.62), 0x6a4020, 0, 0.1, 0, false)); for (let i = 0; i < 5; i++) { const f = M(cone(0.04, 0.2, 4), 0xe0c080, (i - 2) * 0.17, -0.25, 0.32, false); f.rotation.x = Math.PI; g.add(f); } },
+  traje_magent: (d, g) => { g.add(M(new THREE.BoxGeometry(0.8, 0.6, 0.62), 0x6a2a8a, 0, 0.1, 0, false), M(new THREE.BoxGeometry(0.16, 0.5, 0.04), 0xf0f0f0, 0, 0.1, 0.33, false)); },
+  chaleco_pocoloco: (d, g) => { g.add(M(new THREE.BoxGeometry(0.8, 0.55, 0.64), 0xf08a20, 0, 0.1, 0, false), M(new THREE.BoxGeometry(0.2, 0.5, 0.04), 0xf3d0a0, 0, 0.12, 0.33, false)); },
+  haori: (d, g) => { g.add(M(new THREE.BoxGeometry(0.84, 0.7, 0.66), 0x204070, 0, 0.05, 0, false), M(new THREE.BoxGeometry(0.88, 0.1, 0.68), 0xd0d0d0, 0, -0.2, 0, false)); [-1, 1].forEach(s => g.add(M(new THREE.BoxGeometry(0.1, 0.3, 0.1), 0xf0f0f0, s * 0.3, 0.35, 0.3, false))); },
   panuelo: (d, g) => { const m = M(cone(0.2, 0.3, 4), 0xc0182a, 0, 0.45, 0.3, false); m.rotation.x = Math.PI; g.add(m); },
   peto_sandman: (d, g) => { g.add(M(new THREE.BoxGeometry(0.62, 0.5, 0.6), 0x8a5a2a, 0, 0.15, 0, false)); [-1, 0, 1].forEach(i => g.add(M(cone(0.04, 0.3, 4), 0xf0e0c0, i * 0.18, 0.78, 0.4, false))); },
   cruces_rosas: (d, g) => { [[-0.15, 0.2], [0.15, 0.2], [0, -0.05]].forEach(([x, y]) => { g.add(M(new THREE.BoxGeometry(0.16, 0.04, 0.03), 0xffffff, x, y, 0.33, false), M(new THREE.BoxGeometry(0.04, 0.16, 0.03), 0xffffff, x, y, 0.33, false)); }); },

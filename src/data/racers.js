@@ -66,7 +66,7 @@ export const RACERS = [
     stand: 'twentieth_century_boy', tecnica: null,
     caballo: { nombre: 'Caballo de Magent', color: 0x5a3a2a, crin: 0x222222, lucero: true },
     look: { piel: 0xe8c0a0, ropa: 0x6a2a8a, acento: 0x20d0d0, pelo: 0x222222,
-      sombrero: 'cresta', accesorios: ['gafas_sol'] },
+      sombrero: 'cresta', accesorios: ['gafas_sol', 'traje_magent'] },
   },
   {
     id: 'pocoloco', nombre: 'Pocoloco', dorsal: 'I-1',
@@ -74,7 +74,7 @@ export const RACERS = [
     stand: 'hey_ya', tecnica: null,
     caballo: { nombre: 'Caballo de Pocoloco', color: 0xc08a50, crin: 0xf0e0a0, patron: 'pio' },
     look: { piel: 0x8a5030, ropa: 0xf08a20, acento: 0x20a050, pelo: 0x1a1010,
-      sombrero: 'vaquero_ancho', accesorios: ['sonrisa'] },
+      sombrero: 'vaquero_ancho', accesorios: ['sonrisa', 'chaleco_pocoloco'] },
   },
   {
     id: 'norisuke', nombre: 'Norisuke Higashikata', dorsal: 'J-1',
@@ -82,7 +82,7 @@ export const RACERS = [
     stand: null, tecnica: 'veterano',
     caballo: { nombre: 'Caballo de Norisuke', color: 0x2a2a2a, crin: 0xdddddd, lucero: true, crinEstilo: 'larga' },
     look: { piel: 0xf0c8a0, ropa: 0x204070, acento: 0xd0d0d0, pelo: 0xdddddd,
-      sombrero: 'kasa', accesorios: ['barba'] },
+      sombrero: 'kasa', accesorios: ['barba', 'haori'] },
   },
   {
     // Directiva 2026-11-29: Valentine corre (jugable e IA). Sin dorsal oficial: 'P-1' (Presidente).

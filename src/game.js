@@ -95,7 +95,7 @@ const ritmoEl = document.createElement('div'); document.body.appendChild(ritmoEl
 ritmoEl.style.cssText = 'position:fixed;bottom:22%;left:0;right:0;text-align:center;font:bold 22px sans-serif;color:#7CFC8A;text-shadow:0 0 6px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .2s';
 let ritmoT = 0;
 addEventListener('keydown', e => {
-  if ((e.code !== 'ShiftLeft' && e.code !== 'ShiftRight') || e.repeat || !race || race.state !== 'carrera' || player.speed < 6 || player.exhausted) return;
+  if ((e.code !== 'ShiftLeft' && e.code !== 'ShiftRight') || e.repeat || paused || !race || race.state !== 'carrera' || player.speed < 6 || player.exhausted) return;
   const rate = 6 + player.speed * 0.5, f = ((phase % Math.PI) + Math.PI) % Math.PI, d = Math.min(f, Math.PI - f) / rate; // segundos hasta la pisada
   const ok = d <= 0.15;
   if (ok) { player.speed += 1.2; player.stamina = Math.min(1, player.stamina + 0.04); ritmoEl.textContent = '¡RITMO!'; ritmoEl.style.color = '#7CFC8A'; }
@@ -160,7 +160,7 @@ function start() {
   sfx.reset(); rec.reset(); lastCnt = 4; lastStam = 1; metaHecho = false; yaHecho = false;
   if (fx) fx.dispose();
   if (hz) { scene.remove(hz); hz.traverse(c => { c.geometry?.dispose(); c.material?.dispose(); }); }
-  race = new Race(track, [player, ...rivals.map(x => x.r)]); shake = 0; lastAviso = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
+  race = new Race(track, [player, ...rivals.map(x => x.r)]); shake = 0; lastAviso = 0; clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
   hz = buildHazards(race.hazards); if (hz) scene.add(hz);
   fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos;
   celeb?.dispose(); { const tn = new THREE.Vector3(); track.tangentAt(0.997, tn); celeb = new Celebracion(scene, track.meta, tn, () => opts.reducirDestellos); }

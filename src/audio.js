@@ -4,7 +4,8 @@ export class Sfx {
   constructor() { this.ctx = null; this.next = 0; this.n = 0; }
   reset() { this.n = 0; }
   aplicar() { if (this.master) this.master.gain.value = opts.silencio ? 0 : opts.volumen;  }
-  suspender(v) { try { v ? this.ctx?.suspend() : this.ctx?.resume(); } catch {} }
+  retardo(fn, ms) { this.timers = this.timers || new Set(); const id = setTimeout(() => { this.timers.delete(id); fn(); }, ms); this.timers.add(id); }
+  suspender(v) { if (v && this.timers) { this.timers.forEach(clearTimeout); this.timers.clear(); } try { v ? this.ctx?.suspend() : this.ctx?.resume(); } catch {} }
   start() {
     if (this.ctx) { this.ctx.resume?.(); return; }
     try {
@@ -34,13 +35,13 @@ export class Sfx {
     if (!this.ctx) return;
     if (tipo === 'cuenta') this.beep(300, 0.2);
     else if (tipo === 'ya') this.beep(900, 0.5);
-    else if (tipo === 'meta') [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => this.beep(f, 0.25, 0.2, 'triangle'), i * 120));
-    else if (tipo === 'alerta') { this.beep(660, 0.08, 0.15, 'square'); setTimeout(() => this.beep(880, 0.08, 0.15, 'square'), 90); }
+    else if (tipo === 'meta') [523, 659, 784, 1047].forEach((f, i) => this.retardo(() => this.beep(f, 0.25, 0.2, 'triangle'), i * 120));
+    else if (tipo === 'alerta') { this.beep(660, 0.08, 0.15, 'square'); this.retardo(() => this.beep(880, 0.08, 0.15, 'square'), 90); }
     else if (tipo === 'golpe') { this.beep(70, 0.1, 0.35, 'sawtooth'); }
     else if (tipo === 'bloqueado') { this.beep(1800, 0.06, 0.2, 'square'); this.beep(900, 0.1, 0.15, 'triangle'); }
     else if (tipo === 'dash') { this.beep(400, 0.18, 0.1, 'sine'); }
     else if (tipo === 'impacto') { this.beep(90, 0.18, 0.35, 'sawtooth'); this.beep(180, 0.08, 0.2, 'square'); }
-    else if (tipo === 'bloqueo') { this.beep(1200, 0.1, 0.18, 'triangle'); setTimeout(() => this.beep(1500, 0.12, 0.15, 'triangle'), 70); }
+    else if (tipo === 'bloqueo') { this.beep(1200, 0.1, 0.18, 'triangle'); this.retardo(() => this.beep(1500, 0.12, 0.15, 'triangle'), 70); }
     else if (tipo === 'cansancio') this.beep(110, 0.35, 0.3, 'sawtooth');
   }
   stand() {

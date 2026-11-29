@@ -66,7 +66,7 @@ function caraTex(d) {
   return (_caras[d.id] = new THREE.CanvasTexture(c));
 }
 const _texCache = new Map(); // texturas de texto cacheadas por clave (se reutilizan entre corredores)
-function textoTex(...a) { const k = a.join('|'); if (!_texCache.has(k)) _texCache.set(k, crearTextoTex(...a)); return _texCache.get(k); }
+function textoTex(...a) { const k = a.join('|'); if (!_texCache.has(k)) _texCache.set(k, Object.assign(crearTextoTex(...a), { userData: { cacheada: true } })); return _texCache.get(k); }
 function crearTextoTex(txt, fondo, color, w = 128, h = 32) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d'); g.fillStyle = fondo; g.fillRect(0, 0, w, h);

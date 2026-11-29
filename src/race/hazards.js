@@ -18,7 +18,7 @@ export class Hazards {
   }
   // F6b: carruajes en sentido contrario (tc decrece de zona[1] a zona[0] y vuelve a empezar).
   iniciaCarruajes() {
-    const [a, b] = this.ev.zona, n = 5; this.aviso = 'carruajes'; this.nAvisos = 1;
+    const [a, b] = this.ev.zona, n = 5; 
     for (let i = 0; i < n; i++) this.moviles.push({ tipo: 'carruaje', tc: b - (b - a) * (i / n), x: 0, z: 0, vx: 0, vz: 0, r: 2.2 });
     this.posicionaCarruajes(0);
   }
@@ -49,7 +49,7 @@ export class Hazards {
       if (this.estampidas < 2 && this.tiempo >= this.proxima && lider >= this.ev.zona[0] - 0.04 && lider <= this.ev.zona[1]) this.lanzaEstampida();
       for (const m of this.moviles) { m.x += m.vx * dt; m.z += m.vz * dt; m.vida -= dt; }
       this.moviles = this.moviles.filter(m => m.vida > 0);
-    } else this.posicionaCarruajes(dt);
+    } else { this.posicionaCarruajes(dt); if (!this.nAvisos && Math.max(...this.race.racers.map(r => r.t)) >= this.ev.zona[0] - 0.05) { this.aviso = 'carruajes'; this.nAvisos = 1; } }
     for (const [r, c] of this.cdMov) if ((this.cdMov.set(r, c - dt), c - dt <= 0)) this.cdMov.delete(r);
     for (const m of this.moviles) for (const r of this.race.racers) {
       if (r.fx.invuln || (r.y || 0) > 0.5 || this.cdMov.has(r) || Math.hypot(r.x - m.x, r.z - m.z) > m.r) continue;

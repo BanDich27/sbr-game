@@ -4,7 +4,7 @@ import { geoMovil, MATERIAL_MOVIL } from './modelos.js';
 export function buildHazards(h) {
   const g = new THREE.Group();
   if (h.ev) { // F6b: móviles con InstancedMesh (1 draw call por tipo); respaldo procedural si el .glb no cargó
-    const tipo = h.ev.tipo === 'carruajes' ? 'carruaje' : 'bisonte', MAX = 16;
+    const tipo = h.ev.tipo === 'carruajes' ? 'carruaje' : 'bisonte', MAX = 32;
     const geo = geoMovil(tipo) || (tipo === 'bisonte' ? new THREE.BoxGeometry(1.4, 1.4, 3, 1, 1, 1).translate(0, 1, 0) : new THREE.BoxGeometry(2.4, 2.4, 5).translate(0, 1.4, 0));
     const im = new THREE.InstancedMesh(geo, geoMovil(tipo) ? MATERIAL_MOVIL : new THREE.MeshLambertMaterial({ color: tipo === 'bisonte' ? 0x4a2e1a : 0x1e1a1a }), MAX);
     im.frustumCulled = false; im.count = 0; g.add(im);

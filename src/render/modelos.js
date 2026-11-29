@@ -18,11 +18,12 @@ export function precargarModelos(timeout = 10000, onProgreso) {
   const base = import.meta.env?.BASE_URL ?? './', loader = new GLTFLoader();
   const total = Object.keys(RUTAS).length; let hechos = 0, fallos = 0;
   const avance = () => { hechos++; onProgreso?.(hechos, total); };
+  let tm;
   const todo = Promise.all(Object.entries(RUTAS).map(([k, r]) => loader.loadAsync(base + r)
     .then(g => { g.scene.traverse(o => { if (o.geometry) o.geometry.userData.compartida = true; }); MODELOS[k] = g; })
     .catch(e => { fallos++; console.warn('Modelo no cargado (se usa respaldo):', r, e?.message); })
-    .then(avance)));
-  return (promesa = Promise.race([todo, new Promise(res => setTimeout(res, timeout))]).then(() => { MODELOS.incompleto = fallos > 0 || hechos < total; return MODELOS; }));
+    .then(avance))).then(() => { clearTimeout(tm); MODELOS.incompleto = fallos > 0; });
+  return (promesa = Promise.race([todo, new Promise(res => { tm = setTimeout(res, timeout); })]).then(() => { MODELOS.incompleto = fallos > 0 || hechos < total; return MODELOS; }));
 }
 
 const col = c => new THREE.Color(c);

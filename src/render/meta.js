@@ -7,8 +7,8 @@ const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y,
 const cil = (r1, r2, h, x, y, z, s = 8) => new THREE.CylinderGeometry(r1, r2, h, s).translate(x, y, z);
 
 const _tex = {};
-function cartelTex(txt) { return (_tex['c' + txt] ??= crearCartelTex(txt)); }
-function banderaTex() { return (_tex.b ??= crearBanderaTex()); }
+function cartelTex(txt) { return (_tex['c' + txt] ??= Object.assign(crearCartelTex(txt), { userData: { cacheada: true } })); }
+function banderaTex() { return (_tex.b ??= Object.assign(crearBanderaTex(), { userData: { cacheada: true } })); }
 function crearCartelTex(txt) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 96;
   const g = c.getContext('2d'); g.fillStyle = '#c0182a'; g.fillRect(0, 0, 512, 96);

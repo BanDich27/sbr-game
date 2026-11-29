@@ -85,7 +85,7 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - [x] [dev] F2a Temblor de cámara al tropezar y aviso «¡ADELANTAMIENTO!»
 - [ ] [dev] F2b Pausa de 80 ms al acertar un Stand, polvo/agua bajo los cascos, avisos «¡ESQUIVA!» y «¡RÉCORD!» (respeta `reducirDestellos`)
 - [x] [dev] F3 Rebufo general (pegado < 8 u detrás de un rival en cono 20° → +8 % vel, líneas de viento) y roce sin chocar (obstáculo/rival a < 1.5 u) recarga 0.05 resistencia o 1 s de cooldown
-- [ ] [dev] F4 Galope rítmico: pulsar Shift al compás de la pisada (ventana 0.15 s, señal visual y clic sutil) da impulso y ahorra resistencia; fallar cansa algo más. Opcional
+- [x] [dev] F4 Galope rítmico: pulsar Shift al compás de la pisada (ventana 0.15 s, señal visual y clic sutil) da impulso y ahorra resistencia; fallar cansa algo más. Opcional
 - [ ] [dev] F5 Partes del Cadáver Santo: 3 por etapa en zonas arriesgadas/fuera de ruta, ventaja temporal (+resistencia/cooldown) y +2 puntos de GC cada una
 - [ ] [dev] F6 Eventos dinámicos por etapa: tormenta de arena (desierto, visibilidad), estampida (llanuras, bisontes móviles), desprendimientos (montaña), carruajes (Nueva York); uno aleatorio por carrera
 - [x] [dev] F7 Rivalidad viva: bocadillos con frases cortas en español al adelantar/ser adelantado, némesis (Diego vs Johnny/Gyro), IA agresiva/defensiva según posición

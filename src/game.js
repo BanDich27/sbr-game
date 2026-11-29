@@ -90,6 +90,18 @@ const apuntable = () => ['projectile', 'pull', 'swap'].includes(player.st?.def?.
 let tApunta = 0;
 addEventListener('keyup', e => { if (e.code === 'KeyE' && player.apuntando) { player.apuntando = false; player.carga = Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8)); standPulse = true; } });
 addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat) { if (apuntable()) { player.apuntando = true; tApunta = 0; } else standPulse = true; } if (e.code === 'KeyR' && !e.repeat) resetPulse = true; if (e.code === 'Space' && !e.repeat) { saltoPulse = true; e.preventDefault(); } keys[e.code] = true; });
+// F4: galope rítmico. Shift al compás de la pisada (ventana 0.15 s) da impulso y resistencia; fallar cansa algo más.
+const ritmoEl = document.createElement('div'); document.body.appendChild(ritmoEl);
+ritmoEl.style.cssText = 'position:fixed;bottom:22%;left:0;right:0;text-align:center;font:bold 22px sans-serif;color:#7CFC8A;text-shadow:0 0 6px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .2s';
+let ritmoT = 0;
+addEventListener('keydown', e => {
+  if ((e.code !== 'ShiftLeft' && e.code !== 'ShiftRight') || e.repeat || !race || race.state !== 'carrera' || player.speed < 6 || player.exhausted) return;
+  const rate = 6 + player.speed * 0.5, f = ((phase % Math.PI) + Math.PI) % Math.PI, d = Math.min(f, Math.PI - f) / rate; // segundos hasta la pisada
+  const ok = d <= 0.15;
+  if (ok) { player.speed += 1.2; player.stamina = Math.min(1, player.stamina + 0.04); ritmoEl.textContent = '¡RITMO!'; ritmoEl.style.color = '#7CFC8A'; }
+  else { player.stamina = Math.max(0, player.stamina - 0.03); ritmoEl.textContent = 'Fuera de ritmo'; ritmoEl.style.color = '#ff9a7a'; }
+  ritmoEl.style.opacity = 1; clearTimeout(ritmoT); ritmoT = setTimeout(() => { ritmoEl.style.opacity = 0; }, 500);
+});
 addEventListener('keyup', e => (keys[e.code] = false));
 setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; }, () => { saltoPulse = true; });
 const clearKeys = () => { for (const k in keys) keys[k] = false; };

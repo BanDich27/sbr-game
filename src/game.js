@@ -188,7 +188,7 @@ function start() {
   celeb?.dispose(); { const tn = new THREE.Vector3(); track.tangentAt(0.997, tn); celeb = new Celebracion(scene, track.meta, tn, () => opts.reducirDestellos); }
   if (!hud) hud = new Hud(`${stage.nombre} · ${DIFICULTADES[camp.dificultad]?.nombre || 'Normal'}`, start, camp, track);
   hud.fanfare = () => sfx.evento('meta'); hud.onFin = () => { renderer.setAnimationLoop(null); sfx.suspender(true); };
-  hud.shown = false; hud.res.style.display = 'none';
+  hud.shown = false; hud.premiado = false; hud.res.style.display = 'none';
 }
 start();
 

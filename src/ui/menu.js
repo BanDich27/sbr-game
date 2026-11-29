@@ -36,7 +36,7 @@ export function showMenu(onStart, saved, onContinue) {
   scene.add(new THREE.HemisphereLight(0xffffff, 0x886644, 1.3));
   const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(5, 10, 8); scene.add(sun);
   let sel = RACERS[0], model = null;
-  const libre = id => todos || desbloqueado(perfil, id) || (saved && onContinue && false);
+  const libre = id => todos || desbloqueado(perfil, id);
   const refrescaBloqueo = () => { // H6: corredores bloqueados (rango o dólares)
     const go = el.querySelector('#go'), viejo = el.querySelector('#unlock'); if (viejo) viejo.remove();
     go.disabled = !libre(sel.id);

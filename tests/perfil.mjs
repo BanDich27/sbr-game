@@ -15,4 +15,10 @@ if (Math.abs(modsDePerfil(c.perfil).vel - 1.02) > 1e-9) fail('mods');
 if (desbloqueado(PERFIL_VACIO, 'diego') || !desbloqueado({ ...PERFIL_VACIO, xp: 300 }, 'diego') || !desbloqueado(PERFIL_VACIO, 'gyro')) fail('bloqueo');
 if (!comprarPersonaje({ ...PERFIL_VACIO, dolares: 1500 }, 'diego').ok || comprarPersonaje(PERFIL_VACIO, 'diego').ok) fail('comprar personaje');
 if (nivelMaestria(29) !== 0 || nivelMaestria(30) !== 1 || nivelMaestria(100) !== 2 || nivelMaestria(250) !== 3) fail('maestría');
+{
+  const mapa = { sbrPerfil: JSON.stringify({ dolares: null, xp: 'x', mejoras: { velocidad: -1, salto: 9 }, desbloqueados: [1, 'diego'] }) };
+  globalThis.localStorage = { getItem: k => mapa[k] ?? null, setItem: (k, v) => { mapa[k] = v; } };
+  const q = leerPerfil(); if (q.dolares !== 0 || q.xp !== 0 || q.mejoras.velocidad !== 0 || q.mejoras.salto !== 5 || !R(q.desbloqueados, ['diego'])) fail('perfil corrupto ' + JSON.stringify(q));
+  delete globalThis.localStorage;
+}
 console.log('OK: perfil');

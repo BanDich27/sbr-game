@@ -8,7 +8,9 @@ const copia = () => ({ ...PERFIL_VACIO, mejoras: { ...PERFIL_VACIO.mejoras }, de
 export function leerPerfil() {
   try {
     const p = JSON.parse(localStorage.getItem('sbrPerfil')); if (!p || typeof p !== 'object') return copia();
-    const b = copia(); return { ...b, ...p, mejoras: { ...b.mejoras, ...(p.mejoras || {}) }, desbloqueados: Array.isArray(p.desbloqueados) ? [...p.desbloqueados] : [] };
+    const b = copia(), num = (v, def, max = Infinity) => (Number.isFinite(v) ? Math.min(max, Math.max(0, v)) : def);
+    const mejoras = {}; for (const k of Object.keys(b.mejoras)) mejoras[k] = Math.floor(num(p.mejoras?.[k], 0, 5));
+    return { ...b, dolares: num(p.dolares, 0), xp: num(p.xp, 0), spinXp: num(p.spinXp, 0), mejoras, desbloqueados: Array.isArray(p.desbloqueados) ? p.desbloqueados.filter(x => typeof x === 'string') : [] };
   } catch { return copia(); }
 }
 export function guardarPerfil(p) { try { localStorage.setItem('sbrPerfil', JSON.stringify(p)); } catch {} }

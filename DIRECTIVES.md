@@ -5,6 +5,24 @@ La IA las lee ANTES que el ROADMAP, las ejecuta primero, las traduce a tareas en
 y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP, gana la orden.
 
 ## Pendientes
+- (2026-11-29) FIDELIDAD VISUAL: PERSONAJES Y STANDS PARECIDOS A LOS ORIGINALES + META GIGANTE. Prioridad alta, por delante de los bugs de baja prioridad.
+  **1. Personajes muy parecidos a los del manga.** El estilo toon low-poly actual es demasiado genérico. Hay que subir mucho el parecido con el diseño original de cada uno: proporciones (altos y estilizados, estilo Araki), peinado y silueta exactos, ropa con sus piezas reales y colores fieles a las portadas a color, y rasgos de la cara (ojos, cejas, labios, marcas). Ejemplos de lo que debe reconocerse al instante:
+  - Johnny: gorro de punto con estrellas y lazo, pelo rubio, ropa con estrellas.
+  - Gyro: sombrero con rejilla y letras GO!GO!, coleta trenzada, dientes de oro con "GO!GO!ZE-ZE", esferas de acero en el cinturón.
+  - Diego: casco de jockey con la "D", pelo rubio, mirada fría.
+  - Valentine: rizos rubios largos, chorrera, abrigo azul con hombreras, banderín de EE. UU.
+  - El resto también, cada uno con sus rasgos y accesorios clave.
+  - Los caballos también deben ser fieles: Slow Dancer, Valkyrie, Silver Bullet, etc., con pelaje, manchas y crin correctos.
+  - Se mantiene la regla del proyecto: todo modelado por código, sin copiar imágenes ni modelos oficiales. La galería `?galeria` sirve para comparar y revisar. Si hace falta, se sube el detalle (más polígonos y piezas) solo en el jugador y la galería, y se usa nivel de detalle (LOD) para los rivales lejanos, para no hundir el rendimiento.
+  **2. Stands visibles como figuras parecidas a las originales.** Al activar la habilidad, el Stand debe aparecer como figura fantasmal (semitransparente, con brillo o aura de su color) junto al usuario, con una pose y animación propias, y muy parecido a su diseño original. Ejemplos:
+  - Tusk: cada Act con su forma, de la pequeña criatura del Act 1 al humanoide del Act 4.
+  - Scary Monsters: Diego se transforma en dinosaurio.
+  - D4C: humanoide con orejas de conejo y patrón de cruces.
+  - 20th Century Boy: armadura completa.
+  - Hey Ya!: el pequeño animador.
+  - Cream Starter, Oh! Lonesome Me y Ball Breaker con su aspecto reconocible.
+  - Sustituye o mejora las figuras actuales de `render/standFx.js`. Las técnicas sin Stand (Wekapipo, Sandman, Norisuke) tienen su propio efecto visual.
+  **3. Meta gigante.** La meta de cada etapa debe ser un monumento enorme, visible desde cualquier punto del mundo abierto, con silueta temática por etapa (gran arco con banderas de Steel Ball Run, torre, puerta de la ciudad en Nueva York…), una baliza de luz y una celebración (confeti, fuegos, público) al cruzarla. Se integra con la baliza y la brújula que ya existen.
 
 
 ## Hechas

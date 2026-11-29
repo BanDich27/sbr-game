@@ -185,12 +185,6 @@ function mergeStatic(root, keep) {
   for (const [mat, gs] of porMat) { const mg = mergeGeometries(gs); if (mg) root.add(new THREE.Mesh(mg, mat)); }
 }
 
-function escamasTex() {
-  const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64; const g = cv.getContext('2d');
-  g.fillStyle = '#3fa04a'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#2c7a38';
-  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) g.fillRect(x * 8 + (y % 2) * 4, y * 8, 5, 4);
-  return new THREE.CanvasTexture(cv);
-}
 // Diego-raptor (G8): humanoide con hocico, dientes, cola rígida y garras; casco con "D" encogido. Origen = el del jinete.
 function dino(d) {
   const g = new THREE.Group(), v = 0x3fa04a;
@@ -198,7 +192,7 @@ function dino(d) {
   g.add(M(cone(0.3, 1.8, 5), v, 0, -0.1, -0.95)).rotation.x = -1.75;
   for (let i = 0; i < 4; i++) g.add(M(cone(0.04, 0.12, 4), 0xffffff, (i - 1.5) * 0.07, 0.78, 1.0, false)).rotation.x = Math.PI;
   for (const s of [-1, 1]) { g.add(M(cone(0.06, 0.25, 4), 0xf0f0e0, s * 0.45, -0.2, 0.75, false)).rotation.x = Math.PI / 2; g.add(M(cyl(0.1, 0.08, 0.7), v, s * 0.4, -0.7, 0.1, false)); g.add(M(ico(0.35, 1), d.look.acento, 0, 1.3, 0.3)).scale.setScalar(0.55); }
-  g.visible = false; return g;
+  mergeStatic(g, new Set()); g.visible = false; return g;
 }
 
 export function buildRacer(d, { detalle = 'bajo' } = {}) {

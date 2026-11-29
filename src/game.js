@@ -9,6 +9,7 @@ import { buildDecor } from './render/decor.js';
 import { StandFx } from './render/standFx.js';
 import { buildHazards } from './render/hazardsFx.js';
 import { Sfx } from './audio.js';
+import { setupTouch } from './ui/touch.js';
 import { Hud } from './ui/hud.js';
 import { initAi, aiInput } from './race/ai.js';
 import { RACERS } from './data/racers.js';
@@ -59,14 +60,19 @@ const keys = {};
 let standPulse = false;
 addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat) standPulse = true; keys[e.code] = true; });
 addEventListener('keyup', e => (keys[e.code] = false));
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+setupTouch(keys, () => { standPulse = true; });
+const clearKeys = () => { for (const k in keys) keys[k] = false; };
+addEventListener('blur', clearKeys);
+document.addEventListener('visibilitychange', clearKeys);
 const input = { acel: 0, giro: 0, sprint: false, stand: false };
 
+const sfx = new Sfx();
 let race, hud, fx, hz;
 const flash = Object.assign(document.createElement('div'), {});
-flash.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:#b08a50;opacity:0;mix-blend-mode:multiply';
+flash.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:#b08a50;opacity:0;mix-blend-mode:multiply;z-index:0';
 document.body.appendChild(flash);
 function start() {
+  sfx.reset();
   if (fx) fx.dispose();
   if (hz) { scene.remove(hz); hz.traverse(c => { c.geometry?.dispose(); c.material?.dispose(); }); }
   race = new Race(track, [player, ...rivals.map(x => x.r)]);
@@ -78,7 +84,6 @@ function start() {
 start();
 
 const clock = new THREE.Clock();
-const sfx = new Sfx();
 addEventListener('keydown', () => sfx.start());
 addEventListener('pointerdown', () => sfx.start());
 const NOIN = { acel: 0, giro: 0, sprint: false };

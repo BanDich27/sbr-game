@@ -91,7 +91,7 @@ function mergeStatic(root, keep) {
     porMat.get(o.material).push(g); quitar.push(o);
   });
   quitar.forEach(o => o.parent && o.parent.remove(o));
-  for (const [mat, gs] of porMat) root.add(new THREE.Mesh(mergeGeometries(gs), mat));
+  for (const [mat, gs] of porMat) { const mg = mergeGeometries(gs); if (mg) root.add(new THREE.Mesh(mg, mat)); }
 }
 
 export function buildRacer(d) {

@@ -1,13 +1,13 @@
 // Audio procedural WebAudio: viento (ruido filtrado), galope (golpes sintetizados) y sonido de Stand. Sin assets.
 export class Sfx {
   constructor() { this.ctx = null; this.next = 0; this.n = 0; }
+  reset() { this.n = 0; }
   start() {
     if (this.ctx) { this.ctx.resume?.(); return; }
     try {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
       const ctx = this.ctx = new C(), len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-      this.noise = buf;
       const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
       const f = this.windF = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 500; f.Q.value = 0.6;
       const g = this.windG = ctx.createGain(); g.gain.value = 0;

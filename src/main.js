@@ -1,9 +1,9 @@
 import { getRacer } from './data/racers.js';
 import { showMenu } from './ui/menu.js';
 import { runGallery } from './render/gallery.js';
-import { store } from './storage.js';
+import { store, save } from './storage.js';
 
 const chosen = store.get('sbrPlayer');
 if (location.search.includes('galeria')) runGallery();
-else if (!chosen || !getRacer(chosen)) showMenu(id => { store.remove('sbrCamp'); store.set('sbrPlayer', id); location.reload(); });
+else if (!chosen || !getRacer(chosen)) showMenu(id => { store.remove('sbrCamp'); save.clear(); store.set('sbrPlayer', id); location.reload(); }, save.get(), s => { store.set('sbrPlayer', s.player); store.set('sbrCamp', JSON.stringify(s.camp)); location.reload(); });
 else import('./game.js');

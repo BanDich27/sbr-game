@@ -18,9 +18,9 @@ Prioridad (directiva 2026-11-29): carreras + personajes + Stands. Specs en `docs
 - [x] [dev] Decoración procedural por etapa (`render/decor.js`, InstancedMesh: playa, desierto, montaña, llanura, ciudad) → spec `stages.md`
 - [x] [dev] Peligros de antagonistas: Catch the Rainbow (Etapa 3), Mandom (Etapa 4) → spec `stands.md` §Peligros (D4C ya no es peligro: es habilidad de Valentine)
 - [x] [dev] Audio procedural (WebAudio): galope, viento, sonido al activar Stand
-- [ ] [dev] Guardado de progreso en localStorage
+- [x] [dev] Guardado de progreso en localStorage
 - [ ] [dev] Pulido visual: cielo dinámico, sombras, partículas de polvo
-- [ ] [dev] Optimización y soporte móvil (controles táctiles)
+- [x] [dev] Optimización y soporte móvil (controles táctiles)
 
 ## Aparcado (por directiva: nada de combates ni historia hasta nueva orden)
 - Eventos entre etapas (diálogos, decisiones)
@@ -42,10 +42,10 @@ Prioridad (directiva 2026-11-29): carreras + personajes + Stands. Specs en `docs
 - [ ] [dev] Ciudad sin ventanas (src/render/decor.js, `TIPOS.ciudad`): la segunda capa con `ventana: true` solo desplaza `y` un 0,1 % y no genera ventanas visibles. Decidir: dibujar ventanas (p. ej. franjas emisivas) o quitar la capa duplicada. Prioridad baja.
 - [x] [dev] Fuga al reiniciar (src/main.js `start()` y src/render/standFx.js): "Repetir" crea un `StandFx` nuevo sin destruir el anterior. Sus mallas (figura, aura, proyectiles) quedan visibles y congeladas en la escena. Añadir `StandFx.dispose()` (quitar mallas de la escena, liberar materiales) y llamarlo en `start()` antes de crear el nuevo. Añadir comprobación en `tests/render.mjs`. Prioridad media.
 - [ ] [dev] Figura compartida (src/render/standFx.js `getFig`): la clave es forma+color, así que dos corredores con la misma forma y color comparten figura y `userData.racer` se sobrescribe. Usar clave por corredor (p. ej. `r` como Map). Prioridad baja.
-- [ ] [dev] Pool de proyectiles (src/render/standFx.js): `this.proj` tiene 12 mallas; si hay más proyectiles activos, los sobrantes no se dibujan. Ampliar el pool o crearlo bajo demanda. Prioridad baja.
+- [x] [dev] Pool de proyectiles (src/render/standFx.js): `this.proj` tiene 12 mallas; si hay más proyectiles activos, los sobrantes no se dibujan. Ampliar el pool o crearlo bajo demanda. Prioridad baja.
 - [ ] [dev] Parámetro muerto (src/render/standFx.js): `modelOf` ya no se usa tras quitar la variable `m` (QA). Quitarlo del constructor y de la llamada en `src/main.js`, y el campo `this.fig` sin uso. Prioridad baja.
-- [ ] [dev] Defensa en fusión (src/render/characters.js `mergeStatic`): `mergeGeometries` puede devolver `null` (atributos distintos) y `new THREE.Mesh(null, mat)` rompería el render. Si es `null`, dejar las mallas sin fusionar. Prioridad baja.
-- [ ] [dev] Teclas atascadas (src/main.js): se limpia `keys` en `blur`, pero no en `visibilitychange` (pestaña oculta sin perder foco de ventana). Añadir el listener. Prioridad baja.
-- [ ] [dev] Sonido de Stand al reiniciar (src/game.js `start()` + src/audio.js `update`): `sfx.n` no se reinicia cuando `race.stands.nPlayer` vuelve a 0 en una nueva carrera, así que suena un `stand()` espurio al "Repetir"/siguiente etapa si el jugador usó un Stand antes. Fix: `sfx.n = 0` en `start()`. Prioridad baja.
-- [ ] [dev] Destello de Mandom (src/game.js, `flash`): el overlay se añade al final del `body` sin `z-index` y tiñe también el HUD durante el destello. Decidir si es intencionado; si no, colocarlo bajo el HUD. Prioridad baja.
-- [ ] [dev] Limpieza en src/audio.js: `this.noise = buf` no se usa. Eliminarlo. Prioridad baja.
+- [x] [dev] Defensa en fusión (src/render/characters.js `mergeStatic`): `mergeGeometries` puede devolver `null` (atributos distintos) y `new THREE.Mesh(null, mat)` rompería el render. Si es `null`, dejar las mallas sin fusionar. Prioridad baja.
+- [x] [dev] Teclas atascadas (src/main.js): se limpia `keys` en `blur`, pero no en `visibilitychange` (pestaña oculta sin perder foco de ventana). Añadir el listener. Prioridad baja.
+- [x] [dev] Sonido de Stand al reiniciar (src/game.js `start()` + src/audio.js `update`): `sfx.n` no se reinicia cuando `race.stands.nPlayer` vuelve a 0 en una nueva carrera, así que suena un `stand()` espurio al "Repetir"/siguiente etapa si el jugador usó un Stand antes. Fix: `sfx.n = 0` en `start()`. Prioridad baja.
+- [x] [dev] Destello de Mandom (src/game.js, `flash`): el overlay se añade al final del `body` sin `z-index` y tiñe también el HUD durante el destello. Decidir si es intencionado; si no, colocarlo bajo el HUD. Prioridad baja.
+- [x] [dev] Limpieza en src/audio.js: `this.noise = buf` no se usa. Eliminarlo. Prioridad baja.

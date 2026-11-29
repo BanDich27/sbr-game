@@ -16,7 +16,7 @@ function disposeModel(m) {
   m.traverse(o => { if (o.geometry) o.geometry.dispose(); const mat = o.material; if (mat && mat.map) { mat.map.dispose(); mat.dispose(); } });
 }
 // Menú principal: elige corredor y llama a onStart(id). Devuelve función para destruirlo.
-export function showMenu(onStart) {
+export function showMenu(onStart, saved, onContinue) {
   const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
   const el = document.createElement('div'); el.id = 'menu';
   el.innerHTML = `<h1>STEEL BALL RUN · Fan Game</h1><div class="lista"></div><div class="info"><canvas width="300" height="260"></canvas><div class="txt"></div><button id="go">¡A CORRER!</button></div>`;
@@ -35,8 +35,9 @@ export function showMenu(onStart) {
 <div class="st">Velocidad ${bar(d.stats.velocidad)}</div><div class="st">Resistencia ${bar(d.stats.resistencia)}</div><div class="st">Manejo ${bar(d.stats.manejo)}</div>`;
     lista.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.id === d.id));
   };
+  if (saved && onContinue) { const b = document.createElement('button'); b.id = 'go'; b.style.cssText = 'grid-column:1/3;font-size:16px;padding:8px'; b.textContent = `Continuar campeonato (etapa ${saved.camp.etapaActual + 1})`; b.onclick = () => { renderer.setAnimationLoop(null); onContinue(saved); }; lista.appendChild(b); }
   RACERS.forEach(d => { const b = document.createElement('button'); b.className = 'r'; b.dataset.id = d.id; b.textContent = d.nombre; b.onclick = () => pick(d); lista.appendChild(b); });
   pick(sel);
   renderer.setAnimationLoop(t => { model.rotation.y = t / 1200; animateRacer(model, t / 150, 12); renderer.render(scene, cam); });
-  el.querySelector('#go').onclick = () => { renderer.setAnimationLoop(null); renderer.dispose(); el.remove(); onStart(sel.id); };
+  el.querySelector('.info #go').onclick = () => { renderer.setAnimationLoop(null); renderer.dispose(); el.remove(); onStart(sel.id); };
 }

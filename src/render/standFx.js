@@ -16,7 +16,7 @@ export class StandFx {
   constructor(scene, race, modelOf) {
     this.scene = scene; this.race = race; this.modelOf = modelOf; this.fig = []; this.aura = []; this.proj = [];
     const sph = new THREE.SphereGeometry(0.5, 8, 6);
-    for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(sph, new THREE.MeshBasicMaterial({ color: 0xffffff })); m.visible = false; scene.add(m); this.proj.push(m); }
+    for (let i = 0; i < 24; i++) { const m = new THREE.Mesh(sph, new THREE.MeshBasicMaterial({ color: 0xffffff })); m.visible = false; scene.add(m); this.proj.push(m); }
     const ring = new THREE.RingGeometry(0.8, 1, 24);
     for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.visible = false; m.userData.t = 0; scene.add(m); this.aura.push(m); }
     this.figs = {}; // por forma+color

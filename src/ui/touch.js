@@ -1,0 +1,16 @@
+// Controles táctiles: botones en pantalla que simulan teclas. Solo en dispositivos con pantalla táctil.
+export function setupTouch(keys, onStand) {
+  if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) return;
+  const css = 'position:fixed;z-index:5;width:64px;height:64px;border-radius:50%;border:3px solid #fff;background:#0007;color:#fff;font:bold 22px sans-serif;touch-action:none;user-select:none;';
+  const mk = (txt, pos, down, up) => {
+    const b = document.createElement('div'); b.textContent = txt; b.style.cssText = css + pos;
+    b.addEventListener('touchstart', e => { e.preventDefault(); down(); }, { passive: false });
+    b.addEventListener('touchend', e => { e.preventDefault(); up(); }, { passive: false });
+    b.addEventListener('touchcancel', up);
+    b.style.display = 'flex'; b.style.alignItems = 'center'; b.style.justifyContent = 'center'; document.body.appendChild(b);
+  };
+  const hold = code => [() => (keys[code] = true), () => (keys[code] = false)];
+  mk('◀', 'left:14px;bottom:90px', ...hold('KeyA')); mk('▶', 'left:96px;bottom:90px', ...hold('KeyD'));
+  mk('▲', 'right:14px;bottom:100px', ...hold('KeyW')); mk('»', 'right:96px;bottom:100px', ...hold('ShiftLeft'));
+  mk('E', 'right:14px;bottom:176px', onStand, () => {});
+}

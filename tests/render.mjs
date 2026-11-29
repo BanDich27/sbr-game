@@ -33,7 +33,7 @@ const modelo = new THREE.Object3D();
 const S = { events: [], proyectiles: [] };
 const race = { stands: S, track: { length: 100, pointAt: (pt, P) => P.set(pt, 0, 0), tangentAt: (pt, T) => T.set(1, 0, 0) } };
 const fx = new StandFx(scene, race, () => modelo);
-if (fx.proj.length !== 12 || fx.aura.length !== 6) fail('pool de StandFx con tamaño inesperado');
+if (fx.proj.length !== 24 || fx.aura.length !== 6) fail('pool de StandFx con tamaño inesperado');
 S.events.push({ tipo: 'activar', racer });
 fx.update(0.1);
 const fig = Object.values(fx.figs)[0]?.[0];

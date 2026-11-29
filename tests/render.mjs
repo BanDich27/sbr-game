@@ -121,5 +121,9 @@ console.log('OK: fusión de corredores, StandFx y almacenamiento');
     if (n === 0 || n > 30) fail(`meta ${decor}: ${n} mallas`);
     m.userData.update(1.2);
   }
-  console.log('OK: meta gigante (5 etapas)');
+  // El arco debe quedar perpendicular al trazado (eje X del monumento ⟂ tangente)
+  const m2 = buildMeta({ decor: 'playa', cielo: 0xffffff }, { x: 0, z: 0 }, { x: 1, z: 0 }, 14);
+  const eje = new THREE.Vector3(1, 0, 0).applyEuler(m2.rotation);
+  if (Math.abs(eje.x) > 1e-6 || Math.abs(eje.z) < 0.99) fail('meta: el arco no es perpendicular a la tangente');
+  console.log('OK: meta gigante (5 etapas, orientación)');
 }

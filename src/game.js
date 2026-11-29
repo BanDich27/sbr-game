@@ -5,7 +5,7 @@ import { Track } from './race/track.js';
 import { Racer } from './race/racer.js';
 import { Race } from './race/race.js';
 import { Campeonato } from './race/stageRun.js';
-import { buildDecor } from './render/decor.js';
+import { buildDecor, buildChevrones } from './render/decor.js';
 import { StandFx } from './render/standFx.js';
 import { buildHazards } from './render/hazardsFx.js';
 import { Sfx } from './audio.js';
@@ -28,6 +28,7 @@ scene.background = new THREE.Color(stage.cielo);
 scene.fog = new THREE.Fog(stage.cielo, 60, 260);
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 600);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 renderer.setSize(innerWidth, innerHeight);
 document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x886644, 1.1));
@@ -43,6 +44,7 @@ const sea = new THREE.Mesh(new THREE.PlaneGeometry(600, 2200), new THREE.MeshLam
 sea.rotation.x = -Math.PI / 2; sea.position.set(-340, 0.02, 700); if (stage.id === 1) scene.add(sea);
 
 scene.add(buildDecor(stage, track));
+const chev = buildChevrones(track); if (chev) scene.add(chev);
 
 // Corredor jugador
 const def = getRacer(chosen);
@@ -72,6 +74,10 @@ const input = { acel: 0, giro: 0, sprint: false, stand: false };
 const sfx = new Sfx();
 const dust = new Dust(scene, stage.suelo);
 let dustAcc = 0;
+const DEBUG = location.search.includes('debug');
+const dbg = document.createElement('div'); dbg.style.cssText = 'position:fixed;bottom:4px;left:50%;transform:translateX(-50%);color:#0f0;font:12px monospace;z-index:9;background:#0008;padding:2px 6px';
+if (DEBUG) document.body.appendChild(dbg);
+let fpsN = 0, fpsT = 0, sprintK = 0;
 const rec = new Recovery();
 const msg = Object.assign(document.createElement('div'), {});
 msg.style.cssText = 'position:fixed;top:30%;left:0;right:0;text-align:center;font:bold 34px sans-serif;color:#fff;text-shadow:0 0 6px #000;z-index:2;pointer-events:none';
@@ -113,7 +119,8 @@ function frame() {
     m.children[m.children.length - 1].visible = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 14 && Math.hypot(r.x - player.x, r.z - player.z) < 60;
   }
   rider.position.set(player.x, 0, player.z); rider.rotation.y = player.heading;
-  back.set(-Math.sin(player.heading) * 9, 5, -Math.cos(player.heading) * 9);
+  sprintK += ((player.sprinting ? 1 : 0) - sprintK) * 0.08;
+  back.set(-Math.sin(player.heading) * (9 - 1.5 * sprintK), 5 - 0.8 * sprintK, -Math.cos(player.heading) * (9 - 1.5 * sprintK));
   phase += dt * (6 + player.speed * 0.5); animateRacer(rider, phase, player.speed);
   camera.position.lerp(target.copy(rider.position).add(back), 0.1);
   const vk = Math.min(1, Math.max(0, player.speed) / player.maxSpeed(true));
@@ -128,9 +135,10 @@ function frame() {
   lastStam = player.stamina;
   if (race.state === 'carrera' && !player.finished) {
     msg.textContent = rec.update(dt, player, track) || '';
-    if (resetPulse) { recolocar(player, track); race.stands.add(player, { tipo: 'invuln', restante: 1.5 }); rec.reset(); }
+    if (resetPulse) { recolocar(player, track); race.stands.add(player, { tipo: 'stun', restante: 1.5 }); rec.reset(); }
   } else msg.textContent = '';
   resetPulse = false;
+  if (DEBUG) { fpsN++; fpsT += dt; if (fpsT >= 0.5) { dbg.textContent = `${Math.round(fpsN / fpsT)} FPS · ${renderer.info.render.calls} draw calls · ${renderer.info.render.triangles} tris`; fpsN = 0; fpsT = 0; } }
   sfx.update(player.speed, race.state === 'carrera', race.stands.nPlayer);
   dustAcc += dt; if (dustAcc > 0.05) { dustAcc = 0; if (player.speed > 8) dust.emit(player.x, player.z, player.heading); for (const { r } of rivals) if (r.speed > 8 && Math.random() < 0.3) dust.emit(r.x, r.z, r.heading); }
   dust.update(dt);

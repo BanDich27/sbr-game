@@ -24,3 +24,6 @@
 - Accesibilidad: opción "reducir destellos" (Mandom, sacudida de cámara) y HUD grande. Sin `confirm()`/`alert()` nativos.
 - Specs nuevos: `dificultad.md`, `hud-minimapa.md`, `stand-fx-v2.md`, `campeon.md`, `pausa-opciones.md`.
 - Revisión de código: sin bugs críticos abiertos. Observado que "Repetir" permite repetir etapa sin límite antes de registrar (aceptado: juego casual).
+
+## 2026-11-29 · Rendimiento (Dev)
+- `setPixelRatio(min(dpr, 2))` y contador `?debug` (FPS, draw calls, triángulos) añadidos. Los contornos de los corredores ya van fusionados por material (`mergeStatic`), por lo que ocultarlos a distancia no es posible sin deshacer la fusión; descartado (el coste ya es ~3-5 draw calls por corredor).

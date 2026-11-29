@@ -42,5 +42,11 @@ export function showMenu(onStart, saved, onContinue) {
   Object.entries(DIFICULTADES).forEach(([k, v]) => { const b = document.createElement('button'); b.className = 'r'; b.style.margin = '0 4px'; b.textContent = v.nombre; b.onclick = () => { dif = k; [...difEl.children].forEach(c => c.classList.toggle('sel', c === b)); }; if (k === dif) b.classList.add('sel'); difEl.appendChild(b); });
   pick(sel);
   renderer.setAnimationLoop(t => { model.rotation.y = t / 1200; animateRacer(model, t / 150, 12); renderer.render(scene, cam); });
-  el.querySelector('#go').onclick = () => { renderer.setAnimationLoop(null); renderer.dispose(); el.remove(); onStart(sel.id, dif); };
+  const arrancar = () => { renderer.setAnimationLoop(null); renderer.dispose(); el.remove(); onStart(sel.id, dif); };
+  el.querySelector('#go').onclick = () => {
+    if (!saved || !onContinue) return arrancar();
+    const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:22px;text-align:center';
+    dlg.innerHTML = `<div>Se borrará tu campeonato en curso (etapa ${saved.camp.etapaActual + 1}).<br>¿Continuar?</div><div><button class="r si" style="font-size:20px;margin:6px 12px;padding:8px 24px">Sí</button><button class="r no" style="font-size:20px;margin:6px 12px;padding:8px 24px">No</button></div>`;
+    el.appendChild(dlg); dlg.querySelector('.si').onclick = arrancar; dlg.querySelector('.no').onclick = () => dlg.remove();
+  };
 }

@@ -37,3 +37,30 @@ export function buildDecor(stage, track) {
   }
   return grupo;
 }
+
+// Chevrones en el exterior de las curvas cerradas (cambio de tangente > 25° en 40 u). Función pura de datos + malla.
+export function detectarCurvas(track) {
+  const L = track.length, a = new THREE.Vector3(), b = new THREE.Vector3(), p = new THREE.Vector3(), out = [];
+  for (let s = 20; s < L - 60; s += 20) {
+    const t0 = s / L, t1 = (s + 40) / L;
+    track.tangentAt(t0, a); track.tangentAt(t1, b);
+    const ang = Math.acos(Math.max(-1, Math.min(1, a.dot(b))));
+    if (ang > (25 * Math.PI) / 180) {
+      const nx = -a.z, nz = a.x, dentro = (b.x - a.x) * nx + (b.z - a.z) * nz;
+      track.pointAt(t0, p);
+      out.push({ x: p.x, z: p.z, side: dentro > 0 ? -1 : 1, nx, nz, heading: Math.atan2(a.x, a.z) });
+    }
+  }
+  return out;
+}
+export function buildChevrones(track) {
+  const cs = detectarCurvas(track); if (!cs.length) return null;
+  const geo = new THREE.ConeGeometry(1.4, 2.2, 3); geo.rotateX(Math.PI / 2); // punta hacia +z
+  const im = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: 0xffd800 }), cs.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), pos = new THREE.Vector3();
+  cs.forEach((c, i) => {
+    const off = track.ancho / 2 + 2.5; pos.set(c.x + c.nx * off * c.side, 1.6, c.z + c.nz * off * c.side);
+    e.set(0, c.heading, 0); q.setFromEuler(e); m.compose(pos, q, one); im.setMatrixAt(i, m);
+  });
+  return im;
+}

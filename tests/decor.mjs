@@ -25,3 +25,8 @@ for (const st of STAGES) {
   if (a !== firstMatrix(buildDecor(st, track))) fail(`etapa ${st.id}: no determinista`);
 }
 console.log('OK: decoración por etapa');
+{
+  const { detectarCurvas } = await import('../src/render/decor.js');
+  for (const i of [2, 4]) { const n = detectarCurvas(new Track(STAGES[i])).length; if (n <= 0) fail(`etapa ${i + 1} sin chevrones`); }
+  console.log('OK: chevrones en curvas');
+}

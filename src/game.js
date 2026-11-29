@@ -9,6 +9,7 @@ import { Campeonato } from './race/stageRun.js';
 import { buildDecor, buildChevrones } from './render/decor.js';
 import { StandFx } from './render/standFx.js';
 import { buildHazards } from './render/hazardsFx.js';
+import { MATERIAL_MOVIL } from './render/modelos.js';
 import { Sfx } from './audio.js';
 import { setupTouch } from './ui/touch.js';
 import { Dust } from './render/dust.js';
@@ -222,7 +223,7 @@ document.body.appendChild(flash);
 function start() {
   sfx.reset(); rec.reset(); lastCnt = 4; lastStam = 1; metaHecho = false; yaHecho = false;
   if (fx) fx.dispose();
-  if (hz) { scene.remove(hz); hz.traverse(c => { c.geometry?.dispose(); c.material?.dispose(); }); }
+  if (hz) { scene.remove(hz); hz.traverse(c => { if (!c.geometry?.userData.compartida) c.geometry?.dispose(); if (c.material !== MATERIAL_MOVIL) c.material?.dispose(); }); }
   race = new Race(track, [player, ...rivals.map(x => x.r)]); shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
   prepararFantasma();
@@ -303,8 +304,8 @@ function frame() {
   rider.position.set(player.x, player.y, player.z); rider.rotation.y = player.heading;
   sprintK += ((player.sprinting ? 1 : 0) - sprintK) * 0.08;
   if (!orbita) { camYaw *= Math.max(0, 1 - dt * 6); camPitch *= Math.max(0, 1 - dt * 6); }
-  const dist = 9 - 1.5 * sprintK, ya = player.heading + camYaw + Math.PI, hz = Math.cos(camPitch) * dist;
-  back.set(Math.sin(ya) * hz, 5 - 0.8 * sprintK + Math.sin(camPitch) * dist * 1.2, Math.cos(ya) * hz);
+  const dist = 9 - 1.5 * sprintK, ya = player.heading + camYaw + Math.PI, hzd = Math.cos(camPitch) * dist;
+  back.set(Math.sin(ya) * hzd, 5 - 0.8 * sprintK + Math.sin(camPitch) * dist * 1.2, Math.cos(ya) * hzd);
   player.aim = orbita || Math.abs(camYaw) > 0.05 ? player.heading + camYaw : undefined; // al orbitar se apunta hacia la cámara
   phase += dt * (6 + player.speed * 0.5); animateRacer(rider, phase, player.speed, dt, input.giro, 14 + 8 * player.def.stats.velocidad, estadoAnim(player));
   camera.position.lerp(target.copy(rider.position).add(back), 0.1);
@@ -342,7 +343,8 @@ function frame() {
   if (race.state === 'carrera') avisoProyectil(dt); else alertaEl.style.opacity = 0;
   if (player.draft && player.speed > 5 && !opts.reducirDestellos && Math.random() < 0.5) viento.emit(player.x, player.z, player.heading, 1.2 + Math.random() * 2, (Math.random() - 0.5) * 3.5);
   viento.update(dt); dust.update(dt);
-  fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
+  if (race.hazards.aviso && !race.hazards.avisado) { race.hazards.avisado = true; aviso(race.hazards.aviso === 'estampida' ? '¡ESTAMPIDA!' : '¡CARRUAJES!'); }
+  hz?.userData.update?.(race.clock || 0); fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
   hud.update(race, player, dt, camera);
   renderer.render(scene, camera);
 }

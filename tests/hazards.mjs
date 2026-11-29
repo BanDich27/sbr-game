@@ -30,3 +30,17 @@ for (const d of race.hazards.drops) {
   if (bt < z0 - 0.01 || bt > z1 + 0.01) fail('roca fuera de la zona (t ' + bt.toFixed(3) + ')');
 }
 console.log('OK: peligros');
+{ // F6b: estampida (etapa 4) y carruajes (etapa 5)
+  const NO2 = { acel: 0, giro: 0, sprint: false };
+  let tr = new Track(STAGES[3]), c = new Racer(getRacer('gyro')), rc = new Race(tr, [c]); rc.state = 'carrera';
+  c.t = 0.45; rc.update(1 / 60, [NO2]);
+  if (rc.hazards.moviles.length < 8) fail('estampida sin bisontes');
+  const b = rc.hazards.moviles[0]; c.x = b.x; c.z = b.z; c.y = 0; rc.update(1 / 60, [NO2]); rc.update(1 / 60, [NO2]);
+  if (!c.fx.stun) fail('bisonte no aturde');
+  const c2 = new Racer(getRacer('gyro')); rc = new Race(tr, [c2]); rc.state = 'carrera'; c2.t = 0.45; rc.update(1 / 60, [NO2]);
+  const b2 = rc.hazards.moviles[0]; c2.x = b2.x; c2.z = b2.z; c2.y = 1; rc.update(1 / 60, [NO2]); rc.update(1 / 60, [NO2]); if (c2.fx.stun) fail('salto no esquiva bisonte');
+  tr = new Track(STAGES[4]); rc = new Race(tr, [new Racer(getRacer('gyro'))]); rc.state = 'carrera';
+  const k = rc.hazards.moviles; if (k.length < 4) fail('sin carruajes'); const x0 = k[0].tc; for (let i = 0; i < 600; i++) rc.update(1 / 60, [NO2]);
+  if (!(k[0].tc < x0) && !(k[0].tc > x0)) fail('carruaje inmóvil');
+}
+console.log('OK: F6b estampida y carruajes');

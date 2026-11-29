@@ -120,7 +120,7 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - [x] [dev] F4 Galope rítmico: pulsar Shift al compás de la pisada (ventana 0.15 s, señal visual y clic sutil) da impulso y ahorra resistencia; fallar cansa algo más. Opcional
 - [x] [dev] F5 Partes del Cadáver Santo: 3 por etapa en zonas arriesgadas/fuera de ruta, ventaja temporal (+resistencia/cooldown) y +2 puntos de GC cada una
 - [x] [dev] F6a Desprendimientos de rocas en el desierto (etapa 2), reutilizando Hazards
-- [ ] [dev] F6b (tormenta de arena hecha) estampida (llanuras, bisontes móviles) y carruajes (Nueva York) → spec `eventos-dinamicos.md`. Render: `InstancedMesh(geoMovil(tipo) || respaldo, MATERIAL_MOVIL)` de `render/modelos.js` (O6 hecho); orientar cada instancia según su velocidad y balanceo leve en Y
+- [x] [dev] F6b (tormenta de arena hecha) estampida (llanuras, bisontes móviles) y carruajes (Nueva York) → spec `eventos-dinamicos.md`. Render: `InstancedMesh(geoMovil(tipo) || respaldo, MATERIAL_MOVIL)` de `render/modelos.js` (O6 hecho); orientar cada instancia según su velocidad y balanceo leve en Y
 - [x] [dev] F7 Rivalidad viva: bocadillos con frases cortas en español al adelantar/ser adelantado, némesis (Diego vs Johnny/Gyro), IA agresiva/defensiva según posición
 - [x] [dev] F8a Medallas oro/plata/bronce por puesto, guardadas en récords (`medallas`)
 - [x] [dev] F8b (hecho en H11: fantasma) fantasma del mejor tiempo (localStorage, muestreo 5 Hz) y retos opcionales por etapa

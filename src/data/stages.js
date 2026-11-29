@@ -27,14 +27,14 @@ export const STAGES = [
     id: 4, nombre: 'Etapa 4: Grandes Llanuras', ancho: 18, escala: 1.5,
     puntos: [[0, 0], [0, 300], [60, 520], [200, 640], [380, 680], [520, 780], [560, 960]],
     suelo: 0x9ac050, cielo: 0xa0d0ff, pista: 0xa08a5a,
-    terreno: { resistencia: 0.9 }, rios: [{ t: 0.3, largo: 260, ancho: 12 }], decor: 'llanura', peligro: 'mandom', jefe: 'ringo', jefeT: 0.7, zona: [0.5, 0.52],
+    terreno: { resistencia: 0.9 }, rios: [{ t: 0.3, largo: 260, ancho: 12 }], decor: 'llanura', peligro: 'mandom', jefe: 'ringo', jefeT: 0.7, zona: [0.5, 0.52], eventos: [{ tipo: 'estampida', zona: [0.45, 0.65] }],
   },
   {
     id: 5, nombre: 'Etapa 5: Nueva York', ancho: 14, escala: 1.5,
     puntos: [[0, 0], [0, 160], [20, 180], [160, 180], [180, 200], [180, 360], [160, 380], [40, 380],
       [20, 400], [20, 560], [40, 580], [200, 580], [220, 600], [220, 760], [240, 780], [360, 780]],
     suelo: 0x7a7a80, cielo: 0xe0c0d0, pista: 0x5a5a60,
-    terreno: { resistencia: 1.0 }, rios: [{ t: 0.5, largo: 220, ancho: 10 }], decor: 'ciudad', peligro: null,
+    terreno: { resistencia: 1.0 }, rios: [{ t: 0.5, largo: 220, ancho: 10 }], decor: 'ciudad', peligro: null, eventos: [{ tipo: 'carruajes', zona: [0.3, 0.9] }],
   },
 ];
 

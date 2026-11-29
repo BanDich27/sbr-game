@@ -4,6 +4,8 @@ const P = new THREE.Vector3(), T = new THREE.Vector3();
 export class Hazards {
   constructor(race) {
     this.race = race; const st = race.track.stage; this.tipo = st.peligro; this.zona = st.zona; this.drops = []; this.hist = []; this.hecho = false; this.flash = 0; this.acc = 0;
+    this.moviles = []; this.ev = (st.eventos || [])[0] || null; this.estampidas = 0; this.proxima = 0; this.tiempo = 0; this.aviso = null; this.cdMov = new Map();
+    if (this.ev?.tipo === 'carruajes') this.iniciaCarruajes();
     if (this.tipo === 'catch_the_rainbow' || this.tipo === 'desprendimientos') { // F6: gotas (montaña) o rocas caídas (desierto)
       let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       for (let i = 0, n = this.tipo === 'desprendimientos' ? 24 : 40; i < n; i++) {
@@ -14,8 +16,49 @@ export class Hazards {
     }
     if (this.tipo === 'mandom') { race.track.pointAt((this.zona[0] + this.zona[1]) / 2, P); this.clock = { x: P.x, z: P.z }; }
   }
+  // F6b: carruajes en sentido contrario (tc decrece de zona[1] a zona[0] y vuelve a empezar).
+  iniciaCarruajes() {
+    const [a, b] = this.ev.zona, n = 5; this.aviso = 'carruajes';
+    for (let i = 0; i < n; i++) this.moviles.push({ tipo: 'carruaje', tc: b - (b - a) * (i / n), x: 0, z: 0, vx: 0, vz: 0, r: 2.2 });
+    this.posicionaCarruajes(0);
+  }
+  posicionaCarruajes(dt) {
+    const tr = this.race.track, [a, b] = this.ev.zona, V = 8;
+    for (const m of this.moviles) {
+      if (m.tipo !== 'carruaje') continue;
+      m.tc -= V * dt / tr.length; if (m.tc < a) m.tc = b;
+      tr.pointAt(m.tc, P); tr.tangentAt(m.tc, T);
+      m.x = P.x - T.z * tr.ancho / 4; m.z = P.z + T.x * tr.ancho / 4; m.vx = -T.x * V; m.vz = -T.z * V;
+    }
+  }
+  // F6b: estampida de bisontes que cruza el camino cuando el líder se acerca a la franja.
+  lanzaEstampida() {
+    const tr = this.race.track, [a, b] = this.ev.zona; let seed = 97 + this.estampidas * 13; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const n = 8 + Math.floor(rnd() * 5), tm = (a + b) / 2, dir = this.estampidas % 2 ? -1 : 1; this.aviso = 'estampida';
+    tr.pointAt(tm, P); tr.tangentAt(tm, T);
+    for (let i = 0; i < n; i++) {
+      const along = (rnd() - 0.5) * 60, lat = -dir * (40 + rnd() * 10);
+      this.moviles.push({ tipo: 'bisonte', x: P.x + T.x * along - T.z * lat, z: P.z + T.z * along + T.x * lat, vx: -T.z * 9 * dir, vz: T.x * 9 * dir, r: 1.8, vida: 11 });
+    }
+    this.estampidas++; this.proxima = this.tiempo + 25;
+  }
+  updateMoviles(dt) {
+    this.tiempo += dt;
+    if (this.ev.tipo === 'estampida') {
+      const lider = Math.max(...this.race.racers.map(r => r.t));
+      if (this.estampidas < 2 && this.tiempo >= this.proxima && lider >= this.ev.zona[0] - 0.04 && lider <= this.ev.zona[1]) this.lanzaEstampida();
+      for (const m of this.moviles) { m.x += m.vx * dt; m.z += m.vz * dt; m.vida -= dt; }
+      this.moviles = this.moviles.filter(m => m.vida > 0);
+    } else this.posicionaCarruajes(dt);
+    for (const [r, c] of this.cdMov) if ((this.cdMov.set(r, c - dt), c - dt <= 0)) this.cdMov.delete(r);
+    for (const m of this.moviles) for (const r of this.race.racers) {
+      if (r.fx.invuln || (r.y || 0) > 0.5 || this.cdMov.has(r) || Math.hypot(r.x - m.x, r.z - m.z) > m.r) continue;
+      this.race.stands.add(r, { tipo: 'stun', restante: 0.8 }); r.speed *= 0.4; this.cdMov.set(r, 1.5);
+    }
+  }
   update(dt) {
     const R = this.race.racers;
+    if (this.ev) this.updateMoviles(dt);
     for (const d of this.drops) {
       d.cd = Math.max(0, d.cd - dt);
       if (d.cd > 0) continue;

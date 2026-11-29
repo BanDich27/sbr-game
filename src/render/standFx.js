@@ -63,7 +63,7 @@ export class StandFx {
     this._estela(dt);
     const S = this.race.stands, ev = S.events.splice(0), now = performance.now() / 1000;
     for (const e of ev) {
-      if (['golpe', 'bloqueado', 'robo', 'esquiva', 'golpeFallo', 'jefe', 'jefeGolpe'].includes(e.tipo) && this.onEvento) this.onEvento(e.tipo === 'golpeFallo' ? 'dash' : e.tipo, e.racer, e);
+      if (['golpe', 'bloqueado', 'robo', 'esquiva', 'golpeFallo', 'jefe', 'jefeGolpe', 'fallo', 'combo'].includes(e.tipo) && this.onEvento) this.onEvento(e.tipo === 'golpeFallo' ? 'dash' : e.tipo, e.racer, e);
       if (e.tipo === 'impacto' || e.tipo === 'bloqueo') { // onda de choque (anillo del pool de aura) en el objetivo
         const a = this._anillo(); if (a) { a.visible = true; a.userData.t = 0; a.userData.racer = e.racer; a.material.color.setHex(e.tipo === 'bloqueo' ? 0x20d0d0 : 0xffffff); }
         if (this.onEvento) this.onEvento(e.tipo, e.racer, e);
@@ -103,7 +103,7 @@ export class StandFx {
     this.proj.forEach((m, i) => {
       const p = S.proyectiles[i];
       const cl = this.cintas[i];
-      if (!p) { m.visible = false; cl.visible = false; cl.userData.n = 0; return; }
+      if (!p) { m.visible = false; cl.visible = false; cl.userData.n = 0; cl.userData.c = 0; return; }
       m.visible = true;
       { const h = cl.userData.h, u = cl.userData, pa = cl.geometry.attributes.position.array, c = u.c; h[c * 2] = p.x ?? 0; h[c * 2 + 1] = p.z ?? 0; u.c = (c + 1) % 6; u.n = Math.min(6, u.n + 1);
         for (let j = 0; j < 6; j++) { const q = (u.c + j) % 6, src = u.n === 6 ? q : Math.min(j, u.n - 1); pa[j * 3] = h[src * 2]; pa[j * 3 + 1] = 1.8; pa[j * 3 + 2] = h[src * 2 + 1]; }

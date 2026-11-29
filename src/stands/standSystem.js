@@ -30,6 +30,7 @@ export class StandSystem {
   constructor(race) { this.race = race; this.proyectiles = []; this.events = []; this.nPlayer = 0; this.shout = null; race.racers.forEach(r => this.init(r)); }
   init(r) {
     const ab = abilityOf(r.def);
+    r.combo = { n: 0, t: 0, ultimo: -1 }; r.mejorCombo = 0;
     r.st = { id: r.def.stand || r.def.tecnica, def: ab, cd: 0, cds: [0, 0, 0], efectos: [], act: 1 };
     r.fx = freshFx();
   }
@@ -54,12 +55,20 @@ export class StandSystem {
     }
     return best;
   }
-  add(r, e) { if (e.tipo === 'stun' && (r.fx.invuln || r.st.efectos.some(x => x.tipo === 'invuln'))) return false; r.st.efectos.push(e); if (e.tipo === 'stun') ganarSpin(r, -0.10); return true; }
+  add(r, e) { if (e.tipo === 'stun' && (r.fx.invuln || r.st.efectos.some(x => x.tipo === 'invuln'))) return false; r.st.efectos.push(e); if (e.tipo === 'stun') { ganarSpin(r, -0.10); if (r.combo) r.combo.n = 0; } return true; }
+  // P3: combos. Acertar con un slot distinto al anterior en <= 1.5 s sube n; mismo slot o tarde, n = 1.
+  comboN(r) { const c = r.combo; return c && c.n > 0 && this.race.time - c.t <= 1.5 ? c.n : 0; }
+  acierto(r, slot) {
+    const c = r.combo; if (!c) return; const now = this.race.time || 0;
+    c.n = slot !== c.ultimo && now - c.t <= 1.5 && c.n > 0 ? c.n + 1 : 1; c.ultimo = slot; c.t = now; r.mejorCombo = Math.max(r.mejorCombo || 0, c.n);
+    if (c.n >= 3) ganarSpin(r, 0.1);
+    if (c.n >= 2) this.events.push({ tipo: 'combo', racer: r, n: c.n });
+  }
   activar(r, slot = 0) {
     if (!this.ready(r, slot)) return false;
     const ab = r.st.def, mv = movimientosDe(ab)[slot], ef0 = mv.efecto, race = this.race, p = race.racers.length ? r.t : 0;
-    const ef = slot === 3 && (r.maestria || 0) >= 3 && ef0.duracion ? { ...ef0, duracion: ef0.duracion * 1.5 } : ef0; // Golden Spin: el definitivo dura +50 %
-    const cd = mv.cooldown * (tienePoder(race, r, 'brazo') ? 0.85 : 1), pot = 1 + 0.3 * (r.spin || 0); this.lastV = undefined; // pot: potencia por Spin
+    const ef1 = slot === 3 && (r.maestria || 0) >= 3 && ef0.duracion ? { ...ef0, duracion: ef0.duracion * 1.5 } : ef0, ef = slot === 3 && this.comboN(r) >= 2 && ef1.duracion ? { ...ef1, duracion: ef1.duracion + 1 } : ef1; // Golden Spin: el definitivo dura +50 %
+    const cd = mv.cooldown * (tienePoder(race, r, 'brazo') ? 0.85 : 1), cn = this.comboN(r), pot = (1 + 0.3 * (r.spin || 0)) * (cn >= 3 ? 1.3 : cn === 2 ? 1.15 : 1); this.lastV = undefined; // pot: potencia por Spin
     if (ef.tipo === 'projectile' && slot === 0 && ef.porAct && Math.min(4, 1 + Math.floor(p * 4)) === 4 && !race.racers.some(o => o !== r && o.t > r.t)) return false; // Tusk acto 4 siendo líder: sin objetivo, no se gasta nada
     // Coste de resistencia al activar (C4): ef.coste, por defecto 0.08 salvo restauradores.
     if (ef.tipo !== 'staminaRestore') r.stamina = Math.max(0, r.stamina - (ef.coste ?? 0.08));
@@ -70,7 +79,7 @@ export class StandSystem {
         const stun = (ef.porAct ? ef.porAct[r.st.act - 1] : ef.stun) * pot;
         const act4 = (slot === 0 && ef.porAct && r.st.act === 4) || !!ef.homing, alcance = (act4 && ef.porAct ? 400 : (ef.alcance || 80)) * pot * (tienePoder(race, r, 'ojos') ? 1.3 : 1) * (1 + 0.5 * (r.carga || 0)), ang0 = r.aim ?? r.heading, n = ef.n || 1;
         // Proyectil real en el mundo: sale hacia r.aim (en abanico si n > 1); si falla, el cooldown se gasta igual.
-        for (let i = 0; i < n; i++) { const ang = ang0 + (i - (n - 1) / 2) * (ef.abanico || 0); this.proyectiles.push({ owner: r, x: r.x, z: r.z, vx: Math.sin(ang) * VEL_PROYECTIL, vz: Math.cos(ang) * VEL_PROYECTIL, recorrido: 0, alcance, radio: 1.5, stun, manejoMult: ef.manejoMult, dur: ef.duracion, homing: act4 }); }
+        for (let i = 0; i < n; i++) { const ang = ang0 + (i - (n - 1) / 2) * (ef.abanico || 0); this.proyectiles.push({ slot, owner: r, x: r.x, z: r.z, vx: Math.sin(ang) * VEL_PROYECTIL, vz: Math.cos(ang) * VEL_PROYECTIL, recorrido: 0, alcance, radio: 1.5, stun, manejoMult: ef.manejoMult, dur: ef.duracion, homing: act4 }); }
         if (ef.speedMult) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: potV(ef.speedMult, pot) });
         break;
       }
@@ -88,7 +97,7 @@ export class StandSystem {
       case 'staminaRestore': r.stamina = Math.min(1, r.stamina + ef.cantidad); if (ef.speedMult) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult }); break;
       case 'melee': { // golpe cuerpo a cuerpo en cono; sin objetivo también gasta cooldown
         const o = this.enConoMejor(r, ef.cono * (tienePoder(race, r, 'ojos') ? 1.2 : 1), ef.alcance, false);
-        if (o && this.add(o, { tipo: 'stun', restante: ef.stun * pot })) { o.speed *= 0.6; ganarSpin(r, 0.10); robarParte(race, r, o); this.events.push({ tipo: 'impacto', racer: o, por: r }); }
+        if (o && this.add(o, { tipo: 'stun', restante: ef.stun * pot })) { this.acierto(r, slot); o.speed *= 0.6; ganarSpin(r, 0.10); robarParte(race, r, o); this.events.push({ tipo: 'impacto', racer: o, por: r }); }
         break;
       }
       case 'invuln': this.add(r, { tipo: 'invuln', restante: ef.duracion, bloqueo: true }); if (ef.speedMult !== undefined) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult }); break;
@@ -100,6 +109,7 @@ export class StandSystem {
       case 'swap': {
         const o = this.enConoMejor(r, 0.52, ef.alcance, true); // cono 30°, rival por delante
         if (!o) break;
+        this.acierto(r, slot);
         for (const k of ['x', 'z', 'heading', 't', 'hint']) { const tmp = r[k]; r[k] = o[k]; o[k] = tmp; }
         this.add(r, { tipo: 'invuln', restante: ef.invuln });
         this.add(o, { tipo: 'stun', restante: ef.stunRival });
@@ -156,13 +166,13 @@ export class StandSystem {
         if (!t.fx.invuln) {
           if (p.stun) { if (this.add(t, { tipo: 'stun', restante: p.stun * (t.cb?.bloqueo ? 0.5 : 1) }) && p.owner.cb) robarParte(this.race, p.owner, t); }
           if (t.cb?.bloqueo) { this.events.push({ tipo: 'bloqueo', racer: t }); ganarSpin(t, 0.1); }
-          ganarSpin(p.owner, 0.12);
+          ganarSpin(p.owner, 0.12); this.acierto(p.owner, p.slot ?? 0);
           if (p.manejoMult) this.add(t, { tipo: 'turn', restante: p.dur, v: p.manejoMult });
         }
         this.events.push({ tipo: 'impacto', racer: t, por: p.owner });
         return false;
       }
-      if (p.recorrido >= p.alcance) { this.events.push({ tipo: 'fallo', racer: p.owner }); return false; }
+      if (p.recorrido >= p.alcance) { this.events.push({ tipo: 'fallo', racer: p.owner }); if (p.owner.combo) p.owner.combo.n = 0; return false; }
       return true;
     });
     if (this.shout) { this.shout.t -= dt; if (this.shout.t <= 0) this.shout = null; }

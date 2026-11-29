@@ -152,3 +152,13 @@ console.log('OK: Tusk acto 4 del líder no gasta');
   if (n !== 1) fail('evento fallo: ' + n);
 }
 console.log('OK: evento fallo de proyectil');
+{ // P3: combos
+  const { rs, race } = mk(['johnny', 'gyro']); const S = race.stands, r = rs[0]; race.time = 10;
+  S.acierto(r, 0); if (r.combo.n !== 1) fail('combo n1');
+  race.time = 11; S.acierto(r, 1); if (r.combo.n !== 2) fail('combo n2 (' + r.combo.n + ')');
+  race.time = 11.5; S.acierto(r, 1); if (r.combo.n !== 1) fail('mismo slot reinicia');
+  race.time = 14; S.acierto(r, 2); if (r.combo.n !== 1) fail('tarde reinicia');
+  race.time = 14.5; S.acierto(r, 0); race.time = 15; S.acierto(r, 1); if (S.comboN(r) !== 3) fail('combo x3');
+  race.stands.add(r, { tipo: 'stun', restante: 0.2 }); if (r.combo.n !== 0) fail('stun reinicia combo');
+}
+console.log('OK: combos P3');

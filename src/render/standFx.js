@@ -1,21 +1,12 @@
 import * as THREE from 'three';
 import { toonMesh } from './toon.js';
+import { FIGURAS, fantasma, setOpacidad } from './standFiguras.js';
+export { FIGURAS };
 // Efectos visuales de Stands con identidad propia (spec stand-fx-v2.md). Pools fijos: sin mallas nuevas por frame.
 const P = new THREE.Vector3();
 const cyl = (a, b, h, s = 6) => new THREE.CylinderGeometry(a, b, h, s), ico = (r, d = 0) => new THREE.IcosahedronGeometry(r, d), cone = (r, h, s = 6) => new THREE.ConeGeometry(r, h, s), box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const add = (g, geo, col, x = 0, y = 0, z = 0, out = true) => { const m = toonMesh(geo, col, out); m.position.set(x, y, z); g.add(m); return m; };
 
-// Figura de cada Stand (grupo con origen en el suelo, mirando a +z). v = stand.visual
-export const FIGURAS = {
-  tusk: v => { const g = new THREE.Group(); add(g, ico(0.5, 1), v.color, 0, 1.6, 0); add(g, cone(0.3, 0.8, 4), v.color, 0, 2.3, 0); for (let i = 0; i < 3; i++) add(g, cone(0.12, 0.5, 4), 0xffe070, (i - 1) * 0.3, 1.1, 0.4).rotation.x = Math.PI / 2; return g; },
-  ball_breaker: v => { const g = new THREE.Group(); add(g, box(1.6, 1.6, 0.8), v.color, 0, 2.2, 0); add(g, ico(0.4, 1), 0xe0e0e8, 0, 2.3, 0.5); add(g, box(0.9, 0.7, 0.7), v.color, 0, 3.4, 0); add(g, box(2.4, 0.4, 0.8), v.color, 0, 2.9, 0); return g; },
-  scary_monsters: v => { const g = new THREE.Group(); add(g, box(1.2, 1.4, 2.4), v.color, 0, 2.2, 0); add(g, box(0.8, 0.8, 1.2), v.color, 0, 3.4, 1.4); add(g, cone(0.5, 2.6, 5), v.color, 0, 2.0, -2).rotation.x = -1.9; for (let i = 0; i < 4; i++) add(g, cone(0.15, 0.35, 4), 0xffffff, (i - 1.5) * 0.18, 3.0, 2.0).rotation.x = Math.PI; return g; },
-  oh_lonesome_me: v => { const g = new THREE.Group(); for (let i = 0; i < 6; i++) add(g, cyl(0.15, 0.15, 0.7, 5), v.color, Math.sin(i) * 0.6, 1 + i * 0.4, 0, false).rotation.z = i * 0.7; return g; },
-  cream_starter: v => { const g = new THREE.Group(); add(g, cyl(0.3, 0.3, 1.2), v.color, 0, 1.6, 0); add(g, cone(0.3, 0.5, 6), v.aura, 0, 2.5, 0); for (let i = 0; i < 5; i++) add(g, ico(0.2), v.aura, (i - 2) * 0.35, 3.1 + (i % 2) * 0.3, 0.2, false); return g; },
-  hey_ya: v => { const g = new THREE.Group(); add(g, ico(0.35, 1), v.color, 0, 2.6, 0); add(g, cyl(0.25, 0.3, 0.7), v.color, 0, 2.0, 0); for (const s of [-1, 1]) add(g, cyl(0.06, 0.06, 0.7, 4), v.color, s * 0.4, 2.9, 0).rotation.z = -s * 0.5; g.scale.setScalar(0.8); return g; },
-  twentieth_century_boy: v => { const g = new THREE.Group(); add(g, box(1.4, 1.8, 0.9), v.color, 0, 2.4, 0); add(g, box(0.8, 0.8, 0.8), v.color, 0, 3.7, 0); add(g, box(0.5, 0.12, 0.1), v.aura, 0, 3.75, 0.45, false); return g; },
-  d4c: v => { const g = new THREE.Group(); add(g, cyl(0.5, 0.35, 1.6), v.color, 0, 2.2, 0); add(g, ico(0.45, 1), v.color, 0, 3.3, 0); for (const s of [-1, 1]) add(g, cone(0.12, 1.2, 4), v.color, s * 0.2, 4.2, 0).rotation.z = -s * 0.25; for (let i = 0; i < 4; i++) add(g, box(0.2, 0.2, 0.05), 0xffffff, (i - 1.5) * 0.25, 2.3, 0.4, false).rotation.z = Math.PI / 4; return g; },
-};
 // Proyectil: grupo con variantes; `kind` elige cuáles se ven.
 function proyectil() {
   const g = new THREE.Group(), k = {};
@@ -39,7 +30,7 @@ export class StandFx {
     for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); this.aura.push(m); }
     this.extra = []; // objetos creados bajo demanda (cuerdas, conchas, textos)
   }
-  fig(id, v) { if (!this.figs[id]) { const f = (FIGURAS[id] || FIGURAS.d4c)(v); f.visible = false; f.userData.t = 0; this.scene.add(f); this.figs[id] = f; } return this.figs[id]; }
+  fig(id, v, act = 1) { const key = id === 'tusk' ? id + act : id; if (!this.figs[key]) { const f = fantasma((FIGURAS[id] || FIGURAS.d4c)(v, act), v.aura); f.visible = false; f.userData.t = 0; this.scene.add(f); this.figs[key] = f; } return this.figs[key]; }
   dispose() {
     const all = [...this.proj, ...this.aura, ...Object.values(this.figs), ...this.extra];
     all.forEach(o => { this.scene.remove(o); o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material) { c.material.map?.dispose(); if (!c.material.isMeshToonMaterial && c.material !== undefined && c.material.dispose) c.material.dispose(); } }); });
@@ -49,7 +40,7 @@ export class StandFx {
     for (const e of ev) {
       if (e.tipo !== 'activar') continue;
       const r = e.racer, v = r.st.def.visual; if (!v) continue;
-      const f = this.fig(r.st.id, v); f.userData.t = 1; f.userData.racer = r;
+      const f = this.fig(r.st.id, v, r.st.act || 1); if (!(f.userData.t > 0)) f.userData.t0 = 0; f.userData.t = Math.max(1.2, e.dur || 1.2); f.userData.racer = r;
       const a = this.aura.find(x => !x.visible) || this.aura[0]; a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(v.aura);
       if (r.st.id === 'hey_ya' && e.valor) {
         const k = e.valor >= 1.6 ? 2 : e.valor >= 1.3 ? 1 : 0, key = 'ya' + k;
@@ -57,12 +48,18 @@ export class StandFx {
         const s = this.textos[key]; s.userData.t = 1.2; s.userData.racer = r; s.visible = true;
       }
     }
-    // Figuras: entrada escala 0→1 en 0.15 s, salida al final, bob y giro propios
+    // Figuras: fade+escala de entrada (0.25 s) y salida (0.3 s), idle flotante; junto al usuario, detrás y a la derecha
     for (const [id, f] of Object.entries(this.figs)) {
       if (f.userData.t <= 0) { f.visible = false; continue; }
-      f.userData.t -= dt; const r = f.userData.racer, t = f.userData.t, k = Math.min(1, (1 - t) / 0.15, t / 0.15 + 0.0001);
-      f.visible = true; f.position.set(r.x - Math.sin(r.heading) * 2.5, Math.sin(now * 4) * 0.2, r.z - Math.cos(r.heading) * 2.5);
-      f.rotation.y = r.heading + (id === 'ball_breaker' || id === 'tusk' ? Math.sin(now * 3) * 0.4 : 0); f.scale.setScalar(Math.max(0.01, k) * (id === 'hey_ya' ? 0.8 : 1) * (id === 'tusk' ? 0.5 + 0.6 * ((r.st.act || 1) - 1) / 3 : 1));
+      f.userData.t -= dt; const r = f.userData.racer, t = f.userData.t, tt = f.userData.t0 = (f.userData.t0 || 0) + dt;
+      const k = Math.max(0.0001, Math.min(1, tt / 0.25, t / 0.3)); if (t <= 0) f.userData.t0 = 0;
+      const fixed = this.reducirDestellos ? 1 : k;
+      setOpacidad(f, fixed);
+      const sn = Math.sin(r.heading), cs = Math.cos(r.heading);
+      f.visible = true; f.position.set(r.x - sn * 0.6 + cs * 1.2, Math.sin(now * 3) * 0.15 + (1 - k) * 0.5, r.z - cs * 0.6 - sn * 1.2);
+      f.rotation.y = r.heading + (id === 'ball_breaker' ? Math.sin(now * 3) * 0.4 : 0);
+      const u = f.userData.uña; if (u) u.rotation.y = now * 25;
+      f.scale.setScalar((0.3 + 0.7 * k) * (id === 'hey_ya' ? 0.8 : 1));
     }
     for (const a of this.aura) {
       if (!a.visible) continue;

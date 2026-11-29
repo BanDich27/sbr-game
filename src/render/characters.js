@@ -89,7 +89,11 @@ const SOMBREROS = {
     if (alto) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.1, 12, 1, true), new THREE.MeshBasicMaterial({ map: textoTex('GO!GO!', '#d4af37', '#1a3a1a', 256, 32) })); t.position.y = 0.3; g.add(t); }
     g.add(M(ico(0.34, 1), d.look.pelo, 0, -0.12, -0.12));
   },
-  casco_jockey: (d, g) => { g.add(M(ico(0.42, 1), d.look.acento, 0, 0.1, 0)); },
+  casco_jockey: (d, g, alto) => { // casco rojo con visera, "D" blanca en la frente y pelo rubio liso por debajo
+    g.add(M(ico(0.42, 1), d.look.acento, 0, 0.1, 0), M(new THREE.BoxGeometry(0.6, 0.05, 0.3), d.look.acento, 0, -0.02, 0.4, false));
+    [-1, 1].forEach(sd => g.add(M(cyl(0.07, 0.05, 0.5, 5), d.look.pelo, sd * 0.36, -0.28, -0.05, false)));
+    if (alto) { const t = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), new THREE.MeshBasicMaterial({ map: textoTex('D', '#c0182a', '#fff', 64, 64) })); t.position.set(0, 0.2, 0.42); t.rotation.x = -0.3; g.add(t); }
+  },
   vaquero: (d, g) => { g.add(M(cyl(0.26, 0.3, 0.3), d.look.ropa, 0, 0.4, 0), M(cyl(0.65, 0.65, 0.05, 10), d.look.ropa, 0, 0.26, 0)); },
   vaquero_ancho: (d, g) => { g.add(M(cyl(0.3, 0.34, 0.34), d.look.ropa, 0, 0.42, 0), M(cyl(0.9, 0.9, 0.05, 10), d.look.acento, 0, 0.26, 0)); },
   pluma: (d, g) => { g.add(M(cyl(0.38, 0.38, 0.1, 8), d.look.acento, 0, 0.25, 0), M(cone(0.07, 0.6, 4), d.look.acento, 0.2, 0.55, 0)); },
@@ -97,7 +101,7 @@ const SOMBREROS = {
   bombin: (d, g) => { g.add(M(ico(0.38, 1), 0x222222, 0, 0.3, 0), M(cyl(0.5, 0.5, 0.04, 10), 0x222222, 0, 0.2, 0)); },
   cresta: (d, g) => { for (let i = 0; i < 5; i++) g.add(M(cone(0.1, 0.5, 4), d.look.pelo, 0, 0.45 - Math.abs(i - 2) * 0.05, (i - 2) * 0.16)); },
   kasa: (d, g) => { g.add(M(cone(0.8, 0.45, 10), 0xd8c070, 0, 0.45, 0)); },
-  rizos_valentine: (d, g) => { for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; g.add(M(ico(0.17, 1), d.look.pelo, Math.sin(a) * 0.42, 0.1 + (i % 2) * 0.1, Math.cos(a) * 0.42)); } g.add(M(ico(0.36, 1), d.look.pelo, 0, 0.25, 0)); },
+  rizos_valentine: (d, g) => { for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.add(M(ico(0.2, 1), d.look.pelo, Math.sin(a) * 0.5, -0.15 - (i % 3) * 0.12, Math.cos(a) * 0.45 - 0.05)); } for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; g.add(M(ico(0.17, 1), d.look.pelo, Math.sin(a) * 0.42, 0.1 + (i % 2) * 0.1, Math.cos(a) * 0.42)); } g.add(M(ico(0.36, 1), d.look.pelo, 0, 0.25, 0)); },
 };
 // Accesorios (reciben el grupo del jinete; torso en y~0, cabeza en y~0.9)
 const PIEZAS = {
@@ -117,7 +121,7 @@ const PIEZAS = {
   sonrisa: (d, g) => { g.add(M(new THREE.TorusGeometry(0.16, 0.04, 4, 8, Math.PI), 0xffffff, 0, 0.78, 0.38, false)).rotation.z = Math.PI; },
   barba: (d, g) => { g.add(M(cone(0.2, 0.4, 5), 0xf0f0f0, 0, 0.55, 0.3)); },
   chorrera: (d, g) => { for (let i = 0; i < 3; i++) g.add(M(cone(0.18 - i * 0.02, 0.16, 6), 0xffffff, 0, 0.5 - i * 0.14, 0.3)); },
-  hombreras: (d, g) => { [-1, 1].forEach(s => g.add(M(new THREE.BoxGeometry(0.4, 0.12, 0.5), d.look.acento, s * 0.55, 0.38, 0))); },
+  hombreras: (d, g) => { [-1, 1].forEach(s => { g.add(M(new THREE.BoxGeometry(0.4, 0.12, 0.5), d.look.acento, s * 0.55, 0.38, 0)); for (let i = 0; i < 3; i++) g.add(M(ico(0.05, 0), 0xd4af37, s * 0.7, 0.28, (i - 1) * 0.18, false)); }); },
   bandera_capa: (d, g) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.8), new THREE.MeshBasicMaterial({ map: flagTex(), side: THREE.DoubleSide })); m.position.set(0, 0.1, -0.38); g.add(m); },
 };
 

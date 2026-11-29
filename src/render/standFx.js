@@ -33,14 +33,32 @@ export class StandFx {
   }
   fig(id, v, act = 1) { const key = id === 'tusk' ? id + act : id; if (!this.figs[key]) { const f = fantasma((FIGURAS[id] || FIGURAS.d4c)(v, act), v.aura); f.visible = false; f.userData.t = 0; this.scene.add(f); this.figs[key] = f; } return this.figs[key]; }
   dispose() {
-    const all = [...this.proj, ...this.aura, ...Object.values(this.figs), ...this.extra];
+    const all = [...this.proj, ...(this.estela || []).map(x => x.m), ...this.aura, ...Object.values(this.figs), ...this.extra];
     all.forEach(o => { this.scene.remove(o); o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material) { c.material.map?.dispose(); if (!c.material.isMeshToonMaterial && c.material !== undefined && c.material.dispose) c.material.dispose(); } }); });
   }
+  // G11: técnicas sin Stand. Sandman: estela de arena; Norisuke: estela de viento y aura; Wekapipo: ondas verdes. Pool fijo.
+  tecnica(r) {
+    const id = r.st.id, col = { carrera_a_pie: 0xd8b870, veterano: 0xcfe8ff, wrecking_ball: 0x60e090 }[id] || 0xffffff;
+    this.tec = this.tec || {}; this.tec[r.id || r.def.id] = { r, t: 2.5, id, col };
+    const a = this.aura.find(x => !x.visible) || this.aura[0]; a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(col);
+  }
+  _estela(dt) {
+    if (!this.estela) { this.estela = []; for (let i = 0; i < 30; i++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.25, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); m.visible = false; this.scene.add(m); this.estela.push({ m, t: 0 }); } this.ei = 0; }
+    for (const k in this.tec || {}) {
+      const e = this.tec[k]; e.t -= dt; if (e.t <= 0) { delete this.tec[k]; continue; }
+      if (this.reducirDestellos && e.id === 'wrecking_ball') continue;
+      e.acc = (e.acc || 0) + dt; if (e.acc < 0.05) continue; e.acc = 0;
+      const p = this.estela[this.ei++ % this.estela.length], r = e.r; p.t = 0.7; p.m.visible = true; p.m.material.color.setHex(e.col);
+      const w = e.id === 'wrecking_ball' ? 1.2 : 0.8; p.m.position.set(r.x + (Math.random() - 0.5) * w, e.id === 'carrera_a_pie' ? 0.3 : 1 + Math.random() * 1.5, r.z + (Math.random() - 0.5) * w); p.m.scale.setScalar(e.id === 'veterano' ? 0.6 : 1);
+    }
+    for (const p of this.estela) { if (p.t <= 0) { p.m.visible = false; continue; } p.t -= dt; p.m.material.opacity = Math.max(0, p.t / 0.7) * 0.7; p.m.position.y += dt * 0.8; if (this.race) p.m.scale.multiplyScalar(1 + dt); }
+  }
   update(dt) {
+    this._estela(dt);
     const S = this.race.stands, ev = S.events.splice(0), now = performance.now() / 1000;
     for (const e of ev) {
       if (e.tipo !== 'activar') continue;
-      const r = e.racer, v = r.st.def.visual; if (!v) continue;
+      const r = e.racer, v = r.st.def.visual; if (!v) { this.tecnica(r); continue; }
       const f = this.fig(r.st.id, v, r.st.act || 1); if (!(f.userData.t > 0)) f.userData.t0 = 0; f.userData.t = Math.max(1.2, e.dur || 1.2); f.userData.racer = r;
       const a = this.aura.find(x => !x.visible) || this.aura[0]; a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(v.aura);
       if (r.st.id === 'hey_ya' && e.valor) {

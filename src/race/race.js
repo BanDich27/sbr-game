@@ -23,7 +23,19 @@ export class Race {
       r.update(dt, inputs[i], this.track);
       if (r.t >= 0.995) { r.finished = true; r.time = this.time; }
     });
-    if (this.racers.some(r => r.finished)) { if (this.state === 'carrera') this.state = 'resultados'; }
+    this.collide();
+    if (this.racers[0].finished) { if (this.state === 'carrera') this.state = 'resultados'; }
+  }
+  // Colisión simple entre corredores (esferas r=1.2): separa y frena al que golpea por detrás.
+  collide() {
+    const R = this.racers;
+    for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) {
+      const a = R[i], b = R[j], dx = b.x - a.x, dz = b.z - a.z, d2 = dx * dx + dz * dz;
+      if (d2 >= 5.76 || d2 === 0) continue;
+      const d = Math.sqrt(d2), push = (2.4 - d) / 2, nx = dx / d, nz = dz / d;
+      a.x -= nx * push; a.z -= nz * push; b.x += nx * push; b.z += nz * push;
+      (a.t < b.t ? a : b).speed *= 0.9;
+    }
   }
   results() {
     return [...this.racers].sort((a, b) => (b.finished - a.finished) || (a.finished ? a.time - b.time : b.t - a.t));

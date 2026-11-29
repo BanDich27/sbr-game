@@ -1,5 +1,8 @@
 # QA log
 
+- 2026-11-29 (8ad4a23, P10 tutorial contextual): `npm ci`, build y test en verde (exit 0, 0, 0). Revisado `siguienteConsejo` (sin solape con la presentación: el estado es 'cuenta' durante `pres`) y el renombre `letrero` en hud.js (ya resuelto).
+- Bug alta [dev]: `sbrConsejos` no-array en localStorage (p. ej. `5`) lanza `vistos.includes is not a function` en cada frame de la etapa 1 y detiene el juego (verificado con node). Media: consejo congelado al pausar o al reiniciar. Baja: faltan tests de `consejos` en options.mjs y de algunos consejos.
+- Pendiente de juego: si `combate` (rival a menos de 4 m) puede salir al inicio de la parrilla; no verificado en navegador.
 - 2026-11-29 (6a0d5cf + dd2e3e8, P9 rendimiento + calidad auto): `npm ci`, build y test en verde (exit 0, 0, 0). Revisadas `esBaja` (ahora solo baja en 'auto' con `bajaAuto`, `start()` reinicia), homing (bucle equivalente al filtro+sort previo, mismo desempate) y `KIND`/`CLAVES` (las claves son las de `proyectil()`).
 - HUD: casillas Q/F/G y barra de Spin sin regresiones visibles (Spin oculta sin habilidad vía `est`); caché `est`/`txt` correcto porque el Hud recrea elementos. Bugs [dev] de baja prioridad en "Bugs (QA)": nombre `txt` sombreado en hud.js, caché por elemento frágil y falta de test de homing.
 - 2026-11-29 (702af1f + 758fb76, P7 música + catalejo): `npm ci`, build y test en verde (exit 0, 0, 0). Música revisada: se para en pausa (`suspender(true)`), en resultados/fin (`running` falso) y no arranca en menú; `setInterval` único y limpiado en `parar`; `leerOpciones` tolera `musica` corrupto.

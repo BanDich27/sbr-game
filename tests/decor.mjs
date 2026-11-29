@@ -29,4 +29,18 @@ console.log('OK: decoración por etapa');
   const { detectarCurvas } = await import('../src/render/decor.js');
   for (const i of [2, 4]) { const n = detectarCurvas(new Track(STAGES[i])).length; if (n <= 0) fail(`etapa ${i + 1} sin chevrones`); }
   console.log('OK: chevrones en curvas');
+  const { buildChevrones } = await import('../src/render/decor.js');
+  for (const i of [2, 4]) {
+    const track = new Track(STAGES[i]), im = buildChevrones(track);
+    if (!im || im.count !== detectarCurvas(track).length) fail(`etapa ${i + 1}: nº de chevrones no coincide`);
+    for (let k = 0; k < im.count; k++) {
+      im.getMatrixAt(k, mat);
+      if (!mat.elements.every(Number.isFinite)) fail(`etapa ${i + 1}: chevrón con matriz no finita`);
+      const x = mat.elements[12], z = mat.elements[14];
+      let best = Infinity;
+      for (const p of track.pts) best = Math.min(best, Math.hypot(p.x - x, p.z - z));
+      if (best < track.ancho / 2) fail(`etapa ${i + 1}: chevrón sobre la pista (${best.toFixed(1)} u)`);
+    }
+  }
+  console.log('OK: chevrones fuera de pista');
 }

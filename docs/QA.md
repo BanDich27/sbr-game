@@ -30,3 +30,6 @@
 - 2026-11-29 (a4ba929 + 8053c02, recuperación + FOV + audio de carrera + reloj de resultados): `npm ci`, build y test en verde; revisados `recovery.js`, `race.js` (reloj `clock`/`clockFin`), `audio.js` (`evento`), `game.js`, `touch.js` (botón R, sin solape con E): sin imports rotos ni variables sin uso.
 - Tests: `tests/recovery.mjs` (enlazado en `package.json`) ahora comprueba que `recolocar` deja el coche en el centro de la pista, mirando a la tangente; `tests/audio.mjs` comprueba que los eventos no lanzan sin WebAudio.
 - Bugs apuntados en "Bugs (QA)": R da invulnerabilidad en vez de stun (media) y la cámara de sprint no se baja ni acerca (baja).
+- 2026-11-29 (22c7195, ?debug + stun en R + cámara de sprint + chevrones + confirmación): `npm ci`, build y test en verde; revisados `game.js` (`?debug`, `sprintK`, stun de R), `menu.js` (diálogo Sí/No, `etapaActual` 0-based) y `decor.js` (`detectarCurvas`/`buildChevrones`, lado y orientación correctos): sin imports rotos ni variables sin uso.
+- Tests: `tests/decor.mjs` (ya enlazado en `package.json`) comprueba que los chevrones son finitos, coinciden en número con las curvas y quedan fuera de la pista. Sin WebGL, sin archivos nuevos.
+- Bugs apuntados en "Bugs (QA)": chevrones agrupados (2-3 por curva, baja).

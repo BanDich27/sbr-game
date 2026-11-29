@@ -2,9 +2,27 @@
 
 | Rol | Modelo | Frecuencia (UTC) | Función |
 |---|---|---|---|
-| Director | Opus | 1 vez al día (05:17) | Cerebro: convierte DIRECTIVES en tareas, revisa la calidad del trabajo del día, diseña specs, decide arquitectura |
-| Desarrollador | Sonnet | cada 6 h (:07) | Implementa tareas `[dev]` del ROADMAP: código, escenas 3D, mecánicas |
-| QA / Mantenimiento | Haiku | 2 veces al día (03:37 y 15:37) | Build, tests, detectar bugs, tareas triviales y limpieza |
+| Director | Opus | lo lanza la cadena (≈1/día) | Cerebro: convierte DIRECTIVES en tareas, revisa la calidad del trabajo del día, diseña specs, decide arquitectura |
+| Desarrollador | Sonnet | arranque cada 6 h + cadena | Implementa tareas `[dev]` del ROADMAP: código, escenas 3D, mecánicas |
+| QA / Mantenimiento | Haiku | lo lanza el Desarrollador | Build, tests, detectar bugs, tareas triviales y limpieza |
+
+## Cadena automática (los agentes se llaman entre sí)
+IDs de rutina (usa la herramienta del conector Claude_Code_Remote para lanzarlas con "run"):
+- Desarrollador: trig_0187KCahuWKfRU11dsTgdSrN
+- QA: trig_016xMVTNJkKEhnFzckWSFBmT
+- Director: trig_019bsbDbHtqsAx9Xq9yRv1oo
+
+Al TERMINAR tu trabajo (y haber hecho push), decide quién va después y lánzalo:
+- Desarrollador -> lanza QA (solo si hiciste commits nuevos).
+- QA -> si hay DIRECTIVES pendientes, o ROADMAP con menos de 3 tareas [dev] sin marcar, o `director_last` tiene más de 24 h: lanza Director. Si no, si quedan tareas [dev]: lanza Desarrollador.
+- Director -> lanza Desarrollador.
+- Si no había nada que hacer (sin cambios, sin tareas), NO lances a nadie: la cadena se detiene.
+
+Estado compartido en `.team/state.json`:
+- Al empezar: lee `heartbeat`. Si es de hace MENOS de 60 minutos y NO te ha lanzado otro agente (tu prompt no dice "lanzado por la cadena"), otra cadena está viva: termina sin hacer nada.
+- Al empezar y justo antes de lanzar al siguiente: actualiza `heartbeat` (hora UTC actual, comando `date -u +%Y-%m-%dT%H:%M:%SZ`) y `last_agent`, haz commit y push. El Director actualiza además `director_last`.
+
+Límites de uso: si algo falla por límite de uso o error al lanzar al siguiente, NO reintentes y termina. La cadena queda parada y el Desarrollador, que tiene una ejecución programada cada 6 h, la reinicia. QA y Director ya NO tienen horario propio (solo los lanza la cadena).
 
 ## Reglas comunes
 - Antes de empezar: `git pull --rebase origin main`. Antes de push: `git pull --rebase origin main` otra vez. Si hay conflicto, resuélvelo conservando ambos cambios.

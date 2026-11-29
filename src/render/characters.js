@@ -288,7 +288,7 @@ export function animateRacer(g, ph, v, dt = 1 / 60, giro = 0, vmax = 20, est = n
     if (est?.aire) rig.patas.forEach(pt => { pt.muslo.rotation.x = 0.6; pt.cana.rotation.x = -1.1; });
     if (est?.freno && !est.aire) { rig.patas[0].muslo.rotation.x = rig.patas[1].muslo.rotation.x = 0.7; mezcla(rig.cuerpo, 0, -0.15); }
     if (est?.arranque) mezcla(rig.cuerpo, 0, -0.25);
-    if (est?.stun) { mezcla(rig.cuello, 0, 1.0); rig.cuerpo.rotation.z = Math.sin(A.t * 22) * 0.1; } else rig.cuerpo.rotation.z *= 0.8;
+    if (est?.stun) { mezcla(rig.cuello, 0, 1.0); rig.cuerpo.rotation.z = Math.sin(A.t * 22) * 0.1; } else rig.cuerpo.rotation.z *= Math.pow(0.8, dt * 60);
     if (est?.agotado && !est?.stun) mezcla(rig.cuello, 0, 1.0);
     p.rider.position.y = 2.2 + Math.abs(Math.sin(2 * Math.PI * (A.fase - 0.125))) * bob;
     // Torso: se inclina al esprintar y hacia los lados al girar (suavizado)

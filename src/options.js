@@ -1,5 +1,5 @@
 // Opciones del jugador (localStorage 'sbrOpts'). Valores por defecto si falta o está corrupto.
-export const DEFECTO = { volumen: 0.7, silencio: false, calidad: 'alta', reducirDestellos: false, hudGrande: false };
+export const DEFECTO = { volumen: 0.7, silencio: false, calidad: 'alta', reducirDestellos: false, hudGrande: false, musica: 0.5 };
 export function leerOpciones(storage = globalThis.localStorage) {
   try {
     const o = JSON.parse(storage.getItem('sbrOpts'));
@@ -7,7 +7,7 @@ export function leerOpciones(storage = globalThis.localStorage) {
     return {
       volumen: typeof o.volumen === 'number' ? Math.min(1, Math.max(0, o.volumen)) : DEFECTO.volumen,
       silencio: !!o.silencio, calidad: o.calidad === 'baja' ? 'baja' : 'alta',
-      reducirDestellos: !!o.reducirDestellos, hudGrande: !!o.hudGrande,
+      reducirDestellos: !!o.reducirDestellos, hudGrande: !!o.hudGrande, musica: typeof o.musica === 'number' ? Math.min(1, Math.max(0, o.musica)) : DEFECTO.musica,
     };
   } catch { return { ...DEFECTO }; }
 }

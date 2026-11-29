@@ -1,11 +1,11 @@
 // Audio procedural WebAudio: viento (ruido filtrado), galope (golpes sintetizados) y sonido de Stand. Sin assets.
 import { opts } from './options.js';
 export class Sfx {
-  constructor() { this.ctx = null; this.next = 0; this.n = 0; }
+  constructor() { this.ctx = null; this.next = 0; this.n = 0; this.musica = new Musica(this); }
   reset() { this.n = 0; }
-  aplicar() { if (this.master) this.master.gain.value = opts.silencio ? 0 : opts.volumen;  }
+  aplicar() { if (this.master) this.master.gain.value = opts.silencio ? 0 : opts.volumen; this.musica?.aplicar(); }
   retardo(fn, ms) { this.timers = this.timers || new Set(); const id = setTimeout(() => { this.timers.delete(id); fn(); }, ms); this.timers.add(id); }
-  suspender(v) { if (v && this.timers) { this.timers.forEach(clearTimeout); this.timers.clear(); } try { v ? this.ctx?.suspend() : this.ctx?.resume(); } catch {} }
+  suspender(v) { if (v) this.musica?.parar(); if (v && this.timers) { this.timers.forEach(clearTimeout); this.timers.clear(); } try { v ? this.ctx?.suspend() : this.ctx?.resume(); } catch {} }
   start() {
     if (this.ctx) { this.ctx.resume?.(); return; }
     try {
@@ -54,12 +54,54 @@ export class Sfx {
     });
   }
   // speed en u/s; running: la carrera está en marcha; nStand: contador de activaciones del jugador
-  update(speed, running, nStand) {
+  update(speed, running, nStand, progreso = 0, etapa = 1) {
     if (!this.ctx) return;
+    this.musica.etapa = Math.max(0, Math.min(4, etapa - 1)); this.musica.update(speed, progreso, running);
     const t = this.ctx.currentTime, v = running ? Math.max(0, speed) : 0;
     this.windG.gain.setTargetAtTime(Math.min(0.25, v / 100), t, 0.1);
     this.windF.frequency.setTargetAtTime(300 + v * 25, t, 0.1);
     if (v > 2 && t >= this.next) { this.thump(); this.next = t + Math.max(0.12, 0.5 - v * 0.016); }
     if (nStand !== this.n) { this.n = nStand; this.stand(); }
+  }
+}
+
+// P7: música procedural por etapa (bombo, caja, bajo y arpegio final). Secuenciador con setInterval y notas programadas 100 ms por delante.
+const ESCALAS = [
+  { raiz: 82.41, i: [0, 2, 3, 5, 7, 8, 10] }, // 1 Mi menor
+  { raiz: 73.42, i: [0, 1, 3, 5, 7, 8, 10] }, // 2 Re frigio
+  { raiz: 55, i: [0, 2, 3, 5, 7, 8, 10] }, // 3 La menor
+  { raiz: 98, i: [0, 2, 4, 5, 7, 9, 11] }, // 4 Sol mayor
+  { raiz: 65.41, i: [0, 2, 3, 5, 7, 8, 10] }, // 5 Do menor
+];
+const PATRON = [0, 0, 4, 0, 3, 0, 5, 4];
+export class Musica {
+  constructor(sfx) { this.sfx = sfx; this.bus = null; this.id = null; this.paso = 0; this.sig = 0; this.bpm = 120; this.vel = 0; this.progreso = 0; this.etapa = 0; this.activa = false; }
+  aplicar() { if (this.bus) this.bus.gain.value = opts.silencio ? 0 : (opts.musica ?? 0.5); }
+  // etapa: id 1..5 de la etapa; llamar tras sfx.start()
+  iniciar(etapa) {
+    const c = this.sfx.ctx; this.etapa = Math.max(0, Math.min(4, (etapa || 1) - 1)); if (!c || this.id) return;
+    this.bus ||= (() => { const g = c.createGain(); g.connect(this.sfx.master); return g; })(); this.aplicar();
+    this.sig = c.currentTime + 0.1; this.paso = 0; this.activa = true;
+    this.id = setInterval(() => this.tick(), 25);
+  }
+  parar() { if (this.id) clearInterval(this.id); this.id = null; this.activa = false; }
+  // velocidad del jugador y progreso 0..1 de la etapa; ajusta el tempo (110-150 BPM) con suavizado
+  update(speed, progreso, running) { this.vel = Math.max(0, speed || 0); this.progreso = progreso || 0; if (!running && this.activa) this.parar(); else if (running && !this.activa && this.sfx.ctx) this.iniciar(this.etapa + 1); }
+  tick() {
+    const c = this.sfx.ctx; if (!c || !this.activa) return;
+    while (this.sig < c.currentTime + 0.1) {
+      this.bpm += (110 + 40 * Math.min(1, this.vel / 30) - this.bpm) * 0.05;
+      this.nota(this.paso, this.sig); this.sig += 60 / this.bpm / 2; this.paso = (this.paso + 1) % 8;
+    }
+  }
+  nota(p, t) {
+    const c = this.sfx.ctx, E = ESCALAS[this.etapa], grado = n => E.raiz * Math.pow(2, (E.i[n % 7] + 12 * Math.floor(n / 7)) / 12);
+    const osc = (tipo, f, v, d, filtro) => { const o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(this.bus); o.start(t); o.stop(t + d + 0.02); return o; };
+    if (p === 0 || p === 4) { const o = osc('sine', 60, 0.5, 0.15); o.frequency.exponentialRampToValueAtTime(40, t + 0.15); }
+    if (p === 2 || p === 6) { // caja: tono agudo corto (sin buffer de ruido)
+      const o = osc('square', 190, 0.12, 0.08); o.frequency.exponentialRampToValueAtTime(90, t + 0.08);
+    }
+    osc('triangle', grado(PATRON[(p + this.etapa) % 8]), 0.3, 0.22);
+    if (this.progreso > 0.8) osc('square', grado(7 + ((p * 2) % 5)) * 2, 0.05, 0.12);
   }
 }

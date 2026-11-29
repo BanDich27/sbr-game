@@ -21,3 +21,5 @@ await sleep(50);
 if (disparos !== 1) fail(`suspender(true) debería cancelar el retardo pendiente (${disparos})`);
 s.suspender(false);
 console.log('OK: audio sin WebAudio y retardos cancelables');
+{ const { Sfx } = await import('../src/audio.js'); const s2 = new Sfx(); s2.musica.iniciar(3); s2.musica.update(20, 0.9, true); s2.musica.parar(); s2.suspender(true); s2.update(10, true, 0, 0.5, 2); }
+console.log('OK: música sin AudioContext');

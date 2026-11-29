@@ -10,7 +10,7 @@ const add = (g, geo, col, x = 0, y = 0, z = 0, out = true) => { const m = toonMe
 // Proyectil: grupo con variantes; `kind` elige cuáles se ven.
 function proyectil() {
   const g = new THREE.Group(), k = {};
-  k.disco = add(g, cyl(0.7, 0.7, 0.12, 8), 0xf08ac0); k.bola = add(g, ico(0.55, 1), 0xc8ccd8); k.bola.material = k.bola.material.clone(); // material propio: el color depende del Stand
+  k.disco = add(g, cyl(0.7, 0.7, 0.12, 8), 0xf08ac0); k.bola = add(g, ico(0.55, 1), 0xc8ccd8); k.bola.material = k.bola.material.clone(); k.bola.material.userData.propio = true; // material propio: el color depende del Stand
   k.anillos = new THREE.Group(); for (let i = 0; i < 2; i++) { const t = toonMesh(new THREE.TorusGeometry(0.8, 0.07, 4, 12), 0xd4af37, false); t.rotation.x = i ? 1.2 : 0.4; k.anillos.add(t); } g.add(k.anillos);
   k.sats = new THREE.Group(); for (let i = 0; i < 3; i++) { const s = toonMesh(ico(0.18), 0x9a9aa8, false); s.position.set(Math.cos(i * 2.1) * 1.0, 0, Math.sin(i * 2.1) * 1.0); k.sats.add(s); } g.add(k.sats);
   g.userData.k = k; return g;

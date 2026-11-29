@@ -65,7 +65,9 @@ function caraTex(d) {
   }
   return (_caras[d.id] = new THREE.CanvasTexture(c));
 }
-function textoTex(txt, fondo, color, w = 128, h = 32) {
+const _texCache = new Map(); // texturas de texto cacheadas por clave (se reutilizan entre corredores)
+function textoTex(...a) { const k = a.join('|'); if (!_texCache.has(k)) _texCache.set(k, crearTextoTex(...a)); return _texCache.get(k); }
+function crearTextoTex(txt, fondo, color, w = 128, h = 32) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d'); g.fillStyle = fondo; g.fillRect(0, 0, w, h);
   g.fillStyle = color; g.font = 'bold ' + Math.round(h * 0.7) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, h / 2 + 1);

@@ -6,13 +6,16 @@ const mat = c => new THREE.MeshBasicMaterial({ color: c, fog: false });
 const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 const cil = (r1, r2, h, x, y, z, s = 8) => new THREE.CylinderGeometry(r1, r2, h, s).translate(x, y, z);
 
-function cartelTex(txt) {
+const _tex = {};
+function cartelTex(txt) { return (_tex['c' + txt] ??= crearCartelTex(txt)); }
+function banderaTex() { return (_tex.b ??= crearBanderaTex()); }
+function crearCartelTex(txt) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 96;
   const g = c.getContext('2d'); g.fillStyle = '#c0182a'; g.fillRect(0, 0, 512, 96);
   g.fillStyle = '#fff'; g.font = 'bold 64px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 256, 52);
   return new THREE.CanvasTexture(c);
 }
-function banderaTex() {
+function crearBanderaTex() {
   const c = document.createElement('canvas'); c.width = 64; c.height = 40;
   const g = c.getContext('2d');
   for (let i = 0; i < 7; i++) { g.fillStyle = i % 2 ? '#fff' : '#c0182a'; g.fillRect(0, i * 6, 64, 6); }

@@ -18,3 +18,6 @@
 - 2026-11-29 (5950a67, peligros + audio + fix de fuga): `npm ci`, build y test en verde; revisados `hazards.js`, `hazardsFx.js`, `audio.js`, cambios en `game.js`, `race.js` y `standFx.js` dispose: sin imports rotos ni variables sin uso relevantes.
 - Tests: `tests/render.mjs` ahora comprueba que `StandFx.dispose()` retira todas las mallas de la escena; nuevo `tests/audio.mjs` (enlazado en `package.json`) verifica que `Sfx` no lanza sin WebAudio.
 - Bugs apuntados en "Bugs (QA)": sonido de Stand espurio al reiniciar carrera (baja), destello de Mandom tiñe el HUD (baja), `this.noise` sin uso en `audio.js` (baja).
+- 2026-11-29 (dd9be97, guardado + táctil + parrilla invertida): `npm ci`, build y test en verde; revisados `touch.js`, `storage.js` (save), Continuar en `menu.js`, `hud.js`, `game.js`, `race.js`, `audio.js`; sin imports rotos ni variables sin uso nuevas.
+- Test nuevo en `tests/race.mjs` (sin WebGL, sin archivos nuevos): parrilla de 11 corredores sin posiciones repetidas y jugador en la fila trasera.
+- Bugs apuntados en "Bugs (QA)": jugador en parrilla fuera de pista (media), `save.get` sin validar `camp` (media), "¡A CORRER!" borra progreso sin aviso (media), id `go` duplicado (baja).

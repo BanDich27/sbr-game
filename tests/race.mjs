@@ -58,3 +58,13 @@ if (ord[0] !== x1 || ord[1] !== x3 || ord[2] !== x2) { console.error('FALLO orde
 const { fmt } = await import('../src/race/race.js');
 if (fmt(75.5) !== '1:15.5' || fmt(5) !== '0:05.0') { console.error('FALLO formato de tiempo', fmt(75.5), fmt(5)); process.exit(1); }
 console.log('OK: regresiones de Racer, Track, colisiones, resultados y formato');
+
+// Parrilla: 11 corredores en posiciones distintas y el jugador (índice 0) en la fila trasera.
+{
+  const rs = Array.from({ length: 11 }, () => new Racer(getRacer('johnny')));
+  new Race(track, rs);
+  const posiciones = new Set(rs.map(x => x.x.toFixed(2) + ',' + x.z.toFixed(2)));
+  if (posiciones.size !== rs.length) { console.error('FALLO parrilla: posiciones repetidas'); process.exit(1); }
+  if (rs[0].z !== Math.min(...rs.map(x => x.z))) { console.error('FALLO parrilla: el jugador no va al fondo'); process.exit(1); }
+  console.log('OK: parrilla sin solapes y jugador al fondo');
+}

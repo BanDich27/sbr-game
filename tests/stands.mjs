@@ -130,3 +130,14 @@ console.log('OK: QA técnica pasiva Q');
   if (Math.abs(race.stands.proyectiles[0].stun - 1.3) > 1e-9) fail('stun ×1.3 con Spin 1');
 }
 console.log('OK: Spin y definitivo');
+// QA H2/H3: todo proyectil/movimiento con stun lo tiene definido (sin NaN con pot) y un aturdimiento resta Spin
+{
+  const { STANDS: SD } = await import('../src/data/stands.js');
+  for (const [id, def] of Object.entries(SD)) for (const mv of [def, ...(def.extra || []), def.definitivo]) {
+    const e = mv?.efecto; if (!e || e.tipo !== 'projectile') continue;
+    if (e.porAct ? e.porAct.some(x => x === undefined) : e.stun === undefined) fail('stun indefinido en ' + id);
+  }
+  const { rs, race } = mk(['johnny', 'gyro']); const r = rs[0]; r.spin = 0.5;
+  race.stands.add(r, { tipo: 'stun', restante: 0.5 }); if (Math.abs(r.spin - 0.4) > 1e-9) fail('stun no resta Spin');
+}
+console.log('OK: stun definido y Spin al aturdir');

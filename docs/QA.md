@@ -108,3 +108,5 @@
 - 2026-11-29 (adb1fb7 H1 movimientos Q/F): `npm ci`, build y test en verde (salida 0); sin imports rotos ni variables sin definir; HUD oculta casillas sin Stand y la técnica pasiva Norisuke usa Q sin E.
 - Bugs [dev] en "Bugs (QA)": slot 3 (definitivo) activable sin Spin ni cooldown por `activar(r, 3)` (media, no alcanzable hoy); IA usa Q/F sin `standOk` (baja-media); `update` sin defensa para `cds` (baja).
 - Test ampliado en `tests/stands.mjs`: técnica pasiva (Norisuke) con Q y sin E, cooldown Q, `movimientosDe(null)` vacío. Sin test del bug de slot 3 para no dejar main en rojo hasta arreglarlo.
+- 2026-11-29 (56186c0 H2+H3 barra de Spin y definitivo G): `npm ci`, build y test en verde (salida 0); sin imports rotos. Verificado con script: `ganarSpin` sin NaN, proyectiles y melee con stun definido, `new Race` reinicia Spin, `ready(r,3)` y `activar(r,3)` correctos.
+- Bugs [dev] en "Bugs (QA)": Hey Ya no aplica `pot` a sus opciones (media), botón G siempre visible (baja-media), barra sin `#h-spin`/pulso `.llena` (baja) y R resta 0.10 de Spin (baja). Test ampliado en `tests/stands.mjs` (stun definido y Spin al aturdir); import duplicado de `race.js` unificado.

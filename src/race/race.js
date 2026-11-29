@@ -1,8 +1,7 @@
 // Orquesta la carrera: cuenta atrás, tiempos, posiciones y fin.
 import { Hazards } from './hazards.js';
-import { StandSystem } from '../stands/standSystem.js';
+import { StandSystem, ganarSpin } from '../stands/standSystem.js';
 import { generarObstaculos, Rejilla } from './obstacles.js';
-import { ganarSpin } from '../stands/standSystem.js';
 import { construirPartes } from './terrain.js';
 import { TECNICAS } from '../data/stands.js';
 // Tiempo estimado de llegada de un corredor que no ha terminado (spec: Resultados justos).

@@ -172,3 +172,6 @@
 - 2026-11-29 (0157a8f, cache de textoTex/cartelTex/banderaTex y material de proyectil liberable): `npm ci`, build y test en verde (exit 0, 0, 0). Sin imports rotos ni variables sin uso; `userData.propio` se fija tras `clone()` y `StandFx.dispose` solo libera el clon propio, no el `toonMat` compartido.
 - Las texturas cacheadas que libera `disposeModel` (menu.js) se reutilizan sin error porque three.js las vuelve a subir al próximo uso; solo se pierde eficiencia. Bug [dev] de baja prioridad añadido en "Bugs (QA)".
 - Sin bugs funcionales nuevos; `textoTex` cachea por clave `a.join('|')`, sin colisiones relevantes con los argumentos actuales.
+- 2026-11-29 (6571238, catch de arranque en main.js): `npm ci` (exit 0), `npm run build` (exit 0) y `npm test` (exit 0) en verde; sin imports rotos ni variables sin uso nuevas.
+- Bug apuntado en "Bugs (QA)": `import('./game.js')` no se devuelve en el `then`, así que el `.catch` no cubre fallos de carga de `game.js` (media).
+- Sin cambios funcionales nuevos desde 0157a8f; sin tests nuevos (el arranque depende del DOM).

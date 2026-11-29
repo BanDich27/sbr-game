@@ -33,6 +33,7 @@ export function golpear(race, r) {
     const dx = o.x - r.x, dz = o.z - r.z, d = Math.hypot(dx, dz) || 1; o.x += dx / d * 1.5; o.z += dz / d * 1.5; // empuje lateral
     ganarSpin(r, 0.1); robarParte(race, r, o);
   }
+  else return 'inmune'; // invulnerable: sin feedback de golpe
   race.stands.events.push({ tipo: 'golpe', racer: o, por: r });
   return 'golpe';
 }

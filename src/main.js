@@ -4,6 +4,7 @@ import { getRacer } from './data/racers.js';
 import { Track } from './race/track.js';
 import { Racer } from './race/racer.js';
 import { Race } from './race/race.js';
+import { Campeonato } from './race/stageRun.js';
 import { Hud } from './ui/hud.js';
 import { initAi, aiInput } from './race/ai.js';
 import { RACERS } from './data/racers.js';
@@ -13,9 +14,10 @@ import { runGallery } from './render/gallery.js';
 
 const chosen = sessionStorage.getItem('sbrPlayer');
 if (location.search.includes('galeria')) { runGallery(); throw new Error('galeria'); }
-if (!chosen || !getRacer(chosen)) { showMenu(id => { sessionStorage.setItem('sbrPlayer', id); location.reload(); }); throw new Error('menu'); }
+if (!chosen || !getRacer(chosen)) { showMenu(id => { sessionStorage.removeItem('sbrCamp'); sessionStorage.setItem('sbrPlayer', id); location.reload(); }); throw new Error('menu'); }
 
-const stage = STAGES[0];
+const camp = new Campeonato(RACERS.map(r => r.id), (() => { try { return JSON.parse(sessionStorage.getItem('sbrCamp')); } catch { return null; } })() || undefined);
+const stage = STAGES[Math.min(camp.etapaActual, STAGES.length - 1)];
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(stage.cielo);
 scene.fog = new THREE.Fog(stage.cielo, 60, 260);
@@ -33,7 +35,7 @@ scene.add(track.buildMesh());
 
 // Mar al oeste (plano azul)
 const sea = new THREE.Mesh(new THREE.PlaneGeometry(600, 2200), new THREE.MeshLambertMaterial({ color: 0x2f8fd0 }));
-sea.rotation.x = -Math.PI / 2; sea.position.set(-340, 0.02, 700); scene.add(sea);
+sea.rotation.x = -Math.PI / 2; sea.position.set(-340, 0.02, 700); if (stage.id === 1) scene.add(sea);
 
 // Decoración: palmeras y rocas instanciadas (<=300)
 (function decorate() {
@@ -80,7 +82,7 @@ const input = { acel: 0, giro: 0, sprint: false, stand: false };
 let race, hud;
 function start() {
   race = new Race(track, [player, ...rivals.map(x => x.r)]);
-  if (!hud) hud = new Hud(stage.nombre, start);
+  if (!hud) hud = new Hud(stage.nombre, start, camp);
   hud.shown = false; hud.res.style.display = 'none';
 }
 start();

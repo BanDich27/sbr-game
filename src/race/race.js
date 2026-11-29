@@ -2,6 +2,10 @@
 import { Hazards } from './hazards.js';
 import { StandSystem } from '../stands/standSystem.js';
 import { TECNICAS } from '../data/stands.js';
+// Tiempo estimado de llegada de un corredor que no ha terminado (spec: Resultados justos).
+export function estimarTiempo(tiempoActual, r, longitud) {
+  return tiempoActual + (1 - r.t) * longitud / Math.max(r.speed, 0.6 * r.maxSpeed(false));
+}
 export class Race {
   constructor(track, racers) {
     this.track = track; this.racers = racers;
@@ -36,7 +40,7 @@ export class Race {
       if (r.t >= 0.995) { r.finished = true; r.time = this.time; }
     });
     this.collide();
-    if (this.racers[0].finished) { if (this.state === 'carrera') this.state = 'resultados'; }
+    if (this.racers[0].finished) { if (this.state === 'carrera') { this.state = 'resultados'; this.racers.forEach(r => { if (!r.finished) { r.estimado = true; r.time = estimarTiempo(this.time, r, this.track.length); } }); } }
   }
   // Colisión simple entre corredores (esferas r=1.2): separa y frena al que golpea por detrás.
   collide() {
@@ -50,7 +54,8 @@ export class Race {
     }
   }
   results() {
-    return [...this.racers].sort((a, b) => (b.finished - a.finished) || (a.finished ? a.time - b.time : b.t - a.t));
+    const ok = r => (r.finished || r.estimado ? 1 : 0);
+    return [...this.racers].sort((a, b) => (ok(b) - ok(a)) || (ok(a) ? a.time - b.time : b.t - a.t));
   }
 }
 export function fmt(t) { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`; }

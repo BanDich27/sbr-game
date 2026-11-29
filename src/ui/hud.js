@@ -1,4 +1,5 @@
 import { store, save } from '../storage.js';
+import { Minimap } from './minimap.js';
 import { fmt } from '../race/race.js';
 const css = `#hud{z-index:1;position:fixed;inset:0;pointer-events:none;color:#fff;font:bold 18px sans-serif;text-shadow:0 0 4px #000}
 #hud>div{position:absolute}#h-st{top:10px;left:12px}#h-t{top:10px;right:12px;font-size:26px}
@@ -11,7 +12,7 @@ const css = `#hud{z-index:1;position:fixed;inset:0;pointer-events:none;color:#ff
 #h-res{inset:0;overflow:auto;display:none;background:#000b;pointer-events:auto;text-align:center;padding-top:60px}
 #h-res table{margin:16px auto;font-size:20px}#h-res td{padding:3px 18px}#h-res button{font:inherit;margin:8px;padding:8px 18px;cursor:pointer}`;
 export class Hud {
-  constructor(stageName, onRepeat, camp) {
+  constructor(stageName, onRepeat, camp, track) {
     this.camp = camp;
     const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
     const old = document.getElementById('hud'); if (old) old.remove();
@@ -20,13 +21,15 @@ export class Hud {
 <div id="h-vel"></div><div id="h-bar"><i></i></div><div id="h-cnt"></div><div id="h-st2"><span></span><b></b></div><div id="h-shout"></div>
 <div id="h-res"><h1>Resultados</h1><table></table><div id="h-gc"></div><button id="h-rep">Repetir</button><button id="h-next">Siguiente etapa</button><button id="h-menu">Menú</button></div>`;
     document.body.appendChild(this.el);
+    this.map = track ? new Minimap(track, this.el) : null;
     const q = id => this.el.querySelector(id);
     this.t = q('#h-t'); this.pos = q('#h-pos'); this.vel = q('#h-vel'); this.bar = q('#h-bar i');
     this.cnt = q('#h-cnt'); this.ico = q('#h-st2'); this.shout = q('#h-shout'); this.res = q('#h-res'); this.table = q('table'); this.shown = false;
     this.gc = q('#h-gc'); this.next = q('#h-next'); q('#h-rep').onclick = onRepeat;
     this.next.onclick = () => { camp.registrar(this.lastRes); store.set('sbrCamp', JSON.stringify(camp.toJSON())); if (camp.terminado) { store.remove('sbrPlayer'); store.remove('sbrCamp'); save.clear(); } else save.set(store.get('sbrPlayer'), camp.toJSON()); location.reload(); }; q('#h-menu').onclick = () => { store.remove('sbrPlayer'); location.reload(); };
   }
-  update(race, player) {
+  update(race, player, dt = 0.016) {
+    if (this.map) { this.map.show(race.state !== 'resultados'); this.map.update(race, player, dt); }
     this.t.textContent = fmt(race.time);
     this.pos.textContent = `${race.position(player)}º / ${race.racers.length}`;
     this.vel.textContent = `${Math.round(Math.max(0, player.speed) * 3.6)} km/h`;
@@ -44,9 +47,9 @@ export class Hud {
     if (race.state === 'resultados' && !this.shown) {
       this.shown = true; this.res.style.display = 'block';
       this.table.innerHTML = race.results().map((r, i) =>
-        `<tr><td>${i + 1}º</td><td>${r.def.nombre}</td><td>${r.finished ? fmt(r.time) : '—'}</td></tr>`).join('');
+        `<tr><td>${i + 1}º</td><td>${r.def.nombre}</td><td>${r.finished ? fmt(r.time) : r.estimado ? '≈' + fmt(r.time) : '—'}</td></tr>`).join('');
       const nom = id => race.racers.find(r => r.def.id === id).def.nombre;
-      this.lastRes = race.results().map(r => ({ id: r.def.id, finished: r.finished, time: r.time }));
+      this.lastRes = race.results().map(r => ({ id: r.def.id, finished: r.finished || !!r.estimado, time: r.time }));
       const gc = this.camp.vistaPrevia(this.lastRes), ult = this.camp.etapaActual >= 4;
       this.gc.innerHTML = `<h2>${ult ? 'Ganador del Steel Ball Run: ' + nom(gc[0].id) : 'Clasificación general'}</h2><table>` +
         gc.map((g, i) => `<tr><td>${i + 1}º</td><td>${nom(g.id)}</td><td>${g.puntos} pts</td><td>${fmt(g.tiempoTotal)}</td></tr>`).join('') + '</table>';

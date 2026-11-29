@@ -11,6 +11,7 @@ import { buildHazards } from './render/hazardsFx.js';
 import { Sfx } from './audio.js';
 import { setupTouch } from './ui/touch.js';
 import { Dust } from './render/dust.js';
+import { DIFICULTADES } from './data/dificultad.js';
 import { Hud } from './ui/hud.js';
 import { initAi, aiInput } from './race/ai.js';
 import { RACERS } from './data/racers.js';
@@ -19,7 +20,7 @@ import { store } from './storage.js';
 
 const chosen = store.get('sbrPlayer');
 
-const camp = new Campeonato(RACERS.map(r => r.id), (() => { try { return JSON.parse(store.get('sbrCamp')); } catch { return null; } })() || undefined);
+const camp = new Campeonato(RACERS.map(r => r.id), (() => { try { return JSON.parse(store.get('sbrCamp')); } catch { return null; } })() || { dificultad: store.get('sbrDif') || 'normal' });
 const stage = STAGES[Math.min(camp.etapaActual, STAGES.length - 1)];
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(stage.cielo);
@@ -48,7 +49,7 @@ const player = new Racer(def);
 const rider = buildRacer(def); scene.add(rider);
 let phase = 0;
 // Rivales
-const rivals = RACERS.filter(r => r.id !== def.id).map(d => { const r = new Racer(d); initAi(r); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); m.add(nameTag(d.nombre)); return { r, m }; });
+const rivals = RACERS.filter(r => r.id !== def.id).map(d => { const r = new Racer(d); initAi(r, { dificultad: camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); m.add(nameTag(d.nombre)); return { r, m }; });
 function nameTag(txt) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 48; const g = c.getContext('2d');
   g.font = 'bold 28px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 5;
@@ -81,7 +82,7 @@ function start() {
   race = new Race(track, [player, ...rivals.map(x => x.r)]);
   hz = buildHazards(race.hazards); if (hz) scene.add(hz);
   fx = new StandFx(scene, race);
-  if (!hud) hud = new Hud(stage.nombre, start, camp);
+  if (!hud) hud = new Hud(`${stage.nombre} · ${DIFICULTADES[camp.dificultad]?.nombre || 'Normal'}`, start, camp, track);
   hud.shown = false; hud.res.style.display = 'none';
 }
 start();
@@ -115,7 +116,7 @@ function frame() {
   dustAcc += dt; if (dustAcc > 0.05) { dustAcc = 0; if (player.speed > 8) dust.emit(player.x, player.z, player.heading); for (const { r } of rivals) if (r.speed > 8 && Math.random() < 0.3) dust.emit(r.x, r.z, r.heading); }
   dust.update(dt);
   fx.update(dt); flash.style.opacity = race.hazards.flash;
-  hud.update(race, player);
+  hud.update(race, player, dt);
   renderer.render(scene, camera);
 }
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });

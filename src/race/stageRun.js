@@ -2,7 +2,7 @@ import { puntosPorPuesto, STAGES } from '../data/stages.js';
 // Campeonato: puntos y tiempo total acumulados entre etapas (lógica pura, serializable).
 export class Campeonato {
   constructor(ids, estado) {
-    this.ids = ids; this.etapaActual = 0; this.puntos = {}; this.tiempo = {};
+    this.ids = ids; this.dificultad = 'normal'; this.etapaActual = 0; this.puntos = {}; this.tiempo = {};
     ids.forEach(i => { this.puntos[i] = 0; this.tiempo[i] = 0; });
     if (estado) Object.assign(this, estado);
   }
@@ -19,5 +19,5 @@ export class Campeonato {
       .sort((a, b) => b.puntos - a.puntos || a.tiempoTotal - b.tiempoTotal);
   }
   vistaPrevia(resultados) { return this.general(this.calcular(resultados)); }
-  toJSON() { return { etapaActual: this.etapaActual, puntos: this.puntos, tiempo: this.tiempo }; }
+  toJSON() { return { dificultad: this.dificultad, etapaActual: this.etapaActual, puntos: this.puntos, tiempo: this.tiempo }; }
 }

@@ -1,8 +1,10 @@
 import * as THREE from 'three';
+import { DIFICULTADES } from '../data/dificultad.js';
 const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
 // IA de rivales: sigue la pista con carril propio, ritmo por stats y goma elástica suave.
-export function initAi(r) {
-  r.ai = { carril: (Math.random() - 0.5) * 8, carrilObj: 0, dif: 0.88 + Math.random() * 0.07, giro: 0, nombre: r.def.nombre };
+export function initAi(r, opts = { dificultad: 'normal', etapa: 0 }) {
+  const D = DIFICULTADES[opts.dificultad] || DIFICULTADES.normal, [lo, hi] = D.ritmo;
+  r.ai = { carril: (Math.random() - 0.5) * 8, carrilObj: 0, dif: lo + Math.random() * (hi - lo) + (opts.etapa || 0) * D.rampaEtapa, giro: 0, nombre: r.def.nombre, D };
 }
 export function aiInput(r, race, player) {
   const track = race.track, a = r.ai;
@@ -16,9 +18,12 @@ export function aiInput(r, race, player) {
   a.giro += (Math.max(-1, Math.min(1, d * 3)) - a.giro) * 0.3;
   let dif = a.dif;
   const gap = (r.t - player.t) * track.length;
-  if (gap < -150) dif *= 1.05; else if (gap > 150) dif *= 0.95;
+  const D = a.D || DIFICULTADES.normal;
+  if (gap < -150) dif *= 1 + D.goma; else if (gap > 150) dif *= 1 - D.goma;
   const target = r.maxSpeed(false) * dif;
   const ahead = race.racers.some(o => o !== r && o.t > r.t && (o.t - r.t) * track.length < 10);
-  const sprint = r.stamina > 0.6 && (r.t > 0.75 || ahead);
-  return { acel: r.speed < target ? 1 : 0, giro: a.giro, sprint, stand: race.stands.aiWants(r) };
+  const sprint = r.stamina > 0.6 && (r.stamina >= 0.35 || r.t > 0.9) && (r.t > 0.75 || (ahead && (D !== DIFICULTADES.dificil || Math.abs(a.giro) < 0.2)));
+  const quiere = race.stands.aiWants(r) && (a.standOk ??= Math.random() < D.standIA);
+  if (!race.stands.aiWants(r)) a.standOk = undefined;
+  return { acel: r.speed < target ? 1 : 0, giro: a.giro, sprint, stand: !!quiere };
 }

@@ -23,9 +23,9 @@ Prioridad (directiva 2026-11-29): carreras + personajes + Stands. Specs en `docs
 - [x] [dev] Optimización y soporte móvil (controles táctiles)
 
 ## Fase 2: pulido de carreras (Director 2026-11-29, ordenado por valor)
-- [ ] [dev] Resultados justos: cuando el jugador llega y la carrera termina, los rivales sin llegar reciben un tiempo estimado (`time = race.time + (1 - r.t) * track.length / max(r.speed, 0.6 * r.maxSpeed(false))`) marcado como "≈" en la tabla, en vez de "—" y de `ganador + 30` en `Campeonato.calcular`. Orden de resultados por ese tiempo. Exportar `estimarTiempo` puro y testearlo en `tests/race.mjs`. Ver DECISIONS.md.
-- [ ] [dev] Dificultad Fácil/Normal/Difícil + rampa por etapa + IA de resistencia más lista → spec `dificultad.md`
-- [ ] [dev] Minimapa del trazado, tabla de posiciones en vivo con distancias y barra de progreso → spec `hud-minimapa.md`
+- [x] [dev] Resultados justos: cuando el jugador llega y la carrera termina, los rivales sin llegar reciben un tiempo estimado (`time = race.time + (1 - r.t) * track.length / max(r.speed, 0.6 * r.maxSpeed(false))`) marcado como "≈" en la tabla, en vez de "—" y de `ganador + 30` en `Campeonato.calcular`. Orden de resultados por ese tiempo. Exportar `estimarTiempo` puro y testearlo en `tests/race.mjs`. Ver DECISIONS.md.
+- [x] [dev] Dificultad Fácil/Normal/Difícil + rampa por etapa + IA de resistencia más lista → spec `dificultad.md`
+- [x] [dev] Minimapa del trazado, tabla de posiciones en vivo con distancias y barra de progreso → spec `hud-minimapa.md`
 - [ ] [dev] Efectos con identidad propia por Stand (figuras, proyectiles y efectos distintos, `?galeria=stands`) → spec `stand-fx-v2.md`
 - [ ] [dev] Pantalla de campeón: podio 3D con top 3, confeti, resumen de GC, récords en localStorage, fanfarria → spec `campeon.md`
 - [ ] [dev] Pausa (Esc/P/botón táctil) y opciones: volumen/silencio, calidad gráfica, reducir destellos, HUD grande → spec `pausa-opciones.md`

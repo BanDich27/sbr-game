@@ -63,3 +63,10 @@ store.remove('k'); if (store.get('k') !== null) fail('store: remove');
 globalThis.sessionStorage = { getItem() { throw new Error('bloqueado'); }, setItem() { throw new Error('bloqueado'); }, removeItem() { throw new Error('bloqueado'); } };
 store.set('k', '1'); if (store.get('k') !== '1') fail('store: respaldo en memoria si sessionStorage lanza');
 console.log('OK: fusión de corredores, StandFx y almacenamiento');
+// Minimapa: la proyección queda dentro del margen
+{
+  const { proyectar } = await import('../src/ui/minimap.js');
+  const pr = proyectar([{ x: 0, z: 0 }, { x: 100, z: 50 }, { x: 40, z: 300 }], 160, 160, 10);
+  if (!pr.every(([x, y]) => x >= 9.99 && x <= 150.01 && y >= 9.99 && y <= 150.01)) { console.error('FALLO proyectar'); process.exit(1); }
+  console.log('OK: proyectar minimapa');
+}

@@ -44,6 +44,9 @@ export class StandFx {
   }
   _estela(dt) {
     if (!this.estela) { this.estela = []; for (let i = 0; i < 30; i++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.25, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); m.visible = false; this.scene.add(m); this.estela.push({ m, t: 0 }); } this.ei = 0; }
+    for (const r of this.race.racers || []) { // pasivas (Sandman, Norisuke): estela continua mientras corren rápido
+      const id = r.st?.id; if ((id === 'carrera_a_pie' || id === 'veterano') && r.speed > 12) { this.tec = this.tec || {}; const k = r.id || r.def.id; if (!this.tec[k]) this.tec[k] = { r, t: 0.3, id, col: id === 'carrera_a_pie' ? 0xd8b870 : 0xcfe8ff }; else this.tec[k].t = 0.3; }
+    }
     for (const k in this.tec || {}) {
       const e = this.tec[k]; e.t -= dt; if (e.t <= 0) { delete this.tec[k]; continue; }
       if (this.reducirDestellos && e.id === 'wrecking_ball') continue;

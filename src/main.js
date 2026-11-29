@@ -5,6 +5,7 @@ import { Track } from './race/track.js';
 import { Racer } from './race/racer.js';
 import { Race } from './race/race.js';
 import { Campeonato } from './race/stageRun.js';
+import { buildDecor } from './render/decor.js';
 import { Hud } from './ui/hud.js';
 import { initAi, aiInput } from './race/ai.js';
 import { RACERS } from './data/racers.js';
@@ -37,26 +38,7 @@ scene.add(track.buildMesh());
 const sea = new THREE.Mesh(new THREE.PlaneGeometry(600, 2200), new THREE.MeshLambertMaterial({ color: 0x2f8fd0 }));
 sea.rotation.x = -Math.PI / 2; sea.position.set(-340, 0.02, 700); if (stage.id === 1) scene.add(sea);
 
-// Decoración: palmeras y rocas instanciadas (<=300)
-(function decorate() {
-  const trunkG = new THREE.CylinderGeometry(0.3, 0.45, 5, 6), leafG = new THREE.ConeGeometry(2.6, 0.7, 6), rockG = new THREE.DodecahedronGeometry(1.2);
-  const NP = 90, NR = 70;
-  const trunks = new THREE.InstancedMesh(trunkG, new THREE.MeshLambertMaterial({ color: 0x7a5230 }), NP);
-  const leaves = new THREE.InstancedMesh(leafG, new THREE.MeshLambertMaterial({ color: 0x2e9a4a }), NP);
-  const rocks = new THREE.InstancedMesh(rockG, new THREE.MeshLambertMaterial({ color: 0x8a8070 }), NR);
-  const m = new THREE.Matrix4(), p = new THREE.Vector3(), tan = new THREE.Vector3();
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const place = (mesh, i, t, extraY, sc) => {
-    track.pointAt(t, p); track.tangentAt(t, tan);
-    const side = rnd() < 0.5 ? 1 : -1, off = track.ancho / 2 + 4 + rnd() * 30;
-    m.makeScale(sc, sc, sc); m.setPosition(p.x - tan.z * off * side, extraY * sc, p.z + tan.x * off * side);
-    mesh.setMatrixAt(i, m); return [m.elements[12], m.elements[14]];
-  };
-  for (let i = 0; i < NP; i++) { const sc = 0.8 + rnd() * 0.6, t = rnd(); const st = seed; place(trunks, i, t, 2.5, sc);
-    seed = st; rnd(); rnd(); seed = st; place(leaves, i, t, 5.2, sc); }
-  for (let i = 0; i < NR; i++) place(rocks, i, rnd(), 0.5, 0.5 + rnd());
-  scene.add(trunks, leaves, rocks);
-})();
+scene.add(buildDecor(stage, track));
 
 // Corredor jugador
 const def = getRacer(chosen);
@@ -74,7 +56,8 @@ function nameTag(txt) {
 }
 
 const keys = {};
-addEventListener('keydown', e => (keys[e.code] = true));
+let standPulse = false;
+addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat) standPulse = true; keys[e.code] = true; });
 addEventListener('keyup', e => (keys[e.code] = false));
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 const input = { acel: 0, giro: 0, sprint: false, stand: false };
@@ -94,7 +77,7 @@ function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);
   input.acel = keys.KeyW || keys.ArrowUp ? 1 : keys.KeyS || keys.ArrowDown ? -1 : 0;
   input.giro = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
-  input.stand = !!keys.KeyE;
+  input.stand = standPulse; standPulse = false;
   input.sprint = !!(keys.ShiftLeft || keys.ShiftRight);
   const done = race.state === 'resultados';
   const ins = [done ? NOIN : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player))];
@@ -102,7 +85,7 @@ function frame() {
   for (const { r, m } of rivals) {
     m.position.set(r.x, 0, r.z); m.rotation.y = r.heading;
     m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed);
-    m.children[m.children.length - 1].visible = Math.hypot(r.x - player.x, r.z - player.z) < 60;
+    m.children[m.children.length - 1].visible = (d => d > 12 && d < 60)(Math.hypot(r.x - player.x, r.z - player.z));
   }
   rider.position.set(player.x, 0, player.z); rider.rotation.y = player.heading;
   back.set(-Math.sin(player.heading) * 9, 5, -Math.cos(player.heading) * 9);

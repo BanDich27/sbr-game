@@ -35,9 +35,10 @@ export class StandSystem {
         r.st.act = Math.min(4, 1 + Math.floor(p * 4));
         const stun = ef.porAct ? ef.porAct[r.st.act - 1] : ef.stun;
         const alcance = ef.porAct && r.st.act === 4 ? 1e9 : 80;
-        const target = this.rivalAhead(r, alcance);
-        if (!target && !(ef.porAct && r.st.act === 4)) { ok = false; break; }
-        this.proyectiles.push({ owner: r, target: target || this.leader(r), pt: r.t, ini: r.t, stun, manejoMult: ef.manejoMult, dur: ef.duracion, max: alcance });
+        const act4 = ef.porAct && r.st.act === 4;
+        const target = act4 ? this.race.racers.filter(o => o !== r && o.t > r.t).sort((a, b) => b.t - a.t)[0] : this.rivalAhead(r, alcance);
+        if (!target) { ok = false; break; }
+        this.proyectiles.push({ owner: r, target, pt: r.t, ini: r.t, stun, manejoMult: ef.manejoMult, dur: ef.duracion, max: alcance });
         if (ef.speedMult) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult });
         break;
       }

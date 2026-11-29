@@ -14,6 +14,7 @@ import { Sfx } from './audio.js';
 import { setupTouch } from './ui/touch.js';
 import { Dust } from './render/dust.js';
 import { decidirCalidad } from './calidad.js';
+import { siguienteConsejo, CONSEJOS } from './tutorial.js';
 import { DIFICULTADES } from './data/dificultad.js';
 import { buildObstacles } from './render/obstaclesFx.js';
 import { generarObstaculos } from './race/obstacles.js';
@@ -223,6 +224,19 @@ let race, hud, fx, hz;
 const flash = Object.assign(document.createElement('div'), {});
 flash.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:#b08a50;opacity:0;mix-blend-mode:multiply;z-index:0';
 document.body.appendChild(flash);
+// P10: consejos contextuales (solo Campeonato/Exploración en la etapa 1; cada uno una vez, guardados en localStorage)
+const consejoEl = document.createElement('div'); consejoEl.style.cssText = 'position:fixed;bottom:14%;left:50%;transform:translateX(-50%);max-width:80%;padding:8px 16px;background:#000b;color:#fff;font:bold 16px sans-serif;border:2px solid #ffd34a;border-radius:8px;z-index:6;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center'; document.body.appendChild(consejoEl);
+let consejoT = 0; const consejosVistos = (() => { try { return JSON.parse(localStorage.getItem('sbrConsejos')) || []; } catch { return []; } })();
+function consejos(dt) {
+  if (consejoT > 0 && (consejoT -= dt) <= 0) consejoEl.style.opacity = 0;
+  if (consejoT > 0 || !opts.consejos || stage.id !== 1 || !(modo === 'campeonato' || modo === 'exploracion') || race.state !== 'carrera') return;
+  const fx = player.x + Math.sin(player.heading) * 15, fz = player.z + Math.cos(player.heading) * 15;
+  const e = { tiempo: race.time, obstaculoBajo: !!race.rejilla?.cerca(fx, fz, 8).some(o => o.bajo), rivalEnCono: !!race.stands.enConoMejor(player, 0.35, 60, false), standListo: race.stands.ready(player, 0),
+    usoE: race.stands.nPlayer > 0, rivalCerca: race.racers.some(o => o !== player && Math.hypot(o.x - player.x, o.z - player.z) < 4), pozoCerca: !!track.pozos?.some(w => Math.hypot(player.x - w.x, player.z - w.z) < 30), stamina: player.stamina };
+  const id = siguienteConsejo(e, consejosVistos); if (!id) return;
+  consejosVistos.push(id); try { localStorage.setItem('sbrConsejos', JSON.stringify(consejosVistos)); } catch {}
+  consejoEl.textContent = CONSEJOS[id]; consejoEl.style.opacity = 1; consejoT = 3.5;
+}
 let pres = 0, presK = -1, slowT = 0, slowHecho = false;
 function start() {
   bajaAuto = false; fpsMed = 60; calEst = { bajo: 0, hecho: false };
@@ -294,6 +308,7 @@ function frame() {
   const ins = [done ? NOIN : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player, dt))];
   if (hitStop > 0) hitStop -= dt; else if (pres <= 0) race.update(dt, ins); // H9: pausa breve al acertar
   if (player.finished && !slowHecho) { slowHecho = true; if (!opts.reducirDestellos && race.racers.some(r => r !== player && !r.finished && r.restante / Math.max(r.speed, 1) < 1)) slowT = 0.6; }
+  consejos(dt);
   actualizarFantasma(dt);
   fovPunch = Math.max(0, fovPunch - dt);
   for (const rv of rivals) {

@@ -121,10 +121,10 @@ export class Hud {
       est(d, 'transform', antes && cd <= 0 ? 'scale(1.15)' : 'scale(1)');
     });
     { // H9: letrero gigante con zoom-in y color del Stand
-      const sh = race.stands.shout, txt = sh ? sh.texto + (sh.def ? ' ゴゴゴ' : '') : '';
-      if (txt !== this.shout.textContent) {
-        this.shout.textContent = txt;
-        if (txt) { this.shout.style.color = ab?.visual ? '#' + ab.visual.aura.toString(16).padStart(6, '0') : '#ffd800'; this.shout.style.animation = 'none'; void this.shout.offsetWidth; this.shout.style.animation = opts.reducirDestellos ? 'none' : sh.def ? 'shoutzoom .5s ease-out' : 'shoutzoom .3s ease-out'; }
+      const sh = race.stands.shout, letrero = sh ? sh.texto + (sh.def ? ' ゴゴゴ' : '') : '';
+      if (letrero !== this.shout.textContent) {
+        this.shout.textContent = letrero;
+        if (letrero) { this.shout.style.color = ab?.visual ? '#' + ab.visual.aura.toString(16).padStart(6, '0') : '#ffd800'; this.shout.style.animation = 'none'; void this.shout.offsetWidth; this.shout.style.animation = opts.reducirDestellos ? 'none' : sh.def ? 'shoutzoom .5s ease-out' : 'shoutzoom .3s ease-out'; }
       }
     }
     if (race.state === 'resultados' && !this.shown) {

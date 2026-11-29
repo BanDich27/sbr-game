@@ -33,6 +33,10 @@ if (race.stands.activar(rs[0]) || rs[0].st.cd !== 0) fail('D4C sin rival');
 ({ rs, race } = mk(['magent', 'gyro']));
 race.stands.add(rs[0], { tipo: 'invuln', restante: 1 }); race.stands.update(0.01);
 if (race.stands.add(rs[0], { tipo: 'stun', restante: 1 }) !== false || rs[0].fx.stun) fail('invuln no bloquea stun');
+// Invulnerabilidad añadida en el mismo frame (sin update previo) también bloquea stun
+({ rs, race } = mk(['magent', 'gyro']));
+race.stands.add(rs[0], { tipo: 'invuln', restante: 1 });
+if (race.stands.add(rs[0], { tipo: 'stun', restante: 1 }) !== false) fail('invuln de mismo frame no bloquea stun');
 // Cooldown llega a 0 y el Stand vuelve a estar listo
 ({ rs, race } = mk(['diego']));
 race.stands.activar(rs[0]);

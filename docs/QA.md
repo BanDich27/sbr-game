@@ -21,3 +21,6 @@
 - 2026-11-29 (dd9be97, guardado + táctil + parrilla invertida): `npm ci`, build y test en verde; revisados `touch.js`, `storage.js` (save), Continuar en `menu.js`, `hud.js`, `game.js`, `race.js`, `audio.js`; sin imports rotos ni variables sin uso nuevas.
 - Test nuevo en `tests/race.mjs` (sin WebGL, sin archivos nuevos): parrilla de 11 corredores sin posiciones repetidas y jugador en la fila trasera.
 - Bugs apuntados en "Bugs (QA)": jugador en parrilla fuera de pista (media), `save.get` sin validar `camp` (media), "¡A CORRER!" borra progreso sin aviso (media), id `go` duplicado (baja).
+- 2026-11-29 (0dea7e9, polvo de cascos + limpieza QA): `npm ci`, build y test en verde; revisados `dust.js` (pool fijo, sin objetos por frame), `game.js`, `characters.js` (patas de caballo y `toonMat`), `racer.js`, `standSystem.js`, `storage.js`, `menu.js` (id `#go` único) y `race.js` (parrilla z>=0): sin imports rotos ni variables sin uso.
+- Tests: `tests/stands.mjs` ampliado con invulnerabilidad añadida en el mismo frame bloqueando stun (sin archivos nuevos).
+- Bugs apuntados en "Bugs (QA)": `save.get` no valida el id del jugador con `getRacer` (baja).

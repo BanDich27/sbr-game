@@ -284,7 +284,7 @@ export function buildRacer(d, { detalle = 'bajo' } = {}) {
     [-1, 1].forEach(sd => { const b = M(cyl(0.09, 0.08, 0.7).translate(0, -0.35, 0), d.look.ropa, sd * 0.42, 0.3, 0.05); b.rotation.x = -1.1; rider.add(b); });
     const mano = [[-0.3, -0.12, 0.62], [0.3, -0.12, 0.62]], boca = [[-0.1, 0.2, 2.2], [0.1, 0.2, 2.2]];
     const lg = new THREE.BufferGeometry().setFromPoints(mano.flatMap((m, i) => [new THREE.Vector3(...m), new THREE.Vector3(...boca[i])]));
-    rider.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x3a2412 })));
+    rider.add(new THREE.LineSegments(lg, RIENDAS));
   } else [-1, 1].forEach(s => rider.add(M(cyl(0.09, 0.09, 0.7), d.look.ropa, s * 0.5, 0, 0.1)));
   if (!d.caballo) { // piernas a pie
     parts.legs = [-1, 1].map(s => { const l = M(cyl(0.12, 0.1, 0.9), d.look.ropa, s * 0.2, -0.85, 0); rider.add(l); return l; });

@@ -60,6 +60,7 @@ rider.add(horse, jockey); scene.add(rider);
 const keys = {};
 addEventListener('keydown', e => (keys[e.code] = true));
 addEventListener('keyup', e => (keys[e.code] = false));
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 const input = { acel: 0, giro: 0, sprint: false };
 
 let race, hud;

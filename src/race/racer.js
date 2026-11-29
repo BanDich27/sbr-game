@@ -5,7 +5,7 @@ export class Racer {
     this.x = 0; this.z = 0; this.heading = 0; this.speed = 0;
     this.stamina = 1; this.exhausted = false;
     this.hint = 0; this.t = 0; this.offTrack = false;
-    this.finished = false; this.time = 0;
+    this.finished = false; this.time = 0; this.sprinting = false;
   }
   maxSpeed(sprinting) {
     const base = 14 + 8 * this.def.stats.velocidad;

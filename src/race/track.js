@@ -8,7 +8,6 @@ export class Track {
     this.curve = new THREE.CatmullRomCurve3(stage.puntos.map(([x, z]) => new THREE.Vector3(x * (stage.escala || 1), 0, z * (stage.escala || 1))));
     this.pts = this.curve.getSpacedPoints(N);
     this.length = this.curve.getLength();
-    this._tan = new THREE.Vector3();
   }
   // Busca localmente alrededor de `hint` (índice). Devuelve {i, t, dist}.
   nearest(x, z, hint) {

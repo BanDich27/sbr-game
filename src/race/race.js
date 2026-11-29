@@ -23,7 +23,7 @@ export class Race {
       r.update(dt, inputs[i], this.track);
       if (r.t >= 0.995) { r.finished = true; r.time = this.time; }
     });
-    if (this.racers.every(r => r.finished) || this.racers[0].finished) { if (this.state === 'carrera') this.state = 'resultados'; }
+    if (this.racers.some(r => r.finished)) { if (this.state === 'carrera') this.state = 'resultados'; }
   }
   results() {
     return [...this.racers].sort((a, b) => (b.finished - a.finished) || (a.finished ? a.time - b.time : b.t - a.t));

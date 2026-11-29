@@ -323,7 +323,7 @@ function frame() {
   lastStam = player.stamina;
   if (race.state === 'carrera' && !player.finished) {
     msg.textContent = rec.update(dt, player, track, input.acel) || '';
-    if (resetPulse) { recolocar(player, track); { const sp0 = player.spin; race.stands.add(player, { tipo: 'stun', restante: 1.5 }); player.spin = sp0; } // R conserva el Spin rec.reset(); }
+    if (resetPulse) { recolocar(player, track); { const sp0 = player.spin; race.stands.add(player, { tipo: 'stun', restante: 1.5 }); player.spin = sp0; } rec.reset(); }
   } else msg.textContent = '';
   resetPulse = false;
   if (DEBUG) { fpsN++; fpsT += dt; if (fpsT >= 0.5) { dbg.textContent = `${Math.round(fpsN / fpsT)} FPS · ${renderer.info.render.calls} draw calls · ${renderer.info.render.triangles} tris`; fpsN = 0; fpsT = 0; } }

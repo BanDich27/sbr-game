@@ -1,5 +1,9 @@
 # QA log
 
+- 2026-11-29 (af0ce21, pulido QA): `npm ci`, build y test en verde (exit 0, 0, 0). Revisados `ai.js` (`dirMov` siempre inicializado a 0, quitar `?? heading` es seguro), `hazards.js` (aviso de carruajes con `nAvisos` indefinido = falsy, correcto), `modelos.js` (timeout y `incompleto`), `standFx.js`/`menu.js` (dispose respeta `userData.cacheada`) y `hud.js` (posiciones y medallas en empate).
+- Sin bugs funcionales; se quitó un espacio sobrante en `hazards.js`. Bugs [dev] nuevos en "Bugs (QA)": cobertura de test del aviso de carruajes (baja) y `MODELOS.incompleto` tras carga tardía (baja).
+- Pendiente de decisión: si las carreras que arrancan con respaldo procedural deben regenerar sus modelos al cargar los GLB tardíos.
+
 - 2026-11-29 (f8fca00, núcleo de carrera): `npm ci`, build y test en verde; smoke + simulación de carrera (123 s) + nuevas comprobaciones de cuenta atrás, posiciones y resultados en `tests/race.mjs`.
 - Sin imports rotos ni bucles pesados; se quitó la variable sin uso `pt` de `tests/race.mjs`.
 - Bugs apuntados en "Bugs (QA)" del ROADMAP: fin de carrera ligado a `racers[0]`, teclas atascadas al perder el foco, limpieza de campos en `src/race`.

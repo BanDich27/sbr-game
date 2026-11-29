@@ -18,7 +18,7 @@ export class Hazards {
   }
   // F6b: carruajes en sentido contrario (tc decrece de zona[1] a zona[0] y vuelve a empezar).
   iniciaCarruajes() {
-    const [a, b] = this.ev.zona, n = 5; 
+    const [a, b] = this.ev.zona, n = 5;
     for (let i = 0; i < n; i++) this.moviles.push({ tipo: 'carruaje', tc: b - (b - a) * (i / n), x: 0, z: 0, vx: 0, vz: 0, r: 2.2 });
     this.posicionaCarruajes(0);
   }

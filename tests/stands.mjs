@@ -29,4 +29,23 @@ if (rs[0].x !== 50 || !rs[0].fx.invuln || !rs[1].fx.stun) fail('D4C swap');
 // Sin rival en alcance: no gasta cooldown
 ({ rs, race } = mk(['valentine', 'gyro'])); rs[1].t = 0.5;
 if (race.stands.activar(rs[0]) || rs[0].st.cd !== 0) fail('D4C sin rival');
+// Invulnerabilidad bloquea stun (20th Century Boy / D4C)
+({ rs, race } = mk(['magent', 'gyro']));
+race.stands.add(rs[0], { tipo: 'invuln', restante: 1 }); race.stands.update(0.01);
+if (race.stands.add(rs[0], { tipo: 'stun', restante: 1 }) !== false || rs[0].fx.stun) fail('invuln no bloquea stun');
+// Cooldown llega a 0 y el Stand vuelve a estar listo
+({ rs, race } = mk(['diego']));
+race.stands.activar(rs[0]);
+for (let i = 0; i < 60 * 15; i++) race.stands.update(1 / 60);
+if (!race.stands.ready(rs[0]) || rs[0].st.cd !== 0) fail('cooldown no llega a 0');
+// Proyectil sin rival delante (acto 2): no dispara ni gasta cooldown
+({ rs, race } = mk(['johnny', 'gyro'])); rs[0].t = 0.3; rs[1].t = 0.1;
+if (race.stands.activar(rs[0]) || rs[0].st.cd !== 0) fail('Tusk dispara sin objetivo');
+// IA: Tusk quiere disparar solo con rival a menos de 40 u
+({ rs, race } = mk(['johnny', 'gyro'])); rs[0].t = 0.5; rs[1].t = 0.5 + 10 / track.length;
+if (!race.stands.aiWants(rs[0])) fail('IA no dispara con rival a 10 u');
+rs[1].t = 0.5 + 60 / track.length;
+if (race.stands.aiWants(rs[0])) fail('IA dispara con rival a 60 u');
+// Pesos de Hey Ya!: peso 1 en la última opción siempre la elige
+if (race.stands.pick([1.15, 1.3, 1.6], [0, 0, 1]) !== 1.6) fail('pick con pesos');
 console.log('OK: standSystem');

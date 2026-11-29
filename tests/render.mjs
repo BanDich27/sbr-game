@@ -207,3 +207,15 @@ console.log('OK: fusión de corredores, StandFx y almacenamiento');
   if (!recibidos.includes('combo') || !recibidos.includes('fallo')) fail('onEvento no recibe combo/fallo: ' + recibidos.join(','));
   console.log('OK: combo y fallo reenviados a onEvento');
 }
+{ // P12 (QA): 'activar' se reenvía una vez; el definitivo añade solo un 'definitivo' (sin duplicar avisos)
+  const S3 = { events: [], proyectiles: [] };
+  const race3 = { stands: S3, racers: [racer], track: race.track };
+  const fx3 = new StandFx(scene, race3, () => modelo);
+  const recibidos = [];
+  fx3.onEvento = (t) => recibidos.push(t);
+  S3.events.push({ tipo: 'activar', racer, slot: 0, definitivo: false }, { tipo: 'activar', racer, slot: 3, definitivo: true });
+  fx3.update(0.01);
+  const cuenta = t => recibidos.filter(x => x === t).length;
+  if (cuenta('activar') !== 2 || cuenta('definitivo') !== 1 || recibidos.length !== 3) fail('eventos de activar/definitivo duplicados o perdidos: ' + recibidos.join(','));
+  console.log('OK: activar y definitivo reenviados una vez cada uno');
+}

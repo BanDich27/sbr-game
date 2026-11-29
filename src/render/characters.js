@@ -294,7 +294,9 @@ export function animateRacer(g, ph, v, dt = 1 / 60, giro = 0, vmax = 20, est = n
     // Torso: se inclina al esprintar y hacia los lados al girar (suavizado)
     A.lean = (A.lean || 0) + (0.35 * Math.min(1, Math.max(0, (rel - 0.8) / 0.4)) - (A.lean || 0)) * Math.min(1, dt * 6);
     A.side = (A.side || 0) + (-giro * 0.25 - (A.side || 0)) * Math.min(1, dt * 6);
-    p.rider.rotation.x = A.lean; p.rider.rotation.z = A.side;
+    // E4b: pose de Stand (0.8 s) según look.pose: 'brazo' (Johnny, se echa atrás), 'esfera' (Gyro, gira el torso), 'felina' (Diego, se agacha hacia delante)
+    const pose = est?.pose ? { brazo: [-0.25, 0.1], esfera: [0.1, 0.45], felina: [0.55, 0] }[est.pose] || [0.3, 0] : [0, 0]; A.px = (A.px || 0) + (pose[0] - (A.px || 0)) * Math.min(1, dt * 12); A.pz = (A.pz || 0) + (pose[1] - (A.pz || 0)) * Math.min(1, dt * 12);
+    p.rider.rotation.x = A.lean + A.px; p.rider.rotation.z = A.side + A.pz;
   } else {
     // Carrera a pie (E5): zancada larga, torso inclinado y rebote más marcado
     p.legs?.forEach((l, i) => { l.rotation.x = Math.sin(ph + i * Math.PI) * 1.15 * k; });

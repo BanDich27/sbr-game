@@ -268,7 +268,7 @@ addEventListener('mousemove', e => {
   camPitch = Math.max(-0.17, Math.min(0.61, camPitch + e.movementY * 0.004));
 });
 const guia = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff4444, transparent: true, opacity: 0.5, depthWrite: false })); guia.visible = false; scene.add(guia);
-const estadoAnim = r => ({ aire: r.y > 0, stun: r.fx?.stun || r.tropiezo > 0.3, agotado: r.exhausted, freno: r.speed > 6 && r._vPrev - r.speed > 0.4, dino: r.st?.id === 'scary_monsters' && r.st.efectos.some(e => e.tipo === 'speedMult'), arranque: race.state === 'carrera' && race.time < 1 && r.speed < 8, _: (r._vPrev = r.speed) });
+const estadoAnim = r => ({ pose: r.st?.poseT > 0 ? (r.def.look.pose || 'generica') : null, aire: r.y > 0, stun: r.fx?.stun || r.tropiezo > 0.3, agotado: r.exhausted, freno: r.speed > 6 && r._vPrev - r.speed > 0.4, dino: r.st?.id === 'scary_monsters' && r.st.efectos.some(e => e.tipo === 'speedMult'), arranque: race.state === 'carrera' && race.time < 1 && r.speed < 8, _: (r._vPrev = r.speed) });
 const back = new THREE.Vector3(), target = new THREE.Vector3();
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);

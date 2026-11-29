@@ -97,7 +97,7 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - [x] [dev] E3 Jinete: estribos, riendas visibles hasta la boca, inclinación en sprint y giro, acompaña el bob → `caballo-anim.md` §E3
 - [x] [dev] A3 Límites del mundo (bbox + 250 u, clamp) y borde natural por etapa (mar/acantilados) → `mundo-abierto.md` §A3
 - [x] [dev] E4 Animaciones de estado: arranque, freno, salto, tropiezo, agotado, pose de Stand por personaje → `caballo-anim.md` §E4
-- [ ] [dev] E4b Pose de Stand por personaje (0.8 s, `look.pose` en data/racers.js: brazo extendido Johnny, esfera en mano Gyro, inclinación felina Diego...) al activar el Stand. Baja.
+- [x] [dev] E4b Pose de Stand por personaje (0.8 s, `look.pose` en data/racers.js: brazo extendido Johnny, esfera en mano Gyro, inclinación felina Diego...) al activar el Stand. Baja.
 - [x] [dev] E5 Sandman: animación de carrera a pie con zancada larga → `caballo-anim.md` §E5
 - [x] [dev] B4 Fatiga por sprint continuo (test: dosificar gana a esprintar siempre) → `fisica-obstaculos.md` §B4
 - [x] [dev] F1 Pozos de agua/oasis (1-2 por etapa, fuera del camino): pasar a < 8 u/s recarga resistencia; en minimapa

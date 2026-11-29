@@ -10,7 +10,7 @@ export const RACERS = [
     stand: 'tusk', tecnica: null,
     caballo: { nombre: 'Slow Dancer', color: 0xb07a3a, crin: 0xf2e2c0, patron: 'appaloosa' },
     look: { piel: 0xf3c9a0, ropa: 0x2b3a8c, acento: 0xf2d43a, pelo: 0xf2d43a,
-      sombrero: 'gorro_estrellas', accesorios: ['estrellas_gorro'] },
+      sombrero: 'gorro_estrellas', pose: 'brazo', accesorios: ['estrellas_gorro'] },
   },
   {
     id: 'gyro', nombre: 'Gyro Zeppeli', dorsal: 'B-1',
@@ -18,7 +18,7 @@ export const RACERS = [
     stand: 'ball_breaker', tecnica: null,
     caballo: { nombre: 'Valkyrie', color: 0x2a1c14, crin: 0x111111, lucero: true, crinEstilo: 'larga' },
     look: { piel: 0xe8b98c, ropa: 0x2e7d4f, acento: 0xd4af37, pelo: 0xf0e070,
-      sombrero: 'gyro', accesorios: ['esferas_cinturon', 'dientes_oro'] },
+      sombrero: 'gyro', pose: 'esfera', accesorios: ['esferas_cinturon', 'dientes_oro'] },
   },
   {
     id: 'diego', nombre: 'Diego Brando', dorsal: 'C-1',
@@ -26,7 +26,7 @@ export const RACERS = [
     stand: 'scary_monsters', tecnica: null,
     caballo: { nombre: 'Silver Bullet', color: 0xd8d8e0, crin: 0x8890a0, calcetines: true, fino: true },
     look: { piel: 0xf5d2b0, ropa: 0xf0f0f0, acento: 0xc0182a, pelo: 0xf2d43a,
-      sombrero: 'casco_jockey', accesorios: ['latigo', 'botas_altas'] },
+      sombrero: 'casco_jockey', pose: 'felina', accesorios: ['latigo', 'botas_altas'] },
   },
   {
     id: 'mountain_tim', nombre: 'Mountain Tim', dorsal: 'D-1',

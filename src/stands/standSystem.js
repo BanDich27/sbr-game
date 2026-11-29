@@ -107,6 +107,7 @@ export class StandSystem {
       default: ok = false;
     }
     if (!ok) return false;
+    r.st.poseT = 0.8; // E4b: pose de Stand
     if (slot === 3) { r.spin = 0; } if (slot === 0) r.usosE = (r.usosE || 0) + 1; r.carga = 0; if (slot === 0) r.st.cd = cd; else if (slot < 3) r.st.cds[slot] = cd;
     this.events.push({ tipo: 'activar', racer: r, nombre: mv.nombre, valor: this.lastV, slot, definitivo: slot === 3 });
     if (r === this.race.racers[0]) this.nPlayer++;
@@ -119,7 +120,7 @@ export class StandSystem {
   update(dt) {
     const L = this.race.track.length;
     for (const r of this.race.racers) {
-      r.st.cd = Math.max(0, r.st.cd - dt); r.st.cds[1] = Math.max(0, r.st.cds[1] - dt); r.st.cds[2] = Math.max(0, r.st.cds[2] - dt);
+      r.st.cd = Math.max(0, r.st.cd - dt); r.st.cds[1] = Math.max(0, r.st.cds[1] - dt); r.st.cds[2] = Math.max(0, r.st.cds[2] - dt); if (r.st.poseT > 0) r.st.poseT -= dt;
       const fx = r.fx; Object.assign(fx, freshFx(), { rebufo: fx.rebufo });
       r.st.efectos = r.st.efectos.filter(e => (e.restante -= dt) > 0);
       for (const e of r.st.efectos) {

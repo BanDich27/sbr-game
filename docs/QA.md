@@ -113,3 +113,6 @@
 - 2026-11-29 (b70abfb H4+H5+H6 perfil, establo y desbloqueos): `npm ci`, build y test en verde (salida 0); sin imports rotos ni variables usadas antes de definirse (`libre`, `refrescaBloqueo`, `pintaCab` en orden correcto).
 - Bugs [dev] en "Bugs (QA)": recompensa solo en la primera etapa porque `hud.premiado` no se resetea en `start()` (alta), perfil sin validar que puede romper el menú o dar NaN (media-alta) y código muerto/renderer sin liberar en menú (baja).
 - Test añadido en `tests/fisica.mjs`: `mods.vel = 1.1` multiplica `maxSpeed` ×1.1 y `mods.salto` cambia el `vy` del salto (por defecto 7, con 9 → 9). Pasa; sin test de la recompensa (DOM).
+- 2026-11-29 (b1eb01c H9 juice de Stands): `npm ci`, build y test en verde (salida 0); sin imports rotos. Verificado: `flotEls` no indexa `undefined` (índice consistente) y `vFlot.z > 1` descarta textos detrás de cámara.
+- Bugs [dev] en "Bugs (QA)": hitStop re-armable por impactos seguidos (media-baja); letrero sin reinicio con texto repetido e ignora reducirDestellos (baja).
+- Pool de onda agotado omite la onda en silencio (baja). Sin test nuevo (DOM/WebGL).

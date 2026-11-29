@@ -32,7 +32,7 @@ export class StandFx {
     }
     for (const f of Object.values(this.figs).map(x => x[0])) {
       if (f.userData.t <= 0) { f.visible = false; continue; }
-      f.userData.t -= dt; const r = f.userData.racer, m = this.modelOf(r);
+      f.userData.t -= dt; const r = f.userData.racer;
       f.visible = true; f.position.set(r.x - Math.sin(r.heading) * 2.5, 0, r.z - Math.cos(r.heading) * 2.5); f.rotation.y = r.heading;
       f.children.forEach(c => (c.material.opacity = 0.6 * Math.max(0, f.userData.t)));
     }
@@ -42,12 +42,11 @@ export class StandFx {
       if (k >= 1) { a.visible = false; continue; }
       a.position.set(r.x, 0.3, r.z); a.scale.setScalar(2 + k * 6); a.material.opacity = 1 - k;
     }
-    const L = this.race.track.length;
     this.proj.forEach((m, i) => {
       const p = S.proyectiles[i];
       if (!p) { m.visible = false; return; }
       m.visible = true; this.race.track.pointAt(p.pt, P); this.race.track.tangentAt(p.pt, T);
-      m.position.set(P.x - T.z * 0, 1.8 + Math.sin(performance.now() / 60) * 0.2, P.z);
+      m.position.set(P.x, 1.8 + Math.sin(performance.now() / 60) * 0.2, P.z);
       m.material.color.setHex(p.owner.st.def.visual?.color ?? 0xffffff);
     });
   }

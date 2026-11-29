@@ -1,0 +1,56 @@
+// Render sin WebGL: fusión de mallas de corredores, efectos de Stands (StandFx) y almacenamiento con respaldo.
+import * as THREE from 'three';
+// Stub mínimo de canvas 2D para dorsales/banderas (characters.js y standFx no tocan el DOM en otro sitio).
+const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => ({ width: 0 })), set: (t, k, v) => ((t[k] = v), true) });
+globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx }) };
+const fail = m => { console.error('FALLO render:', m); process.exit(1); };
+const { RACERS } = await import('../src/data/racers.js');
+const { buildRacer, animateRacer } = await import('../src/render/characters.js');
+const { StandFx } = await import('../src/render/standFx.js');
+const { store } = await import('../src/storage.js');
+
+// 1) Corredores: fusión de mallas estáticas, sin geometrías vacías ni no finitas.
+for (const d of RACERS) {
+  const g = buildRacer(d);
+  let n = 0;
+  g.traverse(o => {
+    if (!o.isMesh) return;
+    n++;
+    const pos = o.geometry?.attributes?.position;
+    if (!pos || pos.count === 0) fail(`${d.id}: malla sin posiciones`);
+    for (let i = 0; i < pos.array.length; i += 37) if (!Number.isFinite(pos.array[i])) fail(`${d.id}: posición no finita`);
+  });
+  if (n > 24) fail(`${d.id}: ${n} mallas tras fusionar (se esperan <= 24; sin fusión hay ~30)`);
+  const legs = g.userData.parts.horse?.userData.legs ?? g.userData.parts.legs;
+  if (!legs || legs.length !== (d.caballo ? 4 : 2)) fail(`${d.id}: patas animadas no conservadas`);
+  animateRacer(g, 1.3, 12); animateRacer(g, 2.1, 0);
+}
+
+// 2) StandFx con escena y carrera falsas.
+const scene = { add() {} };
+const racer = { x: 5, z: 5, heading: 0, st: { def: { visual: { forma: 'dinosaurio', color: 0x3fa04a, aura: 0xb0ff80 } } } };
+const modelo = new THREE.Object3D();
+const S = { events: [], proyectiles: [] };
+const race = { stands: S, track: { length: 100, pointAt: (pt, P) => P.set(pt, 0, 0), tangentAt: (pt, T) => T.set(1, 0, 0) } };
+const fx = new StandFx(scene, race, () => modelo);
+if (fx.proj.length !== 12 || fx.aura.length !== 6) fail('pool de StandFx con tamaño inesperado');
+S.events.push({ tipo: 'activar', racer });
+fx.update(0.1);
+const fig = Object.values(fx.figs)[0]?.[0];
+if (!fig || !fig.visible) fail('la figura del Stand no aparece al activarse');
+if (!fx.aura.some(a => a.visible)) fail('el aura no aparece al activarse');
+for (let i = 0; i < 50; i++) { S.events.push({ tipo: 'activar', racer }); fx.update(0.01); }
+if (Object.keys(fx.figs).length !== 1) fail('la figura se duplica en vez de reutilizarse');
+S.proyectiles.push({ pt: 10, owner: racer });
+fx.update(0.01);
+if (!fx.proj[0].visible || fx.proj[1].visible) fail('proyectiles: visibilidad incorrecta');
+S.proyectiles = [];
+fx.update(2); fx.update(0.01); // la figura se oculta en el frame siguiente a agotar t
+if (fig.visible || fx.aura.some(a => a.visible) || fx.proj[0].visible) fail('los efectos no se ocultan al terminar');
+
+// 3) Almacenamiento: ida y vuelta sin sessionStorage (Node) y con sessionStorage que lanza.
+store.set('k', 'v'); if (store.get('k') !== 'v') fail('store: ida y vuelta');
+store.remove('k'); if (store.get('k') !== null) fail('store: remove');
+globalThis.sessionStorage = { getItem() { throw new Error('bloqueado'); }, setItem() { throw new Error('bloqueado'); }, removeItem() { throw new Error('bloqueado'); } };
+store.set('k', '1'); if (store.get('k') !== '1') fail('store: respaldo en memoria si sessionStorage lanza');
+console.log('OK: fusión de corredores, StandFx y almacenamiento');

@@ -87,7 +87,7 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - [ ] [dev] F4 Galope rítmico: pulsar Shift al compás de la pisada (ventana 0.15 s, señal visual y clic sutil) da impulso y ahorra resistencia; fallar cansa algo más. Opcional
 - [ ] [dev] F5 Partes del Cadáver Santo: 3 por etapa en zonas arriesgadas/fuera de ruta, ventaja temporal (+resistencia/cooldown) y +2 puntos de GC cada una
 - [ ] [dev] F6 Eventos dinámicos por etapa: tormenta de arena (desierto, visibilidad), estampida (llanuras, bisontes móviles), desprendimientos (montaña), carruajes (Nueva York); uno aleatorio por carrera
-- [ ] [dev] F7 Rivalidad viva: bocadillos con frases cortas en español al adelantar/ser adelantado, némesis (Diego vs Johnny/Gyro), IA agresiva/defensiva según posición
+- [x] [dev] F7 Rivalidad viva: bocadillos con frases cortas en español al adelantar/ser adelantado, némesis (Diego vs Johnny/Gyro), IA agresiva/defensiva según posición
 - [ ] [dev] F8 Rejugabilidad: medallas bronce/plata/oro por etapa, fantasma del mejor tiempo (localStorage, muestreo 5 Hz), retos opcionales por etapa
 - [ ] [dev] F9 Dificultad: ajustar `dificultad.js` con precisión (σ), agresividad y `error` de salto; revisar goma elástica con el mundo abierto
 - [ ] [dev] F10 Playtest automático de equilibrio en tests (simular N carreras por dificultad): ningún personaje gana siempre, ninguna habilidad inútil; resultados en `docs/QA.md`

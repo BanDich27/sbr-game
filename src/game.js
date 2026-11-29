@@ -58,7 +58,19 @@ const player = new Racer(def);
 const rider = buildRacer(def, { detalle: 'alto' }); scene.add(rider);
 let phase = 0;
 // Rivales
-const rivals = RACERS.filter(r => r.id !== def.id).map(d => { const r = new Racer(d); initAi(r, { dificultad: camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); m.add(nameTag(d.nombre)); const imp = impostor(d); scene.add(imp); return { r, m, imp }; });
+const rivals = RACERS.filter(r => r.id !== def.id).map(d => { const r = new Racer(d); initAi(r, { dificultad: camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(d.nombre)); const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
+// F7: bocadillos de rivalidad al adelantar / ser adelantado (frases cortas, canvas redibujado solo al activarse)
+const FRASES = { diego: ['¡Quítate de mi camino!', '¡Yo soy el mejor!'], gyro: ['¡Nyo ho ho!', '¡GO! GO!'], johnny: ['No me rendiré...', '¡Voy a ganar!'], valentine: ['Por mi nación.', 'Nada personal.'], default: ['¡Te alcanzaré!', '¡Adiós!', '¡Cuidado!'] };
+function bocadillo() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 56; const tex = new THREE.CanvasTexture(c);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true })); s.scale.set(6, 1.3, 1); s.position.y = 6.4; s.renderOrder = 11; s.visible = false; s.userData = { c, tex, t: 0 }; return s;
+}
+function decir(rv, id) {
+  const b = rv.bub, f = FRASES[id] || FRASES.default, u = b.userData, g = u.c.getContext('2d'); g.clearRect(0, 0, 256, 56);
+  g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 4; g.beginPath(); g.roundRect(4, 4, 248, 40, 14); g.fill(); g.stroke();
+  g.fillStyle = '#111'; g.font = 'bold 22px sans-serif'; g.textAlign = 'center'; g.fillText(f[Math.floor(Math.random() * f.length)], 128, 32);
+  u.tex.needsUpdate = true; u.t = 2; b.visible = true;
+}
 function nameTag(txt) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 48; const g = c.getContext('2d');
   g.font = 'bold 28px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 5;
@@ -171,7 +183,14 @@ function frame() {
   const done = race.state === 'resultados';
   const ins = [done ? NOIN : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player))];
   race.update(dt, ins);
-  for (const { r, m, imp } of rivals) {
+  for (const rv of rivals) {
+    const { r, m, imp, bub } = rv;
+    if (race.state === 'carrera') { // adelantamientos entre el jugador y el rival
+      const d = r.t > player.t; rv.cd -= dt;
+      if (rv.delante !== null && d !== rv.delante && rv.cd <= 0 && Math.hypot(r.x - player.x, r.z - player.z) < 25) { decir(rv, r.def.id); rv.cd = 8; }
+      rv.delante = d;
+    }
+    if (bub.userData.t > 0 && (bub.userData.t -= dt) <= 0) bub.visible = false;
     const lejos = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 60; // G1b: LOD (impostor de 2 mallas)
     m.visible = !lejos; imp.visible = lejos; imp.position.set(r.x, r.y, r.z); imp.rotation.y = r.heading;
     if (lejos) continue;

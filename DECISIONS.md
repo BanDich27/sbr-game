@@ -68,3 +68,5 @@
 - 2026-11-29 H10 (simplificado): Sandman, Blackmore y Ringo como jefes-entidad (no el rival IA Sandman); peligros pasivos de gotas/Mandom se mantienen; el rebobinado de Ringo por 2 balas no se implementó. Posición por stage.jefeT.
 - 2026-11-29 H11: modo en sessionStorage 'sbrModo'/'sbrEtapa'; contrarreloj/exploración sin rivales (rivals=[]), sin premios en contrarreloj, exploración paga solo partes y jefes; fantasma en localStorage 'sbrFantasma'. Retos opcionales por etapa: pendiente.
 - 2026-11-29 H13: modo 'desafio' (menú 'Desafío diario'): etapa, némesis y condición salen de la fecha (mulberry32); rivales = némesis + 3; cumplir = premio ×2, fallar = ½; perfil.desafios[fecha]. Sin límite de intentos.
+
+- 2026-11-29 — Nueva devDependency `playwright` (solo desarrollo) + `scripts/captura.mjs` (`npm run captura [idCorredor]`): capturas headless de `?galeria`, `?galeria&stands` y una carrera en `capturas/` (ignorada por git) con errores de consola en `capturas/consola.txt`. Motivo: que los agentes vean los modelos antes de hacer commit (directiva de assets CC0). Preparación única: `npm run captura:setup`.

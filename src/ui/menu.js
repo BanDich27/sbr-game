@@ -8,6 +8,7 @@ import { DIFICULTADES } from '../data/dificultad.js';
 import { STANDS } from '../data/stands.js';
 import { buildRacer, animateRacer } from '../render/characters.js';
 import { EQUIPO, MAX_PUESTOS } from '../data/equipo.js';
+import { LOGROS } from '../data/logros.js';
 import { comprarEquipo, equipar, quitar, leerPerfil, guardarPerfil, rangoDe, MEJORAS, MAX_MEJORA, costeMejora, comprarMejora, BLOQUEO, desbloqueado, comprarPersonaje, MAESTRIAS, nivelMaestria } from '../perfil.js';
 
 const css = `#menu{position:fixed;inset:0;background:linear-gradient(#1a2a5a,#c0482a);color:#fff;font-family:sans-serif;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:24px;padding:16px;overflow:auto}
@@ -62,6 +63,12 @@ export function showMenu(onStart, saved, onContinue) {
   el.querySelector('#opc').onclick = () => openOptions(el);
   { // H5: establo de mejoras de caballo
     const bc = document.createElement('button'); bc.className = 'r'; bc.textContent = 'Controles'; bc.style.marginLeft = '8px'; bc.onclick = () => openControles(el); el.querySelector('#opc').after(bc);
+    const bl = document.createElement('button'); bl.className = 'r'; bl.textContent = 'Logros'; bl.style.marginLeft = '8px'; el.querySelector('#opc').after(bl);
+    bl.onclick = () => { // S6: panel de logros
+      const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:16px;z-index:5;overflow:auto';
+      dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Logros ' + Object.keys(perfil.logros || {}).length + '/' + LOGROS.length + '</h2>' + LOGROS.map(l => { const ok = !!(perfil.logros || {})[l.id]; return '<div style="opacity:' + (ok ? 1 : 0.45) + '">' + (ok ? '🏆 ' : '🔒 ') + '<b>' + l.nombre + '</b> · ' + l.desc + ' · $' + l.premio + '</div>'; }).join('') + '<button class="r cerrar">Cerrar</button>';
+      dlg.querySelector('.cerrar').onclick = () => dlg.remove(); el.appendChild(dlg);
+    };
     const bt = document.createElement('button'); bt.className = 'r'; bt.textContent = 'Establo'; bt.style.marginLeft = '8px'; el.querySelector('#opc').after(bt);
     bt.onclick = () => {
       const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:18px;z-index:5';

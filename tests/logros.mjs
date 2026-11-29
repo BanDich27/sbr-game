@@ -1,0 +1,13 @@
+import { LOGROS, comprobarLogros } from '../src/data/logros.js';
+import { PERFIL_VACIO } from '../src/perfil.js';
+const fail = m => { console.error('FALLO logros:', m); process.exit(1); };
+const base = { puesto: 5, finished: true, velMax: 40, aciertos: 0, mejorCombo: 0, partes: 0, jefes: 0, modo: 'campeonato', dificultad: 'normal' };
+let r = comprobarLogros(PERFIL_VACIO, base, '2026-01-01'); if (r.nuevos.length) fail('logros sin causa');
+r = comprobarLogros(PERFIL_VACIO, { ...base, puesto: 1, mejorCombo: 3, velMax: 80 }, 'f'); const ids = r.nuevos.map(l => l.id).sort().join();
+if (ids !== 'combo3,podio,primera,velocista') fail('ids ' + ids);
+const premio = r.nuevos.reduce((s, l) => s + l.premio, 0); if (r.perfil.dolares !== premio) fail('premio');
+const r2 = comprobarLogros(r.perfil, { ...base, puesto: 1, mejorCombo: 3, velMax: 80 }, 'g'); if (r2.nuevos.length || r2.perfil.dolares !== r.perfil.dolares) fail('se cobra dos veces');
+if (comprobarLogros(PERFIL_VACIO, { ...base, puesto: 1, dificultad: 'dificil' }, 'f').nuevos.every(l => l.id !== 'dificil')) fail('dificil');
+if (comprobarLogros(PERFIL_VACIO, { ...base, modo: 'exploracion', partes: 5 }, 'f').nuevos.every(l => l.id !== 'explorador')) fail('explorador');
+if (LOGROS.length < 12 || new Set(LOGROS.map(l => l.id)).size !== LOGROS.length) fail('ids únicos');
+console.log('OK: logros');

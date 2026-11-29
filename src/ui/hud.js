@@ -4,6 +4,7 @@ const est = (el, k, v) => { const c = (el._c ||= {}); if (c[k] !== v) { c[k] = v
 const txt = (el, v) => { if (el._t !== v) { el._t = v; el.textContent = v; } };
 import { desafioDe, fechaHoy, cumple } from '../desafio.js';
 import { leerPerfil, guardarPerfil, aplicarRecompensa, recompensaEtapa } from '../perfil.js';
+import { comprobarLogros } from '../data/logros.js';
 import { medallaDePuesto, actualizarRecords, leerRecords, guardarRecords } from '../records.js';
 import { showChampion } from './champion.js';
 import { store, save } from '../storage.js';
@@ -159,8 +160,9 @@ export class Hud {
           else if (this.modo === 'exploracion') { const d = 150 * (pl.partes || 0) + 300 * (pl.jefes || 0); rec = { dolares: d, xp: Math.round(d / 5) }; }
           const a = aplicarRecompensa(leerPerfil(), rec, pl.spinGanado || 0);
           if (this.modo === 'desafio' && this.desafioOk) { a.perfil.desafios[fechaHoy()] = true; }
-          guardarPerfil(a.perfil);
-          const fin = (d, x) => '+$' + d + ' · +' + x + ' XP', resto = extraTxt + (a.subeRango ? '<br>¡SUBES DE RANGO: ' + a.rango.nombre + '!' : '')
+          const lg = comprobarLogros(a.perfil, { puesto, finished: true, velMax: (pl.velMax || 0) * 3.6, aciertos: pl.aciertos || 0, mejorCombo: pl.mejorCombo || 0, partes: pl.partes || 0, jefes: pl.jefes || 0, modo: this.modo, dificultad: store.get('sbrDif') || 'normal' }, fechaHoy());
+          a.perfil = lg.perfil; guardarPerfil(a.perfil); const logroTxt = lg.nuevos.map(l => '<br>¡LOGRO! ' + l.nombre + ' (+$' + l.premio + ')').join('');
+          const fin = (d, x) => '+$' + d + ' · +' + x + ' XP', resto = extraTxt + logroTxt + (a.subeRango ? '<br>¡SUBES DE RANGO: ' + a.rango.nombre + '!' : '')
             + '<br><small style="font:14px sans-serif;color:#fff">Vel. máx ' + Math.round((pl.velMax || 0) * 3.6) + ' km/h · Aciertos ' + (pl.aciertos || 0) + ' · Partes ' + (pl.partes || 0) + ' · Mejor combo x' + (pl.mejorCombo || 0) + '</small>';
           if (opts.reducirDestellos) prem.innerHTML = fin(rec.dolares, rec.xp) + resto; // P4: cuenta animada (se salta con clic o con reducirDestellos)
           else { const t0 = performance.now(); let hecho = false; const paso = () => { if (hecho) return; const k = Math.min(1, (performance.now() - t0) / 1200); prem.innerHTML = fin(Math.round(rec.dolares * k), Math.round(rec.xp * k)) + (k >= 1 ? resto : ''); if (k < 1) requestAnimationFrame(paso); }; paso(); prem.onclick = () => { hecho = true; prem.innerHTML = fin(rec.dolares, rec.xp) + resto; }; }

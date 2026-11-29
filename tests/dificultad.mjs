@@ -36,4 +36,9 @@ const a = new Racer(RACERS[0]), b = new Racer(RACERS[1]); const rc = new Race(tr
 rc.time = 100; a.finished = true; a.time = 100; b.t = 0.5; b.speed = 12; rc.update(1 / 60, [{ acel: 1, giro: 0, sprint: false }, { acel: 0, giro: 0, sprint: false }]);
 if (rc.state !== 'resultados' || !b.estimado || !(b.time > a.time)) fail('resultados con estimado');
 if (rc.results()[0] !== a) fail('orden de resultados ' + rc.results().map(x => x.def.id + ':' + x.time + ':' + x.finished + x.estimado));
+// Datos: tres niveles con nombre y rangos bien ordenados (Fácil <= Normal <= Difícil)
+const niv = ['facil', 'normal', 'dificil'].map(k => DIFICULTADES[k]);
+if (niv.some(D => !D || !D.nombre || D.ritmo[0] > D.ritmo[1])) fail('datos de nivel');
+if (!(niv[0].ritmo[1] <= niv[1].ritmo[1] && niv[1].ritmo[1] <= niv[2].ritmo[1])) fail('ritmos no ordenados');
+if (!(niv[0].goma >= niv[1].goma && niv[1].goma >= niv[2].goma)) fail('goma no ordenada');
 console.log('OK: dificultad y resultados justos');

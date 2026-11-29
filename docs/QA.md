@@ -24,3 +24,6 @@
 - 2026-11-29 (0dea7e9, polvo de cascos + limpieza QA): `npm ci`, build y test en verde; revisados `dust.js` (pool fijo, sin objetos por frame), `game.js`, `characters.js` (patas de caballo y `toonMat`), `racer.js`, `standSystem.js`, `storage.js`, `menu.js` (id `#go` único) y `race.js` (parrilla z>=0): sin imports rotos ni variables sin uso.
 - Tests: `tests/stands.mjs` ampliado con invulnerabilidad añadida en el mismo frame bloqueando stun (sin archivos nuevos).
 - Bugs apuntados en "Bugs (QA)": `save.get` no valida el id del jugador con `getRacer` (baja).
+- 2026-11-29 (5e9ea17 + d10e872, dificultad + minimapa + resultados justos): `npm ci`, build y test en verde; revisados `dificultad.js`, `ai.js`, `race.js`, `stageRun.js`, `minimap.js`, `hud.js`, `menu.js`, `game.js`, `main.js`: sin imports rotos ni variables sin uso.
+- Tests: `tests/dificultad.mjs` (sin archivos nuevos) comprueba que los niveles tienen nombre y rangos ordenados. Sin WebGL.
+- Bugs apuntados en "Bugs (QA)": rival que cruza después del jugador recibe el tiempo congelado del jugador (media, reproducido con script), `estimado` sin reinicio en "Repetir" (baja) y rama muerta del penalti `+30` en `Campeonato.calcular` (baja).

@@ -133,7 +133,7 @@ const sfx = new Sfx();
 const dust = new Dust(scene, stage.suelo);
 let partesMesh = [];
 // H9: textos flotantes proyectados sobre el objetivo (pool de 6 divs)
-const flotEls = []; let flotI = 0, hitStop = 0, fovPunch = 0; const vFlot = new THREE.Vector3();
+const flotEls = []; let ultHit = 0, flotI = 0, hitStop = 0, fovPunch = 0; const vFlot = new THREE.Vector3();
 function flotar(txt, r, color) {
   if (Math.hypot(r.x - player.x, r.z - player.z) > 90) return;
   let el = flotEls[flotI++ % 6]; if (!el) { el = document.createElement('div'); el.style.cssText = 'position:fixed;z-index:3;pointer-events:none;font:900 34px sans-serif;-webkit-text-stroke:2px #000;text-shadow:0 0 8px #000;transform:translate(-50%,-50%)'; document.body.appendChild(el); flotEls[(flotI - 1) % 6] = el; }
@@ -197,7 +197,7 @@ function start() {
     if (t === 'definitivo') { if (r === player) aviso('¡DEFINITIVO! ' + e.nombre); return; }
     if (t === 'impacto' || t === 'bloqueo') { // H9: onomatopeya flotante; pausa de 80 ms y zoom si el jugador acierta
       flotar(t === 'bloqueo' ? '¡BLOQUEO!' : ['¡ZAS!', '¡PAM!', '¡BAM!'][Math.floor(Math.random() * 3)], r, t === 'bloqueo' ? '#20d0d0' : '#ffd800');
-      if (t === 'impacto' && e?.por === player && !opts.reducirDestellos) { hitStop = 0.08; fovPunch = 0.2; }
+      if (t === 'impacto' && e?.por === player && !opts.reducirDestellos) { const n2 = performance.now(); if (n2 - ultHit > 600) { ultHit = n2; hitStop = 0.08; fovPunch = 0.2; } }
     } const n = performance.now(); if (n - ultSfx > 120 && Math.hypot(r.x - player.x, r.z - player.z) < 80) { ultSfx = n; sfx.evento(t); } };
   celeb?.dispose(); { const tn = new THREE.Vector3(); track.tangentAt(0.997, tn); celeb = new Celebracion(scene, track.meta, tn, () => opts.reducirDestellos); }
   if (!hud) hud = new Hud(`${stage.nombre} · ${DIFICULTADES[camp.dificultad]?.nombre || 'Normal'}`, start, camp, track);

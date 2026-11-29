@@ -16,6 +16,8 @@ import { Dust } from './render/dust.js';
 import { decidirCalidad } from './calidad.js';
 import { siguienteConsejo, CONSEJOS } from './tutorial.js';
 import { Charla } from './ui/charla.js';
+import { elegirPresentados } from './presentacion.js';
+import { STANDS } from './data/stands.js';
 const charla = new Charla(); // S1: máx. 2 bocadillos, prioridad Stand > adelantamiento
 import { DIFICULTADES } from './data/dificultad.js';
 import { buildObstacles } from './render/obstaclesFx.js';
@@ -246,19 +248,21 @@ function consejos(dt) {
   consejosVistos.push(id); try { localStorage.setItem('sbrConsejos', JSON.stringify(consejosVistos)); } catch {}
   consejoEl.textContent = CONSEJOS[id]; consejoEl.style.opacity = 1; consejoT = 3.5;
 }
+const presCard = document.createElement('div'); presCard.style.cssText = 'position:fixed;bottom:12%;left:50%;transform:translateX(-50%);min-width:240px;padding:10px 20px;background:#000c;color:#fff;font:bold 22px sans-serif;border:4px solid #ffd34a;border-radius:10px;z-index:7;text-align:center;display:none;pointer-events:none'; document.body.appendChild(presCard);
+const presLook = new THREE.Vector3(); let presLista = [];
 let pres = 0, presK = -1, slowT = 0, slowHecho = false;
 function start() {
   charla.reset();
   rivals.forEach(x => { x.cdFrase = 0; });
   consejoT = 0; consejoEl.style.opacity = 0;
   bajaAuto = false; fpsMed = 60; calEst = { bajo: 0, hecho: false };
-  pres = modo === 'campeonato' && !opts.reducirDestellos && !new URLSearchParams(location.search).has('sinpres') ? 2.5 : 0; presK = -1; slowT = 0; slowHecho = false;
+  pres = modo === 'campeonato' && !opts.reducirDestellos && !new URLSearchParams(location.search).has('sinpres') ? 3.2 : 0; presK = -1; slowT = 0; slowHecho = false;
   sfx.reset(); rec.reset(); lastCnt = 4; lastStam = 1; metaHecho = false; yaHecho = false;
   if (fx) fx.dispose();
   if (hz) { scene.remove(hz); hz.traverse(c => { if (!c.geometry?.userData.compartida) c.geometry?.dispose(); if (c.material !== MATERIAL_MOVIL) c.material?.dispose(); }); }
   race = new Race(track, [player, ...rivals.map(x => x.r)]); shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
-  prepararFantasma();
+  prepararFantasma(); presLista = elegirPresentados(race.racers, player, camp.puntos);
   if (jefeMesh) { scene.remove(jefeMesh); jefeMesh.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); jefeMesh = null; }
   hz = buildHazards(race.hazards); if (hz) scene.add(hz);
   fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
@@ -354,11 +358,13 @@ function frame() {
   if ((player.tropiezo || 0) > 0.5 && tropPrev <= 0.5 && !opts.reducirDestellos) shake = 0.4; tropPrev = player.tropiezo || 0;
   shake = opts.reducirDestellos ? 0 : Math.max(0, shake - dt); const sj = shake * 2.5;
   camera.lookAt(player.x + (Math.random() - 0.5) * sj, 2.5 + (Math.random() - 0.5) * sj, player.z + (Math.random() - 0.5) * sj);
-  if (pres > 0) { // P6: presentación de la parrilla, un corredor tras otro (cualquier tecla o toque la salta)
-    pres -= dt0; const n = race.racers.length, k = Math.min(n - 1, Math.floor((1 - Math.max(0, pres) / 2.5) * n)), o = race.racers[n - 1 - k];
-    if (k !== presK) { presK = k; aviso(o.def.nombre + (o.def.dorsal ? ' · ' + o.def.dorsal : '')); }
-    camera.position.set(o.x + 7 * Math.cos(o.heading), 5, o.z - 7 * Math.sin(o.heading)); camera.lookAt(o.x, 2, o.z);
-  }
+  if (pres > 0) { // S2: 4 tarjetas de 0.8 s (3 rivales + jugador), cámara con lerp; cualquier tecla salta
+    pres -= dt0; const k = Math.min(presLista.length - 1, Math.floor((1 - Math.max(0, pres) / 3.2) * presLista.length)), o = presLista[k] || player;
+    if (k !== presK) { presK = k; const st = o.def.stand ? STANDS[o.def.stand] : null, col = st?.visual ? '#' + st.visual.color.toString(16).padStart(6, '0') : '#ffd34a'; presCard.style.borderColor = col; presCard.style.display = 'block'; presCard.innerHTML = o.def.nombre + '<br><small style="font-size:14px">' + (o.def.dorsal || '') + ' · ' + (st ? st.nombre : String(o.def.tecnica || '').replace(/_/g, ' ')) + '</small>'; }
+    target.set(o.x + 7 * Math.cos(o.heading), 5, o.z - 7 * Math.sin(o.heading)); camera.position.lerp(target, 0.15); presLook.lerp(target.set(o.x, 2, o.z), 0.25); camera.lookAt(presLook);
+    hud.mira.style.display = 'none'; for (const rv of rivals) rv.bub.visible = false;
+    if (pres <= 0) { presCard.style.display = 'none'; hud.mira.style.display = ''; }
+  } else if (presCard.style.display !== 'none') { presCard.style.display = 'none'; hud.mira.style.display = ''; }
   sea.position.y = 0.02 + Math.sin(clock.elapsedTime * 1.5) * 0.05;
   const cnt = race.state === 'cuenta' ? Math.ceil(race.count) : 0;
   if (cnt !== lastCnt) { if (cnt > 0) sfx.evento('cuenta'); else if (!yaHecho) { sfx.evento('ya'); yaHecho = true; } lastCnt = cnt; }

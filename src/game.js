@@ -127,6 +127,7 @@ function start() {
   hz = buildHazards(race.hazards); if (hz) scene.add(hz);
   fx = new StandFx(scene, race);
   if (!hud) hud = new Hud(`${stage.nombre} · ${DIFICULTADES[camp.dificultad]?.nombre || 'Normal'}`, start, camp, track);
+  hud.fanfare = () => sfx.evento('meta'); hud.onFin = () => { renderer.setAnimationLoop(null); sfx.suspender(true); };
   hud.shown = false; hud.res.style.display = 'none';
 }
 start();

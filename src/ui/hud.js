@@ -1,3 +1,5 @@
+import { actualizarRecords, leerRecords, guardarRecords } from '../records.js';
+import { showChampion } from './champion.js';
 import { store, save } from '../storage.js';
 import { Minimap } from './minimap.js';
 import { fmt } from '../race/race.js';
@@ -26,7 +28,19 @@ export class Hud {
     this.t = q('#h-t'); this.pos = q('#h-pos'); this.vel = q('#h-vel'); this.bar = q('#h-bar i');
     this.cnt = q('#h-cnt'); this.ico = q('#h-st2'); this.shout = q('#h-shout'); this.res = q('#h-res'); this.table = q('table'); this.shown = false;
     this.gc = q('#h-gc'); this.next = q('#h-next'); q('#h-rep').onclick = onRepeat;
-    this.next.onclick = () => { camp.registrar(this.lastRes); store.set('sbrCamp', JSON.stringify(camp.toJSON())); if (camp.terminado) { store.remove('sbrPlayer'); store.remove('sbrCamp'); save.clear(); } else save.set(store.get('sbrPlayer'), camp.toJSON()); location.reload(); }; q('#h-menu').onclick = () => { store.remove('sbrPlayer'); location.reload(); };
+    this.next.onclick = () => {
+      const ultima = camp.etapaActual >= 4, id = store.get('sbrPlayer'), tiempos = {}, mi = this.lastRes.find(r => r.id === id);
+      if (mi && mi.finished) tiempos[camp.etapaActual + 1] = mi.time;
+      if (ultima) {
+        camp.registrar(this.lastRes);
+        const { records, nuevos } = actualizarRecords(leerRecords(), camp, id, tiempos); guardarRecords(records);
+        save.clear(); store.remove('sbrCamp');
+        this.el.remove(); this.onFin && this.onFin();
+        showChampion(camp, id, nuevos, { onNuevo: () => location.reload(), onMenu: () => { store.remove('sbrPlayer'); location.reload(); }, fanfare: this.fanfare });
+        return;
+      }
+      guardarRecords(actualizarRecords(leerRecords(), null, id, tiempos).records);
+      camp.registrar(this.lastRes); store.set('sbrCamp', JSON.stringify(camp.toJSON())); if (camp.terminado) { store.remove('sbrPlayer'); store.remove('sbrCamp'); save.clear(); } else save.set(store.get('sbrPlayer'), camp.toJSON()); location.reload(); }; q('#h-menu').onclick = () => { store.remove('sbrPlayer'); location.reload(); };
   }
   update(race, player, dt = 0.016) {
     if (this.map) { this.map.show(race.state !== 'resultados'); this.map.update(race, player, dt); }

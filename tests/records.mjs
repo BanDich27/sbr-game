@@ -1,0 +1,12 @@
+import { actualizarRecords } from '../src/records.js';
+import { Campeonato } from '../src/race/stageRun.js';
+const fail = m => { console.error('FALLO records:', m); process.exit(1); };
+const c = new Campeonato(['a', 'b']); c.registrar([{ id: 'a', finished: true, time: 100 }, { id: 'b', finished: true, time: 110 }]);
+const ant = { campeonatosGanados: { a: 1 }, mejorTiempoEtapa: { 1: 90 } }, copia = JSON.stringify(ant);
+const { records, nuevos } = actualizarRecords(ant, c, 'a', { 1: 100, 2: 80 });
+if (JSON.stringify(ant) !== copia) fail('muta la entrada');
+if (records.campeonatosGanados.a !== 2 || records.mejorTiempoEtapa[1] !== 90 || records.mejorTiempoEtapa[2] !== 80) fail('valores');
+if (!nuevos.includes('campeonato') || !nuevos.includes('etapa 2') || nuevos.includes('etapa 1')) fail('nuevos');
+if (actualizarRecords(null, c, 'b', {}).records.campeonatosGanados.b) fail('perdedor suma');
+if (actualizarRecords(null, null, 'a', {}).nuevos.length) fail('camp null');
+console.log('OK: récords');

@@ -34,7 +34,7 @@ export const RACERS = [
     stand: 'oh_lonesome_me', tecnica: null,
     caballo: { nombre: 'Caballo de Tim', color: 0x7a4a24, crin: 0x2a1a0c, patron: 'pio' },
     look: { piel: 0xe0b08a, ropa: 0x8a5a2b, acento: 0xe0c080, pelo: 0x2a1a0c,
-      sombrero: 'vaquero', accesorios: ['lazo', 'chaleco_flecos'] },
+      sombrero: 'vaquero', accesorios: ['lazo', 'chaleco_flecos', 'bigote', 'panuelo'] },
   },
   {
     id: 'sandman', nombre: 'Sandman', dorsal: 'E-1',
@@ -42,7 +42,7 @@ export const RACERS = [
     stand: null, tecnica: 'carrera_a_pie',
     caballo: null, // corre a pie: modelo sin caballo
     look: { piel: 0x9a5a34, ropa: 0xc89a5a, acento: 0x3aa0a0, pelo: 0x1a1010,
-      sombrero: 'pluma', accesorios: ['pelo_largo', 'collar'] },
+      sombrero: 'pluma', accesorios: ['pelo_largo', 'collar', 'peto_sandman'] },
   },
   {
     id: 'hot_pants', nombre: 'Hot Pants', dorsal: 'F-1',
@@ -50,7 +50,7 @@ export const RACERS = [
     stand: 'cream_starter', tecnica: null,
     caballo: { nombre: 'Caballo de Hot Pants', color: 0xf0e8dc, crin: 0xc0b0a0, crinEstilo: 'trenzada' },
     look: { piel: 0xf3cfb0, ropa: 0xd86aa8, acento: 0xffffff, pelo: 0xe8c070,
-      sombrero: 'casco_plumas', accesorios: ['spray'] },
+      sombrero: 'casco_plumas', accesorios: ['spray', 'cruces_rosas'] },
   },
   {
     id: 'wekapipo', nombre: 'Wekapipo', dorsal: 'G-1',
@@ -58,7 +58,7 @@ export const RACERS = [
     stand: null, tecnica: 'wrecking_ball',
     caballo: { nombre: 'Caballo de Wekapipo', color: 0x4a3020, crin: 0x1a1008, calcetines: true },
     look: { piel: 0xe0b48c, ropa: 0x3a3a5a, acento: 0x9a9aa8, pelo: 0x1a1a1a,
-      sombrero: 'bombin', accesorios: ['bigote', 'esferas_acero'] },
+      sombrero: 'bombin', accesorios: ['bigote', 'esferas_acero', 'galones'] },
   },
   {
     id: 'magent', nombre: 'Magent Magent', dorsal: 'H-1',

@@ -122,11 +122,11 @@ export class Hud {
         `<tr><td>${i + 1}º</td><td>${r.def.nombre}${r.def.id === store.get('sbrPlayer') && r.finished ? ' ' + ({ oro: '🥇', plata: '🥈', bronce: '🥉' }[medallaDePuesto(i + 1)] || '') : ''}</td><td>${r.finished ? fmt(r.time) : r.estimado ? '≈' + fmt(r.time) : '—'}</td></tr>`).join('');
       const nom = id => race.racers.find(r => r.def.id === id).def.nombre;
       this.lastRes = race.results().map(r => ({ id: r.def.id, finished: r.finished || !!r.estimado, time: r.time, partes: r.partes || 0 }));
-      const gc = this.camp.vistaPrevia(this.lastRes), ult = this.camp.etapaActual >= 4;
-      this.gc.innerHTML = `<h2>${ult ? 'Ganador del Steel Ball Run: ' + nom(gc[0].id) : 'Clasificación general'}</h2><table>` +
+      const ult = this.camp.etapaActual >= 4, camp0 = this.modo === 'campeonato', gc = camp0 ? this.camp.vistaPrevia(this.lastRes) : [];
+      if (camp0) this.gc.innerHTML = `<h2>${ult ? 'Ganador del Steel Ball Run: ' + nom(gc[0].id) : 'Clasificación general'}</h2><table>` +
         gc.map((g, i) => `<tr><td>${i + 1}º</td><td>${nom(g.id)}</td><td>${g.puntos} pts</td><td>${fmt(g.tiempoTotal)}</td></tr>`).join('') + '</table>';
       this.next.textContent = this.modo !== 'campeonato' ? 'Volver al menú' : ult ? 'Terminar' : 'Siguiente etapa';
-      if (this.modo !== 'campeonato') this.gc.innerHTML = '';
+      if (!camp0) this.gc.innerHTML = '';
       { // H4: recompensa en dólares y XP (una vez por carrera; solo si el jugador terminó)
         const id = store.get('sbrPlayer'), mi = this.lastRes.find(r => r.id === id), pl = race.racers.find(r => r.def.id === id);
         let prem = this.el.querySelector('#h-prem');

@@ -84,3 +84,5 @@
 - 2026-11-29 (148dea2 F2a temblor/aviso, 14a53be E4 decaimiento): `npm ci`, build y test en verde (salida 0); sin imports rotos ni variables sin definir (`opts`, `dt`, `now2`, `aviso`, `avisoEl` en ámbito); `avisoEl` se crea una sola vez a nivel de módulo, sin fuga de DOM al reiniciar.
 - Bugs apuntados en "Bugs (QA)": temblor de sprint ignora `reducirDestellos` (media) y `shake`/`lastAviso`/`avisoT` sin reset en `start()` (baja). E4 con `Math.pow(0.8, dt*60)` correcto y los llamadores sin `dt` usan el valor por defecto.
 - Sin tests nuevos en esta tanda: F2a (DOM y temblor) no tiene cobertura en `tests/`; no se añadió por depender de DOM y `performance.now`.
+- 2026-11-29 (a7d72c9 F4 galope rítmico): `npm ci`, build y test en verde (salida 0); `phase`, `race`, `player`, `ritmoT` y `ritmoEl` en ámbito de módulo, sin imports rotos ni variables sin definir.
+- Bugs [dev] en "Bugs (QA)": el keydown de Shift no respeta la pausa (media) y el feedback de ritmo no se limpia en `start()` (baja). No se tocó `src/` (propiedad del Desarrollador); sin test nuevo porque el handler depende de DOM y `race`.

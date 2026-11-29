@@ -90,7 +90,7 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - [ ] [dev] F6 Eventos dinámicos por etapa: tormenta de arena (desierto, visibilidad), estampida (llanuras, bisontes móviles), desprendimientos (montaña), carruajes (Nueva York); uno aleatorio por carrera
 - [x] [dev] F7 Rivalidad viva: bocadillos con frases cortas en español al adelantar/ser adelantado, némesis (Diego vs Johnny/Gyro), IA agresiva/defensiva según posición
 - [x] [dev] F8a Medallas oro/plata/bronce por puesto, guardadas en récords (`medallas`)
-- [ ] [dev] F8b Mostrar la medalla en la pantalla de resultados y el menú; fantasma del mejor tiempo (localStorage, muestreo 5 Hz) y retos opcionales por etapa
+- [ ] [dev] F8b (medalla ya visible en resultados; falta el menú) fantasma del mejor tiempo (localStorage, muestreo 5 Hz) y retos opcionales por etapa
 - [ ] [dev] F9 Dificultad: ajustar `dificultad.js` con precisión (σ), agresividad y `error` de salto; revisar goma elástica con el mundo abierto
 - [ ] [dev] F10 Playtest automático de equilibrio en tests (simular N carreras por dificultad): ningún personaje gana siempre, ninguna habilidad inútil; resultados en `docs/QA.md`
 

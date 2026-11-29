@@ -87,7 +87,7 @@ export class Hud {
     if (race.state === 'resultados' && !this.shown) {
       this.shown = true; this.res.style.display = 'block';
       this.table.innerHTML = race.results().map((r, i) =>
-        `<tr><td>${i + 1}º</td><td>${r.def.nombre}</td><td>${r.finished ? fmt(r.time) : r.estimado ? '≈' + fmt(r.time) : '—'}</td></tr>`).join('');
+        `<tr><td>${i + 1}º</td><td>${r.def.nombre}${r.def.id === store.get('sbrPlayer') && r.finished ? ' ' + ({ oro: '🥇', plata: '🥈', bronce: '🥉' }[medallaDePuesto(i + 1)] || '') : ''}</td><td>${r.finished ? fmt(r.time) : r.estimado ? '≈' + fmt(r.time) : '—'}</td></tr>`).join('');
       const nom = id => race.racers.find(r => r.def.id === id).def.nombre;
       this.lastRes = race.results().map(r => ({ id: r.def.id, finished: r.finished || !!r.estimado, time: r.time }));
       const gc = this.camp.vistaPrevia(this.lastRes), ult = this.camp.etapaActual >= 4;

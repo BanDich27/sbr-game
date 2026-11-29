@@ -10,6 +10,12 @@ export function enCono(r, o, angulo, alcance) {
   let a = Math.atan2(dx, dz) - (r.aim ?? r.heading); a = Math.atan2(Math.sin(a), Math.cos(a));
   return Math.abs(a) <= angulo / 2;
 }
+// H1: [m1 (E), m2 (Q), m3 (F), definitivo (G)]; cada mov = { nombre, cooldown, efecto }.
+export function movimientosDe(ab) {
+  if (!ab) return [null, null, null, null];
+  return [ab.tipo === 'activo' ? { nombre: ab.nombre, cooldown: ab.cooldown, efecto: ab.efecto } : null, ab.extra?.[0] || null, ab.extra?.[1] || null, ab.definitivo || null];
+}
+export const cdDe = (r, s) => (s === 0 ? r.st.cd : r.st.cds[s]);
 export function abilityOf(def) { return def.stand ? STANDS[def.stand] : (def.tecnica && TECNICAS[def.tecnica]) || null; }
 export function freshFx() { return { speedMult: 1, stun: false, invuln: false, noStamina: false, turnMult: 1, rebufo: 1 }; }
 
@@ -17,11 +23,11 @@ export class StandSystem {
   constructor(race) { this.race = race; this.proyectiles = []; this.events = []; this.nPlayer = 0; this.shout = null; race.racers.forEach(r => this.init(r)); }
   init(r) {
     const ab = abilityOf(r.def);
-    r.st = { id: r.def.stand || r.def.tecnica, def: ab, cd: 0, efectos: [], act: 1 };
+    r.st = { id: r.def.stand || r.def.tecnica, def: ab, cd: 0, cds: [0, 0, 0], efectos: [], act: 1 };
     r.fx = freshFx();
   }
-  hasActive(r) { return !!(r.st && r.st.def && r.st.def.tipo === 'activo'); }
-  ready(r) { return this.hasActive(r) && r.st.cd <= 0 && !r.fx.stun; }
+  hasActive(r, slot = 0) { return !!(r.st && r.st.def && movimientosDe(r.st.def)[slot]); }
+  ready(r, slot = 0) { return this.hasActive(r, slot) && (slot === 3 || cdDe(r, slot) <= 0) && !r.fx.stun; }
   rivalAhead(r, alcance) {
     const L = this.race.track.length; let best = null;
     for (const o of this.race.racers) {
@@ -42,20 +48,20 @@ export class StandSystem {
     return best;
   }
   add(r, e) { if (e.tipo === 'stun' && (r.fx.invuln || r.st.efectos.some(x => x.tipo === 'invuln'))) return false; r.st.efectos.push(e); return true; }
-  activar(r) {
-    if (!this.ready(r)) return false;
-    const ab = r.st.def, ef = ab.efecto, race = this.race, p = race.racers.length ? r.t : 0;
-    const cd = ab.cooldown; this.lastV = undefined;
+  activar(r, slot = 0) {
+    if (!this.ready(r, slot)) return false;
+    const ab = r.st.def, mv = movimientosDe(ab)[slot], ef = mv.efecto, race = this.race, p = race.racers.length ? r.t : 0;
+    const cd = mv.cooldown; this.lastV = undefined;
     // Coste de resistencia al activar (C4): ef.coste, por defecto 0.08 salvo restauradores.
     if (ef.tipo !== 'staminaRestore') r.stamina = Math.max(0, r.stamina - (ef.coste ?? 0.08));
     let ok = true;
     switch (ef.tipo) {
       case 'projectile': {
-        r.st.act = Math.min(4, 1 + Math.floor(p * 4));
+        if (slot === 0) r.st.act = Math.min(4, 1 + Math.floor(p * 4));
         const stun = ef.porAct ? ef.porAct[r.st.act - 1] : ef.stun;
-        const act4 = ef.porAct && r.st.act === 4, alcance = (act4 ? 400 : (ef.alcance || 80)) * (1 + 0.5 * (r.carga || 0)), ang = r.aim ?? r.heading;
-        // Proyectil real en el mundo: sale hacia r.aim; si falla, el cooldown se gasta igual.
-        this.proyectiles.push({ owner: r, x: r.x, z: r.z, vx: Math.sin(ang) * VEL_PROYECTIL, vz: Math.cos(ang) * VEL_PROYECTIL, recorrido: 0, alcance, radio: 1.5, stun, manejoMult: ef.manejoMult, dur: ef.duracion, homing: !!act4 });
+        const act4 = (slot === 0 && ef.porAct && r.st.act === 4) || !!ef.homing, alcance = (act4 && ef.porAct ? 400 : (ef.alcance || 80)) * (1 + 0.5 * (r.carga || 0)), ang0 = r.aim ?? r.heading, n = ef.n || 1;
+        // Proyectil real en el mundo: sale hacia r.aim (en abanico si n > 1); si falla, el cooldown se gasta igual.
+        for (let i = 0; i < n; i++) { const ang = ang0 + (i - (n - 1) / 2) * (ef.abanico || 0); this.proyectiles.push({ owner: r, x: r.x, z: r.z, vx: Math.sin(ang) * VEL_PROYECTIL, vz: Math.cos(ang) * VEL_PROYECTIL, recorrido: 0, alcance, radio: 1.5, stun, manejoMult: ef.manejoMult, dur: ef.duracion, homing: act4 }); }
         if (ef.speedMult) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult });
         break;
       }
@@ -69,7 +75,12 @@ export class StandSystem {
         if (ef.turnMult) this.add(r, { tipo: 'turn', restante: ef.duracion, v: ef.turnMult });
         break;
       }
-      case 'staminaRestore': r.stamina = Math.min(1, r.stamina + ef.cantidad); break;
+      case 'staminaRestore': r.stamina = Math.min(1, r.stamina + ef.cantidad); if (ef.speedMult) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult }); break;
+      case 'melee': { // golpe cuerpo a cuerpo en cono; sin objetivo también gasta cooldown
+        const o = this.enConoMejor(r, ef.cono, ef.alcance, false);
+        if (o && this.add(o, { tipo: 'stun', restante: ef.stun })) { o.speed *= 0.6; this.events.push({ tipo: 'impacto', racer: o, por: r }); }
+        break;
+      }
       case 'invuln': this.add(r, { tipo: 'invuln', restante: ef.duracion, bloqueo: true }); if (ef.speedMult !== undefined) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult }); break;
       case 'pull': {
         const target = this.enConoMejor(r, 0.7, ef.alcance, false); // cono 40°; sin objetivo también gasta cooldown
@@ -87,10 +98,10 @@ export class StandSystem {
       default: ok = false;
     }
     if (!ok) return false;
-    r.carga = 0; r.st.cd = cd;
-    this.events.push({ tipo: 'activar', racer: r, nombre: ab.nombre, valor: this.lastV });
+    r.carga = 0; if (slot === 0) r.st.cd = cd; else if (slot < 3) r.st.cds[slot] = cd;
+    this.events.push({ tipo: 'activar', racer: r, nombre: mv.nombre, valor: this.lastV, slot });
     if (r === this.race.racers[0]) this.nPlayer++;
-    if (r === this.race.racers[0]) this.shout = { texto: `¡${ab.nombre}!`, t: 1 };
+    if (r === this.race.racers[0]) this.shout = { texto: `¡${mv.nombre}!`, t: 1 };
     return true;
   }
   // Pulso de Hey Ya! (ciclo 1.2 s, zona verde 0.25 s).
@@ -99,7 +110,7 @@ export class StandSystem {
   update(dt) {
     const L = this.race.track.length;
     for (const r of this.race.racers) {
-      r.st.cd = Math.max(0, r.st.cd - dt);
+      r.st.cd = Math.max(0, r.st.cd - dt); r.st.cds[1] = Math.max(0, r.st.cds[1] - dt); r.st.cds[2] = Math.max(0, r.st.cds[2] - dt);
       const fx = r.fx; Object.assign(fx, freshFx(), { rebufo: fx.rebufo });
       r.st.efectos = r.st.efectos.filter(e => (e.restante -= dt) > 0);
       for (const e of r.st.efectos) {
@@ -139,16 +150,17 @@ export class StandSystem {
     if (this.shout) { this.shout.t -= dt; if (this.shout.t <= 0) this.shout = null; }
   }
   // ¿Debe la IA activar ahora? Condiciones de docs/specs/stands.md §IA.
-  aiWants(r) {
-    if (!this.ready(r)) return false;
-    const ef = r.st.def.efecto, race = this.race;
+  aiWants(r, slot = 0) {
+    if (!this.ready(r, slot)) return false;
+    const ef = movimientosDe(r.st.def)[slot].efecto, race = this.race;
     switch (ef.tipo) {
+      case 'melee': return !!this.enConoMejor(r, ef.cono, ef.alcance, false);
       case 'projectile': return !!this.rivalAhead(r, 40);
       case 'pull': return !!this.rivalAhead(r, 40);
       case 'speedMult': return r.stamina > 0.3 && Math.abs(r.heading) < 2;
       case 'staminaRestore': return r.stamina < 0.3;
       case 'swap': { const o = this.enConoMejor(r, 0.52, ef.alcance, true); return !!o && (r.t > 0.6 || race.racers.every(x => x.t <= o.t)); }
-      case 'invuln': return r.st.efectos.length === 0 && this.proyectiles.some(p => p.target === r);
+      case 'invuln': return r.st.efectos.length === 0 && (slot === 0 ? this.proyectiles.some(p => p.target === r) : this.proyectiles.some(p => p.owner !== r && Math.hypot(p.x - r.x, p.z - r.z) < 15));
       default: return false;
     }
   }

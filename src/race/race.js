@@ -47,7 +47,7 @@ export class Race {
       });
       this.stands.update(dt);
       this.hazards.update(dt);
-      this.racers.forEach((r, i) => { if (inputs[i]?.stand && !r.finished) this.stands.activar(r); });
+      this.racers.forEach((r, i) => { if (inputs[i]?.stand && !r.finished) this.stands.activar(r); if (inputs[i]?.mov && !r.finished) this.stands.activar(r, inputs[i].mov); });
     }
     this.racers.forEach((r, i) => {
       if (r.finished) { r.update(dt, { acel: 0, giro: 0, sprint: false }, this.track); return; }

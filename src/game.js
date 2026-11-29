@@ -87,11 +87,11 @@ function nameTag(txt) {
 }
 
 const keys = {};
-let standPulse = false, resetPulse = false;
+let standPulse = false, resetPulse = false, movPulse = 0;
 const apuntable = () => ['projectile', 'pull', 'swap'].includes(player.st?.def?.efecto?.tipo) && race?.state === 'carrera';
 let tApunta = 0;
 addEventListener('keyup', e => { if (e.code === 'KeyE' && player.apuntando) { player.apuntando = false; player.carga = Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8)); standPulse = true; } });
-addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat) { if (apuntable()) { player.apuntando = true; tApunta = 0; } else standPulse = true; } if (e.code === 'KeyR' && !e.repeat) resetPulse = true; if (e.code === 'Space' && !e.repeat && race?.state === 'carrera' && document.activeElement?.tagName !== 'BUTTON') { saltoPulse = true; e.preventDefault(); } keys[e.code] = true; });
+addEventListener('keydown', e => { if ((e.code === 'KeyQ' || e.code === 'KeyF') && !e.repeat && race?.state === 'carrera') movPulse = e.code === 'KeyQ' ? 1 : 2; if (e.code === 'KeyE' && !e.repeat) { if (apuntable()) { player.apuntando = true; tApunta = 0; } else standPulse = true; } if (e.code === 'KeyR' && !e.repeat) resetPulse = true; if (e.code === 'Space' && !e.repeat && race?.state === 'carrera' && document.activeElement?.tagName !== 'BUTTON') { saltoPulse = true; e.preventDefault(); } keys[e.code] = true; });
 // C6: aviso de proyectil entrante (borde de pantalla en el lado de procedencia + sonido corto)
 const alertaEl = document.createElement('div'); document.body.appendChild(alertaEl);
 alertaEl.style.cssText = 'position:fixed;top:0;bottom:0;width:18%;pointer-events:none;z-index:1;opacity:0;transition:opacity .15s';
@@ -120,7 +120,7 @@ addEventListener('keydown', e => {
   ritmoEl.style.opacity = 1; clearTimeout(ritmoT); ritmoT = setTimeout(() => { ritmoEl.style.opacity = 0; }, 500);
 });
 addEventListener('keyup', e => (keys[e.code] = false));
-setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; }, () => { saltoPulse = true; });
+setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; }, () => { saltoPulse = true; }, n => { movPulse = n; });
 const clearKeys = () => { for (const k in keys) keys[k] = false; };
 addEventListener('blur', clearKeys);
 document.addEventListener('visibilitychange', clearKeys);
@@ -213,7 +213,7 @@ function frame() {
   input.acel = keys.KeyW || keys.ArrowUp ? 1 : keys.KeyS || keys.ArrowDown ? -1 : 0;
   input.giro = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
   input.salto = saltoPulse; saltoPulse = false;
-  input.stand = standPulse; standPulse = false;
+  input.stand = standPulse; standPulse = false; input.mov = movPulse; movPulse = 0;
   input.sprint = !!(keys.ShiftLeft || keys.ShiftRight) && !(player.apuntando && tApunta > 0.4);
   if (player.apuntando) tApunta += dt;
   guia.visible = !!player.apuntando; if (player.apuntando) { const a = player.aim ?? player.heading, L = 80 * (1 + 0.5 * Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8))); guia.position.set(player.x + Math.sin(a) * L / 2, 0.3, player.z + Math.cos(a) * L / 2); guia.rotation.y = a; guia.scale.z = L; }

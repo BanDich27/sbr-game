@@ -1,5 +1,5 @@
 // Controles táctiles: botones en pantalla que simulan teclas. Solo en dispositivos con pantalla táctil.
-export function setupTouch(keys, onStand, onReset, onSalto) {
+export function setupTouch(keys, onStand, onReset, onSalto, onMov) {
   if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) return;
   const css = 'position:fixed;z-index:5;width:64px;height:64px;border-radius:50%;border:3px solid #fff;background:#0007;color:#fff;font:bold 22px sans-serif;touch-action:none;user-select:none;';
   const mk = (txt, pos, down, up) => {
@@ -14,5 +14,6 @@ export function setupTouch(keys, onStand, onReset, onSalto) {
   mk('▲', 'right:14px;bottom:100px', ...hold('KeyW')); mk('»', 'right:96px;bottom:100px', ...hold('ShiftLeft'));
   if (onReset) mk('R', 'right:96px;bottom:176px', onReset, () => {});
   if (onSalto) mk('⤒', 'right:14px;bottom:252px', onSalto, () => {});
+  if (onMov) { mk('Q', 'right:96px;bottom:252px', () => onMov(1), () => {}); mk('F', 'right:178px;bottom:176px', () => onMov(2), () => {}); }
   mk('E', 'right:14px;bottom:176px', onStand, () => {});
 }

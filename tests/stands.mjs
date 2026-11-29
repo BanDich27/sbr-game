@@ -88,3 +88,20 @@ console.log('OK: standSystem');
   if (rs[0].fx.stun || !(rs[0].stamina > s0)) fail('20th Century Boy no bloquea');
   console.log('OK: costes y bloqueo');
 }
+// H1: movimientos extra (Q/F) con cooldown propio
+{
+  const { STANDS, TECNICAS } = await import('../src/data/stands.js');
+  const tipos = ['projectile', 'speedMult', 'staminaRestore', 'invuln', 'pull', 'melee'];
+  for (const [id, ab] of [...Object.entries(STANDS), ...Object.entries(TECNICAS)]) {
+    if (id === 'mandom' || id === 'catch_the_rainbow') continue;
+    if (ab.extra?.length !== 2 || !tipos.includes(ab.definitivo?.efecto?.tipo) || ab.extra.some(m => !tipos.includes(m.efecto.tipo) || !(m.cooldown > 0))) fail('moveset incompleto ' + id);
+  }
+  let { rs, race } = mk(['johnny', 'gyro']); const S = race.stands;
+  rs[0].x = rs[0].z = 0; rs[0].aim = 0; rs[1].x = 0; rs[1].z = 20;
+  if (!S.activar(rs[0], 1)) fail('Q no activa'); if (!(rs[0].st.cds[1] > 0) || rs[0].st.cd !== 0) fail('cooldown Q'); if (S.proyectiles.length !== 3) fail('ráfaga de 3');
+  if (S.activar(rs[0], 1)) fail('Q ignora cooldown'); if (!S.activar(rs[0], 2)) fail('F no activa');
+  ({ rs, race } = mk(['diego', 'gyro', 'johnny'])); rs[0].x = rs[0].z = 0; rs[0].aim = 0; rs[1].x = 0; rs[1].z = 5; rs[2].x = 0; rs[2].z = 20; rs[1].t = rs[2].t = 0.1;
+  race.stands.activar(rs[0], 1); race.stands.update(0.01);
+  if (!rs[1].fx.stun) fail('melee no aturde cerca'); if (rs[2].fx.stun) fail('melee aturde lejos');
+}
+console.log('OK: movimientos Q/F');

@@ -57,5 +57,14 @@ export function aiInput(r, race, player, dt = 1 / 60) {
       const g = (Math.random() + Math.random() + Math.random() - 1.5) * 2; // ~N(0,1)
       r.aim = Math.atan2(px - r.x, pz - r.z) + g * (D.sigma ?? 0.15);
     } }
-  return { salto, acel: r.speed < target ? 1 : 0, giro: a.giro, sprint, stand: !!quiere };
+  // H1: movimientos 2 y 3 (Q/F): con la espera propia y solo si el slot 0 no se lanza ahora
+  let mov = 0; a.movEspera = (a.movEspera ?? 2) - dt;
+  if (!quiere && race.state === 'carrera' && a.movEspera <= 0) for (const sl of [1, 2]) {
+    if (!race.stands.aiWants(r, sl) || Math.random() > D.standIA) continue;
+    mov = sl; a.movEspera = 2 + Math.random() * 3;
+    const o = ['projectile', 'melee'].includes(r.st.def.extra[sl - 1].efecto.tipo) && (race.stands.rivalAhead(r, 80) || race.stands.rivalAhead(r, 400));
+    if (o) { const dist = Math.hypot(o.x - r.x, o.z - r.z), tv = dist / 60; r.aim = Math.atan2(o.x + Math.sin(o.heading) * o.speed * tv - r.x, o.z + Math.cos(o.heading) * o.speed * tv - r.z) + (Math.random() - 0.5) * (D.sigma ?? 0.15); }
+    break;
+  }
+  return { salto, acel: r.speed < target ? 1 : 0, giro: a.giro, sprint, stand: !!quiere, mov };
 }

@@ -28,7 +28,7 @@ export class Hud {
     this.map = track ? new Minimap(track, this.el) : null;
     const q = id => this.el.querySelector(id);
     this.t = q('#h-t'); this.pos = q('#h-pos'); this.vel = q('#h-vel'); this.bar = q('#h-bar i');
-    this.metaF = q('#h-meta span'); this.metaT = q('#h-meta em'); this.mira = q('#h-mira'); this.fijo = q('#h-fijo'); this.cnt = q('#h-cnt'); this.ico = q('#h-st2'); this.shout = q('#h-shout'); this.res = q('#h-res'); this.table = q('table'); this.shown = false;
+    this.metaF = q('#h-meta span'); this.metaT = q('#h-meta em'); this.mira = q('#h-mira'); this.fijo = q('#h-fijo'); this.cnt = q('#h-cnt'); this.ico = q('#h-st2'); this.movs = [1, 2].map(i => { const d = document.createElement('div'); d.className = 'h-mov'; d.style.cssText = `position:absolute;bottom:44px;left:${12 + i * 66}px;width:56px;height:56px;border-radius:50%;border:3px solid #fff;overflow:hidden;text-align:center;line-height:50px;font-size:14px;background:#888;display:none;transition:transform .15s`; d.innerHTML = '<span></span><b style="position:absolute;left:0;right:0;bottom:0;background:#000a"></b><small style="position:absolute;left:0;right:0;bottom:-2px;font-size:9px;line-height:11px;text-shadow:0 0 3px #000"></small>'; this.el.appendChild(d); return d; }); this.shout = q('#h-shout'); this.res = q('#h-res'); this.table = q('table'); this.shown = false;
     this.gc = q('#h-gc'); this.next = q('#h-next'); q('#h-rep').onclick = onRepeat;
     this.next.onclick = () => {
       const ultima = camp.etapaActual >= 4, id = store.get('sbrPlayer'), tiempos = {}, mi = this.lastRes.find(r => r.id === id);
@@ -83,6 +83,14 @@ export class Hud {
       this.ico.style.background = col; this.ico.firstChild.textContent = 'E';
       this.ico.lastChild.style.height = `${Math.min(100, st.cd / (ab.cooldown || 1) * 100)}%`;
     }
+    [1, 2].forEach(sl => { // H1: casillas Q/F con su cooldown
+      const d = this.movs[sl - 1], mv = ab?.extra?.[sl - 1];
+      d.style.display = mv ? 'block' : 'none'; if (!mv) return;
+      const cd = st.cds[sl], antes = d.dataset.cd > 0; d.dataset.cd = cd;
+      d.style.background = ab.visual ? '#' + ab.visual.color.toString(16).padStart(6, '0') : '#888';
+      d.children[0].textContent = sl === 1 ? 'Q' : 'F'; d.children[1].style.height = `${Math.min(100, cd / (mv.cooldown || 1) * 100)}%`; d.children[2].textContent = mv.nombre;
+      d.style.transform = antes && cd <= 0 ? 'scale(1.15)' : 'scale(1)';
+    });
     this.shout.textContent = race.stands.shout ? race.stands.shout.texto : '';
     if (race.state === 'resultados' && !this.shown) {
       this.shown = true; this.res.style.display = 'block';

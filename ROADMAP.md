@@ -38,7 +38,7 @@ Prioridad (directiva 2026-11-29): carreras + personajes + Stands. Specs en `docs
 
 ## Fase 5: «Que sea una bomba» (directiva Roblox 2026-11-29, PRIORIDAD MÁXIMA: antes que el resto de fases y bugs de prioridad baja/media)
 Orden por valor de sensación de juego. Specs: `moveset.md` (H1/H3), `spin.md` (H2/H3/H2b), `progresion.md` (H4-H6), `combate.md` (H7/H8), `jefes.md` (H10).
-- [ ] [dev] H1 Varios movimientos por Stand: `extra` (Q, F) en `data/stands.js` para todos los Stands y técnicas, `activar(r, slot)`, `r.st.cds`, primitivas `melee` y proyectil múltiple (`n`/`abanico`), teclas Q/F, barra `#h-moves` con cooldown por casilla, IA usa Q/F + tests → `moveset.md`
+- [x] [dev] H1 Varios movimientos por Stand: `extra` (Q, F) en `data/stands.js` para todos los Stands y técnicas, `activar(r, slot)`, `r.st.cds`, primitivas `melee` y proyectil múltiple (`n`/`abanico`), teclas Q/F, barra `#h-moves` con cooldown por casilla, IA usa Q/F + tests → `moveset.md`
 - [ ] [dev] H2 Barra de Spin: `r.spin` 0..1, `ganarSpin` (ritmo, roce, aciertos, bloqueo, partes; baja al ser aturdido), potencia ×(1 + 0.3·spin), barra dorada en HUD + tests → `spin.md` §H2
 - [ ] [dev] H3 Definitivo con G (slot 3 `definitivo`, exige Spin lleno y lo vacía), casilla dorada, botón táctil, IA lo usa, aviso «¡DEFINITIVO!» → `spin.md` §H3 y `moveset.md`
 - [ ] [dev] H4 Perfil persistente `src/perfil.js`: dólares y XP por etapa (puesto, partes, medalla), rangos Novato→Leyenda, recompensa en resultados + `tests/perfil.mjs` → `progresion.md` §H4

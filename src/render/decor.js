@@ -40,14 +40,16 @@ export function buildDecor(stage, track) {
 
 // Chevrones en el exterior de las curvas cerradas (cambio de tangente > 25° en 40 u). Función pura de datos + malla.
 export function detectarCurvas(track) {
-  const L = track.length, a = new THREE.Vector3(), b = new THREE.Vector3(), p = new THREE.Vector3(), out = [];
+  const L = track.length, a = new THREE.Vector3(), b = new THREE.Vector3(), p = new THREE.Vector3(), out = []; let libre = 0; // un chevrón por curva: tras emitir uno se saltan 60 u
   for (let s = 20; s < L - 60; s += 20) {
+    if (s < libre) continue;
     const t0 = s / L, t1 = (s + 40) / L;
     track.tangentAt(t0, a); track.tangentAt(t1, b);
     const ang = Math.acos(Math.max(-1, Math.min(1, a.dot(b))));
     if (ang > (25 * Math.PI) / 180) {
       const nx = -a.z, nz = a.x, dentro = (b.x - a.x) * nx + (b.z - a.z) * nz;
       track.pointAt(t0, p);
+      libre = s + 60;
       out.push({ x: p.x, z: p.z, side: dentro > 0 ? -1 : 1, nx, nz, heading: Math.atan2(a.x, a.z) });
     }
   }

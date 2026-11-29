@@ -80,3 +80,12 @@ console.log('OK: regresiones de Racer, Track, colisiones, resultados y formato')
   if (!rr.finished) { console.error('FALLO meta por radio'); process.exit(1); }
   console.log('OK: progreso por distancia restante');
 }
+
+// QA (A1): la distancia restante desde un punto del centro coincide con el arco que queda hasta meta.
+const tp = new Track(STAGES[0]);
+for (const i of [0, 50, 200, 399, 400]) {
+  const p = tp.pts[i], rest = tp.restante(p.x, p.z, i, true).restante, esperado = tp.acum[400] - tp.acum[i];
+  if (Math.abs(rest - esperado) > 0.5) { console.error('FALLO distancia restante en muestra', i, rest, esperado); process.exit(1); }
+}
+if (!(tp.radioMeta > 0) || tp.meta !== tp.pts[400]) { console.error('FALLO meta/radio'); process.exit(1); }
+console.log('OK: distancia restante y meta de Track');

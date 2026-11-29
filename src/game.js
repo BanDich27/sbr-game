@@ -182,7 +182,7 @@ function frame() {
   dustAcc += dt; if (dustAcc > 0.05) { dustAcc = 0; if (player.speed > 8) dust.emit(player.x, player.z, player.heading); for (const { r } of rivals) if (r.speed > 8 && Math.random() < 0.3) dust.emit(r.x, r.z, r.heading); }
   dust.update(dt);
   fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
-  hud.update(race, player, dt);
+  hud.update(race, player, dt, camera);
   renderer.render(scene, camera);
 }
 aplicarOpciones();

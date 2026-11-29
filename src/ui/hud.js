@@ -11,6 +11,7 @@ const css = `#hud{z-index:1;position:fixed;inset:0;pointer-events:none;color:#ff
 #h-st2{bottom:44px;left:12px;width:56px;height:56px;border-radius:50%;border:3px solid #fff;overflow:hidden;text-align:center;line-height:50px;font-size:14px}
 #h-st2 b{position:absolute;left:0;right:0;bottom:0;background:#000a}#h-shout{top:22%;left:0;right:0;text-align:center;font-size:64px;font-style:italic;color:#ffd800;-webkit-text-stroke:2px #000}
 #h-meta{top:10px;left:0;right:0;text-align:center;font-size:20px}#h-meta span{display:inline-block;font-size:30px;transition:transform .1s}
+#h-mira{left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #ccc;border-radius:50%;opacity:.8}#h-mira.on{border-color:#f33;opacity:1}#h-fijo{display:none;color:#f33;font-size:16px;transform:translate(-50%,-100%)}
 #h-cnt{top:35%;left:0;right:0;text-align:center;font-size:90px}
 #h-res{inset:0;overflow:auto;display:none;background:#000b;pointer-events:auto;text-align:center;padding-top:60px}
 #h-res table{margin:16px auto;font-size:20px}#h-res td{padding:3px 18px}#h-res button{font:inherit;margin:8px;padding:8px 18px;cursor:pointer}`;
@@ -21,13 +22,13 @@ export class Hud {
     const old = document.getElementById('hud'); if (old) old.remove();
     this.el = document.createElement('div'); this.el.id = 'hud';
     this.el.innerHTML = `<div id="h-st">${stageName}</div><div id="h-t"></div><div id="h-pos"></div>
-<div id="h-vel"></div><div id="h-bar"><i></i></div><div id="h-meta"><span>▲</span> <em></em></div><div id="h-cnt"></div><div id="h-st2"><span></span><b></b></div><div id="h-shout"></div>
+<div id="h-vel"></div><div id="h-bar"><i></i></div><div id="h-meta"><span>▲</span> <em></em></div><div id="h-mira"></div><div id="h-fijo">◆<br><small></small></div><div id="h-cnt"></div><div id="h-st2"><span></span><b></b></div><div id="h-shout"></div>
 <div id="h-res"><h1>Resultados</h1><table></table><div id="h-gc"></div><button id="h-rep">Repetir</button><button id="h-next">Siguiente etapa</button><button id="h-menu">Menú</button></div>`;
     document.body.appendChild(this.el);
     this.map = track ? new Minimap(track, this.el) : null;
     const q = id => this.el.querySelector(id);
     this.t = q('#h-t'); this.pos = q('#h-pos'); this.vel = q('#h-vel'); this.bar = q('#h-bar i');
-    this.metaF = q('#h-meta span'); this.metaT = q('#h-meta em'); this.cnt = q('#h-cnt'); this.ico = q('#h-st2'); this.shout = q('#h-shout'); this.res = q('#h-res'); this.table = q('table'); this.shown = false;
+    this.metaF = q('#h-meta span'); this.metaT = q('#h-meta em'); this.mira = q('#h-mira'); this.fijo = q('#h-fijo'); this.cnt = q('#h-cnt'); this.ico = q('#h-st2'); this.shout = q('#h-shout'); this.res = q('#h-res'); this.table = q('table'); this.shown = false;
     this.gc = q('#h-gc'); this.next = q('#h-next'); q('#h-rep').onclick = onRepeat;
     this.next.onclick = () => {
       const ultima = camp.etapaActual >= 4, id = store.get('sbrPlayer'), tiempos = {}, mi = this.lastRes.find(r => r.id === id);
@@ -43,7 +44,26 @@ export class Hud {
       guardarRecords(actualizarRecords(leerRecords(), null, id, tiempos).records);
       camp.registrar(this.lastRes); store.set('sbrCamp', JSON.stringify(camp.toJSON())); if (camp.terminado) { store.remove('sbrPlayer'); store.remove('sbrCamp'); save.clear(); } else save.set(store.get('sbrPlayer'), camp.toJSON()); location.reload(); }; q('#h-menu').onclick = () => { store.remove('sbrPlayer'); location.reload(); };
   }
-  update(race, player, dt = 0.016) {
+  // Retícula: roja si hay rival a tiro en el cono de apuntado; rombo y distancia sobre el rival fijado.
+  actualizarMira(race, player, camera) {
+    const ef = player.st?.def?.efecto, apunta = !!ef && ['projectile', 'pull', 'swap'].includes(ef.tipo) && race.state !== 'resultados';
+    this.mira.style.display = apunta ? 'block' : 'none';
+    let o = null;
+    if (apunta) o = race.stands.enConoMejor(player, ef.tipo === 'swap' ? 0.52 : ef.tipo === 'pull' ? 0.7 : 0.35, ef.alcance || (ef.porAct && player.st.act === 4 ? 400 : 80), ef.tipo === 'swap');
+    this.mira.classList.toggle('on', !!o);
+    if (o && camera) {
+      const v = this.pv ||= { x: 0, y: 0, z: 0 }; v.x = o.x; v.y = 4.5; v.z = o.z;
+      const k = camera.position, dx = v.x - k.x, dy = v.y - k.y, dz = v.z - k.z, f = camera.getWorldDirection(this.pd ||= new (camera.position.constructor)());
+      if (dx * f.x + dy * f.y + dz * f.z > 0) {
+        const p = new (camera.position.constructor)(v.x, v.y, v.z).project(camera);
+        this.fijo.style.display = 'block'; this.fijo.style.left = `${(p.x * 0.5 + 0.5) * innerWidth}px`; this.fijo.style.top = `${(-p.y * 0.5 + 0.5) * innerHeight}px`;
+        this.fijo.lastChild.textContent = `${Math.round(Math.hypot(o.x - player.x, o.z - player.z))} m`; return;
+      }
+    }
+    this.fijo.style.display = 'none';
+  }
+  update(race, player, dt = 0.016, camera = null) {
+    this.actualizarMira(race, player, camera);
     if (this.map) { this.map.show(race.state !== 'resultados'); this.map.update(race, player, dt); }
     const mx = race.track.meta.x - player.x, mz = race.track.meta.z - player.z;
     this.metaF.style.transform = `rotate(${Math.atan2(Math.sin(player.heading) * mz - Math.cos(player.heading) * mx, Math.cos(player.heading) * mz + Math.sin(player.heading) * mx)}rad)`;

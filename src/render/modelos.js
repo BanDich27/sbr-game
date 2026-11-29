@@ -271,6 +271,39 @@ export function raptorGLB(montado) {
   return r;
 }
 
+// ---- O9: LOD intermedio. Agrupamiento de vértices en rejilla (celda = alto/celdas en unidades del modelo): cada vértice
+// se sustituye por el primero de su celda (conserva sus pesos de esqueleto y colores) y se quitan los triángulos degenerados.
+// Cada malla con esqueleto pasa a un THREE.LOD [completa, reducida desde `dist` u] que comparte esqueleto y material;
+// el renderer elige el nivel por distancia a la cámara. Geometría reducida cacheada y compartida.
+const _reducidas = new WeakMap();
+export function reducirGeo(geo, celda) {
+  const k = Math.round(celda * 1e6), c = _reducidas.get(geo); if (c?.k === k) return c.g;
+  const P = geo.attributes.position, rep = new Map(), map = new Uint32Array(P.count);
+  for (let i = 0; i < P.count; i++) {
+    const key = Math.floor(P.getX(i) / celda) + ',' + Math.floor(P.getY(i) / celda) + ',' + Math.floor(P.getZ(i) / celda);
+    let r = rep.get(key); if (r === undefined) rep.set(key, r = i); map[i] = r;
+  }
+  const idx = geo.index ? geo.index.array : Array.from({ length: P.count }, (_, i) => i), out = [];
+  for (let i = 0; i < idx.length; i += 3) { const a = map[idx[i]], b = map[idx[i + 1]], d = map[idx[i + 2]]; if (a !== b && b !== d && a !== d) out.push(a, b, d); }
+  const g = geo.clone(); g.setIndex(out); g.clearGroups(); g.userData.compartida = true;
+  _reducidas.set(geo, { k, g }); return g;
+}
+const _ws = new THREE.Vector3();
+export function conLOD(root, alto, celdas = 40, dist = 14) {
+  root.updateWorldMatrix(true, true);
+  const rs = root.getWorldScale(new THREE.Vector3()).x, mallas = [];
+  root.traverse(o => { if (o.isSkinnedMesh && !o.geometry.groups.length) mallas.push(o); });
+  for (const o of mallas) {
+    const red = o.clone(); red.geometry = reducirGeo(o.geometry, alto / celdas / (o.getWorldScale(_ws).x / rs));
+    const lod = new THREE.LOD(); lod.name = o.name + '_LOD';
+    lod.position.copy(o.position); lod.quaternion.copy(o.quaternion); lod.scale.copy(o.scale);
+    o.parent.add(lod); o.parent.remove(o);
+    for (const m of [o, red]) { m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.set(1, 1, 1); }
+    lod.addLevel(o, 0); lod.addLevel(red, dist, 0.05);
+  }
+  return root;
+}
+
 // ---- Figuras de Stand (O4): humanoide CC0 de un color como base fantasmal (Suit = esbelto; Knight = acorazado).
 // Devuelve un grupo con origen en el suelo mirando a +Z, de altura `alto`; `userData.cabeza`/`pecho` son anclajes
 // en unidades del modelo (cabeza del Suit en y≈1.59; del Knight en y≈4.1) para añadir piezas propias.

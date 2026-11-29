@@ -29,7 +29,8 @@ export function runGallery() {
   if (solo && lista.length) { camera.position.set(0, 3.2, 7); camera.lookAt(0, 2.4, 0); }
   if (solo && q.has('torso')) { camera.position.set(0, 2.9, 4.2); camera.lookAt(0, 2.4, 0); } // primer plano del torso (ropa)
   if (solo && q.has('cerca')) { camera.position.set(0, 3.6, 3); camera.lookAt(0, 3.4, 0); } // primer plano de la cara
-  const models = lista.map((d, i) => { const m = buildRacer(d, { detalle: 'alto' }); m.position.x = (i - (lista.length - 1) / 2) * 4.2; scene.add(m); return m; });
+  // O9: ?reducido muestra la malla del LOD intermedio (rivales a 25-60 u)
+  const models = lista.map((d, i) => { const m = buildRacer(d, { detalle: q.has('reducido') ? 'bajo' : 'alto' }); if (q.has('reducido')) m.traverse(o => { if (o.isLOD) o.levels[1].distance = 0; }); m.position.x = (i - (lista.length - 1) / 2) * 4.2; scene.add(m); return m; });
   renderer.setAnimationLoop(t => {
     models.forEach((m, i) => { m.rotation.y = rot != null ? +rot : t / 1500 + i; animateRacer(m, t / 120, vel != null ? +vel : 18, 1 / 60, 0, 20, q.has('dino') || q.has('pose') ? { dino: q.has('dino'), pose: q.get('pose') } : null); });
     renderer.render(scene, camera);

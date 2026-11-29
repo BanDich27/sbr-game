@@ -26,7 +26,7 @@ Specs: `fase8-legibilidad.md` (S1/S2/S12), `fase8-jefe-d4c.md` (S3), `fase8-etap
   - `StandFx._anillo`: guarda si `this.aura` está vacío + test en `tests/render.mjs`.
   - `tests/stands.mjs`: homing apunta al rival más adelantado (3 corredores); `tests/options.mjs`/`tests/tutorial.mjs`: opción `consejos` y `vistos` inválidos.
 - [ ] [opus] O8 Figuras de Stand más fieles: Tusk Act 2-3 con piezas propias y Hey Ya! a 1.5× (casi invisible en la galería de Stands); revisar con `npm run captura`
-- [ ] [opus] O9 LOD intermedio del GLB (25-60 u): con GLB la salida dibuja ~133 000 triángulos (frente a 54 000 en procedural); versión reducida de caballo/jinete para rivales medios
+- [x] [opus] O9 LOD intermedio del GLB (25-60 u): con GLB la salida dibuja ~133 000 triángulos (frente a 54 000 en procedural); versión reducida de caballo/jinete para rivales medios. Hecho: `conLOD` (modelos.js), malla reducida desde 14 u; salida 133k -> 109k tris (85k si todos reducidos); `?galeria&id=X&reducido`
 
 ## Ideas para fases siguientes (Director)
 - [opus] Más clips CC0 del jinete (montar/cabalgar) si aparecen packs compatibles.

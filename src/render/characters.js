@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toonMesh, toonMat } from './toon.js';
 import { marcha, fasePatas, frecuencia, BOB } from './anim.js';
-import { caballoGLB, animarCaballoGLB, jineteGLB, zancada, girar, POSES, raptorGLB, anclar, ESC_JINETE, CADERA, ESC_CABALLO } from './modelos.js';
+import { caballoGLB, animarCaballoGLB, jineteGLB, zancada, girar, POSES, raptorGLB, anclar, conLOD, ESC_JINETE, CADERA, ESC_CABALLO } from './modelos.js';
 
 const M = (geo, color, x = 0, y = 0, z = 0, outline = true) => { const m = toonMesh(geo, color, outline); m.position.set(x, y, z); return m; };
 const cyl = (r1, r2, h, s = 6) => new THREE.CylinderGeometry(r1, r2, h, s);
@@ -257,6 +257,7 @@ const PIEZAS_GLB = {
 function buildRacerGLB(d, alto) {
   const J = jineteGLB(d, !!d.caballo); if (!J) return null;
   const hz = d.caballo ? caballoGLB(d.caballo) : null; if (d.caballo && !hz) return null;
+  if (!alto) { conLOD(J.modelo, 1.86); if (hz) conLOD(hz.children[0], 5.7, 60); } // O9: rivales con malla reducida a 14-60 u
   const g = new THREE.Group(), parts = { glb: true }, s = ESC_JINETE;
   const rider = new THREE.Group(); parts.rider = rider;
   // Origen del grupo `rider` = centro del torso procedural; las caderas quedan 0.4 por debajo.

@@ -148,7 +148,7 @@ function start() {
   sfx.reset(); rec.reset(); lastCnt = 4; lastStam = 1; metaHecho = false; yaHecho = false;
   if (fx) fx.dispose();
   if (hz) { scene.remove(hz); hz.traverse(c => { c.geometry?.dispose(); c.material?.dispose(); }); }
-  race = new Race(track, [player, ...rivals.map(x => x.r)]); rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
+  race = new Race(track, [player, ...rivals.map(x => x.r)]); shake = 0; lastAviso = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
   hz = buildHazards(race.hazards); if (hz) scene.add(hz);
   fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos;
   celeb?.dispose(); { const tn = new THREE.Vector3(); track.tangentAt(0.997, tn); celeb = new Celebracion(scene, track.meta, tn, () => opts.reducirDestellos); }
@@ -213,9 +213,9 @@ function frame() {
   camera.position.lerp(target.copy(rider.position).add(back), 0.1);
   const vk = Math.min(1, Math.max(0, player.speed) / player.maxSpeed(true));
   camera.fov += (70 + 10 * vk - camera.fov) * 0.08; camera.updateProjectionMatrix();
-  if (player.sprinting) camera.position.y += (Math.random() - 0.5) * 0.1;
+  if (player.sprinting && !opts.reducirDestellos) camera.position.y += (Math.random() - 0.5) * 0.1;
   if ((player.tropiezo || 0) > 0.5 && tropPrev <= 0.5 && !opts.reducirDestellos) shake = 0.4; tropPrev = player.tropiezo || 0;
-  shake = Math.max(0, shake - dt); const sj = shake * 2.5;
+  shake = opts.reducirDestellos ? 0 : Math.max(0, shake - dt); const sj = shake * 2.5;
   camera.lookAt(player.x + (Math.random() - 0.5) * sj, 2.5 + (Math.random() - 0.5) * sj, player.z + (Math.random() - 0.5) * sj);
   sea.position.y = 0.02 + Math.sin(clock.elapsedTime * 1.5) * 0.05;
   const cnt = race.state === 'cuenta' ? Math.ceil(race.count) : 0;

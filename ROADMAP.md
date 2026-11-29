@@ -92,7 +92,7 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - [x] [dev] F8a Medallas oro/plata/bronce por puesto, guardadas en récords (`medallas`)
 - [ ] [dev] F8b (medalla ya visible en resultados; falta el menú) fantasma del mejor tiempo (localStorage, muestreo 5 Hz) y retos opcionales por etapa
 - [ ] [dev] F9 Dificultad: ajustar `dificultad.js` con precisión (σ), agresividad y `error` de salto; revisar goma elástica con el mundo abierto
-- [ ] [dev] F10 Playtest automático de equilibrio en tests (simular N carreras por dificultad): ningún personaje gana siempre, ninguna habilidad inútil; resultados en `docs/QA.md`
+- [x] [dev] F10 Playtest automático de equilibrio en tests (simular N carreras por dificultad): ningún personaje gana siempre, ninguna habilidad inútil; resultados en `docs/QA.md`
 
 ## Aparcado (por directiva: nada de combates ni historia hasta nueva orden)
 - Eventos entre etapas (diálogos, decisiones)

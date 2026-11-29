@@ -32,7 +32,17 @@ export class Race {
     if (this.state === 'carrera') {
       this.time += dt;
       const vet = TECNICAS.veterano.efecto;
-      this.racers.forEach(r => { r.fx.rebufo = r.def.tecnica === 'veterano' && this.racers.some(o => o !== r && o.t > r.t && (o.t - r.t) * this.track.length < vet.distancia) ? vet.rebufoMult : 1; });
+      this.racers.forEach(r => {
+        const vet1 = r.def.tecnica === 'veterano' && this.racers.some(o => o !== r && o.t > r.t && (o.t - r.t) * this.track.length < vet.distancia) ? vet.rebufoMult : 1;
+        r.draft = this.racers.some(o => { // rebufo general: pegado (< 8 u) detrás de un rival en cono de 20°
+          if (o === r) return false;
+          const dx = o.x - r.x, dz = o.z - r.z, d = Math.hypot(dx, dz);
+          if (d > 8 || d < 0.5) return false;
+          let a = Math.atan2(dx, dz) - r.heading; a = Math.atan2(Math.sin(a), Math.cos(a));
+          return Math.abs(a) < 0.175;
+        });
+        r.fx.rebufo = Math.max(vet1, r.draft && r.speed > 5 ? 1.08 : 1);
+      });
       this.stands.update(dt);
       this.hazards.update(dt);
       this.racers.forEach((r, i) => { if (inputs[i]?.stand && !r.finished) this.stands.activar(r); });
@@ -48,12 +58,12 @@ export class Race {
   // Obstáculos: empuja fuera; a velocidad (>8) provoca tropiezo (aturdimiento corto y pérdida de velocidad).
   colisionObstaculos(dt) {
     for (const r of this.racers) {
-      r.tropiezo = Math.max(0, (r.tropiezo || 0) - dt);
+      r.tropiezo = Math.max(0, (r.tropiezo || 0) - dt); r.roce = Math.max(0, (r.roce || 0) - dt);
       if (r.finished) continue;
-      for (const o of this.rejilla.cerca(r.x, r.z, 0.9)) {
+      for (const o of this.rejilla.cerca(r.x, r.z, 2.4)) {
         if (o.bajo && (r.y || 0) > 0.25) continue; // salto bien temporizado
         const dx = r.x - o.x, dz = r.z - o.z, d = Math.hypot(dx, dz) || 0.01, min = o.r + 0.9;
-        if (d >= min) continue;
+        if (d >= min) { if (d < min + 1.5 && r.speed > 8 && !(r.roce > 0)) { r.roce = 1; r.stamina = Math.min(1, r.stamina + 0.05); } continue; } // roce sin chocar
         r.x += dx / d * (min - d); r.z += dz / d * (min - d);
         if (r.speed > 8 && !r.tropiezo) { this.stands.add(r, { tipo: 'stun', restante: 0.6 }); r.speed *= 0.4; r.tropiezo = 0.6; }
       }

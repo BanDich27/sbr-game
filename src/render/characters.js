@@ -161,7 +161,7 @@ export function buildRacer(d) {
 }
 
 // Animación: v = velocidad, dt = paso de tiempo, giro = entrada de giro (-1..1), vmax = velocidad base.
-export function animateRacer(g, ph, v, dt = 1 / 60, giro = 0, vmax = 20) {
+export function animateRacer(g, ph, v, dt = 1 / 60, giro = 0, vmax = 20, est = null) {
   const p = g.userData.parts, k = Math.min(1, Math.abs(v) / 20);
   const rig = p.horse?.userData.rig;
   if (rig) {
@@ -180,6 +180,14 @@ export function animateRacer(g, ph, v, dt = 1 / 60, giro = 0, vmax = 20) {
     const objX = Math.max(-0.6, Math.min(0.6, -acc * 0.03)) + rel * 0.3;
     rig.crin.forEach((c, i) => { A.crin[i] += (objX * (0.5 + i * 0.2) - A.crin[i]) * Math.min(1, dt * (8 - i)); c.rotation.x = A.crin[i]; });
     rig.cola.forEach((c, i) => { const base = i ? 0.2 : 0.6; A.cola[i] += ((base + objX * 0.8) - A.cola[i]) * Math.min(1, dt * (6 - i)); c.rotation.x = A.cola[i]; c.rotation.z = -giro * 0.3 * (i + 1) / 3; });
+    // Estados (E4): aire, freno, aturdido/tropiezo, agotado y arranque
+    const mezcla = (o, k, v2) => { o.rotation.x += (v2 - o.rotation.x) * Math.min(1, dt * 10); };
+    A.t = (A.t || 0) + dt;
+    if (est?.aire) rig.patas.forEach(pt => { pt.muslo.rotation.x = 0.6; pt.cana.rotation.x = -1.1; });
+    if (est?.freno && !est.aire) { rig.patas[0].muslo.rotation.x = rig.patas[1].muslo.rotation.x = 0.7; mezcla(rig.cuerpo, 0, -0.15); }
+    if (est?.arranque) mezcla(rig.cuerpo, 0, -0.25);
+    if (est?.stun) { mezcla(rig.cuello, 0, 1.0); rig.cuerpo.rotation.z = Math.sin(A.t * 22) * 0.1; } else rig.cuerpo.rotation.z *= 0.8;
+    if (est?.agotado && !est?.stun) mezcla(rig.cuello, 0, 1.0);
     p.rider.position.y = 2.2 + Math.abs(Math.sin(2 * Math.PI * (A.fase - 0.125))) * bob;
     // Torso: se inclina al esprintar y hacia los lados al girar (suavizado)
     A.lean = (A.lean || 0) + (0.35 * Math.min(1, Math.max(0, (rel - 0.8) / 0.4)) - (A.lean || 0)) * Math.min(1, dt * 6);

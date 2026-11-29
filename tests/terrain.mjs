@@ -11,3 +11,13 @@ const ex = p.x + nx / l * 60, ez = p.z + nz / l * 60;
 if (terrenoEn(st, rios, ex, ez, 60).tipo !== 'agua') fail('agua');
 if (terrenoEn(st, rios, p.x + 400, p.z + 400, 500).tipo !== 'campo') fail('campo');
 console.log('OK: terreno camino/agua/campo');
+// F1: pozos recargan resistencia a baja velocidad.
+{
+  const { getRacer } = await import('../src/data/racers.js');
+  const { Racer } = await import('../src/race/racer.js');
+  const r = new Racer(getRacer('johnny')), w = tr.pozos?.[0] || (tr.pozos = (await import('../src/race/terrain.js')).construirPozos(st, tr))[0];
+  r.x = w.x; r.z = w.z; r.speed = 0; r.stamina = 0.3;
+  for (let i = 0; i < 60; i++) { r.x = w.x; r.z = w.z; r.update(1 / 60, { acel: 0, giro: 0, sprint: false }, tr); }
+  if (!(r.stamina > 0.55) || !r.enPozo) fail('pozo no recarga ' + r.stamina);
+  console.log('OK: pozos');
+}

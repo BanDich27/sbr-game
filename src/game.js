@@ -154,6 +154,7 @@ addEventListener('mousemove', e => {
   camPitch = Math.max(-0.17, Math.min(0.61, camPitch + e.movementY * 0.004));
 });
 const guia = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff4444, transparent: true, opacity: 0.5, depthWrite: false })); guia.visible = false; scene.add(guia);
+const estadoAnim = r => ({ aire: r.y > 0, stun: r.fx?.stun || r.tropiezo > 0.3, agotado: r.exhausted, freno: r.speed > 6 && r._vPrev - r.speed > 0.4, arranque: race.state === 'carrera' && race.time < 1 && r.speed < 8, _: (r._vPrev = r.speed) });
 const back = new THREE.Vector3(), target = new THREE.Vector3();
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);
@@ -170,7 +171,7 @@ function frame() {
   race.update(dt, ins);
   for (const { r, m } of rivals) {
     m.position.set(r.x, r.y, r.z); m.rotation.y = r.heading;
-    m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed, dt, 0, 14 + 8 * r.def.stats.velocidad);
+    m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed, dt, 0, 14 + 8 * r.def.stats.velocidad, estadoAnim(r));
     m.children[m.children.length - 1].visible = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 14 && Math.hypot(r.x - player.x, r.z - player.z) < 60;
   }
   rider.position.set(player.x, player.y, player.z); rider.rotation.y = player.heading;
@@ -179,7 +180,7 @@ function frame() {
   const dist = 9 - 1.5 * sprintK, ya = player.heading + camYaw + Math.PI, hz = Math.cos(camPitch) * dist;
   back.set(Math.sin(ya) * hz, 5 - 0.8 * sprintK + Math.sin(camPitch) * dist * 1.2, Math.cos(ya) * hz);
   player.aim = orbita || Math.abs(camYaw) > 0.05 ? player.heading + camYaw : undefined; // al orbitar se apunta hacia la cámara
-  phase += dt * (6 + player.speed * 0.5); animateRacer(rider, phase, player.speed, dt, input.giro, 14 + 8 * player.def.stats.velocidad);
+  phase += dt * (6 + player.speed * 0.5); animateRacer(rider, phase, player.speed, dt, input.giro, 14 + 8 * player.def.stats.velocidad, estadoAnim(player));
   camera.position.lerp(target.copy(rider.position).add(back), 0.1);
   const vk = Math.min(1, Math.max(0, player.speed) / player.maxSpeed(true));
   camera.fov += (70 + 10 * vk - camera.fov) * 0.08; camera.updateProjectionMatrix();

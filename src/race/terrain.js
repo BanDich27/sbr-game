@@ -19,3 +19,10 @@ export function terrenoEn(stage, rios, x, z, dist) {
   for (const s of rios) if (distSeg(x, z, s) <= s.ancho / 2) return AGUA;
   return { tipo: 'campo', ...(stage.terreno.campo || CAMPO[stage.decor] || CAMPO.llanura) };
 }
+// Pozos/oasis (F1): 2 por etapa, a 45-70 u del camino, deterministas. Pasar a < 8 u/s dentro del radio recarga resistencia.
+export function construirPozos(stage, track) {
+  return [[0.3, 1, 55], [0.68, -1, 65]].map(([t, lado, off]) => {
+    const i = Math.round(t * (track.pts.length - 1)), p = track.pts[i], q = track.pts[i + 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1;
+    return { x: p.x - (q.z - p.z) / l * off * lado, z: p.z + (q.x - p.x) / l * off * lado, r: 9 };
+  });
+}

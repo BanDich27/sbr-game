@@ -1,5 +1,5 @@
 import { TECNICAS } from '../data/stands.js';
-import { terrenoEn, construirRios } from './terrain.js';
+import { terrenoEn, construirRios, construirPozos } from './terrain.js';
 // Giro efectivo: a más velocidad, peor giro (B1).
 export function giroEfectivo(manejo, speed, vmaxBase) {
   const f = Math.min(1.4, Math.max(0, speed / vmaxBase));
@@ -57,6 +57,9 @@ export class Racer {
       const cx = Math.min(L.xMax, Math.max(L.xMin, this.x)), cz = Math.min(L.zMax, Math.max(L.zMin, this.z));
       if (cx !== this.x || cz !== this.z) { this.x = cx; this.z = cz; this.speed *= 0.5; }
     }
+    // Pozos/oasis: parar o pasar despacio recupera resistencia
+    track.pozos ||= construirPozos(track.stage, track);
+    this.enPozo = this.y === 0 && this.speed < 8 && track.pozos.some(w => Math.hypot(this.x - w.x, this.z - w.z) < w.r);
     // Resistencia
     const k = this.terreno.resist * (track.stage.terreno?.resistencia ?? 1) * (1.5 - this.def.stats.resistencia) * (fx?.noStamina ? 0 : 1) * (this.def.tecnica === 'carrera_a_pie' ? TECNICAS.carrera_a_pie.efecto.resistenciaMult : 1);
     // Fatiga (B4): sube al esprintar y baja al no hacerlo; encarece el sprint y frena la recuperación.
@@ -67,6 +70,7 @@ export class Racer {
     if (this.stamina < 0.15) this.exhausted = true;
     else if (this.stamina >= 0.3) this.exhausted = false;
     if (this.exhausted && input.acel > 0) this.stamina += 0.05 * dt; // recuperación mínima al galopar cansado
+    if (this.enPozo) this.stamina = Math.min(1, this.stamina + 0.3 * dt);
     this.sprinting = sprint;
 
     const n = track.restante(this.x, this.z, this.hint, (this._f = (this._f || 0) + 1) % 10 === 0);

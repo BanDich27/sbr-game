@@ -56,3 +56,17 @@ console.log('OK: física de giro y derrape');
   if (!(tDos < tSiempre)) { console.error('FALLO B4: dosificar debe ganar', tDos, tSiempre); process.exit(1); }
   console.log('OK: dosificar el sprint gana', tDos.toFixed(1), tSiempre.toFixed(1));
 }
+
+// F3: rebufo y roce.
+{
+  const { Race } = await import('../src/race/race.js');
+  const { Rejilla } = await import('../src/race/obstacles.js');
+  const a = new Racer(getRacer('johnny')), b = new Racer(getRacer('gyro')), race = new Race(tr, [a, b]); race.state = 'carrera';
+  a.x = 0; a.z = 0; a.heading = 0; a.speed = 15; b.x = 0; b.z = 5; b.heading = 0; b.speed = 15;
+  race.update(1 / 60, [{ acel: 1, giro: 0, sprint: false }, { acel: 1, giro: 0, sprint: false }]);
+  if (!a.draft || a.fx.rebufo < 1.08 || b.draft) { console.error('FALLO rebufo', a.draft, a.fx.rebufo); process.exit(1); }
+  race.obstaculos = [{ tipo: 'roca', x: 3.2, z: 0, r: 1, bajo: false }]; race.rejilla = new Rejilla(race.obstaculos);
+  a.x = 0; a.z = 0; a.stamina = 0.5; race.colisionObstaculos(1 / 60);
+  if (!(a.stamina > 0.54)) { console.error('FALLO roce', a.stamina); process.exit(1); }
+  console.log('OK: rebufo y roce');
+}

@@ -44,3 +44,4 @@
 
 - 2026-11-29 · Tusk Act 4 siendo líder: dispara igualmente (vuela recto, sin homing) y gasta cooldown; coherente con "fallar cuesta" (C1). No es regresión.
 - 2026-11-29 · E3: jinete con piernas/estribos, brazos y riendas; el límite de mallas por corredor en tests/render.mjs sube a 48.
+- 2026-11-29 · E4: implementados aire/freno/arranque/aturdido/agotado; la pose de Stand por personaje (look.pose) queda pendiente como tarea futura.

@@ -58,12 +58,13 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - [ ] [dev] C6 Lectura de ataques: estela y color por Stand, aviso de proyectil entrante, sonidos de disparo/impacto/fallo → `stands-apuntado.md` §C6
 - [x] [dev] E3 Jinete: estribos, riendas visibles hasta la boca, inclinación en sprint y giro, acompaña el bob → `caballo-anim.md` §E3
 - [x] [dev] A3 Límites del mundo (bbox + 250 u, clamp) y borde natural por etapa (mar/acantilados) → `mundo-abierto.md` §A3
-- [ ] [dev] E4 Animaciones de estado: arranque, freno, salto, tropiezo, agotado, pose de Stand por personaje → `caballo-anim.md` §E4
+- [x] [dev] E4 Animaciones de estado: arranque, freno, salto, tropiezo, agotado, pose de Stand por personaje → `caballo-anim.md` §E4
+- [ ] [dev] E4b Pose de Stand por personaje (0.8 s, `look.pose` en data/racers.js: brazo extendido Johnny, esfera en mano Gyro, inclinación felina Diego...) al activar el Stand. Baja.
 - [x] [dev] E5 Sandman: animación de carrera a pie con zancada larga → `caballo-anim.md` §E5
 - [x] [dev] B4 Fatiga por sprint continuo (test: dosificar gana a esprintar siempre) → `fisica-obstaculos.md` §B4
-- [ ] [dev] F1 Pozos de agua/oasis (1-2 por etapa, fuera del camino): pasar a < 8 u/s recarga resistencia; en minimapa
+- [x] [dev] F1 Pozos de agua/oasis (1-2 por etapa, fuera del camino): pasar a < 8 u/s recarga resistencia; en minimapa
 - [ ] [dev] F2 Sensación de impacto: temblor de cámara al tropezar/recibir golpe, pausa de 80 ms al acertar un Stand, polvo/agua bajo los cascos, avisos "¡ADELANTAMIENTO!", "¡ESQUIVA!", "¡RÉCORD!" (respeta `reducirDestellos`)
-- [ ] [dev] F3 Rebufo general (pegado < 8 u detrás de un rival en cono 20° → +8 % vel, líneas de viento) y roce sin chocar (obstáculo/rival a < 1.5 u) recarga 0.05 resistencia o 1 s de cooldown
+- [x] [dev] F3 Rebufo general (pegado < 8 u detrás de un rival en cono 20° → +8 % vel, líneas de viento) y roce sin chocar (obstáculo/rival a < 1.5 u) recarga 0.05 resistencia o 1 s de cooldown
 - [ ] [dev] F4 Galope rítmico: pulsar Shift al compás de la pisada (ventana 0.15 s, señal visual y clic sutil) da impulso y ahorra resistencia; fallar cansa algo más. Opcional
 - [ ] [dev] F5 Partes del Cadáver Santo: 3 por etapa en zonas arriesgadas/fuera de ruta, ventaja temporal (+resistencia/cooldown) y +2 puntos de GC cada una
 - [ ] [dev] F6 Eventos dinámicos por etapa: tormenta de arena (desierto, visibilidad), estampida (llanuras, bisontes móviles), desprendimientos (montaña), carruajes (Nueva York); uno aleatorio por carrera

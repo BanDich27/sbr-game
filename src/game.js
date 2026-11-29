@@ -113,6 +113,7 @@ const input = { acel: 0, giro: 0, sprint: false, stand: false };
 const sfx = new Sfx();
 const dust = new Dust(scene, stage.suelo);
 let dustAcc = 0;
+const viento = new Dust(scene, 0xffffff, 30); viento.pts.material.size = 0.5; viento.pts.material.opacity = 0.5; // F3: líneas de rebufo
 // Pausa y opciones
 let paused = false, pausaEl = null;
 const aplicarOpciones = () => {
@@ -245,7 +246,8 @@ function frame() {
   dustAcc += dt; if (dustAcc > 0.05) { dustAcc = 0; if (player.speed > 8) dust.emit(player.x, player.z, player.heading); for (const { r } of rivals) if (r.speed > 8 && Math.random() < 0.3) dust.emit(r.x, r.z, r.heading); }
   track.monumento?.userData.update(performance.now() / 1000);
   celeb?.update(dt, performance.now() / 1000);
-  dust.update(dt);
+  if (player.draft && player.speed > 5 && !opts.reducirDestellos && Math.random() < 0.5) viento.emit(player.x, player.z, player.heading, 1.2 + Math.random() * 2, (Math.random() - 0.5) * 3.5);
+  viento.update(dt); dust.update(dt);
   fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
   hud.update(race, player, dt, camera);
   renderer.render(scene, camera);

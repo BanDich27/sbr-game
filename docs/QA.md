@@ -116,3 +116,6 @@
 - 2026-11-29 (b1eb01c H9 juice de Stands): `npm ci`, build y test en verde (salida 0); sin imports rotos. Verificado: `flotEls` no indexa `undefined` (índice consistente) y `vFlot.z > 1` descarta textos detrás de cámara.
 - Bugs [dev] en "Bugs (QA)": hitStop re-armable por impactos seguidos (media-baja); letrero sin reinicio con texto repetido e ignora reducirDestellos (baja).
 - Pool de onda agotado omite la onda en silencio (baja). Sin test nuevo (DOM/WebGL).
+- 2026-11-29 (550c5b9 H7+H8 combate ligero y robo de partes): `npm ci`, build y test en verde (salida 0); sin import circular roto (combate.js <-> standSystem.js: solo funciones hoisted, Node y Vite OK); tests/ai.mjs y balance.mjs pasan 3 veces seguidas, la IA termina.
+- Bugs [dev] en "Bugs (QA)": pulsos V/X en pausa se ejecutan al reanudar (media), golpes a rivales ya terminados roban partes (media-alta), golpe a invulnerable emite ¡PUM! (baja) y dash fuera de pista sin límite (baja).
+- Sin cambios de código: el resto de revisiones (`cb` en Racers, partes negativas, `hud.poderes` sin `race.partes`, bloqueo con C en inputs) están bien.

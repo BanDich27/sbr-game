@@ -26,3 +26,11 @@ export function construirPozos(stage, track) {
     return { x: p.x - (q.z - p.z) / l * off * lado, z: p.z + (q.x - p.x) / l * off * lado, r: 9 };
   });
 }
+
+// Partes del Cadáver Santo (F5): 3 por etapa, fuera de ruta (30-40 u del camino). Se recogen al pasar a < r.
+export function construirPartes(stage, track) {
+  return [[0.2, -1, 30], [0.5, 1, 40], [0.8, -1, 35]].map(([t, lado, off]) => {
+    const i = Math.round(t * (track.pts.length - 2)), p = track.pts[i], q = track.pts[i + 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1;
+    return { x: p.x - (q.z - p.z) / l * off * lado, z: p.z + (q.x - p.x) / l * off * lado, r: 5, dueño: null };
+  });
+}

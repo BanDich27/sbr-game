@@ -2,6 +2,7 @@
 import { Hazards } from './hazards.js';
 import { StandSystem } from '../stands/standSystem.js';
 import { generarObstaculos, Rejilla } from './obstacles.js';
+import { construirPartes } from './terrain.js';
 import { TECNICAS } from '../data/stands.js';
 // Tiempo estimado de llegada de un corredor que no ha terminado (spec: Resultados justos).
 export function estimarTiempo(tiempoActual, r, longitud) {
@@ -15,6 +16,7 @@ export class Race {
       r.x = (i % 2 ? 3 : -3) + track.pts[0].x; r.z = 4 * Math.floor(i / 2); r.heading = 0;
       r.speed = 0; r.hint = 0; r.estimado = false; r.t = 0; r.finished = false; r.stamina = 1; r.exhausted = false; r.fatiga = 0; r.y = 0; r.vy = 0;
     });
+    this.partes = construirPartes(track.stage, track); racers.forEach(r => { r.partes = 0; });
     this.stands = new StandSystem(this);
     this.hazards = new Hazards(this);
     this.obstaculos = generarObstaculos(track.stage, track); this.rejilla = new Rejilla(this.obstaculos);
@@ -52,8 +54,15 @@ export class Race {
       r.update(dt, inputs[i], this.track);
       if (r.t >= 0.995 || Math.hypot(r.x - this.track.meta.x, r.z - this.track.meta.z) < this.track.radioMeta) { r.finished = true; r.estimado = false; r.time = this.state === 'carrera' ? this.time : this.time + (this.clock - this.clockFin); }
     });
-    this.collide(); this.colisionObstaculos(dt);
+    this.recogerPartes(); this.collide(); this.colisionObstaculos(dt);
     if (this.racers[0].finished) { if (this.state === 'carrera') { this.state = 'resultados'; this.clockFin = this.clock; this.racers.forEach(r => { if (!r.finished) { r.estimado = true; r.time = estimarTiempo(this.time, r, this.track.length); } }); } }
+  }
+  // F5: el primero que pasa cerca recoge la parte: +0.3 resistencia y +2 pts de clasificación general al final.
+  recogerPartes() {
+    for (const p of this.partes) {
+      if (p.dueño) continue;
+      for (const r of this.racers) if (Math.hypot(r.x - p.x, r.z - p.z) < p.r) { p.dueño = r; r.partes++; r.stamina = Math.min(1, r.stamina + 0.3); this.stands.events.push({ tipo: 'parte', racer: r }); break; }
+    }
   }
   // Obstáculos: empuja fuera; a velocidad (>8) provoca tropiezo (aturdimiento corto y pérdida de velocidad).
   colisionObstaculos(dt) {

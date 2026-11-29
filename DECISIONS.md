@@ -52,3 +52,4 @@
 - 2026-11-29 G1b: LOD manual en game.js: a >60 u de la cámara el rival usa un impostor de 2 mallas (caballo+jinete) y no se anima; cerca, modelo 'bajo'. Reduce draw calls (no se midió con renderer.info: sin GPU en CI). Motivo: más simple que THREE.LOD porque m.children[-1] es la etiqueta.
 - 2026-11-29 F10: tests/balance.mjs simula 8 carreras IA; Diego ganaba 7/8, se bajó su velocidad 0.9→0.82 (ahora Diego 4, Pocoloco 3, Gyro 1). Pendiente ampliar a otras etapas.
 - 2026-11-29 F10: Diego velocidad 0.82→0.78 (semilla fija: Diego 3, Pocoloco 3, Sandman 1, Gyro 1).
+- 2026-11-29 F5: 3 partes por etapa a 30-40 u del camino; primero en pasar la recoge (+0.3 resistencia, +2 pts GC). Robarlas a rivales y poderes únicos: pendiente.

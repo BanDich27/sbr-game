@@ -34,3 +34,13 @@ const iBub = src.indexOf('m.add(bub)'), iTag = src.indexOf('m.add(nameTag(d.nomb
 if (iBub < 0 || iTag < 0 || iBub > iTag) fail('el bocadillo debe añadirse antes que nameTag (m.children[último])');
 
 console.log(`OK: impostor LOD (${RACERS.length} corredores), bocadillos F7 (${claves.length} claves, orden de hijos)`);
+// F5: partes del Cadáver Santo (3 por etapa, se recogen una sola vez y dan resistencia)
+{
+  const { Track } = await import('../src/race/track.js'), { Racer } = await import('../src/race/racer.js'), { Race } = await import('../src/race/race.js');
+  const { STAGES } = await import('../src/data/stages.js'), { RACERS } = await import('../src/data/racers.js');
+  const rc = new Race(new Track(STAGES[0]), [new Racer(RACERS[0]), new Racer(RACERS[1])]);
+  if (rc.partes.length !== 3) { console.error('FALLO partes: no hay 3'); process.exit(1); }
+  const p = rc.partes[0]; rc.racers[0].x = p.x; rc.racers[0].z = p.z; rc.racers[0].stamina = 0.2; rc.recogerPartes(); rc.racers[1].x = p.x; rc.racers[1].z = p.z; rc.recogerPartes();
+  if (rc.racers[0].partes !== 1 || rc.racers[1].partes !== 0 || rc.racers[0].stamina < 0.49) { console.error('FALLO partes: recogida'); process.exit(1); }
+  console.log('OK: partes del Cadáver Santo');
+}

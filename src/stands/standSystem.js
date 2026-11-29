@@ -28,7 +28,7 @@ export class StandSystem {
   activar(r) {
     if (!this.ready(r)) return false;
     const ab = r.st.def, ef = ab.efecto, race = this.race, p = race.racers.length ? r.t : 0;
-    const cd = ab.cooldown;
+    const cd = ab.cooldown; this.lastV = undefined;
     let ok = true;
     switch (ef.tipo) {
       case 'projectile': {
@@ -43,7 +43,7 @@ export class StandSystem {
         break;
       }
       case 'speedMult': {
-        const v = ef.opciones ? this.pick(ef.opciones, ef.pesos) : ef.speedMult;
+        const v = ef.opciones ? this.pick(ef.opciones, ef.pesos) : ef.speedMult; this.lastV = v;
         this.add(r, { tipo: 'speedMult', restante: ef.duracion, v, noStamina: !!ef.sinGastoResistencia });
         break;
       }
@@ -67,7 +67,7 @@ export class StandSystem {
     }
     if (!ok) return false;
     r.st.cd = cd;
-    this.events.push({ tipo: 'activar', racer: r, nombre: ab.nombre });
+    this.events.push({ tipo: 'activar', racer: r, nombre: ab.nombre, valor: this.lastV });
     if (r === this.race.racers[0]) this.nPlayer++;
     if (r === this.race.racers[0]) this.shout = { texto: `¡${ab.nombre}!`, t: 1 };
     return true;

@@ -28,15 +28,15 @@ for (const d of RACERS) {
 
 // 2) StandFx con escena y carrera falsas.
 const scene = { add() {} };
-const racer = { def: { id: 'test' }, x: 5, z: 5, heading: 0, st: { def: { visual: { forma: 'dinosaurio', color: 0x3fa04a, aura: 0xb0ff80 } } } };
+const racer = { def: { id: 'test' }, x: 5, z: 5, heading: 0, st: { id: 'scary_monsters', efectos: [], def: { visual: { forma: 'dinosaurio', color: 0x3fa04a, aura: 0xb0ff80 } } } };
 const modelo = new THREE.Object3D();
 const S = { events: [], proyectiles: [] };
-const race = { stands: S, track: { length: 100, pointAt: (pt, P) => P.set(pt, 0, 0), tangentAt: (pt, T) => T.set(1, 0, 0) } };
+const race = { stands: S, racers: [racer], track: { length: 100, pointAt: (pt, P) => P.set(pt, 0, 0), tangentAt: (pt, T) => T.set(1, 0, 0) } };
 const fx = new StandFx(scene, race, () => modelo);
 if (fx.proj.length !== 24 || fx.aura.length !== 6) fail('pool de StandFx con tamaño inesperado');
 S.events.push({ tipo: 'activar', racer });
 fx.update(0.1);
-const fig = Object.values(fx.figs)[0]?.[0];
+const fig = Object.values(fx.figs)[0];
 if (!fig || !fig.visible) fail('la figura del Stand no aparece al activarse');
 if (!fx.aura.some(a => a.visible)) fail('el aura no aparece al activarse');
 for (let i = 0; i < 50; i++) { S.events.push({ tipo: 'activar', racer }); fx.update(0.01); }
@@ -69,4 +69,11 @@ console.log('OK: fusión de corredores, StandFx y almacenamiento');
   const pr = proyectar([{ x: 0, z: 0 }, { x: 100, z: 50 }, { x: 40, z: 300 }], 160, 160, 10);
   if (!pr.every(([x, y]) => x >= 9.99 && x <= 150.01 && y >= 9.99 && y <= 150.01)) { console.error('FALLO proyectar'); process.exit(1); }
   console.log('OK: proyectar minimapa');
+}
+// 4) Cada Stand activo y wrecking_ball tiene efecto propio.
+{
+  const { FIGURAS } = await import('../src/render/standFx.js');
+  const { STANDS } = await import('../src/data/stands.js');
+  for (const [id, st] of Object.entries(STANDS)) if (st.tipo === 'activo' && !FIGURAS[id]) fail('sin figura para ' + id);
+  console.log('OK: figuras de Stand por id');
 }

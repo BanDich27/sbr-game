@@ -30,3 +30,12 @@ console.log('OK: física de giro y derrape');
   if (!(a.r.stamina < 1)) { console.error('FALLO salto no gasta resistencia'); process.exit(1); }
   console.log('OK: salto');
 }
+
+// A3: los límites del mundo frenan y no se pueden cruzar.
+{
+  const r2 = new Racer(getRacer('johnny')), L = tr.limites;
+  r2.x = L.xMin + 1; r2.z = tr.pts[0].z; r2.heading = -Math.PI / 2; r2.speed = 20; r2.dirMov = r2.heading;
+  for (let i = 0; i < 120; i++) r2.update(1 / 60, { acel: 1, giro: 0, sprint: false }, tr);
+  if (r2.x < L.xMin || r2.speed > 12) { console.error('FALLO límites del mundo', r2.x, r2.speed); process.exit(1); }
+  console.log('OK: límites del mundo');
+}

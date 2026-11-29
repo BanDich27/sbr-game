@@ -13,6 +13,10 @@ export class Track {
     this.acum = [0];
     for (let i = 1; i <= N; i++) this.acum.push(this.acum[i - 1] + this.pts[i].distanceTo(this.pts[i - 1]));
     this.meta = this.pts[N];
+    // Límites del mundo: bbox del trazado + 250 u (A3).
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const p of this.pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
+    this.limites = { xMin: x0 - 250, xMax: x1 + 250, zMin: z0 - 250, zMax: z1 + 250 };
     this.radioMeta = this.ancho * 1.5;
   }
   // Progreso en mundo abierto: punto del camino más cercano (local ±12 salvo `global`) y distancia restante a meta.
@@ -93,6 +97,13 @@ export class Track {
       bar.position.y = 7; arch.add(bar);
       arch.position.copy(q); arch.rotation.y = Math.atan2(tan.x, tan.z);
       g.add(arch);
+    }
+    // Borde natural del mundo: mar (playa/ciudad) o acantilados (resto)
+    const L = this.limites, mar = ['playa', 'ciudad'].includes(this.stage.decor), grosor = 400, alto = mar ? 0.3 : 45;
+    const matB = mar ? new THREE.MeshLambertMaterial({ color: 0x2f8fd0 }) : new THREE.MeshLambertMaterial({ color: 0x6b5a48 });
+    const cx = (L.xMin + L.xMax) / 2, cz = (L.zMin + L.zMax) / 2, w = L.xMax - L.xMin, h = L.zMax - L.zMin;
+    for (const [bx, bz, sx, sz] of [[cx, L.zMin - grosor / 2, w + 2 * grosor, grosor], [cx, L.zMax + grosor / 2, w + 2 * grosor, grosor], [L.xMin - grosor / 2, cz, grosor, h], [L.xMax + grosor / 2, cz, grosor, h]]) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(sx, alto, sz), matB); m.position.set(bx, alto / 2 - (mar ? 0 : 0), bz); g.add(m);
     }
     // Baliza de meta: columna de luz aditiva + bandera alta, visible desde lejos.
     const col = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 80, 10, 1, true), new THREE.MeshBasicMaterial({ color: this.stage.cielo ?? 0xffffff, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));

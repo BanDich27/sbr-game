@@ -52,6 +52,11 @@ export class Racer {
     this.x += Math.sin(this.dirMov) * this.speed * dt;
     this.z += Math.cos(this.dirMov) * this.speed * dt;
 
+    const L = track.limites;
+    if (L) { // límites del mundo: se frena al tocar el borde
+      const cx = Math.min(L.xMax, Math.max(L.xMin, this.x)), cz = Math.min(L.zMax, Math.max(L.zMin, this.z));
+      if (cx !== this.x || cz !== this.z) { this.x = cx; this.z = cz; this.speed *= 0.5; }
+    }
     // Resistencia
     const k = this.terreno.resist * (track.stage.terreno?.resistencia ?? 1) * (1.5 - this.def.stats.resistencia) * (fx?.noStamina ? 0 : 1) * (this.def.tecnica === 'carrera_a_pie' ? TECNICAS.carrera_a_pie.efecto.resistenciaMult : 1);
     if (input.acel <= 0) this.stamina += 0.15 * dt;

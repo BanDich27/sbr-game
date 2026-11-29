@@ -57,7 +57,7 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - [x] [dev] C5 IA de Stands humana: retardo tras cooldown, solo con oportunidad, error de puntería σ por dificultad → `stands-apuntado.md` §C5
 - [ ] [dev] C6 Lectura de ataques: estela y color por Stand, aviso de proyectil entrante, sonidos de disparo/impacto/fallo → `stands-apuntado.md` §C6
 - [x] [dev] E3 Jinete: estribos, riendas visibles hasta la boca, inclinación en sprint y giro, acompaña el bob → `caballo-anim.md` §E3
-- [ ] [dev] A3 Límites del mundo (bbox + 250 u, clamp) y borde natural por etapa (mar/acantilados) → `mundo-abierto.md` §A3
+- [x] [dev] A3 Límites del mundo (bbox + 250 u, clamp) y borde natural por etapa (mar/acantilados) → `mundo-abierto.md` §A3
 - [ ] [dev] E4 Animaciones de estado: arranque, freno, salto, tropiezo, agotado, pose de Stand por personaje → `caballo-anim.md` §E4
 - [ ] [dev] E5 Sandman: animación de carrera a pie con zancada larga → `caballo-anim.md` §E5
 - [ ] [dev] B4 Fatiga por sprint continuo (test: dosificar gana a esprintar siempre) → `fisica-obstaculos.md` §B4

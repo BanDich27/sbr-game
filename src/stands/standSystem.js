@@ -3,6 +3,13 @@ import { STANDS, TECNICAS } from '../data/stands.js';
 // Cada corredor: r.st = {id, def, cd, efectos:[{tipo, restante, ...}]}; r.fx = multiplicadores derivados.
 const VEL_PROYECTIL = 60;
 
+// ¿Está `o` dentro del cono de apuntado de `r` (ángulo total y alcance)? Usa r.aim ?? heading.
+export function enCono(r, o, angulo, alcance) {
+  const dx = o.x - r.x, dz = o.z - r.z, d = Math.hypot(dx, dz);
+  if (d > alcance || d === 0) return d === 0;
+  let a = Math.atan2(dx, dz) - (r.aim ?? r.heading); a = Math.atan2(Math.sin(a), Math.cos(a));
+  return Math.abs(a) <= angulo / 2;
+}
 export function abilityOf(def) { return def.stand ? STANDS[def.stand] : (def.tecnica && TECNICAS[def.tecnica]) || null; }
 export function freshFx() { return { speedMult: 1, stun: false, invuln: false, noStamina: false, turnMult: 1, rebufo: 1 }; }
 
@@ -21,6 +28,16 @@ export class StandSystem {
       if (o === r || o.t <= r.t) continue;
       const d = (o.t - r.t) * L;
       if (d <= alcance && (!best || o.t < best.t)) best = o;
+    }
+    return best;
+  }
+  // Rival más cercano al centro del cono (opcionalmente solo por delante).
+  enConoMejor(r, angulo, alcance, soloDelante) {
+    let best = null, ba = Infinity;
+    for (const o of this.race.racers) {
+      if (o === r || (soloDelante && o.t <= r.t) || !enCono(r, o, angulo, alcance)) continue;
+      let a = Math.atan2(o.x - r.x, o.z - r.z) - (r.aim ?? r.heading); a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+      if (a < ba) { ba = a; best = o; }
     }
     return best;
   }
@@ -48,14 +65,13 @@ export class StandSystem {
       case 'staminaRestore': r.stamina = Math.min(1, r.stamina + ef.cantidad); break;
       case 'invuln': this.add(r, { tipo: 'invuln', restante: ef.duracion }); if (ef.speedMult) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult }); break;
       case 'pull': {
-        const target = this.rivalAhead(r, ef.alcance);
-        if (!target) { ok = false; break; }
-        this.add(r, { tipo: 'pull', restante: ef.duracion, target });
+        const target = this.enConoMejor(r, 0.7, ef.alcance, false); // cono 40°; sin objetivo también gasta cooldown
+        if (target) this.add(r, { tipo: 'pull', restante: ef.duracion, target });
         break;
       }
       case 'swap': {
-        const o = this.rivalAhead(r, ef.alcance);
-        if (!o) { ok = false; break; }
+        const o = this.enConoMejor(r, 0.52, ef.alcance, true); // cono 30°, rival por delante
+        if (!o) break;
         for (const k of ['x', 'z', 'heading', 't', 'hint']) { const tmp = r[k]; r[k] = o[k]; o[k] = tmp; }
         this.add(r, { tipo: 'invuln', restante: ef.invuln });
         this.add(o, { tipo: 'stun', restante: ef.stunRival });
@@ -117,10 +133,11 @@ export class StandSystem {
     if (!this.ready(r)) return false;
     const ef = r.st.def.efecto, race = this.race;
     switch (ef.tipo) {
-      case 'projectile': case 'pull': return !!this.rivalAhead(r, 40);
+      case 'projectile': return !!this.rivalAhead(r, 40);
+      case 'pull': return !!this.rivalAhead(r, 40);
       case 'speedMult': return r.stamina > 0.3 && Math.abs(r.heading) < 2;
       case 'staminaRestore': return r.stamina < 0.3;
-      case 'swap': { const o = this.rivalAhead(r, ef.alcance); return !!o && (r.t > 0.6 || race.racers.every(x => x.t <= o.t)); }
+      case 'swap': { const o = this.enConoMejor(r, 0.52, ef.alcance, true); return !!o && (r.t > 0.6 || race.racers.every(x => x.t <= o.t)); }
       case 'invuln': return r.st.efectos.length === 0 && this.proyectiles.some(p => p.target === r);
       default: return false;
     }

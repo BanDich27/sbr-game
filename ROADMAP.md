@@ -51,7 +51,7 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - [x] [dev] C1 Proyectiles reales en (x, z) hacia `r.aim`, fallo gasta cooldown, solo Tusk Act 4 persigue; `standFx` los dibuja en su posición → `stands-apuntado.md` §C1
 - [ ] [dev] D1 Mira/retícula en HUD: roja con rival a tiro, rombo y distancia sobre el rival fijado → `stands-apuntado.md` §D1
 - [ ] [dev] C2 Mantener E = guía de apuntado, soltar = disparo, carga opcional (alcance) → `stands-apuntado.md` §C2
-- [ ] [dev] C3 Cono de apuntado para Oh! Lonesome Me y D4C (`enCono`), sin objetivo gasta cooldown → `stands-apuntado.md` §C3
+- [x] [dev] C3 Cono de apuntado para Oh! Lonesome Me y D4C (`enCono`), sin objetivo gasta cooldown → `stands-apuntado.md` §C3
 - [ ] [dev] D2 Cámara en órbita con clic derecho (límites, vuelta suave, `contextmenu` bloqueado, pointer lock opcional), `r.aim` = cámara al orbitar → `stands-apuntado.md` §D2
 - [ ] [dev] C4 Coste/riesgo por habilidad (resistencia, Scary Monsters gira peor, 20th Century Boy bloqueo con timing, Hey Ya! con pulso de timing) → `stands-apuntado.md` §C4
 - [ ] [dev] C5 IA de Stands humana: retardo tras cooldown, solo con oportunidad, error de puntería σ por dificultad → `stands-apuntado.md` §C5

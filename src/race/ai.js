@@ -48,6 +48,6 @@ export function aiInput(r, race, player) {
     } else a.saltoOk = undefined;
     if (a.saltoOk) { salto = true; a.saltoOk = undefined; }
   }
-  if (quiere) { const o = race.stands.rivalAhead(r, 80); if (o) r.aim = Math.atan2(o.x - r.x, o.z - r.z); } // C5 añadirá error de puntería
+  if (quiere) { const o = race.stands.rivalAhead(r, 80) || race.stands.rivalAhead(r, 400); if (o) r.aim = Math.atan2(o.x - r.x, o.z - r.z); } // C5 añadirá error de puntería
   return { salto, acel: r.speed < target ? 1 : 0, giro: a.giro, sprint, stand: !!quiere };
 }

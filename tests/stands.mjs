@@ -3,6 +3,7 @@ import { getRacer } from '../src/data/racers.js';
 import { Track } from '../src/race/track.js';
 import { Racer } from '../src/race/racer.js';
 import { Race } from '../src/race/race.js';
+import { enCono } from '../src/stands/standSystem.js';
 const fail = m => { console.error('FALLO stands:', m); process.exit(1); };
 const track = new Track(STAGES[0]);
 const mk = ids => { const rs = ids.map(i => new Racer(getRacer(i))); const race = new Race(track, rs); race.state = 'carrera'; return { rs, race }; };
@@ -23,12 +24,14 @@ for (let i = 0; i < 60; i++) race.stands.update(1 / 60);
 if (!rs[1].fx.stun) fail('Tusk no aturde');
 // D4C swap + invulnerabilidad
 ({ rs, race } = mk(['valentine', 'gyro']));
-rs[0].t = 0.2; rs[1].t = 0.21; rs[1].x = 50;
+rs[0].t = 0.2; rs[1].t = 0.21; rs[0].x = rs[0].z = 0; rs[0].aim = 0; rs[1].x = 0; rs[1].z = 20;
 race.stands.activar(rs[0]); race.stands.update(0.01);
-if (rs[0].x !== 50 || !rs[0].fx.invuln || !rs[1].fx.stun) fail('D4C swap');
-// Sin rival en alcance: no gasta cooldown
-({ rs, race } = mk(['valentine', 'gyro'])); rs[1].t = 0.5;
-if (race.stands.activar(rs[0]) || rs[0].st.cd !== 0) fail('D4C sin rival');
+if (rs[0].z !== 20 || !rs[0].fx.invuln || !rs[1].fx.stun) fail('D4C swap');
+// Sin rival en el cono: gasta cooldown igual (C3) pero no intercambia
+({ rs, race } = mk(['valentine', 'gyro'])); rs[1].t = 0.5; rs[0].x = rs[0].z = 0; rs[0].aim = 0; rs[1].x = 100; rs[1].z = 0;
+if (!race.stands.activar(rs[0]) || !(rs[0].st.cd > 0) || rs[0].x !== 0) fail('D4C sin rival');
+// Cono: el rival fuera del ángulo no cuenta
+if (!enCono({ x: 0, z: 0, heading: 0 }, { x: 0, z: 10 }, 0.7, 40) || enCono({ x: 0, z: 0, heading: 0 }, { x: 10, z: 10 }, 0.7, 40)) fail('enCono');
 // Invulnerabilidad bloquea stun (20th Century Boy / D4C)
 ({ rs, race } = mk(['magent', 'gyro']));
 race.stands.add(rs[0], { tipo: 'invuln', restante: 1 }); race.stands.update(0.01);

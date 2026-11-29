@@ -213,7 +213,7 @@ const DEBUG = location.search.includes('debug');
 const dbg = document.createElement('div'); dbg.style.cssText = 'position:fixed;bottom:4px;left:50%;transform:translateX(-50%);color:#0f0;font:12px monospace;z-index:9;background:#0008;padding:2px 6px';
 if (DEBUG) document.body.appendChild(dbg);
 let fpsN = 0, fpsT = 0, sprintK = 0, bajaAuto = false, fpsMed = 60, calEst = { bajo: 0, hecho: false };
-const esBaja = () => opts.calidad === 'baja' || bajaAuto; // P8: 'auto' baja sola si los FPS caen
+const esBaja = () => opts.calidad === 'baja' || (opts.calidad === 'auto' && bajaAuto); // P8: 'auto' baja sola si los FPS caen
 const rec = new Recovery();
 const msg = Object.assign(document.createElement('div'), {});
 msg.style.cssText = 'position:fixed;top:30%;left:0;right:0;text-align:center;font:bold 34px sans-serif;color:#fff;text-shadow:0 0 6px #000;z-index:2;pointer-events:none';
@@ -225,6 +225,7 @@ flash.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:#b0
 document.body.appendChild(flash);
 let pres = 0, presK = -1, slowT = 0, slowHecho = false;
 function start() {
+  bajaAuto = false; fpsMed = 60; calEst = { bajo: 0, hecho: false };
   pres = modo === 'campeonato' && !opts.reducirDestellos && !new URLSearchParams(location.search).has('sinpres') ? 2.5 : 0; presK = -1; slowT = 0; slowHecho = false;
   sfx.reset(); rec.reset(); lastCnt = 4; lastStam = 1; metaHecho = false; yaHecho = false;
   if (fx) fx.dispose();

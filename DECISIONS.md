@@ -95,3 +95,4 @@
 - (2026-11-29) Catalejo: según la spec P5 solo amplía la mira (indicador); el alcance real del Stand no cambia.
 - (2026-11-29) P6: la presentación de parrilla (2.5 s, solo Campeonato, sin reducirDestellos, salta con tecla/toque o ?sinpres) vive en game.js (variable pres, Race congelada), no como estado de Race. Cámara lenta ×0.3 durante 0.6 s si un rival llega a <1 s del jugador.
 - (2026-11-29) P8: calidad 'auto' (nuevo defecto) baja sola con <30 FPS 5 s: pixelRatio 1, niebla 40/180 e impostor a 40 u. Pendiente (baja prioridad): decor al 60 %, polvo al 50 %, contador de sessionStorage entre carreras.
+- (2026-11-29) Quien ya tenía sbrOpts guardado conserva 'alta' (se respeta su elección); 'Automática' es el defecto solo para perfiles nuevos.

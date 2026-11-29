@@ -11,7 +11,7 @@ Prioridad (directiva 2026-11-29): carreras + personajes + Stands. Specs en `docs
 - [x] [dev] Menú principal y selección de personaje (11 corredores, Valentine jugable, muestra modelo girando, Stand/técnica y stats)
 - [x] [dev] Núcleo `standSystem` + tecla E + icono de cooldown en HUD + Tusk, Ball Breaker y Scary Monsters (jugador e IA) → spec `stands.md`
 - [x] [dev] Resto de habilidades: Oh! Lonesome Me, Cream Starter, Hey Ya!, 20th Century Boy, D4C (primitiva `swap`, Valentine jugador e IA) y técnicas de Sandman/Wekapipo/Norisuke → spec `stands.md`
-- [ ] [dev] Efectos visuales de Stand (`render/standFx.js`): figura del Stand, aura, pool de proyectiles, grito en pantalla → spec `stands.md` §Visual
+- [x] [dev] Efectos visuales de Stand (`render/standFx.js`): figura del Stand, aura, pool de proyectiles, grito en pantalla → spec `stands.md` §Visual
 - [x] [opus] Spec de etapas (`data/stages.js`): 5 etapas costa a costa (San Diego, Desierto de Arizona, Montañas Rocosas, Llanuras, Nueva York) y clasificación general por puntos → spec `stages.md`
 - [x] [dev] Terreno por etapa: `Track`/`Racer` usan `stage.terreno` (fueraPista, gasto de resistencia) + test que simula las 5 etapas (60-200 s) → spec `stages.md`
 - [x] [dev] Sistema de etapas: `race/stageRun.js` (Campeonato, puntos, GC con desempate por tiempo) + test Node + flujo etapa→GC→siguiente etapa→campeón → spec `stages.md`

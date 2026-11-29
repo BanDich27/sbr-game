@@ -6,6 +6,7 @@ import { Racer } from './race/racer.js';
 import { Race } from './race/race.js';
 import { Campeonato } from './race/stageRun.js';
 import { buildDecor } from './render/decor.js';
+import { StandFx } from './render/standFx.js';
 import { Hud } from './ui/hud.js';
 import { initAi, aiInput } from './race/ai.js';
 import { RACERS } from './data/racers.js';
@@ -62,9 +63,10 @@ addEventListener('keyup', e => (keys[e.code] = false));
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 const input = { acel: 0, giro: 0, sprint: false, stand: false };
 
-let race, hud;
+let race, hud, fx;
 function start() {
   race = new Race(track, [player, ...rivals.map(x => x.r)]);
+  fx = new StandFx(scene, race, r => (r === player ? rider : rivals.find(x => x.r === r)?.m));
   if (!hud) hud = new Hud(stage.nombre, start, camp);
   hud.shown = false; hud.res.style.display = 'none';
 }
@@ -85,7 +87,7 @@ function frame() {
   for (const { r, m } of rivals) {
     m.position.set(r.x, 0, r.z); m.rotation.y = r.heading;
     m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed);
-    m.children[m.children.length - 1].visible = (d => d > 12 && d < 60)(Math.hypot(r.x - player.x, r.z - player.z));
+    m.children[m.children.length - 1].visible = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 14 && Math.hypot(r.x - player.x, r.z - player.z) < 60;
   }
   rider.position.set(player.x, 0, player.z); rider.rotation.y = player.heading;
   back.set(-Math.sin(player.heading) * 9, 5, -Math.cos(player.heading) * 9);
@@ -93,6 +95,7 @@ function frame() {
   camera.position.lerp(target.copy(rider.position).add(back), 0.1);
   camera.lookAt(player.x, 2.5, player.z);
   sea.position.y = 0.02 + Math.sin(clock.elapsedTime * 1.5) * 0.05;
+  fx.update(dt);
   hud.update(race, player);
   renderer.render(scene, camera);
 }

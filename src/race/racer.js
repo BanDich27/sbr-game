@@ -11,7 +11,7 @@ export class Racer {
     this.def = def;
     this.x = 0; this.z = 0; this.heading = 0; this.speed = 0;
     this.stamina = 1; this.exhausted = false;
-    this.hint = 0; this.t = 0; this.restante = 0; this.derrape = false; this.dirMov = 0; this.offTrack = false;
+    this.hint = 0; this.t = 0; this.restante = 0; this.derrape = false; this.y = 0; this.vy = 0; this.tropiezo = 0; this.dirMov = 0; this.offTrack = false;
     this.finished = false; this.time = 0; this.sprinting = false;
     this.terreno = { tipo: 'camino', vel: 1, resist: 1 };
   }
@@ -27,6 +27,12 @@ export class Racer {
   update(dt, input, track) {
     const fx = this.fx;
     if (fx?.stun) { input = { acel: 0, giro: 0, sprint: false }; this.speed *= Math.max(0, 1 - 8 * dt); }
+    // Salto (B3): por flanco, en suelo y con resistencia; en el aire casi no hay control.
+    const aire = this.y > 0;
+    if (input.salto && !aire && this.stamina > 0.08) { this.vy = 7; this.y = 0.001; this.stamina -= 0.08; }
+    if (this.y > 0) { this.vy -= 20 * dt; this.y += this.vy * dt; if (this.y <= 0) { this.y = 0; this.vy = 0; } }
+    const enAire = this.y > 0;
+    if (enAire) input = { ...input, acel: 0, giro: input.giro * 0.3 };
     const sprint = input.sprint && this.stamina > 0.02 && !this.exhausted && input.acel > 0;
     this.speed += input.acel * 22 * dt;
     this.speed *= 1 - 0.6 * dt;

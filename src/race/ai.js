@@ -25,5 +25,15 @@ export function aiInput(r, race, player) {
   const sprint = r.stamina > 0.6 && (r.stamina >= 0.35 || r.t > 0.9) && (r.t > 0.75 || (ahead && (D !== DIFICULTADES.dificil || Math.abs(a.giro) < 0.2)));
   const quiere = race.stands.aiWants(r) && (a.standOk ??= Math.random() < D.standIA);
   if (!race.stands.aiWants(r)) a.standOk = undefined;
-  return { acel: r.speed < target ? 1 : 0, giro: a.giro, sprint, stand: !!quiere };
+  // Salto: obstáculo bajo en la sonda frontal a 5-8 u; con `error` salta pronto o no salta.
+  let salto = false;
+  if (r.y === 0 && race.rejilla) {
+    const fx = r.x + Math.sin(r.heading) * 6.5, fz = r.z + Math.cos(r.heading) * 6.5;
+    if (race.rejilla.cerca(fx, fz, 1.5).some(o => o.bajo)) {
+      if (Math.random() < 0.05 * (1 - D.error)) salto = true; // se evalúa por frame: ~sin error salta casi siempre dentro de la ventana
+      else if (a.saltoOk === undefined) a.saltoOk = Math.random() >= D.error;
+    } else a.saltoOk = undefined;
+    if (a.saltoOk) { salto = true; a.saltoOk = undefined; }
+  }
+  return { salto, acel: r.speed < target ? 1 : 0, giro: a.giro, sprint, stand: !!quiere };
 }

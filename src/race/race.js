@@ -49,8 +49,9 @@ export class Race {
   colisionObstaculos(dt) {
     for (const r of this.racers) {
       r.tropiezo = Math.max(0, (r.tropiezo || 0) - dt);
-      if (r.finished || (r.y || 0) > 0.5) continue;
+      if (r.finished) continue;
       for (const o of this.rejilla.cerca(r.x, r.z, 0.9)) {
+        if (o.bajo && (r.y || 0) > 0.25) continue; // salto bien temporizado
         const dx = r.x - o.x, dz = r.z - o.z, d = Math.hypot(dx, dz) || 0.01, min = o.r + 0.9;
         if (d >= min) continue;
         r.x += dx / d * (min - d); r.z += dz / d * (min - d);

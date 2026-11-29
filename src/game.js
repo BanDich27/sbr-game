@@ -68,12 +68,13 @@ function nameTag(txt) {
 
 const keys = {};
 let standPulse = false, resetPulse = false;
-addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat) standPulse = true; if (e.code === 'KeyR' && !e.repeat) resetPulse = true; keys[e.code] = true; });
+addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat) standPulse = true; if (e.code === 'KeyR' && !e.repeat) resetPulse = true; if (e.code === 'Space' && !e.repeat) { saltoPulse = true; e.preventDefault(); } keys[e.code] = true; });
 addEventListener('keyup', e => (keys[e.code] = false));
-setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; });
+setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; }, () => { saltoPulse = true; });
 const clearKeys = () => { for (const k in keys) keys[k] = false; };
 addEventListener('blur', clearKeys);
 document.addEventListener('visibilitychange', clearKeys);
+let saltoPulse = false;
 const input = { acel: 0, giro: 0, sprint: false, stand: false };
 
 const sfx = new Sfx();
@@ -145,17 +146,18 @@ function frame() {
   if (paused) { renderer.render(scene, camera); return; }
   input.acel = keys.KeyW || keys.ArrowUp ? 1 : keys.KeyS || keys.ArrowDown ? -1 : 0;
   input.giro = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
+  input.salto = saltoPulse; saltoPulse = false;
   input.stand = standPulse; standPulse = false;
   input.sprint = !!(keys.ShiftLeft || keys.ShiftRight);
   const done = race.state === 'resultados';
   const ins = [done ? NOIN : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player))];
   race.update(dt, ins);
   for (const { r, m } of rivals) {
-    m.position.set(r.x, 0, r.z); m.rotation.y = r.heading;
+    m.position.set(r.x, r.y, r.z); m.rotation.y = r.heading;
     m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed, dt, 0, 14 + 8 * r.def.stats.velocidad);
     m.children[m.children.length - 1].visible = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 14 && Math.hypot(r.x - player.x, r.z - player.z) < 60;
   }
-  rider.position.set(player.x, 0, player.z); rider.rotation.y = player.heading;
+  rider.position.set(player.x, player.y, player.z); rider.rotation.y = player.heading;
   sprintK += ((player.sprinting ? 1 : 0) - sprintK) * 0.08;
   back.set(-Math.sin(player.heading) * (9 - 1.5 * sprintK), 5 - 0.8 * sprintK, -Math.cos(player.heading) * (9 - 1.5 * sprintK));
   phase += dt * (6 + player.speed * 0.5); animateRacer(rider, phase, player.speed, dt, input.giro, 14 + 8 * player.def.stats.velocidad);

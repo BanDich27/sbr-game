@@ -48,8 +48,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
   if (r.y === 0 && race.rejilla) {
     const fx = r.x + Math.sin(r.heading) * 6.5, fz = r.z + Math.cos(r.heading) * 6.5;
     if (race.rejilla.cerca(fx, fz, 1.5).some(o => o.bajo)) {
-      if (Math.random() < 0.05 * (1 - D.error)) salto = true; // se evalúa por frame: ~sin error salta casi siempre dentro de la ventana
-      else if (a.saltoOk === undefined) a.saltoOk = Math.random() >= D.error;
+      if (a.saltoOk === undefined) a.saltoOk = Math.random() >= D.error;
     } else a.saltoOk = undefined;
     if (a.saltoOk) { salto = true; a.saltoOk = undefined; }
   }

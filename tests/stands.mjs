@@ -141,3 +141,8 @@ console.log('OK: Spin y definitivo');
   race.stands.add(r, { tipo: 'stun', restante: 0.5 }); if (Math.abs(r.spin - 0.4) > 1e-9) fail('stun no resta Spin');
 }
 console.log('OK: stun definido y Spin al aturdir');
+{ // Tusk acto 4 siendo líder: no dispara ni gasta cooldown
+  const { rs, race } = mk(['johnny', 'gyro']); rs[0].t = 0.9; rs[1].t = 0.5; const st0 = rs[0].stamina;
+  if (race.stands.activar(rs[0])) fail('Tusk líder activa'); if (race.stands.proyectiles.length || rs[0].st.cd > 0 || rs[0].stamina !== st0) fail('Tusk líder gasta');
+}
+console.log('OK: Tusk acto 4 del líder no gasta');

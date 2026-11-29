@@ -60,6 +60,7 @@ export class StandSystem {
     const ab = r.st.def, mv = movimientosDe(ab)[slot], ef0 = mv.efecto, race = this.race, p = race.racers.length ? r.t : 0;
     const ef = slot === 3 && (r.maestria || 0) >= 3 && ef0.duracion ? { ...ef0, duracion: ef0.duracion * 1.5 } : ef0; // Golden Spin: el definitivo dura +50 %
     const cd = mv.cooldown * (tienePoder(race, r, 'brazo') ? 0.85 : 1), pot = 1 + 0.3 * (r.spin || 0); this.lastV = undefined; // pot: potencia por Spin
+    if (ef.tipo === 'projectile' && slot === 0 && ef.porAct && Math.min(4, 1 + Math.floor(p * 4)) === 4 && !race.racers.some(o => o !== r && o.t > r.t)) return false; // Tusk acto 4 siendo líder: sin objetivo, no se gasta nada
     // Coste de resistencia al activar (C4): ef.coste, por defecto 0.08 salvo restauradores.
     if (ef.tipo !== 'staminaRestore') r.stamina = Math.max(0, r.stamina - (ef.coste ?? 0.08));
     let ok = true;

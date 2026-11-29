@@ -154,7 +154,7 @@ const dust = new Dust(scene, stage.suelo), dustCampo = new Dust(scene, new THREE
 const polvo = (r) => { if (opts.reducirDestellos && Math.random() < 0.5) return; const t = r.terreno?.tipo; if (t === 'agua') { if (r.speed > 4) { splash.emit(r.x, r.z, r.heading, 0.2, 0.8); splash.emit(r.x, r.z, r.heading, 0.2, -0.8); } } else (t === 'campo' ? dustCampo : dust).emit(r.x, r.z, r.heading); };
 let partesMesh = [], jefeMesh = null; const cloneMeshes = [];
 // H11: fantasma del mejor tiempo (contrarreloj): muestreo a 5 Hz en localStorage `sbrFantasma` { [etapa]: { t, p: [[x, z, heading]...] } }
-const leerFantasmas = () => { try { return JSON.parse(localStorage.getItem('sbrFantasma')) || {}; } catch { return {}; } };
+const leerFantasmas = () => { try { const f = JSON.parse(localStorage.getItem('sbrFantasma')) || {}; if (!f._v) { if (f[5]) { f[7] = f[5]; delete f[5]; } f._v = 2; } return f; } catch { return {}; } }; // S4: la etapa 5 antigua pasa a ser la 7
 let fantRec = [], fantAcc = 0, fantMejor = null, fantMesh = null;
 function prepararFantasma() {
   if (fantMesh) { scene.remove(fantMesh); fantMesh.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); fantMesh = null; }

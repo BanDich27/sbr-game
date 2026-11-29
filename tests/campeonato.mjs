@@ -9,8 +9,8 @@ if (c.tiempo.c !== 250) fail('penalización +30 s');
 if (c.general()[0].id !== 'b') fail('desempate por tiempo total');
 const d = new Campeonato(['a', 'b', 'c'], c.toJSON());
 if (d.etapaActual !== 2 || d.puntos.a !== 18) fail('serialización');
-c.registrar([R('a', 1), R('b', 2), R('c', 3)]); c.registrar([R('a', 1), R('b', 2), R('c', 3)]); c.registrar([R('a', 1), R('b', 2), R('c', 3)]);
-if (!c.terminado) fail('terminado tras 5 etapas');
+for (let i = 0; i < 5; i++) c.registrar([R('a', 1), R('b', 2), R('c', 3)]);
+if (!c.terminado) fail('terminado tras todas las etapas');
 // vistaPrevia no muta; desempate por tiempo total con igual puntos
 const e = new Campeonato(['a', 'b']);
 e.vistaPrevia([R('a', 100), R('b', 90)]);

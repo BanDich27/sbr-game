@@ -1,5 +1,5 @@
 // Terreno por zonas (A2): camino (opcional, rápido), agua (ríos) y campo a través. Puro, sin Three.
-const CAMPO = { playa: { vel: 0.85, resist: 1.1 }, desierto: { vel: 0.8, resist: 1.3 }, montana: { vel: 0.75, resist: 1.4 }, llanura: { vel: 0.9, resist: 1.0 }, ciudad: { vel: 0.8, resist: 1.0 } };
+const CAMPO = { playa: { vel: 0.85, resist: 1.1 }, desierto: { vel: 0.8, resist: 1.3 }, montana: { vel: 0.75, resist: 1.4 }, llanura: { vel: 0.9, resist: 1.0 }, ciudad: { vel: 0.8, resist: 1.0 }, pantano: { vel: 0.8, resist: 1.1 }, invierno: { vel: 0.8, resist: 1.2 } };
 const CAMINO = { tipo: 'camino', vel: 1, resist: 1 };
 const AGUA = { tipo: 'agua', vel: 0.55, resist: 1.6 };
 // Ríos: stage.rios = [{ t, largo, ancho }] -> segmento perpendicular al camino en la fracción t, ±largo.

@@ -28,6 +28,8 @@ const MONUMENTOS = {
   desierto: (A, ancho) => { const w = ancho / 2 + 20; A.push([box(16, 60, 16, -w, 30, 0), 0xb4623a], [box(16, 75, 16, w, 37, 0), 0xa9552f], [box(2 * w + 16, 16, 18, 0, 66, 0), 0xc4724a], [cil(0.8, 0.8, 70, 0, 100, 0, 6), 0xffffff]); return { y: 74, ancho: w, mastil: 135 }; },
   montana: (A) => { A.push([cil(6, 11, 90, 0, 45, 0), 0x6b4a2a], [box(30, 4, 30, 0, 92, 0), 0x8a6a3a], [cil(2, 2, 14, 0, 101, 0, 6), 0xffe080]); return { y: 100, ancho: 12, mastil: 120 }; },
   llanura: (A) => { A.push([cil(10, 12, 80, 0, 40, 0, 10), 0xd8c8a0], [cil(1, 12, 10, 0, 84, 0, 10), 0xb04a2a], [box(70, 3, 3, 0, 88, 0), 0xf0f0f0], [box(3, 70, 3, 0, 88, 0), 0xf0f0f0]); return { y: 100, ancho: 14, mastil: 110 }; },
+  pantano: (A) => { A.push([cil(7, 9, 70, 0, 35, 0, 8), 0xf0eadc], [cil(10, 7, 8, 0, 74, 0, 8), 0xb04a2a], [cil(2, 2, 10, 0, 83, 0, 6), 0xffe080]); return { y: 90, ancho: 14, mastil: 110 }; },
+  invierno: (A, ancho) => { const w = ancho / 2 + 16; for (const s of [-1, 1]) A.push([box(6, 60, 6, s * w, 30, 0), 0x8a6a4a]); A.push([box(2 * w + 6, 8, 6, 0, 62, 0), 0xc0182a], [cil(0.8, 0.8, 50, 0, 90, 0, 6), 0xffffff]); return { y: 70, ancho: w, mastil: 115 }; },
   ciudad: (A, ancho) => { const w = ancho / 2 + 22, h = 100; for (const s of [-1, 1]) A.push([box(14, h, 14, s * w, h / 2, 0), 0xe6e2d6], [cil(9, 9, 6, s * w, h + 3, 0, 8), 0xd0cbb8]); A.push([box(2 * w + 14, 22, 14, 0, h + 11, 0), 0xe6e2d6], [box(2 * w + 20, 4, 18, 0, h + 24, 0), 0xc9a43a]); return { y: h + 28, ancho: w, mastil: h + 70 }; },
 };
 

@@ -27,7 +27,7 @@ for (const [e, id] of [[1, 'sandman'], [2, 'blackmore'], [3, 'ringo']]) {
 }
 console.log('OK: jefes');
 { // S3: D4C en Nueva York
-  const { rs, race } = mk(4); const j = race.jefe; if (!j || j.id !== 'd4c') fail('jefe de NY');
+  const { rs, race } = mk(6); const j = race.jefe; if (!j || j.id !== 'd4c') fail('jefe de NY');
   race.dificultad = 'dificil'; rs[0].x = j.x + 30; rs[0].z = j.z; rs[0].t = Math.max(0, j.t - 0.01); rs[0].speed = 0; j.update(0.016);
   if (j.estado !== 'activo' || j.vida !== 8) fail('d4c vida difícil ' + j.vida);
   j.edad = 0; j.update(0.016); if (j.clones.length !== 3) fail('clones ' + j.clones.length);

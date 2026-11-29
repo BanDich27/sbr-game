@@ -26,3 +26,10 @@ guardarRecords({ campeonatosGanados: { a: 2 }, mejorTiempoEtapa: { 1: 90 } });
 if (leerRecords().campeonatosGanados.a !== 2) fail('ida y vuelta');
 delete globalThis.localStorage;
 console.log('OK: persistencia de récords');
+{ // S4: migración de la etapa 5 a la 7 (una sola vez)
+  const { migrarEtapas, actualizarRecords } = await import('../src/records.js');
+  const m = migrarEtapas({ mejorTiempoEtapa: { 1: 80, 5: 90 }, medallas: { 5: 'oro' }, campeonatosGanados: {} });
+  if (m.mejorTiempoEtapa[7] !== 90 || m.mejorTiempoEtapa[5] !== undefined || m.medallas[7] !== 'oro' || m.versionEtapas !== 2 || m.mejorTiempoEtapa[1] !== 80) fail('migración de récords');
+  const n = actualizarRecords(m, null, 'x', { 5: 100 }, {}).records; if (migrarEtapas(n).mejorTiempoEtapa[5] !== 100) fail('no debe migrar dos veces');
+}
+console.log('OK: migración de etapas');

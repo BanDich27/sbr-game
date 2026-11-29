@@ -39,7 +39,7 @@ console.log('OK: peligros');
   if (!c.fx.stun) fail('bisonte no aturde');
   const c2 = new Racer(getRacer('gyro')); rc = new Race(tr, [c2]); rc.state = 'carrera'; c2.t = 0.45; rc.update(1 / 60, [NO2]);
   const b2 = rc.hazards.moviles[0]; c2.x = b2.x; c2.z = b2.z; c2.y = 1; rc.update(1 / 60, [NO2]); rc.update(1 / 60, [NO2]); if (c2.fx.stun) fail('salto no esquiva bisonte');
-  tr = new Track(STAGES[4]); rc = new Race(tr, [new Racer(getRacer('gyro'))]); rc.state = 'carrera';
+  tr = new Track(STAGES[6]); rc = new Race(tr, [new Racer(getRacer('gyro'))]); rc.state = 'carrera';
   const k = rc.hazards.moviles; if (k.length < 4) fail('sin carruajes'); const x0 = k[0].tc; for (let i = 0; i < 600; i++) rc.update(1 / 60, [NO2]);
   if (!(k[0].tc < x0) && !(k[0].tc > x0)) fail('carruaje inmóvil');
 }

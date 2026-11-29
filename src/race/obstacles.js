@@ -4,6 +4,8 @@ const TIPOS = {
   desierto: [['cactus', 0.9, false], ['roca', 1.2, true], ['roca_grande', 2.4, false]],
   montana: [['roca_grande', 2.5, false], ['arbol', 1.1, false], ['tronco', 1.0, true]],
   llanura: [['valla', 1.1, true], ['arbol', 1.1, false]],
+  pantano: [['tronco', 1.0, true], ['arbol', 1.1, false], ['roca', 1.2, true]],
+  invierno: [['roca', 1.2, true], ['tronco', 1.0, true], ['valla', 1.1, true], ['arbol', 1.1, false]],
   ciudad: [['carro', 1.6, false], ['valla', 1.1, true]],
 };
 function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }

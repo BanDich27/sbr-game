@@ -104,3 +104,4 @@
 - (2026-11-29) S6: 12 logros (no 15) comprobables con los datos actuales; los de 7 etapas, contrarreloj y desafío de 3 días quedan para cuando existan S4/S7.
 - (2026-11-29) S12: hecho el nombre del movimiento en E (abreviado a 5 letras) y la mira oculta en la cuenta atrás; las etiquetas de nombre de los 4 rivales más cercanos quedan pendientes.
 - (2026-11-29) S3: D4C usa la figura procedural de jefe (cuerpo+sombrero) con clones translúcidos; sin la figura del Stand D4C ni música propia (pendiente). Vida por dificultad se fija al activarse (race.dificultad).
+- (2026-11-29) S4: campaña de 7 etapas (Misisipi, Michigan, NY=7) con decor 'pantano'/'invierno', 3 ríos anchos en el Misisipi y metas propias; migración de récords/fantasmas 5→7 (versionEtapas=2). Pendientes: barro (×0.8), hielo con derrape, ferry. El obstáculo 'arbol' en la recta final de la etapa 6 bloqueaba a la IA: se movió el último punto del trazado.

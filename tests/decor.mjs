@@ -27,10 +27,10 @@ for (const st of STAGES) {
 console.log('OK: decoración por etapa');
 {
   const { detectarCurvas } = await import('../src/render/decor.js');
-  for (const i of [2, 4]) { const n = detectarCurvas(new Track(STAGES[i])).length; if (n <= 0) fail(`etapa ${i + 1} sin chevrones`); }
+  for (const i of [2, 6]) { const n = detectarCurvas(new Track(STAGES[i])).length; if (n <= 0) fail(`etapa ${i + 1} sin chevrones`); }
   console.log('OK: chevrones en curvas');
   const { buildChevrones } = await import('../src/render/decor.js');
-  for (const i of [2, 4]) {
+  for (const i of [2, 6]) {
     const track = new Track(STAGES[i]), im = buildChevrones(track);
     if (!im || im.count !== detectarCurvas(track).length) fail(`etapa ${i + 1}: nº de chevrones no coincide`);
     for (let k = 0; k < im.count; k++) {
@@ -42,7 +42,7 @@ console.log('OK: decoración por etapa');
       if (best < track.ancho / 2) fail(`etapa ${i + 1}: chevrón sobre la pista (${best.toFixed(1)} u)`);
     }
   }
-  for (const i of [2, 4]) {
+  for (const i of [2, 6]) {
     const c = detectarCurvas(new Track(STAGES[i]));
     for (let k = 1; k < c.length; k++) if (Math.hypot(c[k].x - c[k - 1].x, c[k].z - c[k - 1].z) < 40) fail(`etapa ${i + 1}: dos chevrones para la misma curva`);
   }

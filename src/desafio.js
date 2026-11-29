@@ -1,5 +1,6 @@
 // Desafío diario (H13): todo se deriva de la fecha (AAAAMMDD), sin servidor. Lógica pura.
 import { RACERS } from './data/racers.js';
+import { STAGES } from './data/stages.js';
 export const fechaHoy = (d = new Date()) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
 const CONDICIONES = [
   { id: 'sinE', texto: 'Termina en el top 3 sin usar E' },
@@ -13,7 +14,7 @@ export function desafioDe(fecha, jugadorId) {
   const nemesis = otros[Math.floor(rnd() * otros.length)];
   const pool = otros.filter(i => i !== nemesis); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; } // Fisher-Yates determinista
   const resto = pool.slice(0, 3);
-  return { fecha, etapa: Math.floor(rnd() * 5), nemesis, rivales: [nemesis, ...resto], condicion: CONDICIONES[Math.floor(rnd() * CONDICIONES.length)] };
+  return { fecha, etapa: Math.floor(rnd() * STAGES.length), nemesis, rivales: [nemesis, ...resto], condicion: CONDICIONES[Math.floor(rnd() * CONDICIONES.length)] };
 }
 // stats: { puesto, finished, partes, usosE }
 export function cumple(cond, st) {

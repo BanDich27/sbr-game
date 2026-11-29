@@ -6,6 +6,7 @@ import { marcha, fasePatas, frecuencia, BOB } from './anim.js';
 const M = (geo, color, x = 0, y = 0, z = 0, outline = true) => { const m = toonMesh(geo, color, outline); m.position.set(x, y, z); return m; };
 const cyl = (r1, r2, h, s = 6) => new THREE.CylinderGeometry(r1, r2, h, s);
 const ico = (r, d = 1) => new THREE.IcosahedronGeometry(r, d);
+const A = (g, m) => (g.add(m), m);
 const cone = (r, h, s = 6) => new THREE.ConeGeometry(r, h, s);
 
 function dorsalTex(txt) {
@@ -97,7 +98,7 @@ const SOMBREROS = {
   vaquero: (d, g) => { g.add(M(cyl(0.26, 0.3, 0.3), d.look.ropa, 0, 0.4, 0), M(cyl(0.65, 0.65, 0.05, 10), d.look.ropa, 0, 0.26, 0)); },
   vaquero_ancho: (d, g) => { g.add(M(cyl(0.3, 0.34, 0.34), d.look.ropa, 0, 0.42, 0), M(cyl(0.9, 0.9, 0.05, 10), d.look.acento, 0, 0.26, 0)); },
   pluma: (d, g) => { g.add(M(cyl(0.4, 0.4, 0.1, 8), d.look.acento, 0, 0.18, 0), M(cone(0.07, 0.6, 4), 0xf0e0c0, 0.25, 0.5, 0), M(cone(0.07, 0.5, 4), 0xc0182a, 0.35, 0.45, 0.05)); },
-  casco_plumas: (d, g) => { g.add(M(ico(0.42, 1), 0xf4f4f8, 0, 0.1, 0)); for (let i = 0; i < 5; i++) g.add(M(cone(0.09, 0.6 - Math.abs(i - 2) * 0.08, 4), d.look.ropa, 0, 0.55, (i - 2) * 0.14)).rotation.x = (i - 2) * 0.2; },
+  casco_plumas: (d, g) => { g.add(M(ico(0.42, 1), 0xf4f4f8, 0, 0.1, 0)); for (let i = 0; i < 5; i++) { const f = M(cone(0.09, 0.6 - Math.abs(i - 2) * 0.08, 4), d.look.ropa, 0, 0.55, (i - 2) * 0.14); f.rotation.x = (i - 2) * 0.2; g.add(f); } },
   bombin: (d, g) => { g.add(M(ico(0.38, 1), 0x222222, 0, 0.3, 0), M(cyl(0.5, 0.5, 0.04, 10), 0x222222, 0, 0.2, 0)); },
   cresta: (d, g) => { for (let i = 0; i < 5; i++) g.add(M(cone(0.1, 0.5, 4), d.look.pelo, 0, 0.45 - Math.abs(i - 2) * 0.05, (i - 2) * 0.16)); },
   kasa: (d, g) => { g.add(M(cone(0.8, 0.45, 10), 0xd8c070, 0, 0.45, 0)); },
@@ -112,8 +113,8 @@ const PIEZAS = {
   latigo: (d, g) => { g.add(M(cyl(0.02, 0.02, 1.1), 0x6a3a1a, 0.55, -0.1, 0.4, false)); },
   botas_altas: (d, g) => { [-0.2, 0.2].forEach(x => g.add(M(cyl(0.16, 0.18, 0.5), 0x111111, x, -0.95, 0.1))); },
   lazo: (d, g) => { const t = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.06, 6, 12), toonMat(0xd8c090)); t.position.set(-0.45, 0.35, 0); t.rotation.y = Math.PI / 2; g.add(t); },
-  chaleco_flecos: (d, g) => { g.add(M(new THREE.BoxGeometry(0.78, 0.55, 0.62), 0x6a4020, 0, 0.1, 0, false)); for (let i = 0; i < 5; i++) g.add(M(cone(0.04, 0.2, 4), 0xe0c080, (i - 2) * 0.17, -0.25, 0.32, false)).rotation.x = Math.PI; },
-  panuelo: (d, g) => { g.add(M(cone(0.2, 0.3, 4), 0xc0182a, 0, 0.45, 0.3, false)).rotation.x = Math.PI; },
+  chaleco_flecos: (d, g) => { g.add(M(new THREE.BoxGeometry(0.78, 0.55, 0.62), 0x6a4020, 0, 0.1, 0, false)); for (let i = 0; i < 5; i++) { const f = M(cone(0.04, 0.2, 4), 0xe0c080, (i - 2) * 0.17, -0.25, 0.32, false); f.rotation.x = Math.PI; g.add(f); } },
+  panuelo: (d, g) => { const m = M(cone(0.2, 0.3, 4), 0xc0182a, 0, 0.45, 0.3, false); m.rotation.x = Math.PI; g.add(m); },
   peto_sandman: (d, g) => { g.add(M(new THREE.BoxGeometry(0.62, 0.5, 0.6), 0x8a5a2a, 0, 0.15, 0, false)); [-1, 0, 1].forEach(i => g.add(M(cone(0.04, 0.3, 4), 0xf0e0c0, i * 0.18, 0.78, 0.4, false))); },
   cruces_rosas: (d, g) => { [[-0.15, 0.2], [0.15, 0.2], [0, -0.05]].forEach(([x, y]) => { g.add(M(new THREE.BoxGeometry(0.16, 0.04, 0.03), 0xffffff, x, y, 0.33, false), M(new THREE.BoxGeometry(0.04, 0.16, 0.03), 0xffffff, x, y, 0.33, false)); }); },
   galones: (d, g) => { [-1, 1].forEach(sd => { for (let i = 0; i < 2; i++) g.add(M(new THREE.BoxGeometry(0.22, 0.03, 0.12), 0xd4af37, sd * 0.5, 0.36 - i * 0.07, 0.02, false)); }); g.add(M(new THREE.BoxGeometry(0.1, 0.5, 0.04), 0xd4af37, 0, 0.1, 0.32, false)); },
@@ -122,7 +123,7 @@ const PIEZAS = {
   spray: (d, g) => { g.add(M(cyl(0.07, 0.07, 0.3), 0xffffff, 0.45, -0.1, 0.35)); },
   bigote: (d, g) => { g.add(M(new THREE.BoxGeometry(0.34, 0.06, 0.05), 0x111111, 0, 0.75, 0.38, false)); },
   gafas_sol: (d, g) => { g.add(M(new THREE.BoxGeometry(0.5, 0.1, 0.05), d.look.acento, 0, 0.95, 0.38, false)); },
-  sonrisa: (d, g) => { g.add(M(new THREE.TorusGeometry(0.16, 0.04, 4, 8, Math.PI), 0xffffff, 0, 0.78, 0.38, false)).rotation.z = Math.PI; },
+  sonrisa: (d, g) => { A(g, M(new THREE.TorusGeometry(0.16, 0.04, 4, 8, Math.PI), 0xffffff, 0, 0.78, 0.38, false)).rotation.z = Math.PI; },
   barba: (d, g) => { g.add(M(cone(0.2, 0.4, 5), 0xf0f0f0, 0, 0.55, 0.3)); },
   chorrera: (d, g) => { for (let i = 0; i < 3; i++) g.add(M(cone(0.18 - i * 0.02, 0.16, 6), 0xffffff, 0, 0.5 - i * 0.14, 0.3)); },
   hombreras: (d, g) => { [-1, 1].forEach(s => { g.add(M(new THREE.BoxGeometry(0.4, 0.12, 0.5), d.look.acento, s * 0.55, 0.38, 0)); for (let i = 0; i < 3; i++) g.add(M(ico(0.05, 0), 0xd4af37, s * 0.7, 0.28, (i - 1) * 0.18, false)); }); },
@@ -162,7 +163,7 @@ function horse(d) {
   if (cb.patron) { // manchas (appaloosa: grupa moteada; pío: parches blancos en el flanco). Se fusionan en 1 malla
     const ap = cb.patron === 'appaloosa', col = ap ? 0x3a2414 : 0xffffff, zs = ap ? [-1.05, -0.8, -0.55, -0.3] : [-0.5, 0.1];
     zs.forEach((z, i) => [-1, 1].forEach(sd => cuerpo.add(M(G.mancha, col, sd * (ap ? 0.4 : 0.44), 1.65 + (i % 2) * 0.12 - (ap ? 0.02 : 0), z, false))));
-    if (ap) cuerpo.add(M(G.mancha, 0xf4ece0, 0, 2.08, -0.75, false)).scale.set(5, 0.6, 3.5);
+    if (ap) { const m = M(G.mancha, 0xf4ece0, 0, 2.08, -0.75, false); m.scale.set(5, 0.6, 3.5); cuerpo.add(m); }
   }
   [-1, 1].forEach(sd => { const o = M(G.oreja, c, sd * 0.1, 0.02, -0.2, false); cabeza.add(o); });
   const crin = [0, 1, 2, 3].map(i => { const p = piv(0, 0.12 + i * 0.2, -0.22); const m = M(cb.crinEstilo === 'trenzada' ? G.trenza : G.crin, cr, 0, 0, 0, false); if (cb.crinEstilo === 'larga') m.scale.set(1, 1.7, 1.5); p.add(m); cuello.add(p); return p; });
@@ -203,9 +204,9 @@ function mergeStatic(root, keep) {
 function dino(d) {
   const g = new THREE.Group(), v = 0x3fa04a;
   g.add(M(cyl(0.42, 0.3, 0.9), v, 0, 0, 0.1), M(new THREE.BoxGeometry(0.4, 0.4, 0.9), v, 0, 0.95, 0.35), M(new THREE.BoxGeometry(0.3, 0.2, 0.5), v, 0, 0.9, 0.95));
-  g.add(M(cone(0.3, 1.8, 5), v, 0, -0.1, -0.95)).rotation.x = -1.75;
-  for (let i = 0; i < 4; i++) g.add(M(cone(0.04, 0.12, 4), 0xffffff, (i - 1.5) * 0.07, 0.78, 1.0, false)).rotation.x = Math.PI;
-  for (const s of [-1, 1]) { g.add(M(cone(0.06, 0.25, 4), 0xf0f0e0, s * 0.45, -0.2, 0.75, false)).rotation.x = Math.PI / 2; g.add(M(cyl(0.1, 0.08, 0.7), v, s * 0.4, -0.7, 0.1, false)); g.add(M(ico(0.35, 1), d.look.acento, 0, 1.3, 0.3)).scale.setScalar(0.55); }
+  A(g, M(cone(0.3, 1.8, 5), v, 0, -0.1, -0.95)).rotation.x = -1.75;
+  for (let i = 0; i < 4; i++) A(g, M(cone(0.04, 0.12, 4), 0xffffff, (i - 1.5) * 0.07, 0.78, 1.0, false)).rotation.x = Math.PI;
+  for (const s of [-1, 1]) { A(g, M(cone(0.06, 0.25, 4), 0xf0f0e0, s * 0.45, -0.2, 0.75, false)).rotation.x = Math.PI / 2; g.add(M(cyl(0.1, 0.08, 0.7), v, s * 0.4, -0.7, 0.1, false)); A(g, M(ico(0.35, 1), d.look.acento, 0, 1.3, 0.3)).scale.setScalar(0.55); }
   mergeStatic(g, new Set()); g.visible = false; return g;
 }
 

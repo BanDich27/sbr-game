@@ -75,3 +75,6 @@
 - 2026-11-29 (f931c0f, G5 caballos + G9/G10 figuras + G4a piezas): `npm ci`, build y test en verde (salida 0); sin imports rotos ni variables sin uso. `standFx.js` (offset y `base` de escala) y `standFiguras.js` revisados: coherentes.
 - Hallazgo: `Object3D.add` devuelve el padre, así que `.rotation`/`.scale` encadenados tras `g.add(...)` afectan al grupo: caballo appaloosa de Johnny aplastado (alta), accesorios volteados de Mountain Tim (media) y sombrero de Hot Pants inclinado (baja). Tareas en "Bugs (QA)"; no se añade test en rojo para no romper main.
 - Sin tests nuevos en esta tanda (todos los existentes en verde).
+- 2026-11-29 (65c2f8d + c710458, G4b piezas + G11 estela): `npm ci`, build y test en verde; piezas nuevas (traje_magent, chaleco_pocoloco, haori) y helpers `M/cyl/ico/cone` revisados, sin imports rotos.
+- Test nuevo en `tests/render.mjs` (sin WebGL): estela de técnica sin Stand en pool fijo de 30, expira y `dispose()` libera las mallas.
+- Bug [dev] en "Bugs (QA)": G11 solo dispara para habilidades activas; la estela de Sandman (carrera a pie) y Norisuke (veterano) nunca aparece (media).

@@ -62,6 +62,24 @@ S.events.push({ tipo: 'activar', racer }); fx2.update(0.1);
 fx2.dispose();
 if (live.size !== 0) fail(`dispose deja ${live.size} mallas en la escena`);
 
+// 2c) G11: técnica activa sin Stand (wrecking_ball) genera estela en pool fijo, expira y se libera en dispose.
+{
+  const live3 = new Set();
+  const sc3 = { add: o => live3.add(o), remove: o => live3.delete(o) };
+  const rw = { def: { id: 'wek', tecnica: 'wrecking_ball' }, x: 3, z: 3, heading: 0, st: { id: 'wrecking_ball', efectos: [], def: { tipo: 'activo', efecto: {} } } };
+  const S3 = { events: [], proyectiles: [] };
+  const fx3 = new StandFx(sc3, { stands: S3, racers: [rw], track: race.track }, () => modelo);
+  S3.events.push({ tipo: 'activar', racer: rw }); fx3.update(0.1); fx3.update(0.1); // la estela arranca en el frame siguiente (update la procesa antes que los eventos)
+  if (!fx3.estela || fx3.estela.length !== 30) fail('estela: pool de técnicas inesperado');
+  if (!fx3.estela.some(p => p.m.visible)) fail('técnica sin Stand no genera estela');
+  if (!fx3.estela.every(p => live3.has(p.m) || !p.m.visible)) fail('estela: mallas fuera de la escena');
+  for (let i = 0; i < 100; i++) fx3.update(0.05); // 5 s: la técnica (2.5 s) y la estela (0.7 s) terminan
+  if (fx3.estela.some(p => p.m.visible)) fail('la estela no termina');
+  fx3.dispose();
+  if (live3.size !== 0) fail(`dispose de técnica deja ${live3.size} mallas en la escena`);
+  console.log('OK: estela de técnica sin Stand');
+}
+
 // 3) Almacenamiento: ida y vuelta sin sessionStorage (Node) y con sessionStorage que lanza.
 store.set('k', 'v'); if (store.get('k') !== 'v') fail('store: ida y vuelta');
 store.remove('k'); if (store.get('k') !== null) fail('store: remove');

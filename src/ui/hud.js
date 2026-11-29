@@ -1,3 +1,4 @@
+import { leerPerfil, guardarPerfil, aplicarRecompensa, recompensaEtapa } from '../perfil.js';
 import { medallaDePuesto, actualizarRecords, leerRecords, guardarRecords } from '../records.js';
 import { showChampion } from './champion.js';
 import { store, save } from '../storage.js';
@@ -28,7 +29,7 @@ export class Hud {
     this.map = track ? new Minimap(track, this.el) : null;
     const q = id => this.el.querySelector(id);
     this.t = q('#h-t'); this.pos = q('#h-pos'); this.vel = q('#h-vel'); this.bar = q('#h-bar i');
-    this.metaF = q('#h-meta span'); this.metaT = q('#h-meta em'); this.mira = q('#h-mira'); this.fijo = q('#h-fijo'); this.cnt = q('#h-cnt'); this.ico = q('#h-st2'); this.spin = (() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;bottom:2px;left:12px;width:240px;height:10px;border:2px solid #fff;background:#0007;font:bold 9px sans-serif;color:#fff;line-height:10px;text-align:center;overflow:hidden'; d.innerHTML = '<i style="position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#b8860b,#ffd700,#fff6b0)"></i><span style="position:relative;text-shadow:0 0 2px #000">SPIN</span>'; this.el.appendChild(d); return d; })(); this.movs = [1, 2, 3].map(i => { const d = document.createElement('div'); d.className = 'h-mov'; d.style.cssText = `position:absolute;bottom:44px;left:${12 + i * 66}px;width:56px;height:56px;border-radius:50%;border:3px solid #fff;overflow:hidden;text-align:center;line-height:50px;font-size:14px;background:#888;display:none;transition:transform .15s`; d.innerHTML = '<span></span><b style="position:absolute;left:0;right:0;bottom:0;background:#000a"></b><small style="position:absolute;left:0;right:0;bottom:-2px;font-size:9px;line-height:11px;text-shadow:0 0 3px #000"></small>'; this.el.appendChild(d); return d; }); this.shout = q('#h-shout'); this.res = q('#h-res'); this.table = q('table'); this.shown = false;
+    this.metaF = q('#h-meta span'); this.metaT = q('#h-meta em'); this.mira = q('#h-mira'); this.fijo = q('#h-fijo'); this.cnt = q('#h-cnt'); this.ico = q('#h-st2'); this.spin = (() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;bottom:2px;left:12px;width:240px;height:10px;border:2px solid #fff;background:#0007;font:bold 9px sans-serif;color:#fff;line-height:10px;text-align:center;overflow:hidden'; d.innerHTML = '<i style="position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#b8860b,#ffd700,#fff6b0)"></i><span style="position:relative;text-shadow:0 0 2px #000">SPIN</span>'; this.el.appendChild(d); return d; })(); this.movs = [1, 2, 3].map(i => { const d = document.createElement('div'); d.className = 'h-mov'; d.style.cssText = `position:absolute;bottom:44px;left:${12 + i * 66}px;width:56px;height:56px;border-radius:50%;border:3px solid #fff;overflow:hidden;text-align:center;line-height:50px;font-size:14px;background:#888;display:none;transition:transform .15s`; d.innerHTML = '<span></span><b style="position:absolute;left:0;right:0;bottom:0;background:#000a"></b><small style="position:absolute;left:0;right:0;bottom:-2px;font-size:9px;line-height:11px;text-shadow:0 0 3px #000"></small>'; this.el.appendChild(d); return d; }); this.shout = q('#h-shout'); this.res = q('#h-res'); this.table = q('table'); this.shown = false; this.premiado = false;
     this.gc = q('#h-gc'); this.next = q('#h-next'); q('#h-rep').onclick = onRepeat;
     this.next.onclick = () => {
       const ultima = camp.etapaActual >= 4, id = store.get('sbrPlayer'), tiempos = {}, mi = this.lastRes.find(r => r.id === id);
@@ -107,6 +108,18 @@ export class Hud {
       this.gc.innerHTML = `<h2>${ult ? 'Ganador del Steel Ball Run: ' + nom(gc[0].id) : 'Clasificación general'}</h2><table>` +
         gc.map((g, i) => `<tr><td>${i + 1}º</td><td>${nom(g.id)}</td><td>${g.puntos} pts</td><td>${fmt(g.tiempoTotal)}</td></tr>`).join('') + '</table>';
       this.next.textContent = ult ? 'Terminar' : 'Siguiente etapa';
+      { // H4: recompensa en dólares y XP (una vez por carrera; solo si el jugador terminó)
+        const id = store.get('sbrPlayer'), mi = this.lastRes.find(r => r.id === id), pl = race.racers.find(r => r.def.id === id);
+        let prem = this.el.querySelector('#h-prem');
+        if (!prem) { prem = document.createElement('div'); prem.id = 'h-prem'; prem.style.cssText = 'font:900 26px sans-serif;color:#ffd34a;text-shadow:0 0 8px #000;margin:10px 0;text-align:center'; this.gc.parentNode.insertBefore(prem, this.gc); }
+        if (mi && mi.finished && pl && !this.premiado) {
+          this.premiado = true;
+          const puesto = 1 + this.lastRes.filter(r => r.finished && r.time < mi.time).length;
+          const rec = recompensaEtapa({ puesto, partes: pl.partes || 0, medalla: medallaDePuesto(puesto) });
+          const a = aplicarRecompensa(leerPerfil(), rec, pl.spinGanado || 0); guardarPerfil(a.perfil);
+          prem.innerHTML = '+$' + rec.dolares + ' · +' + rec.xp + ' XP' + (a.subeRango ? '<br>¡NUEVO RANGO: ' + a.rango.nombre + '!' : '');
+        } else if (!(mi && mi.finished)) prem.textContent = '';
+      }
     }
   }
 }

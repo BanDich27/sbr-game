@@ -17,6 +17,7 @@ import { buildObstacles } from './render/obstaclesFx.js';
 import { generarObstaculos } from './race/obstacles.js';
 import { Recovery, recolocar } from './race/recovery.js';
 import { ganarSpin } from './stands/standSystem.js';
+import { leerPerfil, modsDePerfil, nivelMaestria } from './perfil.js';
 import { leerRecords } from './records.js';
 import { opts, setOpcion } from './options.js';
 import { openOptions } from './ui/optionsPanel.js';
@@ -57,7 +58,7 @@ const chev = buildChevrones(track); if (chev) scene.add(chev);
 
 // Corredor jugador
 const def = getRacer(chosen);
-const player = new Racer(def);
+const player = new Racer(def); const perfil = leerPerfil(); player.mods = modsDePerfil(perfil); player.maestria = nivelMaestria(perfil.spinXp || 0);
 const rider = buildRacer(def, { detalle: 'alto' }); scene.add(rider);
 let phase = 0;
 // Rivales

@@ -1,0 +1,45 @@
+// Perfil del jugador (H4/H5/H6): dólares, XP, mejoras de caballo y desbloqueos. Lógica pura + localStorage con try/catch.
+export const PERFIL_VACIO = { v: 1, dolares: 0, xp: 0, spinXp: 0, mejoras: { velocidad: 0, resistencia: 0, salto: 0, manejo: 0 }, desbloqueados: [] };
+export const RANGOS = [[0, 'Novato'], [300, 'Jinete'], [800, 'Veterano'], [1600, 'As del galope'], [3000, 'Campeón'], [5000, 'Leyenda']];
+export const MEJORAS = { velocidad: 'Velocidad', resistencia: 'Resistencia', salto: 'Salto', manejo: 'Manejo' };
+export const MAX_MEJORA = 5;
+export const BLOQUEO = { diego: { rango: 1, precio: 1500 }, valentine: { rango: 3, precio: 4000 } };
+const copia = () => ({ ...PERFIL_VACIO, mejoras: { ...PERFIL_VACIO.mejoras }, desbloqueados: [] });
+export function leerPerfil() {
+  try {
+    const p = JSON.parse(localStorage.getItem('sbrPerfil')); if (!p || typeof p !== 'object') return copia();
+    const b = copia(); return { ...b, ...p, mejoras: { ...b.mejoras, ...(p.mejoras || {}) }, desbloqueados: Array.isArray(p.desbloqueados) ? [...p.desbloqueados] : [] };
+  } catch { return copia(); }
+}
+export function guardarPerfil(p) { try { localStorage.setItem('sbrPerfil', JSON.stringify(p)); } catch {} }
+export function rangoDe(xp) {
+  let nivel = 0; RANGOS.forEach(([u], i) => { if (xp >= u) nivel = i; });
+  const sig = RANGOS[nivel + 1]?.[0] ?? null, base = RANGOS[nivel][0];
+  return { nivel, nombre: RANGOS[nivel][1], siguiente: sig, progreso: sig === null ? 1 : (xp - base) / (sig - base) };
+}
+export function recompensaEtapa({ puesto, partes = 0, medalla = null, jefes = 0 }) {
+  const dolares = (puesto === 1 ? 500 : puesto === 2 ? 350 : puesto === 3 ? 250 : Math.max(50, 200 - 15 * (puesto - 4))) + 150 * partes + 300 * jefes;
+  return { dolares, xp: Math.round(dolares / 5) + (medalla === 'oro' ? 50 : 0) };
+}
+export function aplicarRecompensa(perfil, rec, spinGanado = 0) {
+  const antes = rangoDe(perfil.xp).nivel, p = { ...perfil, mejoras: { ...perfil.mejoras }, desbloqueados: [...perfil.desbloqueados] };
+  p.dolares += rec.dolares; p.xp += rec.xp; p.spinXp = (p.spinXp || 0) + spinGanado;
+  const rango = rangoDe(p.xp); return { perfil: p, subeRango: rango.nivel > antes, rango };
+}
+// H5: establo
+export const costeMejora = nivel => Math.round(300 * Math.pow(nivel + 1, 1.5) / 50) * 50;
+export function comprarMejora(perfil, stat) {
+  const n = perfil.mejoras[stat]; if (n === undefined || n >= MAX_MEJORA) return { ok: false, perfil };
+  const c = costeMejora(n); if (perfil.dolares < c) return { ok: false, perfil };
+  return { ok: true, perfil: { ...perfil, dolares: perfil.dolares - c, mejoras: { ...perfil.mejoras, [stat]: n + 1 } } };
+}
+export const modsDePerfil = p => { const n = p.mejoras; return { vel: 1 + 0.02 * n.velocidad, resist: 1 - 0.06 * n.resistencia, salto: 7 + 0.5 * n.salto, manejo: 1 + 0.04 * n.manejo }; };
+// H6: desbloqueos
+export const desbloqueado = (perfil, id) => !BLOQUEO[id] || rangoDe(perfil.xp).nivel >= BLOQUEO[id].rango || perfil.desbloqueados.includes(id);
+export function comprarPersonaje(perfil, id) {
+  const b = BLOQUEO[id]; if (!b || desbloqueado(perfil, id) || perfil.dolares < b.precio) return { ok: false, perfil };
+  return { ok: true, perfil: { ...perfil, dolares: perfil.dolares - b.precio, desbloqueados: [...perfil.desbloqueados, id] } };
+}
+// H2b: maestría del Spin
+export const MAESTRIAS = ['Rotación', 'Rotación de acero', 'Rotación perfecta', 'Golden Spin'];
+export const nivelMaestria = spinXp => (spinXp >= 250 ? 3 : spinXp >= 100 ? 2 : spinXp >= 30 ? 1 : 0);

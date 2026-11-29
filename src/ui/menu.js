@@ -4,6 +4,7 @@ import { openOptions } from './optionsPanel.js';
 import { DIFICULTADES } from '../data/dificultad.js';
 import { STANDS } from '../data/stands.js';
 import { buildRacer, animateRacer } from '../render/characters.js';
+import { leerPerfil, guardarPerfil, rangoDe, MEJORAS, MAX_MEJORA, costeMejora, comprarMejora, BLOQUEO, desbloqueado, comprarPersonaje, MAESTRIAS, nivelMaestria } from '../perfil.js';
 
 const css = `#menu{position:fixed;inset:0;background:linear-gradient(#1a2a5a,#c0482a);color:#fff;font-family:sans-serif;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:24px;padding:16px;overflow:auto}
 #menu h1{width:100%;text-align:center;margin:0;font-size:34px;text-shadow:3px 3px #000}
@@ -12,6 +13,7 @@ const css = `#menu{position:fixed;inset:0;background:linear-gradient(#1a2a5a,#c0
 #menu button.r.sel{background:#f2d43a;color:#000}
 #menu .info{width:300px}#menu canvas{display:block;border-radius:8px;background:#bfe3ff}
 #menu .st{margin:4px 0}#menu .st i{display:inline-block;height:10px;background:#3c3;vertical-align:middle}
+#menu button{transition:transform .15s,box-shadow .15s}#menu button:hover:not(:disabled){transform:scale(1.06);box-shadow:0 0 12px #ffd34a}#menu button:disabled{opacity:.5;cursor:not-allowed}#menu .cab{width:100%;text-align:center;font-size:18px;color:#ffd34a;text-shadow:2px 2px #000}#menu .cab em{display:inline-block;width:120px;height:8px;border:1px solid #fff;vertical-align:middle;margin-left:8px;background:#0007}#menu .cab em i{display:block;height:100%;background:#ffd34a}
 #menu #go{margin-top:10px;font:bold 22px sans-serif;padding:10px 30px;cursor:pointer;background:#c0182a;color:#fff;border:3px solid #fff;border-radius:8px}`;
 
 function disposeModel(m) {
@@ -23,6 +25,10 @@ export function showMenu(onStart, saved, onContinue) {
   const el = document.createElement('div'); el.id = 'menu';
   el.innerHTML = `<h1>STEEL BALL RUN · Fan Game</h1><div class="lista"></div><div class="info"><canvas width="300" height="260"></canvas><div class="txt"></div><button id="go">¡A CORRER!</button><div class="dif" style="margin-top:10px"></div><button id="opc" class="r" style="margin-top:10px">Opciones</button></div>`;
   document.body.appendChild(el);
+  let perfil = leerPerfil(); const todos = /[?&]todos\b/.test(location.search);
+  const cab = document.createElement('div'); cab.className = 'cab'; el.querySelector('h1').after(cab);
+  const pintaCab = () => { const r = rangoDe(perfil.xp); cab.innerHTML = '$' + perfil.dolares.toLocaleString('es') + ' · ' + r.nombre + ' · ' + MAESTRIAS[nivelMaestria(perfil.spinXp || 0)] + '<em><i style="width:' + Math.round(r.progreso * 100) + '%"></i></em>'; };
+  pintaCab();
   const cv = el.querySelector('canvas'), txt = el.querySelector('.txt'), lista = el.querySelector('.lista');
   const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0xbfe3ff); const cam = new THREE.PerspectiveCamera(40, 300 / 260, 0.1, 50);
@@ -30,18 +36,40 @@ export function showMenu(onStart, saved, onContinue) {
   scene.add(new THREE.HemisphereLight(0xffffff, 0x886644, 1.3));
   const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(5, 10, 8); scene.add(sun);
   let sel = RACERS[0], model = null;
+  const libre = id => todos || desbloqueado(perfil, id) || (saved && onContinue && false);
+  const refrescaBloqueo = () => { // H6: corredores bloqueados (rango o dólares)
+    const go = el.querySelector('#go'), viejo = el.querySelector('#unlock'); if (viejo) viejo.remove();
+    go.disabled = !libre(sel.id);
+    if (go.disabled) { const b = BLOQUEO[sel.id], u = document.createElement('button'); u.id = 'unlock'; u.className = 'r'; u.textContent = 'Desbloquear $' + b.precio; u.disabled = perfil.dolares < b.precio; u.onclick = () => { const r = comprarPersonaje(perfil, sel.id); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); lista.querySelectorAll('button.r').forEach(x => { if (x.dataset.id === sel.id) x.textContent = x.textContent.replace('🔒 ', ''); }); refrescaBloqueo(); } }; go.after(u); }
+  };
   const pick = d => {
     sel = d; if (model) { scene.remove(model); disposeModel(model); } model = buildRacer(d, { detalle: 'alto' }); scene.add(model);
     const st = d.stand ? STANDS[d.stand] : null, bar = v => `<i style="width:${Math.round(v * 100)}px"></i>`;
     txt.innerHTML = `<h2 style="margin:8px 0 2px">${d.nombre}</h2><div>${st ? 'Stand: ' + st.nombre : 'Técnica: ' + String(d.tecnica).replace(/_/g, ' ')}</div>
 <div class="st">Velocidad ${bar(d.stats.velocidad)}</div><div class="st">Resistencia ${bar(d.stats.resistencia)}</div><div class="st">Manejo ${bar(d.stats.manejo)}</div>`;
     lista.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.id === d.id));
+    refrescaBloqueo();
   };
   if (saved && onContinue) { const b = document.createElement('button'); b.id = 'cont'; b.style.cssText = 'grid-column:1/3;font-size:16px;padding:8px'; b.textContent = `Continuar campeonato (etapa ${saved.camp.etapaActual + 1})`; b.onclick = () => { renderer.setAnimationLoop(null); onContinue(saved); }; lista.appendChild(b); }
-  RACERS.forEach(d => { const b = document.createElement('button'); b.className = 'r'; b.dataset.id = d.id; b.textContent = d.nombre; b.onclick = () => pick(d); lista.appendChild(b); });
+  RACERS.forEach(d => { const b = document.createElement('button'); b.className = 'r'; b.dataset.id = d.id; b.textContent = (libre(d.id) ? '' : '🔒 ') + d.nombre; b.title = libre(d.id) ? '' : 'Rango ' + ['Novato', 'Jinete', 'Veterano', 'As del galope', 'Campeón'][BLOQUEO[d.id].rango] + ' o $' + BLOQUEO[d.id].precio; b.onclick = () => pick(d); lista.appendChild(b); });
   let dif = 'normal'; const difEl = el.querySelector('.dif');
   Object.entries(DIFICULTADES).forEach(([k, v]) => { const b = document.createElement('button'); b.className = 'r'; b.style.margin = '0 4px'; b.textContent = v.nombre; b.onclick = () => { dif = k; [...difEl.children].forEach(c => c.classList.toggle('sel', c === b)); }; if (k === dif) b.classList.add('sel'); difEl.appendChild(b); });
   el.querySelector('#opc').onclick = () => openOptions(el);
+  { // H5: establo de mejoras de caballo
+    const bt = document.createElement('button'); bt.className = 'r'; bt.textContent = 'Establo'; bt.style.marginLeft = '8px'; el.querySelector('#opc').after(bt);
+    bt.onclick = () => {
+      const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:18px;z-index:5';
+      const pinta = () => {
+        dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Establo · $' + perfil.dolares + '</h2>' + Object.entries(MEJORAS).map(([k, n]) => {
+          const nv = perfil.mejoras[k], max = nv >= MAX_MEJORA, c = costeMejora(nv);
+          return '<div>' + n + ' ' + '●'.repeat(nv) + '○'.repeat(MAX_MEJORA - nv) + ' <button class="r" data-k="' + k + '"' + (max || perfil.dolares < c ? ' disabled' : '') + '>' + (max ? 'MAX' : 'Mejorar $' + c) + '</button></div>';
+        }).join('') + '<button class="r cerrar">Cerrar</button>';
+        dlg.querySelectorAll('button[data-k]').forEach(b => { b.onclick = () => { const r = comprarMejora(perfil, b.dataset.k); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); pinta(); } }; });
+        dlg.querySelector('.cerrar').onclick = () => dlg.remove();
+      };
+      pinta(); el.appendChild(dlg);
+    };
+  }
   pick(sel);
   renderer.setAnimationLoop(t => { model.rotation.y = t / 1200; animateRacer(model, t / 150, 12); renderer.render(scene, cam); });
   const arrancar = () => { renderer.setAnimationLoop(null); renderer.dispose(); el.remove(); onStart(sel.id, dif); };

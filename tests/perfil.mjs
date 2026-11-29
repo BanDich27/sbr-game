@@ -1,0 +1,18 @@
+import { PERFIL_VACIO, recompensaEtapa, rangoDe, aplicarRecompensa, leerPerfil, costeMejora, comprarMejora, modsDePerfil, desbloqueado, comprarPersonaje, nivelMaestria } from '../src/perfil.js';
+const fail = m => { console.error('FALLO perfil:', m); process.exit(1); };
+const R = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+if (recompensaEtapa({ puesto: 1 }).dolares !== 500 || recompensaEtapa({ puesto: 2 }).dolares !== 350 || recompensaEtapa({ puesto: 3 }).dolares !== 250 || recompensaEtapa({ puesto: 4 }).dolares !== 200 || recompensaEtapa({ puesto: 11 }).dolares !== 95) fail('recompensa por puesto');
+const r = recompensaEtapa({ puesto: 1, partes: 2, medalla: 'oro', jefes: 1 }); if (r.dolares !== 1100 || r.xp !== 270) fail('recompensa extra ' + JSON.stringify(r));
+if (rangoDe(0).nombre !== 'Novato' || rangoDe(299).nombre !== 'Novato' || rangoDe(300).nombre !== 'Jinete' || rangoDe(5000).nombre !== 'Leyenda' || rangoDe(5000).siguiente !== null) fail('rangos');
+const ant = JSON.stringify(PERFIL_VACIO), a = aplicarRecompensa(PERFIL_VACIO, { dolares: 500, xp: 350 }, 12);
+if (JSON.stringify(PERFIL_VACIO) !== ant || a.perfil.dolares !== 500 || !a.subeRango || a.perfil.spinXp !== 12) fail('aplicarRecompensa');
+if (!R(leerPerfil(), PERFIL_VACIO)) fail('leerPerfil sin storage');
+if (![300, 850, 1550, 2400, 3350].every((c, i) => costeMejora(i) === c)) fail('costes');
+if (comprarMejora(PERFIL_VACIO, 'velocidad').ok) fail('compra sin dinero');
+const rico = { ...PERFIL_VACIO, dolares: 1000 }, c = comprarMejora(rico, 'velocidad'); if (!c.ok || c.perfil.dolares !== 700 || c.perfil.mejoras.velocidad !== 1 || rico.dolares !== 1000) fail('compra');
+if (comprarMejora({ ...rico, mejoras: { ...rico.mejoras, velocidad: 5 } }, 'velocidad').ok) fail('máximo');
+if (Math.abs(modsDePerfil(c.perfil).vel - 1.02) > 1e-9) fail('mods');
+if (desbloqueado(PERFIL_VACIO, 'diego') || !desbloqueado({ ...PERFIL_VACIO, xp: 300 }, 'diego') || !desbloqueado(PERFIL_VACIO, 'gyro')) fail('bloqueo');
+if (!comprarPersonaje({ ...PERFIL_VACIO, dolares: 1500 }, 'diego').ok || comprarPersonaje(PERFIL_VACIO, 'diego').ok) fail('comprar personaje');
+if (nivelMaestria(29) !== 0 || nivelMaestria(30) !== 1 || nivelMaestria(100) !== 2 || nivelMaestria(250) !== 3) fail('maestría');
+console.log('OK: perfil');

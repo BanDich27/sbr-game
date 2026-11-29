@@ -13,9 +13,9 @@ export function runGallery() {
   scene.add(new THREE.HemisphereLight(0xffffff, 0x886644, 1.2));
   const sun = new THREE.DirectionalLight(0xffffff, 1.3); sun.position.set(10, 20, 10); scene.add(sun);
   if (location.search.includes('stands')) {
-    const ids = Object.keys(FIGURAS), figs = ids.map((id, i) => { const f = FIGURAS[id](STANDS[id].visual); f.position.x = (i - (ids.length - 1) / 2) * 3.2; scene.add(f); return f; });
-    camera.position.set(0, 4, 20);
-    renderer.setAnimationLoop(t => { figs.forEach((f, i) => { f.rotation.y = t / 1200 + i; f.position.y = Math.sin(t / 300 + i) * 0.2; }); renderer.render(scene, camera); });
+    const solo = new URLSearchParams(location.search).get('id'), ids = [...Object.keys(FIGURAS), 'tusk4'].filter(k => !solo || k === solo), figs = ids.map((id, i) => { const f = id === 'tusk4' ? FIGURAS.tusk(STANDS.tusk.visual, 4) : FIGURAS[id](STANDS[id].visual); f.position.x = (i - (ids.length - 1) / 2) * 3.2; scene.add(f); return f; });
+    camera.position.set(0, 4, 24); if (solo) { camera.position.set(0, 3, 9); camera.lookAt(0, 2.4, 0); }
+    renderer.setAnimationLoop(t => { figs.forEach((f, i) => { f.rotation.y = solo ? 0.5 : t / 1200 + i; f.position.y = Math.sin(t / 300 + i) * 0.2; }); renderer.render(scene, camera); });
     return;
   }
   const q = new URLSearchParams(location.search), rot = q.get('rot'), vel = q.get('vel'); // ?rot=1.57 fija el giro; ?vel=0 en reposo; ?pose=brazo fuerza la pose de Stand

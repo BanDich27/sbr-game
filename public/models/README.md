@@ -14,3 +14,4 @@ Cada archivo se anota en `CREDITS.md`: archivo, autor, pack, URL de origen y lic
 - `jinetes/hombre.glb` (Suit) y `jinetes/mujer.glb` (Adventurer): esqueleto `Hips, Chest, Head, UpperArmL...` (GLTFLoader quita los puntos de los nombres). 1.86 u de alto, sin clips.
 - Código: `src/render/modelos.js` (carga, recoloreado, pose, mezcla de animaciones) y `buildRacerGLB` en `src/render/characters.js`.
 - Revisión: `npm run captura [id]` o `?galeria&id=gyro&rot=1.57&vel=0`. Respaldo procedural: `?procedural`.
+- `stands/caballero.glb` (Quaternius Knight, ~6 u de alto, clip `Idle`): base de Ball Breaker y 20th Century Boy. D4C y Tusk Act 4 usan `jinetes/hombre.glb` de un solo color; Scary Monsters (figura) usa `stands/raptor.glb`. Código: `figuraGLB`/`estaticoGLB` en `modelos.js`, `GLB` en `standFiguras.js`. Revisión: `?galeria&stands&id=d4c` (también `tusk4`).

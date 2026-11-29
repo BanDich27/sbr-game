@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkel } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { toonMat } from './toon.js';
 
-const RUTAS = { caballo: 'models/caballos/caballo.glb', hombre: 'models/jinetes/hombre.glb', mujer: 'models/jinetes/mujer.glb', raptor: 'models/stands/raptor.glb' };
+const RUTAS = { caballo: 'models/caballos/caballo.glb', hombre: 'models/jinetes/hombre.glb', mujer: 'models/jinetes/mujer.glb', raptor: 'models/stands/raptor.glb', caballero: 'models/stands/caballero.glb' };
 export const MODELOS = {};
 let promesa = null;
 
@@ -240,4 +240,41 @@ export function raptorGLB(montado) {
   if (clip) mixer.clipAction(clip).play();
   r.userData.mixer = mixer; r.visible = false;
   return r;
+}
+
+// ---- Figuras de Stand (O4): humanoide CC0 de un color como base fantasmal (Suit = esbelto; Knight = acorazado).
+// Devuelve un grupo con origen en el suelo mirando a +Z, de altura `alto`; `userData.cabeza`/`pecho` son anclajes
+// en unidades del modelo (cabeza del Suit en y≈1.59; del Knight en y≈4.1) para añadir piezas propias.
+const ALTO_FIG = { hombre: 1.86, caballero: 6.0 };
+const POSES_FIG = {
+  cruzados: H => { for (const [n, sd] of [['L', 1], ['R', -1]]) { rotar(H['UpperArm' + n], 'x', -1.3); rotar(H['LowerArm' + n], 'y', -sd * 1.45); } },
+  apunta: H => { rotar(H.UpperArmR, 'x', -1.5); rotar(H.UpperArmR, 'y', -0.2); rotar(H.UpperArmL, 'x', -0.3); },
+  guardia: H => { for (const n of ['L', 'R']) { rotar(H['UpperArm' + n], 'x', -0.5); rotar(H['LowerArm' + n], 'x', -1.0); } },
+};
+export function figuraGLB(tipo, mapa, pose, alto) {
+  const g = MODELOS[tipo]; if (!g) return null;
+  const m = cloneSkel(g.scene);
+  recolorear(m, mapa);
+  const H = {}; m.traverse(o => { if (o.isBone) H[o.name] = o; });
+  const idle = g.animations.find(a => /Idle$/.test(a.name));
+  if (idle) { const mx = new THREE.AnimationMixer(m); mx.clipAction(idle).play(); mx.update(0.4); } // postura de reposo fija
+  else { rotar(H.UpperArmL, 'z', -1.25); rotar(H.UpperArmR, 'z', 1.25); } // Suit: de la T a brazos abajo
+  m.updateWorldMatrix(true, true);
+  POSES_FIG[pose]?.(H);
+  m.updateWorldMatrix(true, true);
+  const mano = H.HandR || H.PalmR, manoPos = mano ? mano.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(); // en coords. del modelo
+  const r = new THREE.Group(); m.scale.setScalar(alto / ALTO_FIG[tipo]); r.add(m); r.userData.manoPos = manoPos;
+  r.userData.cabeza = H.Head ? anclar(H.Head, m) : m;
+  r.userData.pecho = H.Chest || H.Torso ? anclar(H.Chest || H.Torso, m) : m;
+  r.userData.manoD = mano ? anclar(mano, m) : m;
+  return r;
+}
+
+// Modelo estático recoloreado y escalado (con la postura `Idle` fija si la trae). Para figuras y decorados animales.
+export function estaticoGLB(tipo, mapa, escala, clip = 'Idle') {
+  const g = MODELOS[tipo]; if (!g) return null;
+  const m = cloneSkel(g.scene); recolorear(m, mapa);
+  const a = g.animations.find(x => x.name.endsWith(clip));
+  if (a) { const mx = new THREE.AnimationMixer(m); mx.clipAction(a).play(); mx.update(0.4); }
+  const r = new THREE.Group(); m.scale.setScalar(escala); r.add(m); return r;
 }

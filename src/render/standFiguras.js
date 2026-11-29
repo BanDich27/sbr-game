@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { toonMesh } from './toon.js';
+import { figuraGLB, estaticoGLB } from './modelos.js';
 // Figuras fantasmales de Stands (spec stands-figuras.md G6-G7). Cada figura: grupo con origen en el suelo, mirando a +z.
 const cyl = (a, b, h, s = 6) => new THREE.CylinderGeometry(a, b, h, s), ico = (r, d = 0) => new THREE.IcosahedronGeometry(r, d), cone = (r, h, s = 6) => new THREE.ConeGeometry(r, h, s), box = (w, h, d) => new THREE.BoxGeometry(w, h, d), torus = (r, t) => new THREE.TorusGeometry(r, t, 6, 14);
 const add = (g, geo, col, x = 0, y = 0, z = 0, out = true) => { const m = toonMesh(geo, col, out); m.position.set(x, y, z); g.add(m); return m; };
@@ -25,14 +26,36 @@ function tusk(v, act = 1) {
   }
   return g;
 }
+// O4: figuras sobre humanoides CC0 (Quaternius Suit / Knight). Si el modelo no cargó, devuelven null y se usa la procedural.
+const GLB = {
+  // D4C: humanoide esbelto azul con orejas de conejo quebradas, rombos en el pecho y brazos cruzados
+  d4c: v => { const g = figuraGLB('hombre', { Suit: v.color, Tie: 0xffffff, White: v.color, Skin: v.color, Hair: v.color, Eyebrows: v.color, Eye: 0xffffff, Black: v.color }, 'cruzados', 4.6); if (!g) return null;
+    const c = g.userData.cabeza; for (const s of [-1, 1]) { add(c, cone(0.05, 0.42, 4), v.color, s * 0.07, 1.98, 0).rotation.z = -s * 0.15; add(c, cone(0.04, 0.22, 4), v.color, s * 0.15, 2.25, 0, false).rotation.z = -s * 0.9; }
+    for (let i = 0; i < 6; i++) add(g.userData.pecho, box(0.07, 0.07, 0.02), i % 2 ? 0xffffff : v.aura, (i % 3 - 1) * 0.1, 1.25 + Math.floor(i / 3) * 0.12, 0.13, false).rotation.z = Math.PI / 4;
+    return g; },
+  // Tusk Act 4: humanoide rosa con casco de remates dorados, estrellas en el pecho y uña giratoria en la mano que apunta
+  tusk4: v => { const g = figuraGLB('hombre', { Suit: v.color, Tie: 0xffe070, White: v.color, Skin: v.color, Hair: v.color, Eyebrows: v.color, Eye: 0xffffff, Black: v.color }, 'apunta', 3.4); if (!g) return null;
+    for (let i = 0; i < 3; i++) add(g.userData.cabeza, cone(0.04, 0.2, 4), 0xffe070, (i - 1) * 0.07, 1.86, 0, false);
+    for (const x of [-1, 1]) add(g.userData.pecho, cone(0.04, 0.08, 4), 0xffe070, x * 0.08, 1.3, 0.13, false).rotation.x = Math.PI / 2;
+    const mp = g.userData.manoPos; g.userData.uña = add(g.userData.manoD, cyl(0.07, 0.07, 0.02, 8), 0xf0f0ff, mp.x, mp.y, mp.z + 0.12, false); g.userData.uña.rotation.x = Math.PI / 2;
+    return g; },
+  // Ball Breaker: caballero dorado de casco cerrado con esfera de acero en el pecho y anillo de aura
+  ball_breaker: v => { const g = figuraGLB('caballero', { Armor: v.color, Boots: 0x6a5010, Skin: 0xe8c860 }, 'guardia', 4.4); if (!g) return null;
+    add(g.userData.pecho, ico(0.5, 1), 0xe0e0e8, 0, 3.1, 0.75); add(g.userData.pecho, torus(0.7, 0.07), v.aura, 0, 3.1, 0.7, false);
+    add(g.userData.cabeza, cone(0.18, 0.8, 4), v.aura, 0, 5.9, 0, false); add(g.userData.cabeza, box(0.9, 0.12, 0.12), 0x201810, 0, 4.65, 0.5, false); return g; },
+  // 20th Century Boy: armadura gris acero con visor de aura que envuelve al jinete
+  twentieth_century_boy: v => { const g = figuraGLB('caballero', { Armor: 0x7a8aa0, Boots: v.color, Skin: 0x5a6478 }, 'guardia', 5.2); if (!g) return null;
+    add(g.userData.cabeza, box(1.0, 0.18, 0.12), v.aura, 0, 4.65, 0.5, false); add(g.userData.cabeza, cone(0.15, 0.7, 4), v.aura, 0, 5.9, 0, false);
+    g.userData.offset = [0, 0, 0]; return g; },
+};
 // Figura de cada Stand (grupo con origen en el suelo, mirando a +z). v = stand.visual
 export const FIGURAS = {
-  tusk: (v, act = 1) => tusk(v, act),
+  tusk: (v, act = 1) => (act === 4 && GLB.tusk4(v)) || tusk(v, act),
   // G10: figura dorada cuadrada con casco de caballero y esfera en el pecho, emergiendo de la esfera de Gyro
-  ball_breaker: v => { const g = new THREE.Group(); add(g, box(1.8, 1.7, 0.9), v.color, 0, 2.3, 0); add(g, ico(0.45, 1), 0xe0e0e8, 0, 2.4, 0.55); add(g, torus(0.6, 0.06), v.aura, 0, 2.4, 0.5, false);
+  ball_breaker: v => { const G = GLB.ball_breaker(v); if (G) return G; const g = new THREE.Group(); add(g, box(1.8, 1.7, 0.9), v.color, 0, 2.3, 0); add(g, ico(0.45, 1), 0xe0e0e8, 0, 2.4, 0.55); add(g, torus(0.6, 0.06), v.aura, 0, 2.4, 0.5, false);
     add(g, box(0.9, 0.8, 0.8), v.color, 0, 3.55, 0); add(g, box(0.7, 0.1, 0.1), 0x201810, 0, 3.6, 0.42, false); add(g, cone(0.1, 0.5, 4), v.aura, 0, 4.2, 0, false); add(g, box(2.6, 0.45, 0.8), v.color, 0, 3.0, 0);
     for (const x of [-1, 1]) { add(g, box(0.5, 1.2, 0.6), v.color, x * 0.55, 0.8, 0, false); add(g, ico(0.28, 0), v.aura, x * 1.4, 3.0, 0, false); } return g; },
-  scary_monsters: v => { const g = new THREE.Group(); add(g, box(1.2, 1.4, 2.4), v.color, 0, 2.2, 0); add(g, box(0.8, 0.8, 1.2), v.color, 0, 3.4, 1.4); add(g, cone(0.5, 2.6, 5), v.color, 0, 2.0, -2).rotation.x = -1.9; for (let i = 0; i < 4; i++) add(g, cone(0.15, 0.35, 4), 0xffffff, (i - 1.5) * 0.18, 3.0, 2.0).rotation.x = Math.PI; return g; },
+  scary_monsters: v => estaticoGLB('raptor', { LightBrown: 0xb8f090, Brown: v.color, Black: 0x14200f }, 0.5, 'Velociraptor_Idle') || (() => { const g = new THREE.Group(); add(g, box(1.2, 1.4, 2.4), v.color, 0, 2.2, 0); add(g, box(0.8, 0.8, 1.2), v.color, 0, 3.4, 1.4); add(g, cone(0.5, 2.6, 5), v.color, 0, 2.0, -2).rotation.x = -1.9; for (let i = 0; i < 4; i++) add(g, cone(0.15, 0.35, 4), 0xffffff, (i - 1.5) * 0.18, 3.0, 2.0).rotation.x = Math.PI; return g; })(),
   // G10: humanoide de cuerda, troceado en discos unidos por una línea; sombrero de cuerda
   oh_lonesome_me: v => { const g = new THREE.Group(); for (let i = 0; i < 6; i++) { const d = add(g, cyl(0.4 - i * 0.02, 0.4 - i * 0.02, 0.18, 8), v.color, Math.sin(i * 1.3) * 0.25, 0.7 + i * 0.5, 0); d.rotation.x = Math.sin(i) * 0.3; }
     add(g, cyl(0.04, 0.04, 3.2, 4), v.aura, 0, 2.2, 0, false); add(g, cyl(0.7, 0.7, 0.06, 10), v.color, 0, 3.8, 0); add(g, cyl(0.35, 0.4, 0.35, 8), v.color, 0, 4.0, 0); return g; },
@@ -44,12 +67,12 @@ export const FIGURAS = {
     for (const s of [-1, 1]) { const a = add(g, cyl(0.05, 0.05, 0.5, 4), v.color, s * 0.35, 0.65, 0, false); a.rotation.z = -s * 0.8; g.userData['b' + s] = a; add(g, ico(0.12, 0), v.aura, s * 0.6, 0.9, 0, false); add(g, ico(0.07, 0), 0xffffff, s * 0.15, 1.0, 0.36, false); }
     g.userData.offset = [0.45, 0.2, 1.95]; g.scale.setScalar(0.6); return g; },
   // G9: armadura completa que envuelve al jinete: placas en pecho, brazos, piernas y casco con visor
-  twentieth_century_boy: v => { const g = new THREE.Group(), pl = 0x7a8aa0;
+  twentieth_century_boy: v => { const G = GLB.twentieth_century_boy(v); if (G) return G; const g = new THREE.Group(), pl = 0x7a8aa0;
     add(g, box(1.7, 1.3, 1.1), pl, 0, 2.9, 0); add(g, box(1.2, 0.5, 0.9), v.color, 0, 2.2, 0); add(g, box(1.0, 1.0, 1.0), pl, 0, 4.0, 0); add(g, box(0.8, 0.14, 0.1), v.aura, 0, 4.05, 0.52, false); add(g, cone(0.12, 0.5, 4), v.aura, 0, 4.8, 0, false);
     for (const x of [-1, 1]) { add(g, box(0.5, 1.2, 0.5), pl, x * 1.15, 2.8, 0); add(g, box(0.6, 0.4, 0.6), v.aura, x * 1.15, 3.6, 0, false); add(g, box(0.6, 1.4, 0.6), pl, x * 0.6, 0.9, 0.5); add(g, box(0.5, 1.3, 0.7), pl, x * 0.7, 1.0, -0.8); }
     g.userData.offset = [0, 0, 0]; g.scale.setScalar(1.4); return g; },
   // G9: humanoide esbelto con orejas de conejo con quiebro, patrón de cruces/rombos y brazos cruzados
-  d4c: v => { const g = new THREE.Group(); add(g, cyl(0.5, 0.35, 1.6), v.color, 0, 2.2, 0); add(g, ico(0.45, 1), v.color, 0, 3.3, 0);
+  d4c: v => { const G = GLB.d4c(v); if (G) return G; const g = new THREE.Group(); add(g, cyl(0.5, 0.35, 1.6), v.color, 0, 2.2, 0); add(g, ico(0.45, 1), v.color, 0, 3.3, 0);
     for (const s of [-1, 1]) { add(g, cone(0.1, 1.0, 4), v.color, s * 0.22, 4.05, 0).rotation.z = -s * 0.15; add(g, cone(0.08, 0.5, 4), v.color, s * 0.38, 4.7, 0, false).rotation.z = -s * 0.7; add(g, ico(0.07, 0), 0xffffff, s * 0.18, 3.4, 0.4, false); }
     add(g, box(1.0, 0.25, 0.3), v.color, 0, 2.7, 0.4); for (let i = 0; i < 6; i++) add(g, box(0.18, 0.18, 0.05), i % 2 ? 0xffffff : v.aura, (i % 3 - 1) * 0.28, 2.0 + Math.floor(i / 3) * 0.4, 0.42, false).rotation.z = Math.PI / 4; return g; },
 };

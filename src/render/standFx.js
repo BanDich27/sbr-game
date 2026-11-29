@@ -34,7 +34,7 @@ export class StandFx {
   fig(id, v, act = 1) { const key = id === 'tusk' ? id + act : id; if (!this.figs[key]) { const f = fantasma((FIGURAS[id] || FIGURAS.d4c)(v, act), v.aura); f.visible = false; f.userData.t = 0; this.scene.add(f); this.figs[key] = f; } return this.figs[key]; }
   dispose() {
     const all = [...this.proj, ...(this.estela || []).map(x => x.m), ...this.aura, ...Object.values(this.figs), ...this.extra];
-    all.forEach(o => { this.scene.remove(o); o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material) { c.material.map?.dispose(); if (!c.material.isMeshToonMaterial && c.material !== undefined && c.material.dispose) c.material.dispose(); } }); });
+    all.forEach(o => { this.scene.remove(o); o.traverse(c => { if (c.geometry && !c.geometry.userData.compartida) c.geometry.dispose(); if (c.material) { c.material.map?.dispose(); if (!c.material.isMeshToonMaterial && c.material !== undefined && c.material.dispose) c.material.dispose(); } }); });
   }
   // G11: técnicas sin Stand. Sandman: estela de arena; Norisuke: estela de viento y aura; Wekapipo: ondas verdes. Pool fijo.
   tecnica(r) {

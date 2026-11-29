@@ -127,7 +127,7 @@ export class Hud {
         if (mi && mi.finished && pl && !this.premiado) {
           this.premiado = true;
           const puesto = 1 + this.lastRes.filter(r => r.finished && r.time < mi.time).length;
-          const rec = recompensaEtapa({ puesto, partes: pl.partes || 0, medalla: medallaDePuesto(puesto) });
+          const rec = recompensaEtapa({ puesto, partes: pl.partes || 0, jefes: pl.jefes || 0, medalla: medallaDePuesto(puesto) });
           const a = aplicarRecompensa(leerPerfil(), rec, pl.spinGanado || 0); guardarPerfil(a.perfil);
           prem.innerHTML = '+$' + rec.dolares + ' · +' + rec.xp + ' XP' + (a.subeRango ? '<br>¡NUEVO RANGO: ' + a.rango.nombre + '!' : '');
         } else if (!(mi && mi.finished)) prem.textContent = '';

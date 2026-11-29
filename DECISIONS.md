@@ -65,3 +65,4 @@
 - 2026-11-29 (Director): F2b (pausa al acertar/«¡ESQUIVA!») queda absorbida por H9/H7 y F8b (fantasma) por H11.
 - 2026-11-29 H2/H3: Spin implementado según spin.md; IA usa Q/F con prob. 0.6·standIA. Diego 4/8 en balance (sin ganador absoluto).
 - 2026-11-29 H4/H5/H6: src/perfil.js + recompensa en resultados + Establo y bloqueo de Diego/Valentine en menú (?todos desbloquea). Repetir etapa vuelve a pagar. Probado en Chromium headless sin errores de consola.
+- 2026-11-29 H10 (simplificado): Sandman, Blackmore y Ringo como jefes-entidad (no el rival IA Sandman); peligros pasivos de gotas/Mandom se mantienen; el rebobinado de Ringo por 2 balas no se implementó. Posición por stage.jefeT.

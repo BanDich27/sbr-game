@@ -14,20 +14,20 @@ export const STAGES = [
     puntos: [[0, 0], [0, 220], [-70, 400], [10, 540], [150, 600], [290, 570], [390, 660],
       [370, 820], [240, 900], [180, 1020]],
     suelo: 0xd9824a, cielo: 0xffb070, pista: 0xb86a3a,
-    terreno: { resistencia: 1.3 }, rios: [{ t: 0.4, largo: 220, ancho: 10 }], decor: 'desierto', peligro: 'desprendimientos', zona: [0.55, 0.8],
+    terreno: { resistencia: 1.3 }, rios: [{ t: 0.4, largo: 220, ancho: 10 }], decor: 'desierto', peligro: 'desprendimientos', zona: [0.55, 0.8], jefe: 'sandman', jefeT: 0.45,
   },
   {
     id: 3, nombre: 'Etapa 3: Montañas Rocosas', ancho: 12, escala: 1.5,
     puntos: [[0, 0], [0, 120], [90, 180], [110, 280], [20, 340], [0, 440], [100, 500], [130, 600],
       [40, 660], [20, 760], [110, 820], [150, 920], [80, 1000]],
     suelo: 0x5a8a4a, cielo: 0x9ac0e0, pista: 0x8a7a6a,
-    terreno: { resistencia: 1.1 }, rios: [{ t: 0.2, largo: 220, ancho: 10 }, { t: 0.75, largo: 220, ancho: 10 }], decor: 'montana', peligro: 'catch_the_rainbow', zona: [0.35, 0.6],
+    terreno: { resistencia: 1.1 }, rios: [{ t: 0.2, largo: 220, ancho: 10 }, { t: 0.75, largo: 220, ancho: 10 }], decor: 'montana', peligro: 'catch_the_rainbow', jefe: 'blackmore', jefeT: 0.6, zona: [0.35, 0.6],
   },
   {
     id: 4, nombre: 'Etapa 4: Grandes Llanuras', ancho: 18, escala: 1.5,
     puntos: [[0, 0], [0, 300], [60, 520], [200, 640], [380, 680], [520, 780], [560, 960]],
     suelo: 0x9ac050, cielo: 0xa0d0ff, pista: 0xa08a5a,
-    terreno: { resistencia: 0.9 }, rios: [{ t: 0.3, largo: 260, ancho: 12 }], decor: 'llanura', peligro: 'mandom', zona: [0.5, 0.52],
+    terreno: { resistencia: 0.9 }, rios: [{ t: 0.3, largo: 260, ancho: 12 }], decor: 'llanura', peligro: 'mandom', jefe: 'ringo', jefeT: 0.7, zona: [0.5, 0.52],
   },
   {
     id: 5, nombre: 'Etapa 5: Nueva York', ancho: 14, escala: 1.5,

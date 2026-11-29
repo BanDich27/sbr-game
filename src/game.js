@@ -17,6 +17,7 @@ import { buildObstacles } from './render/obstaclesFx.js';
 import { generarObstaculos } from './race/obstacles.js';
 import { Recovery, recolocar } from './race/recovery.js';
 import { ganarSpin } from './stands/standSystem.js';
+import { JEFES } from './race/jefes.js';
 import { leerPerfil, modsDePerfil, nivelMaestria } from './perfil.js';
 import { leerRecords } from './records.js';
 import { opts, setOpcion } from './options.js';
@@ -131,7 +132,15 @@ const input = { acel: 0, giro: 0, sprint: false, stand: false };
 
 const sfx = new Sfx();
 const dust = new Dust(scene, stage.suelo);
-let partesMesh = [];
+let partesMesh = [], jefeMesh = null;
+function crearJefeMesh(j) { // figura toon sencilla: cuerpo, cabeza, sombrero y barra de vida de 3 segmentos
+  const g = new THREE.Group(), c = j.def.color, m = (geo, col, x, y, z) => { const o = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: col })); o.position.set(x, y, z); g.add(o); return o; };
+  m(new THREE.CylinderGeometry(0.9, 1.1, 3, 8), c, 0, 1.5, 0); m(new THREE.SphereGeometry(0.6, 10, 8), 0xf3c9a0, 0, 3.4, 0);
+  m(new THREE.CylinderGeometry(1.1, 1.1, 0.12, 12), 0x222222, 0, 3.9, 0); m(new THREE.CylinderGeometry(0.5, 0.5, 0.6, 10), 0x222222, 0, 4.2, 0);
+  if (j.id === 'ringo') m(new THREE.CylinderGeometry(1.2, 1.2, 0.3, 16), 0xdddddd, 0, 6.4, 0);
+  g.userData.vida = [0, 1, 2].map(i => m(new THREE.BoxGeometry(0.9, 0.35, 0.2), 0xff3030, (i - 1) * 1.05, 5.4, 0));
+  scene.add(g); return g;
+}
 const escudo = new THREE.Mesh(new THREE.CircleGeometry(1.8, 20), new THREE.MeshBasicMaterial({ color: 0x4aa8ff, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); escudo.visible = false; scene.add(escudo); // H7: bloqueo
 // H9: textos flotantes proyectados sobre el objetivo (pool de 6 divs)
 const flotEls = []; let ultHit = 0, flotI = 0, hitStop = 0, fovPunch = 0; const vFlot = new THREE.Vector3();
@@ -193,9 +202,15 @@ function start() {
   if (hz) { scene.remove(hz); hz.traverse(c => { c.geometry?.dispose(); c.material?.dispose(); }); }
   race = new Race(track, [player, ...rivals.map(x => x.r)]); shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
+  if (jefeMesh) { scene.remove(jefeMesh); jefeMesh = null; }
   hz = buildHazards(race.hazards); if (hz) scene.add(hz);
   fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
     if (t === 'definitivo') { if (r === player) aviso('¡DEFINITIVO! ' + e.nombre); return; }
+    if (t === 'jefe') {
+      if (e.fase === 'inicio') { aviso('¡ENCUENTRO DE STAND! ' + JEFES[e.id].nombre + ' · ' + JEFES[e.id].stand); jefeMesh ||= crearJefeMesh(race.jefe); }
+      else { aviso('¡JEFE DERROTADO! +$300'); const pm = race.partes[race.partes.length - 1]; const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(pm.x, 2.2, pm.z); scene.add(m); partesMesh.push(m); }
+      return;
+    }
     if (t === 'esquiva') { if (r === player) aviso('¡ESQUIVA!'); return; }
     if (t === 'golpe' || t === 'bloqueado' || t === 'robo') { // H7/H8: feedback de combate
       flotar(t === 'robo' ? '¡PARTE ROBADA!' : t === 'golpe' ? '¡PUM!' : '¡BLOQUEADO!', r, t === 'robo' ? '#ffd34a' : '#fff');
@@ -296,6 +311,7 @@ function frame() {
     scene.fog.near += (nTar - scene.fog.near) * k; scene.fog.far += (fTar - scene.fog.far) * k;
     if (stage.id === 2) { scene.fog.color.lerp(dentro ? tormentaCol : cieloCol, k); if (dentro && !tormentaAviso) { tormentaAviso = true; aviso('¡TORMENTA DE ARENA!'); } if (!dentro && player.t < 0.1) tormentaAviso = false; if (scene.background?.isColor) scene.background.copy(scene.fog.color); }
   }
+  { const j = race.jefe; if (jefeMesh && j) { jefeMesh.visible = j.estado === 'activo' || j.estado === 'espera'; jefeMesh.position.set(j.x, 0, j.z); jefeMesh.rotation.y = Math.atan2(player.x - j.x, player.z - j.z); jefeMesh.userData.vida.forEach((b, i) => { b.visible = i < j.vida; }); if (j.estado === 'espera' && !jefeMesh.userData.mostrado) { /* aparece al activarse */ } } }
   escudo.visible = !!player.cb.bloqueo; if (escudo.visible) { escudo.position.set(player.x + Math.sin(player.heading) * 2.2, player.y + 2.2, player.z + Math.cos(player.heading) * 2.2); escudo.rotation.y = player.heading; }
   if (race.state === 'carrera') avisoProyectil(dt); else alertaEl.style.opacity = 0;
   if (player.draft && player.speed > 5 && !opts.reducirDestellos && Math.random() < 0.5) viento.emit(player.x, player.z, player.heading, 1.2 + Math.random() * 2, (Math.random() - 0.5) * 3.5);

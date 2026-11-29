@@ -1,5 +1,6 @@
 // Orquesta la carrera: cuenta atrás, tiempos, posiciones y fin.
 import { Hazards } from './hazards.js';
+import { Jefe } from './jefes.js';
 import { actualizarCombate, golpear, iniciarDash } from './combate.js';
 import { StandSystem, ganarSpin } from '../stands/standSystem.js';
 import { generarObstaculos, Rejilla } from './obstacles.js';
@@ -18,7 +19,7 @@ export class Race {
       r.speed = 0; r.hint = 0; r.estimado = false; r.t = 0; r.finished = false; r.stamina = 1; r.exhausted = false; r.fatiga = 0; r.y = 0; r.vy = 0;
     });
     this.partes = construirPartes(track.stage, track); racers.forEach(r => { r.partes = 0; r.spin = 0; r.spinGanado = 0; });
-    this.stands = new StandSystem(this);
+    this.stands = new StandSystem(this); this.jefe = track.stage.jefe ? new Jefe(this, track.stage.jefe) : null; racers.forEach(r => { r.jefes = 0; });
     this.hazards = new Hazards(this);
     this.obstaculos = generarObstaculos(track.stage, track); this.rejilla = new Rejilla(this.obstaculos);
   }
@@ -47,7 +48,7 @@ export class Race {
         r.fx.rebufo = Math.max(vet1, r.draft && r.speed > 5 ? 1.08 : 1);
       });
       this.stands.update(dt);
-      actualizarCombate(this, dt);
+      actualizarCombate(this, dt); this.jefe?.update(dt);
       this.racers.forEach((r, i) => { r.cb.bloqueo = !!inputs[i]?.bloqueo && !r.fx.stun && !r.finished; if (inputs[i]?.golpe) golpear(this, r); if (inputs[i]?.dash !== undefined && inputs[i].dash !== null) iniciarDash(r, inputs[i].dash); });
       this.hazards.update(dt);
       this.racers.forEach((r, i) => { if (inputs[i]?.stand && !r.finished) this.stands.activar(r); if (inputs[i]?.mov && !r.finished) this.stands.activar(r, inputs[i].mov); });

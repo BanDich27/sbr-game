@@ -21,7 +21,8 @@ function media(dif) {
   for (let i = 0; i < 60 * 40 && race.state !== 'resultados'; i++) race.update(1 / 60, rs.map((r, k) => race.state === 'cuenta' ? NO : aiInput(r, race, rs[0])));
   return rs.reduce((s, r) => s + r.t, 0) / rs.length;
 }
-let sf = 0, sd = 0; for (let i = 0; i < 4; i++) { sf += media('facil'); sd += media('dificil'); }
+{ let a = 12345; Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; } // semilla fija: sin flakiness
+let sf = 0, sd = 0; for (let i = 0; i < 6; i++) { sf += media('facil'); sd += media('dificil'); }
 if (!(sd > sf * 1.02)) fail(`Difícil no avanza más que Fácil (${sd} vs ${sf})`);
 // Camp guarda dificultad
 const c = new Campeonato(['a'], { dificultad: 'dificil', etapaActual: 1, puntos: { a: 0 }, tiempo: { a: 0 } });

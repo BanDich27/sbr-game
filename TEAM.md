@@ -14,9 +14,9 @@ Hay UNA sola rutina en la nube ("SBR Game - Equipo", modelo Sonnet) que se arran
 - Desarrollador -> lo hace el propio orquestador (Sonnet), o `model: "sonnet"` para tareas independientes.
 - QA -> `model: "haiku"`: después de cada tanda de hasta 3 tareas con commits nuevos.
 
-Bucle: (1) `git pull --rebase`; (2) ¿hace falta Director? lánzalo; (3) tanda de hasta 3 tareas [dev] (build+test, commit, push); (4) QA con Haiku; (5) actualiza `.team/state.json`; (6) repite. Termina si no hay tareas, o si algo falla por límite de uso (NO reintentes: el reinicio de las 8 h continúa).
+Bucle: (0) `git checkout main && git pull --rebase origin main` (la nube arranca en HEAD separado); pon `activo: true` en `.team/state.json`; (1) (2) ¿hace falta Director? lánzalo; (3) tanda de hasta 3 tareas [dev] (build+test, commit, push); (4) QA con Haiku; (5) actualiza `.team/state.json`; (6) repite. Termina si no hay tareas, o si algo falla por límite de uso (NO reintentes: el reinicio de las 8 h continúa).
 
-Estado en `.team/state.json`: `heartbeat` (UTC) se actualiza tras cada tanda. Al arrancar, si el heartbeat tiene <60 min, otra sesión del equipo está viva: termina sin hacer nada.
+Estado en `.team/state.json`: `heartbeat` (UTC) se actualiza tras cada tanda. Al arrancar, SOLO si `activo` es `true` Y el heartbeat tiene <60 min, otra sesión del equipo está viva: termina sin hacer nada. Al terminar (por cualquier motivo, salvo corte por límite de uso), pon `activo: false`, commit y push.
 Los subagentes no lanzan a nadie: devuelven su informe al orquestador, que decide el siguiente paso.
 
 ## Reglas comunes

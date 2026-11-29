@@ -105,3 +105,13 @@ console.log('OK: standSystem');
   if (!rs[1].fx.stun) fail('melee no aturde cerca'); if (rs[2].fx.stun) fail('melee aturde lejos');
 }
 console.log('OK: movimientos Q/F');
+// QA (H1): técnica pasiva (Norisuke) sin E pero con Q; movimientosDe sin Stand/técnica
+{
+  const { movimientosDe } = await import('../src/stands/standSystem.js');
+  if (movimientosDe(null).some(m => m !== null)) fail('movimientosDe(null) no es vacío');
+  let { rs, race } = mk(['norisuke']); const S = race.stands, v = rs[0];
+  if (S.ready(v, 0) || S.activar(v, 0)) fail('técnica pasiva activa con E');
+  if (!S.activar(v, 1)) fail('Norisuke no activa Q'); if (!(v.st.cds[1] > 0) || v.st.cd !== 0) fail('cooldown Q pasiva');
+  if (S.activar(v, 1)) fail('Q pasiva ignora cooldown');
+}
+console.log('OK: QA técnica pasiva Q');

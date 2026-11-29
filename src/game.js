@@ -197,7 +197,7 @@ function pausar(v) {
   });
   document.body.appendChild(pausaEl); pausaEl.querySelector('button').focus();
 }
-addEventListener('keydown', e => { if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) pausar(!paused); if (e.code === 'KeyM' && !e.repeat) { setOpcion('silencio', !opts.silencio); sfx.aplicar(); } });
+addEventListener('keydown', e => { const modal = document.querySelector('[data-modal]'); if (modal && e.code === 'Escape') { modal.remove(); return; } if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) pausar(!paused); if (e.code === 'KeyM' && !e.repeat) { setOpcion('silencio', !opts.silencio); sfx.aplicar(); } });
 addEventListener('blur', () => pausar(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) pausar(true); });
 const pb = Object.assign(document.createElement('div'), { textContent: 'II' });

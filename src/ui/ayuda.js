@@ -9,6 +9,7 @@ export function openControles(parent) {
   const d = document.createElement('div');
   d.style.cssText = 'position:absolute;inset:0;z-index:30;background:#000e;color:#fff;font:15px sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:auto;padding:12px';
   d.innerHTML = '<h2 style="margin:0 0 8px;color:#ffd34a">Controles</h2><table style="border-collapse:collapse">' + FILAS.map(([k, t]) => `<tr><td style="padding:3px 12px;text-align:right"><b style="background:#fff;color:#000;border-radius:4px;padding:1px 6px">${k}</b></td><td style="padding:3px 6px">${t}</td></tr>`).join('') + '</table><button style="margin-top:10px;font:bold 16px sans-serif;padding:6px 24px;cursor:pointer">Cerrar</button>';
+  d.dataset.modal = '1';
   d.querySelector('button').onclick = () => d.remove();
   (parent || document.body).appendChild(d);
 }

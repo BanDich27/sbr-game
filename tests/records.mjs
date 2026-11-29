@@ -10,6 +10,9 @@ if (!nuevos.includes('campeonato') || !nuevos.includes('etapa 2') || nuevos.incl
 if (actualizarRecords(null, c, 'b', {}).records.campeonatosGanados.b) fail('perdedor suma');
 if (actualizarRecords(null, null, 'a', {}).nuevos.length) fail('camp null');
 { const m = actualizarRecords({ medallas: { 1: 'oro' } }, null, 'a', {}, { 1: 'plata', 2: 'bronce' }).records.medallas; if (m[1] !== 'oro' || m[2] !== 'bronce') fail('medallas'); }
+import { medallaDePuesto } from '../src/records.js';
+if (medallaDePuesto(1) !== 'oro' || medallaDePuesto(2) !== 'plata' || medallaDePuesto(3) !== 'bronce' || medallaDePuesto(4) !== null) fail('medallaDePuesto');
+{ const old = actualizarRecords({ campeonatosGanados: {}, mejorTiempoEtapa: { 1: 95 } }, null, 'a', {}, { 1: null }).records; if (old.medallas[1] !== undefined || old.mejorTiempoEtapa[1] !== 95) fail('récord antiguo sin medallas'); }
 console.log('OK: récords');
 // Persistencia: sin localStorage (Node) o con almacenamiento que lanza, no debe romper.
 import { leerRecords, guardarRecords } from '../src/records.js';

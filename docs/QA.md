@@ -86,3 +86,5 @@
 - Sin tests nuevos en esta tanda: F2a (DOM y temblor) no tiene cobertura en `tests/`; no se añadió por depender de DOM y `performance.now`.
 - 2026-11-29 (a7d72c9 F4 galope rítmico): `npm ci`, build y test en verde (salida 0); `phase`, `race`, `player`, `ritmoT` y `ritmoEl` en ámbito de módulo, sin imports rotos ni variables sin definir.
 - Bugs [dev] en "Bugs (QA)": el keydown de Shift no respeta la pausa (media) y el feedback de ritmo no se limpia en `start()` (baja). No se tocó `src/` (propiedad del Desarrollador); sin test nuevo porque el handler depende de DOM y `race`.
+- 2026-11-29 (4634e9f F8a medallas): `npm ci`, build y test en verde (salida 0); sin imports rotos ni variables sin uso. Puesto = 1 + finalizados con tiempo menor (empates comparten puesto, no finalizados sin medalla), medallas solo suben y récords antiguos sin `medallas` funcionan.
+- Test ampliado en `tests/records.mjs`: `medallaDePuesto` (1-3 medalla, 4+ null) y récord antiguo sin `medallas`. Sin bugs nuevos: empates de 1.º dan oro a ambos (diseño, no bug, anotado aquí).

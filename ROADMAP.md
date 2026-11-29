@@ -101,6 +101,8 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - Combates/encuentros con Stands
 
 ## Bugs (QA)
+- [ ] [dev] Aviso ¡RÉCORD! huérfano (src/game.js, `frame`, F2b): el `setTimeout(..., 700)` no se guarda ni se cancela en `start()`. Si se pulsa "Repetir" en resultados en menos de 700 ms, el aviso sale sobre la carrera nueva. Guardar el id del timer y hacer `clearTimeout` en `start()`. Prioridad baja.
+- [ ] [dev] Sin límite de frecuencia en sonidos de impacto/bloqueo (src/render/standFx.js y `fx.onEvento` en src/game.js, C6): varios eventos seguidos o en el mismo frame crean muchos osciladores WebAudio. Añadir cooldown corto (p. ej. 0.15 s, como `alertaCd`). Prioridad baja.
 - [x] [dev] Fin de carrera: `Race.update` (src/race/race.js) termina cuando `racers[0]` llega, no cuando llega el primero. Con rivales el fin depende del orden del array. Usar "el jugador llega" o "el primero llega", según decida el Director, y documentarlo en DECISIONS.md.
 - [x] [dev] Teclas atascadas: si la ventana pierde el foco (Alt+Tab) con W/Shift pulsados, `keys` (src/main.js) no se limpia y el caballo sigue acelerando. Limpiar `keys` en `blur` (y `visibilitychange`).
 - [x] [dev] Limpieza en src/race: `Racer` no declara `sprinting` ni `offTrack` en el constructor (forma de objeto inconsistente) y `Track._tan` no se usa. Inicializar en constructor y eliminar el campo sobrante.

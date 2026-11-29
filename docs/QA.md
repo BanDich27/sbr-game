@@ -101,3 +101,5 @@
 - 2026-11-29 (ae2d524 limpieza QA: aiInput dt, minimapa, track.js, standFx.js): `npm ci`, build y test en verde (salida 0); sin referencias a `n` en minimap.js ni a `col` en standFx.js; `dt` definido en `frame()` de game.js.
 - `aiInput(r, race, player, dt = 1/60)`: tests/ai.mjs pasa sin cambios (usa el valor por defecto). Sin bugs nuevos; "Bugs (QA)" solo tiene pendiente la tarea E4 del ROADMAP, que sigue sin resolver (la línea E4 aún menciona "pose de Stand").
 - Sin cambios en `src/` ni en ROADMAP; no hubo que marcar ninguna tarea `[x]`.
+- 2026-11-29 (2d24b85 C6 sonidos impacto/bloqueo, 9b076fe F2b aviso ¡RÉCORD!): `npm ci`, build y test en verde (salida 0); sin imports rotos ni variables sin definir; `fx.onEvento` se fija en `start()` y se filtra por distancia < 80 al jugador.
+- F2b: el récord se guarda en `hud.js` al pulsar "Siguiente etapa" (después de la comprobación de `frame`), así que `player.time < mejor` es correcto; sin récords previos `leerRecords()` devuelve null y el aviso sale en la primera meta de cada etapa (diseño). Bug [dev] de timer no cancelado (baja) y de cooldown de sonidos (baja) en "Bugs (QA)"; sin tests nuevos (DOM/WebAudio).

@@ -8,8 +8,8 @@ Specs: `fase7-juice.md` (P1/P2/P6), `fase7-combos.md` (P3), `fase7-equipo.md` (P
 - [x] [opus] Ropa sobre el GLB: chalecos de Mountain Tim y Pocoloco, solapas de Magent y haori de Norisuke como paneles finos (adiós cajas); Hot Pants sin mochila (triángulos filtrados en `sinMochila`) y casco que deja ver la cara
 - [x] [opus] Pose de Stand por personaje (`look.pose` + `POSES` en `modelos.js`: lazo, spray, bola, guardia, alegre, sereno, presidente, arena)
 - [x] [opus] D3 Draw calls con GLB medidos con `?debug` (363 en la salida de E1 frente a 495 procedural): no hace falta bajar el impostor a 45 u. Ver `docs/QA.md`
-- [ ] [dev] P1 Cascos: color del polvo según terreno y salpicaduras en el agua (el polvo base y «¡ESQUIVA!» ya existen; absorbe F2b; respeta `reducirDestellos`) → `fase7-juice.md` §P1
-- [ ] [dev] P2 Estela en proyectiles (pool de cintas con el color del Stand) y sonido de fallo cuando un proyectil caduca sin acertar (absorbe C6b) → `fase7-juice.md` §P2
+- [x] [dev] P1 Cascos: color del polvo según terreno y salpicaduras en el agua (el polvo base y «¡ESQUIVA!» ya existen; absorbe F2b; respeta `reducirDestellos`) → `fase7-juice.md` §P1
+- [x] [dev] P2 Estela en proyectiles (pool de cintas con el color del Stand) y sonido de fallo cuando un proyectil caduca sin acertar (absorbe C6b) → `fase7-juice.md` §P2
 - [ ] [dev] P3 Combos de Stand: encadenar movimientos distintos (E/Q/F) en ≤ 1.5 s acertando sube el contador; x2 = +15 % de potencia, x3 = +30 % y Spin extra; letrero «¡COMBO x3!»; la IA difícil también encadena → `fase7-combos.md`
 - [ ] [dev] P4 Resultados con recompensa animada: dólares y XP que cuentan hacia arriba, barra de rango que se llena, letrero «¡SUBES DE RANGO!» y resumen de la carrera (velocidad máxima, aciertos de Stand, partes, adelantamientos, mejor combo). Botón «Saltar» y respeta `reducirDestellos`
 - [ ] [dev] P5 Equipamiento en el establo: 6 objetos comprables (espuelas, cantimplora, herraduras de acero, silla ligera, amuleto de rotación, catalejo), 2 ranuras, efectos en `Racer.mods`, guardado en el perfil + tests → `fase7-equipo.md`

@@ -162,7 +162,8 @@ export class StandSystem {
         this.events.push({ tipo: 'impacto', racer: t, por: p.owner });
         return false;
       }
-      return p.recorrido < p.alcance;
+      if (p.recorrido >= p.alcance) { this.events.push({ tipo: 'fallo', racer: p.owner }); return false; }
+      return true;
     });
     if (this.shout) { this.shout.t -= dt; if (this.shout.t <= 0) this.shout = null; }
   }

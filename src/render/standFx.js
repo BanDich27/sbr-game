@@ -27,13 +27,15 @@ export class StandFx {
     this.reducirDestellos = false;
     this.scene = scene; this.race = race; this.aura = []; this.proj = []; this.figs = {}; this.cuerdas = {}; this.conchas = {}; this.textos = {};
     for (let i = 0; i < 24; i++) { const m = proyectil(); m.visible = false; scene.add(m); this.proj.push(m); }
+    this.cintas = []; // P2: cinta de 6 puntos por proyectil (pool de 24), anillo circular de posiciones
+    for (let i = 0; i < 24; i++) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(18), 3)); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 })); l.frustumCulled = false; l.visible = false; l.material.userData.propio = true; l.userData.h = new Float32Array(12); l.userData.n = 0; l.userData.c = 0; scene.add(l); this.cintas.push(l); }
     const ring = new THREE.RingGeometry(0.8, 1, 24);
     for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); this.aura.push(m); }
     this.extra = []; // objetos creados bajo demanda (cuerdas, conchas, textos)
   }
   fig(id, v, act = 1) { const key = id === 'tusk' ? id + act : id; if (!this.figs[key]) { const f = fantasma((FIGURAS[id] || FIGURAS.d4c)(v, act), v.aura); f.visible = false; f.userData.t = 0; this.scene.add(f); this.figs[key] = f; } return this.figs[key]; }
   dispose() {
-    const all = [...this.proj, ...(this.estela || []).map(x => x.m), ...this.aura, ...Object.values(this.figs), ...this.extra];
+    const all = [...this.proj, ...this.cintas, ...(this.estela || []).map(x => x.m), ...this.aura, ...Object.values(this.figs), ...this.extra];
     all.forEach(o => { this.scene.remove(o); o.traverse(c => { if (c.geometry && !c.geometry.userData.compartida) c.geometry.dispose(); if (c.material) { if (!c.material.map?.userData.cacheada) c.material.map?.dispose(); if ((!c.material.isMeshToonMaterial || c.material.userData.propio) && c.material !== undefined && c.material.dispose) c.material.dispose(); } }); });
   }
   _anillo() { return this.aura.find(x => !x.visible) || this.aura.reduce((m, x) => ((x.userData.t || 0) > (m.userData.t || 0) ? x : m), this.aura[0]); } // libre o, si no, el más antiguo
@@ -100,8 +102,12 @@ export class StandFx {
     // Proyectiles con forma por Stand/técnica
     this.proj.forEach((m, i) => {
       const p = S.proyectiles[i];
-      if (!p) { m.visible = false; return; }
+      const cl = this.cintas[i];
+      if (!p) { m.visible = false; cl.visible = false; cl.userData.n = 0; return; }
       m.visible = true;
+      { const h = cl.userData.h, u = cl.userData, pa = cl.geometry.attributes.position.array, c = u.c; h[c * 2] = p.x ?? 0; h[c * 2 + 1] = p.z ?? 0; u.c = (c + 1) % 6; u.n = Math.min(6, u.n + 1);
+        for (let j = 0; j < 6; j++) { const q = (u.c + j) % 6, src = u.n === 6 ? q : Math.min(j, u.n - 1); pa[j * 3] = h[src * 2]; pa[j * 3 + 1] = 1.8; pa[j * 3 + 2] = h[src * 2 + 1]; }
+        cl.geometry.attributes.position.needsUpdate = true; cl.visible = u.n > 1 && !this.reducirDestellos; const col = p.owner.st.def?.visual?.color; if (col !== undefined) cl.material.color.setHex(col); }
       m.position.set(p.x ?? 0, 1.8 + Math.sin(now * 10) * 0.2, p.z ?? 0);
       const id = p.owner.st.id, show = KIND[id] || ['bola'], k = m.userData.k;
       const col = p.owner.st.def?.visual?.color; if (col !== undefined && id !== 'ball_breaker' && id !== 'wrecking_ball' && k.bola.material.color.getHex() !== col) k.bola.material.color.setHex(col); else if ((id === 'ball_breaker' || id === 'wrecking_ball') && k.bola.material.color.getHex() !== 0xc8ccd8) k.bola.material.color.setHex(0xc8ccd8);

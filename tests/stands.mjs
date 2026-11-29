@@ -146,3 +146,9 @@ console.log('OK: stun definido y Spin al aturdir');
   if (race.stands.activar(rs[0])) fail('Tusk líder activa'); if (race.stands.proyectiles.length || rs[0].st.cd > 0 || rs[0].stamina !== st0) fail('Tusk líder gasta');
 }
 console.log('OK: Tusk acto 4 del líder no gasta');
+{ // P2: un proyectil al vacío genera exactamente un evento 'fallo'
+  const { rs, race } = mk(['johnny', 'gyro']); rs[0].t = 0.1; rs[1].t = 0.5; rs[0].x = rs[0].z = 0; rs[0].aim = Math.PI; rs[1].x = 500; rs[1].z = 500;
+  race.stands.activar(rs[0]); let n = 0; for (let i = 0; i < 60 * 12; i++) { race.stands.update(1 / 60); } n = race.stands.events.filter(e => e.tipo === 'fallo').length;
+  if (n !== 1) fail('evento fallo: ' + n);
+}
+console.log('OK: evento fallo de proyectil');

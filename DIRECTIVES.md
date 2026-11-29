@@ -5,6 +5,7 @@ La IA las lee ANTES que el ROADMAP, las ejecuta primero, las traduce a tareas en
 y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP, gana la orden.
 
 ## Pendientes
+- (2026-11-29) VALENTINE CORRE. Funny Valentine pasa a ser un corredor más del roster, jugable y rival de IA en todas las carreras (no solo antagonista de etapa). Su Stand D4C pasa a ser habilidad de corredor (tecla E / IA) en vez de peligro de etapa: actualiza `src/data/racers.js`, `src/data/stands.js`, los specs en `docs/specs/` y las tareas del ROADMAP en consecuencia, y anota la decisión en `DECISIONS.md`. Mantén su identidad visual (traje, peinado y colores propios) en estilo toon.
 (ninguna)
 
 ## Hechas

@@ -21,6 +21,19 @@ export class Sfx {
     g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
     o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.13);
   }
+  beep(freq, dur = 0.15, vol = 0.2, tipo = 'square') {
+    if (!this.ctx) return; const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = tipo; o.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.02);
+  }
+  // Eventos de carrera: 'cuenta' (graves), 'ya' (agudo), 'meta' (fanfarria corta), 'cansancio' (grave).
+  evento(tipo) {
+    if (!this.ctx) return;
+    if (tipo === 'cuenta') this.beep(300, 0.2);
+    else if (tipo === 'ya') this.beep(900, 0.5);
+    else if (tipo === 'meta') [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => this.beep(f, 0.25, 0.2, 'triangle'), i * 120));
+    else if (tipo === 'cansancio') this.beep(110, 0.35, 0.3, 'sawtooth');
+  }
   stand() {
     const c = this.ctx, t = c.currentTime;
     [220, 330, 440].forEach((fr, i) => {

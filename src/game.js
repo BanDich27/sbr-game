@@ -12,6 +12,7 @@ import { Sfx } from './audio.js';
 import { setupTouch } from './ui/touch.js';
 import { Dust } from './render/dust.js';
 import { DIFICULTADES } from './data/dificultad.js';
+import { Recovery, recolocar } from './race/recovery.js';
 import { Hud } from './ui/hud.js';
 import { initAi, aiInput } from './race/ai.js';
 import { RACERS } from './data/racers.js';
@@ -59,10 +60,10 @@ function nameTag(txt) {
 }
 
 const keys = {};
-let standPulse = false;
-addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat) standPulse = true; keys[e.code] = true; });
+let standPulse = false, resetPulse = false;
+addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat) standPulse = true; if (e.code === 'KeyR' && !e.repeat) resetPulse = true; keys[e.code] = true; });
 addEventListener('keyup', e => (keys[e.code] = false));
-setupTouch(keys, () => { standPulse = true; });
+setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; });
 const clearKeys = () => { for (const k in keys) keys[k] = false; };
 addEventListener('blur', clearKeys);
 document.addEventListener('visibilitychange', clearKeys);
@@ -71,12 +72,17 @@ const input = { acel: 0, giro: 0, sprint: false, stand: false };
 const sfx = new Sfx();
 const dust = new Dust(scene, stage.suelo);
 let dustAcc = 0;
+const rec = new Recovery();
+const msg = Object.assign(document.createElement('div'), {});
+msg.style.cssText = 'position:fixed;top:30%;left:0;right:0;text-align:center;font:bold 34px sans-serif;color:#fff;text-shadow:0 0 6px #000;z-index:2;pointer-events:none';
+document.body.appendChild(msg);
+let lastCnt = 4, lastStam = 1, metaHecho = false, yaHecho = false;
 let race, hud, fx, hz;
 const flash = Object.assign(document.createElement('div'), {});
 flash.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:#b08a50;opacity:0;mix-blend-mode:multiply;z-index:0';
 document.body.appendChild(flash);
 function start() {
-  sfx.reset();
+  sfx.reset(); rec.reset(); lastCnt = 4; lastStam = 1; metaHecho = false; yaHecho = false;
   if (fx) fx.dispose();
   if (hz) { scene.remove(hz); hz.traverse(c => { c.geometry?.dispose(); c.material?.dispose(); }); }
   race = new Race(track, [player, ...rivals.map(x => x.r)]);
@@ -110,8 +116,21 @@ function frame() {
   back.set(-Math.sin(player.heading) * 9, 5, -Math.cos(player.heading) * 9);
   phase += dt * (6 + player.speed * 0.5); animateRacer(rider, phase, player.speed);
   camera.position.lerp(target.copy(rider.position).add(back), 0.1);
+  const vk = Math.min(1, Math.max(0, player.speed) / player.maxSpeed(true));
+  camera.fov += (70 + 10 * vk - camera.fov) * 0.08; camera.updateProjectionMatrix();
+  if (player.sprinting) camera.position.y += (Math.random() - 0.5) * 0.1;
   camera.lookAt(player.x, 2.5, player.z);
   sea.position.y = 0.02 + Math.sin(clock.elapsedTime * 1.5) * 0.05;
+  const cnt = race.state === 'cuenta' ? Math.ceil(race.count) : 0;
+  if (cnt !== lastCnt) { if (cnt > 0) sfx.evento('cuenta'); else if (!yaHecho) { sfx.evento('ya'); yaHecho = true; } lastCnt = cnt; }
+  if (player.finished && !metaHecho) { metaHecho = true; sfx.evento('meta'); }
+  if (player.stamina < 0.2 && lastStam >= 0.2) sfx.evento('cansancio');
+  lastStam = player.stamina;
+  if (race.state === 'carrera' && !player.finished) {
+    msg.textContent = rec.update(dt, player, track) || '';
+    if (resetPulse) { recolocar(player, track); race.stands.add(player, { tipo: 'invuln', restante: 1.5 }); rec.reset(); }
+  } else msg.textContent = '';
+  resetPulse = false;
   sfx.update(player.speed, race.state === 'carrera', race.stands.nPlayer);
   dustAcc += dt; if (dustAcc > 0.05) { dustAcc = 0; if (player.speed > 8) dust.emit(player.x, player.z, player.heading); for (const { r } of rivals) if (r.speed > 8 && Math.random() < 0.3) dust.emit(r.x, r.z, r.heading); }
   dust.update(dt);

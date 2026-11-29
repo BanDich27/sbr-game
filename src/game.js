@@ -31,6 +31,8 @@ import { store } from './storage.js';
 const chosen = store.get('sbrPlayer');
 
 const camp = new Campeonato(RACERS.map(r => r.id), (() => { try { return JSON.parse(store.get('sbrCamp')); } catch { return null; } })() || { dificultad: store.get('sbrDif') || 'normal' });
+const modo = store.get('sbrModo') || 'campeonato'; // H11: 'campeonato' | 'contrarreloj' | 'exploracion'
+if (modo !== 'campeonato') camp.etapaActual = Math.min(STAGES.length - 1, Math.max(0, +store.get('sbrEtapa') || 0));
 const stage = STAGES[Math.min(camp.etapaActual, STAGES.length - 1)];
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(stage.cielo);
@@ -63,7 +65,7 @@ const player = new Racer(def); const perfil = leerPerfil(); player.mods = modsDe
 const rider = buildRacer(def, { detalle: 'alto' }); scene.add(rider);
 let phase = 0;
 // Rivales
-const rivals = RACERS.filter(r => r.id !== def.id).map(d => { const r = new Racer(d); initAi(r, { dificultad: camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(d.nombre)); const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
+const rivals = RACERS.filter(r => modo === 'campeonato' && r.id !== def.id).map(d => { const r = new Racer(d); initAi(r, { dificultad: camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(d.nombre)); const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
 // F2: avisos grandes y temblor de cámara
 const avisoEl = document.createElement('div'); document.body.appendChild(avisoEl);
 avisoEl.style.cssText = 'position:fixed;top:22%;left:0;right:0;text-align:center;font:900 40px sans-serif;color:#ffe070;-webkit-text-stroke:2px #000;text-shadow:0 0 10px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s';
@@ -133,6 +135,23 @@ const input = { acel: 0, giro: 0, sprint: false, stand: false };
 const sfx = new Sfx();
 const dust = new Dust(scene, stage.suelo);
 let partesMesh = [], jefeMesh = null;
+// H11: fantasma del mejor tiempo (contrarreloj): muestreo a 5 Hz en localStorage `sbrFantasma` { [etapa]: { t, p: [[x, z, heading]...] } }
+const leerFantasmas = () => { try { return JSON.parse(localStorage.getItem('sbrFantasma')) || {}; } catch { return {}; } };
+let fantRec = [], fantAcc = 0, fantMejor = null, fantMesh = null;
+function prepararFantasma() {
+  if (fantMesh) { scene.remove(fantMesh); fantMesh.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); fantMesh = null; }
+  fantRec = []; fantAcc = 0; fantMejor = modo === 'contrarreloj' ? leerFantasmas()[camp.etapaActual + 1] || null : null;
+  if (fantMejor) { fantMesh = impostor(def); fantMesh.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.4; } }); scene.add(fantMesh); }
+}
+function actualizarFantasma(dt) {
+  if (modo !== 'contrarreloj' || race.state !== 'carrera') return;
+  fantAcc += dt; if (fantAcc >= 0.2) { fantAcc -= 0.2; fantRec.push([+player.x.toFixed(1), +player.z.toFixed(1), +player.heading.toFixed(2)]); }
+  if (fantMesh && fantMejor) { const f = race.time / 0.2, i = Math.floor(f), a = fantMejor.p[Math.min(i, fantMejor.p.length - 1)], b = fantMejor.p[Math.min(i + 1, fantMejor.p.length - 1)], k = f - i; if (a && b) { fantMesh.position.set(a[0] + (b[0] - a[0]) * k, 0, a[1] + (b[1] - a[1]) * k); fantMesh.rotation.y = a[2]; } }
+}
+function guardarFantasma() {
+  if (modo !== 'contrarreloj' || !player.finished) return; const todos = leerFantasmas(), e = camp.etapaActual + 1;
+  if (!todos[e] || player.time < todos[e].t) { todos[e] = { t: player.time, p: fantRec }; try { localStorage.setItem('sbrFantasma', JSON.stringify(todos)); } catch {} }
+}
 function crearJefeMesh(j) { // figura toon sencilla: cuerpo, cabeza, sombrero y barra de vida de 3 segmentos
   const g = new THREE.Group(), c = j.def.color, m = (geo, col, x, y, z) => { const o = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: col })); o.position.set(x, y, z); g.add(o); return o; };
   m(new THREE.CylinderGeometry(0.9, 1.1, 3, 8), c, 0, 1.5, 0); m(new THREE.SphereGeometry(0.6, 10, 8), 0xf3c9a0, 0, 3.4, 0);
@@ -202,6 +221,7 @@ function start() {
   if (hz) { scene.remove(hz); hz.traverse(c => { c.geometry?.dispose(); c.material?.dispose(); }); }
   race = new Race(track, [player, ...rivals.map(x => x.r)]); shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
+  prepararFantasma();
   if (jefeMesh) { scene.remove(jefeMesh); jefeMesh.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); jefeMesh = null; }
   hz = buildHazards(race.hazards); if (hz) scene.add(hz);
   fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
@@ -259,6 +279,7 @@ function frame() {
   const done = race.state === 'resultados';
   const ins = [done ? NOIN : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player, dt))];
   if (hitStop > 0) hitStop -= dt; else race.update(dt, ins); // H9: pausa breve al acertar
+  actualizarFantasma(dt);
   fovPunch = Math.max(0, fovPunch - dt);
   for (const rv of rivals) {
     const { r, m, imp, bub } = rv;
@@ -292,7 +313,7 @@ function frame() {
   sea.position.y = 0.02 + Math.sin(clock.elapsedTime * 1.5) * 0.05;
   const cnt = race.state === 'cuenta' ? Math.ceil(race.count) : 0;
   if (cnt !== lastCnt) { if (cnt > 0) sfx.evento('cuenta'); else if (!yaHecho) { sfx.evento('ya'); yaHecho = true; } lastCnt = cnt; }
-  if (player.finished && !metaHecho) { metaHecho = true; sfx.evento('meta'); celeb?.celebrar(true); const mejor = leerRecords()?.mejorTiempoEtapa?.[camp.etapaActual + 1]; if (mejor === undefined || player.time < mejor) recordT = setTimeout(() => aviso('¡RÉCORD!'), 700); }
+  if (player.finished && !metaHecho) { metaHecho = true; guardarFantasma(); sfx.evento('meta'); celeb?.celebrar(true); const mejor = leerRecords()?.mejorTiempoEtapa?.[camp.etapaActual + 1]; if (mejor === undefined || player.time < mejor) recordT = setTimeout(() => aviso('¡RÉCORD!'), 700); }
   if (player.stamina < 0.2 && lastStam >= 0.2) sfx.evento('cansancio');
   lastStam = player.stamina;
   if (race.state === 'carrera' && !player.finished) {

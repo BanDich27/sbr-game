@@ -5,5 +5,5 @@ import { store, save } from './storage.js';
 
 const chosen = store.get('sbrPlayer');
 if (location.search.includes('galeria')) runGallery();
-else if (!chosen || !getRacer(chosen)) showMenu((id, dif) => { store.set('sbrDif', dif || 'normal'); store.remove('sbrCamp'); save.clear(); store.set('sbrPlayer', id); location.reload(); }, save.get(), s => { store.set('sbrPlayer', s.player); store.set('sbrCamp', JSON.stringify(s.camp)); location.reload(); });
+else if (!chosen || !getRacer(chosen)) showMenu((id, dif, modo, etapa) => { store.set('sbrDif', dif || 'normal'); store.set('sbrModo', modo || 'campeonato'); store.set('sbrEtapa', String(etapa || 0)); store.remove('sbrCamp'); save.clear(); store.set('sbrPlayer', id); location.reload(); }, save.get(), s => { store.set('sbrModo', 'campeonato'); store.set('sbrPlayer', s.player); store.set('sbrCamp', JSON.stringify(s.camp)); location.reload(); });
 else import('./game.js');

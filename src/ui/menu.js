@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RACERS } from '../data/racers.js';
 import { openOptions } from './optionsPanel.js';
+import { STAGES } from '../data/stages.js';
 import { DIFICULTADES } from '../data/dificultad.js';
 import { STANDS } from '../data/stands.js';
 import { buildRacer, animateRacer } from '../render/characters.js';
@@ -72,7 +73,11 @@ export function showMenu(onStart, saved, onContinue) {
   }
   pick(sel);
   renderer.setAnimationLoop(t => { model.rotation.y = t / 1200; animateRacer(model, t / 150, 12); renderer.render(scene, cam); });
-  const arrancar = () => { renderer.setAnimationLoop(null); renderer.dispose(); el.remove(); onStart(sel.id, dif); };
+  // H11: modos extra
+  let modo = 'campeonato', etapaSel = 0; const mEl = document.createElement('div'); mEl.style.cssText = 'margin-top:10px'; difEl.before(mEl);
+  const eEl = document.createElement('select'); eEl.style.cssText = 'margin:6px 4px;padding:4px;display:none'; STAGES.forEach((st, i) => eEl.add(new Option(st.nombre, i))); eEl.onchange = () => { etapaSel = +eEl.value; }; mEl.after(eEl);
+  [['campeonato', 'Campeonato'], ['contrarreloj', 'Contrarreloj'], ['exploracion', 'Exploración']].forEach(([k, n]) => { const b = document.createElement('button'); b.className = 'r' + (k === modo ? ' sel' : ''); b.style.margin = '0 4px'; b.textContent = n; b.onclick = () => { modo = k; [...mEl.children].forEach(c => c.classList.toggle('sel', c === b)); eEl.style.display = k === 'campeonato' ? 'none' : 'inline-block'; }; mEl.appendChild(b); });
+  const arrancar = () => { renderer.setAnimationLoop(null); renderer.dispose(); el.remove(); onStart(sel.id, dif, modo, modo === 'campeonato' ? 0 : etapaSel); };
   el.querySelector('#go').onclick = () => {
     if (!saved || !onContinue) return arrancar();
     const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:22px;text-align:center';

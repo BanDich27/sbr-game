@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toonMesh, toonMat } from './toon.js';
 import { marcha, fasePatas, frecuencia, BOB } from './anim.js';
-import { caballoGLB, animarCaballoGLB, jineteGLB, zancada, raptorGLB, ESC_JINETE, CADERA, ESC_CABALLO } from './modelos.js';
+import { caballoGLB, animarCaballoGLB, jineteGLB, zancada, raptorGLB, anclar, ESC_JINETE, CADERA, ESC_CABALLO } from './modelos.js';
 
 const M = (geo, color, x = 0, y = 0, z = 0, outline = true) => { const m = toonMesh(geo, color, outline); m.position.set(x, y, z); return m; };
 const cyl = (r1, r2, h, s = 6) => new THREE.CylinderGeometry(r1, r2, h, s);
@@ -103,7 +103,7 @@ const SOMBREROS = {
   bombin: (d, g) => { g.add(M(ico(0.38, 1), 0x222222, 0, 0.3, 0), M(cyl(0.5, 0.5, 0.04, 10), 0x222222, 0, 0.2, 0)); },
   cresta: (d, g) => { for (let i = 0; i < 6; i++) { const c = M(cone(0.1, 0.7 - Math.abs(i - 2.5) * 0.08, 4), d.look.pelo, 0, 0.5 - Math.abs(i - 2.5) * 0.05, (i - 2.5) * 0.15); c.rotation.x = (i - 2.5) * 0.18; g.add(c); } },
   kasa: (d, g) => { g.add(M(cone(0.8, 0.45, 10), 0xd8c070, 0, 0.45, 0), M(cyl(0.3, 0.3, 0.06, 8), 0xf0f0f0, 0, 0.18, 0), M(ico(0.3, 1), d.look.pelo, 0, -0.15, -0.1)); },
-  rizos_valentine: (d, g) => { for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.add(M(ico(0.2, 1), d.look.pelo, Math.sin(a) * 0.5, -0.15 - (i % 3) * 0.12, Math.cos(a) * 0.45 - 0.05)); } for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; g.add(M(ico(0.17, 1), d.look.pelo, Math.sin(a) * 0.42, 0.1 + (i % 2) * 0.1, Math.cos(a) * 0.42)); } g.add(M(ico(0.36, 1), d.look.pelo, 0, 0.25, 0)); },
+  rizos_valentine: (d, g) => { for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; if (Math.cos(a) > 0.3) continue; g.add(M(ico(0.2, 1), d.look.pelo, Math.sin(a) * 0.5, -0.15 - (i % 3) * 0.12, Math.cos(a) * 0.45 - 0.05)); } for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; if (Math.cos(a) > 0.5) continue; g.add(M(ico(0.17, 1), d.look.pelo, Math.sin(a) * 0.42, 0.1 + (i % 2) * 0.1, Math.cos(a) * 0.42)); } [-1, 1].forEach(sd => g.add(M(ico(0.16, 1), d.look.pelo, sd * 0.3, 0.32, 0.28))); g.add(M(ico(0.36, 1), d.look.pelo, 0, 0.25, 0)); },
 };
 // Accesorios (reciben el grupo del jinete; torso en y~0, cabeza en y~0.9)
 const PIEZAS = {
@@ -215,7 +215,20 @@ function dino(d) {
 }
 
 // Piezas que van en la cara (se cuelgan del hueso de la cabeza en el modelo GLB).
-const PIEZAS_CARA = new Set(['dientes_oro', 'bigote', 'gafas_sol', 'sonrisa', 'barba']);
+const PIEZAS_CARA = new Set(['dientes_oro', 'bigote', 'gafas_sol', 'sonrisa', 'barba', 'pelo_largo']);
+// O2: versiones de algunas piezas para el modelo GLB (cabeza centrada en y=0.98 del grupo `cara`, radio ~0.32).
+const PIEZAS_GLB = {
+  pelo_largo: (d, g) => { // melena de Sandman cayendo por la espalda (antes un cilindro que parecía una mochila)
+    for (let i = 0; i < 7; i++) { const x = (i - 3) * 0.09, m = M(new THREE.BoxGeometry(0.1, 0.95 - Math.abs(i - 3) * 0.08, 0.07), d.look.pelo, x, 0.62, -0.3 - Math.abs(i - 3) * 0.01, false); m.rotation.x = 0.18; m.rotation.z = x * 0.6; g.add(m); }
+    g.add(M(ico(0.3, 1), d.look.pelo, 0, 1.0, -0.12, false));
+  },
+  dientes_oro: (d, g, alto) => { // dientes GO!GO! de Gyro: rejilla dorada con letras en la boca
+    g.add(M(new THREE.BoxGeometry(0.2, 0.06, 0.04), 0xd4af37, 0, 0.77, 0.3, false));
+    if (alto) { const t = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.06), new THREE.MeshBasicMaterial({ map: textoTex('GO!GO!', '#d4af37', '#1a1010', 128, 40) })); t.position.set(0, 0.77, 0.325); g.add(t); }
+  },
+  peto_sandman: (d, g) => { g.add(M(new THREE.BoxGeometry(0.5, 0.42, 0.05), 0x8a5a2a, 0, 0.12, 0.3, false)); [-1, 0, 1].forEach(i => g.add(M(cone(0.04, 0.22, 4), 0xf0e0c0, i * 0.15, -0.16, 0.32, false))); },
+  hombreras: (d, g) => { [-1, 1].forEach(s => { g.add(M(new THREE.BoxGeometry(0.3, 0.1, 0.42), d.look.acento, s * 0.42, 0.4, 0, false)); for (let i = 0; i < 3; i++) g.add(M(ico(0.045, 0), 0xd4af37, s * 0.52, 0.32, (i - 1) * 0.14, false)); }); },
+};
 // Directiva 2026-11-29: caballo y jinete CC0 (.glb) recoloreados + accesorios propios. Respaldo: procedural.
 function buildRacerGLB(d, alto) {
   const J = jineteGLB(d, !!d.caballo); if (!J) return null;
@@ -229,10 +242,14 @@ function buildRacerGLB(d, alto) {
   const hat = new THREE.Group(); SOMBREROS[d.look.sombrero]?.(d, hat, alto); hat.scale.setScalar(0.85); J.cabeza.add(hat);
   const cara = new THREE.Group(); cara.position.y = -0.98; J.cabeza.add(cara); parts.head = J.cabeza;
   const acc = new THREE.Group(); acc.scale.set(0.5 * s, 0.57 * s, 0.5 * s); acc.position.y = J.modelo.position.y + (CADERA + 0.4 * 0.57) * s;
-  d.look.accesorios.forEach(a => PIEZAS[a]?.(d, PIEZAS_CARA.has(a) ? cara : acc, alto));
+  d.look.accesorios.forEach(a => (PIEZAS_GLB[a] || PIEZAS[a])?.(d, PIEZAS_CARA.has(a) ? cara : acc, alto));
   const dors = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.25), new THREE.MeshBasicMaterial({ map: dorsalTex(d.dorsal) }));
   dors.position.set(0, 0.1, -0.42); dors.rotation.y = Math.PI; acc.add(dors);
+  // O2: sombrero, cara y piezas de cuerpo se fusionan por material y se cuelgan de sus huesos (Head / Chest):
+  // siguen la inclinación y la animación del torso.
+  mergeStatic(hat, new Set()); mergeStatic(cara, new Set()); mergeStatic(acc, new Set());
   rider.add(acc);
+  if (J.huesos.Chest) anclar(J.huesos.Chest, rider).add(acc);
   if (d.caballo) { // riendas de las manos a la boca del caballo
     const off = new THREE.Vector3(0, J.modelo.position.y, J.modelo.position.z);
     const mano = J.manos.map(v => v.clone().multiplyScalar(s).add(off));

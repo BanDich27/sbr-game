@@ -42,7 +42,7 @@ Specs: `carga-modelos.md` (D1-D3). Modelos en `public/models/` (ver su README), 
 - [x] [opus] O3a Scary Monsters: Diego se convierte en velociraptor CC0 (Quaternius) recoloreado en verde
 - [x] [dev] D1 Pantalla de carga con barra de progreso y aviso «Modelos simplificados» si falla → `carga-modelos.md`
 - [x] [dev] D2 `disposeModel` no debe liberar geometría compartida de los GLB clonados → `carga-modelos.md`
-- [ ] [opus] O2 Rasgos por personaje sobre el GLB: patrones de pelaje (appaloosa, pío, lucero, calcetines) por color de vértice o textura, crin larga/trenzada, piezas de cuerpo unidas al hueso `Chest` (siguen la inclinación), cara/dientes GO!GO! de Gyro, rizos de Valentine, Sandman sin la mochila de pelo
+- [x] [opus] O2 Rasgos por personaje sobre el GLB: patrones de pelaje (appaloosa, pío, lucero, calcetines) por color de vértice o textura, crin larga/trenzada, piezas de cuerpo unidas al hueso `Chest` (siguen la inclinación), cara/dientes GO!GO! de Gyro, rizos de Valentine, Sandman sin la mochila de pelo
 - [ ] [dev] D3 Medir draw calls con GLB y ajustar distancia del impostor → `carga-modelos.md`
 - [ ] [opus] O5 Animación del jinete por huesos: pose de Stand por personaje (brazos/torso), manos que siguen el cabeceo, Sandman con zancada de brazos; buscar clips CC0 de montar/correr compatibles
 - [ ] [opus] O4 Figuras de Stand con base CC0 (humanoide fantasmal para D4C, 20th Century Boy, Tusk Act 4, Ball Breaker) sustituyendo `standFiguras.js`

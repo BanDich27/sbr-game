@@ -50,6 +50,63 @@ export function zancada(pr, ang) {
   pr.hueso.quaternion.copy(pr.q0).premultiply(pr.pq).premultiply(_q).premultiply(_pq.copy(pr.pq).invert());
 }
 
+// Grupo hijo de `hueso` cuyo sistema local coincide con el de `marco` (antecesor) en la pose actual:
+// lo que se añada con coordenadas de `marco` sigue después al hueso (inclinación, cabeceo, animación).
+export function anclar(hueso, marco) {
+  const a = new THREE.Group();
+  marco.updateWorldMatrix(true, true);
+  const rel = new THREE.Matrix4().copy(marco.matrixWorld).invert().multiply(hueso.matrixWorld).invert();
+  rel.decompose(a.position, a.quaternion, a.scale);
+  hueso.add(a); return a;
+}
+
+// ---- Pelaje por color de vértice (O2): appaloosa, pío, lucero y calcetines sobre la malla `Main` del caballo.
+// Coordenadas del modelo sin escalar: X lateral ±1, Y 0..5 (alto), Z -2 (cola)..3 (cabeza). Cacheado por aspecto.
+const _pelajes = new Map();
+let _matPelaje = null;
+const hash3 = (x, y, z) => { const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return h - Math.floor(h); };
+function manchaAp(X, Y, Z, r) { // motas: un punto aleatorio por celda de 0.38 u
+  const c = 0.5, ix = Math.floor(X / c), iy = Math.floor(Y / c), iz = Math.floor(Z / c);
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let d = -1; d <= 1; d++) {
+    const cx = ix + a, cy = iy + b, cz = iz + d;
+    const px = (cx + hash3(cx, cy, cz)) * c, py = (cy + hash3(cy, cz, cx)) * c, pz = (cz + hash3(cz, cx, cy)) * c;
+    if ((X - px) ** 2 + (Y - py) ** 2 + (Z - pz) ** 2 < r * r) return true;
+  }
+  return false;
+}
+export function colorPelaje(cb, X, Y, Z, nx, ny, nz) {
+  const blanco = 0xf4f0e8;
+  if (cb.calcetines && Y < (Z > 0 ? 1.05 : 0.95)) return blanco;
+  if (cb.lucero && Z > 2.55 && Y > 3.4 && Math.abs(X) < 0.13 && nz + ny > 0.3) return blanco;
+  if (cb.patron === 'appaloosa') {
+    const manta = Z < -0.15 + (Y - 2.4) * 0.6 && Y > 2.05 + Math.max(0, -Z - 1.2) * 0.4;
+    if (manta) return manchaAp(X, Y, Z, 0.2) ? 0x3a2414 : 0xf4ece0;
+    if (Z < 0.5 && Y > 1.6 && manchaAp(X + 5, Y, Z, 0.12)) return 0xf4ece0;
+  }
+  if (cb.patron === 'pio' && Y > 1.2 && Z < 2.2) {
+    const f = Math.sin(X * 1.1 + Z * 1.9 + 0.7) + Math.sin(Y * 2.3 - Z * 1.2 + 1.3) + 0.8 * Math.sin(Z * 2.9 + X * 0.6);
+    if (f > 0.9) return blanco;
+  }
+  return null;
+}
+function geoPelaje(geo, cb) {
+  const k = [cb.color, cb.patron, cb.lucero, cb.calcetines].join('|');
+  if (_pelajes.has(k)) return _pelajes.get(k);
+  // Sin índices: cada triángulo toma el color de su centro (manchas nítidas, estilo low-poly).
+  const g = geo.index ? geo.toNonIndexed() : geo.clone(), P = g.attributes.position, N = g.attributes.normal, n = P.count;
+  const c = new Float32Array(n * 3), base = col(cb.color), tmp = new THREE.Color();
+  for (let i = 0; i < n; i += 3) {
+    let x = 0, y = 0, z = 0, nx = 0, ny = 0, nz = 0;
+    for (let j = i; j < i + 3; j++) { x += P.getX(j); y += P.getY(j); z += P.getZ(j); nx += N.getX(j); ny += N.getY(j); nz += N.getZ(j); }
+    // Malla girada -90° en X y escalada ×100: (x, y, z) local -> (x, z, -y) del modelo.
+    const v = colorPelaje(cb, x * 33.33, z * 33.33, -y * 33.33, nx / 3, nz / 3, -ny / 3);
+    (v == null ? base : tmp.set(v)).toArray(c, i * 3); c.copyWithin(i * 3 + 3, i * 3, i * 3 + 3); c.copyWithin(i * 3 + 6, i * 3, i * 3 + 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  g.userData.compartida = true; _pelajes.set(k, g);
+  return g;
+}
+
 // ---- Caballo (Quaternius, Ultimate Animated Animal Pack). Mira a +Z; 5.7 u de largo -> escala 0.5.
 export const ESC_CABALLO = 0.5;
 export function caballoGLB(cb) {
@@ -60,6 +117,11 @@ export function caballoGLB(cb) {
     Hair: cb.crin, Muzzle: cb.lucero ? 0xf4f0e8 : mezcla(cb.color, 0x000000, 0.45), Hooves: 0x1e1a18,
     Eye_Black: 0x111111, Eye_White: 0xffffff,
   });
+  if (cb.patron || cb.lucero || cb.calcetines) m.traverse(o => {
+    if (!o.isMesh || o.material.color?.getHex() !== col(cb.color).getHex()) return;
+    o.geometry = geoPelaje(o.geometry, cb);
+    o.material = _matPelaje ||= new THREE.MeshToonMaterial({ color: 0xffffff, vertexColors: true, gradientMap: toonMat(0).gradientMap });
+  });
   const h = new THREE.Group(); m.scale.setScalar(ESC_CABALLO); h.add(m);
   const mixer = new THREE.AnimationMixer(m), acts = {};
   for (const n of ['Idle', 'Walk', 'Gallop', 'Gallop_Jump', 'Idle_HitReact_Left', 'Idle_Headlow']) {
@@ -67,9 +129,30 @@ export function caballoGLB(cb) {
     if (clip) { const a = mixer.clipAction(clip); a.play(); a.setEffectiveWeight(n === 'Idle' ? 1 : 0); acts[n] = a; }
   }
   const huesos = {}; m.traverse(o => { if (o.isBone) huesos[o.name] = o; });
+  if (cb.crinEstilo) crinExtra(m, huesos, cb);
   h.userData.legs = ['FrontUpperLegL', 'FrontUpperLegR', 'BackUpperLegL', 'BackUpperLegR'].map(n => huesos[n]).filter(Boolean);
   h.userData.glb = { mixer, acts, w: { Idle: 1 }, huesos };
   return h;
+}
+// Crin larga (mechones que caen por el lado derecho del cuello) o trenzada (bolas en fila), en los huesos del cuello.
+const _gCrin = {};
+function crinExtra(m, H, cb) {
+  const larga = cb.crinEstilo === 'larga', mat = toonMat(cb.crin);
+  const geo = larga ? (_gCrin.l ||= new THREE.BoxGeometry(0.16, 0.95, 0.3).translate(0, -0.42, 0)) : (_gCrin.t ||= new THREE.IcosahedronGeometry(0.17, 0));
+  geo.userData.compartida = true;
+  // Puntos (modelo sin escalar) sobre la línea superior del cuello, de la cruz a la nuca.
+  const pts = [[1.22, 3.11], [1.49, 3.43], [1.86, 3.9], [2.05, 4.15], [2.25, 4.4]];
+  const v = new THREE.Vector3();
+  pts.forEach(([z, y], i) => {
+    // hueso más cercano del cuello/cabeza en la pose actual
+    let mejor = null, d0 = 1e9; m.updateWorldMatrix(true, true);
+    for (const n of ['Neck1', 'Neck2', 'Neck3', 'Head']) { const b = H[n]; if (!b) continue; b.getWorldPosition(v); m.worldToLocal(v); const d = (v.y - y) ** 2 + (v.z - z) ** 2; if (d < d0) { d0 = d; mejor = b; } }
+    if (!mejor) return;
+    const a = anclar(mejor, m), p = new THREE.Mesh(geo, mat);
+    if (larga) { p.position.set(0.14, y + 0.1, z - 0.05); p.rotation.set(-0.5, 0, -0.35 - (i % 2) * 0.15); }
+    else p.position.set(0, y + 0.12, z - 0.02);
+    a.add(p);
+  });
 }
 // Mezcla de animaciones del caballo según velocidad relativa y estado (E4).
 export function animarCaballoGLB(h, rel, dt, est) {

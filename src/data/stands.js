@@ -8,12 +8,12 @@ export const STANDS = {
     nombre: 'Tusk', usuario: 'johnny', tipo: 'activo', cooldown: 8,
     // El Act sube con el progreso de la carrera: 0-25% Act1 ... 75-100% Act4.
     efecto: { tipo: 'projectile', stun: 1.0, porAct: [1.0, 1.4, 1.8, 3.0] },
-    visual: { color: 0xf08ac0, aura: 0xffd0ff, forma: 'criatura_pequena', proyectil: 'una' },
+    visual: { color: 0xf08ac0, aura: 0xffd0ff, forma: 'criatura_pequena' },
   },
   ball_breaker: {
     nombre: 'Ball Breaker', usuario: 'gyro', tipo: 'activo', cooldown: 10,
     efecto: { tipo: 'projectile', stun: 1.5, speedMult: 1.3, duracion: 2 },
-    visual: { color: 0xd4af37, aura: 0xfff2a0, forma: 'esfera_dorada', proyectil: 'esfera_acero' },
+    visual: { color: 0xd4af37, aura: 0xfff2a0, forma: 'esfera_dorada' },
   },
   scary_monsters: {
     nombre: 'Scary Monsters', usuario: 'diego', tipo: 'activo', cooldown: 14,

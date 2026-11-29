@@ -144,8 +144,8 @@ const leerFantasmas = () => { try { return JSON.parse(localStorage.getItem('sbrF
 let fantRec = [], fantAcc = 0, fantMejor = null, fantMesh = null;
 function prepararFantasma() {
   if (fantMesh) { scene.remove(fantMesh); fantMesh.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); fantMesh = null; }
-  fantRec = []; fantAcc = 0; fantMejor = modo === 'contrarreloj' ? leerFantasmas()[camp.etapaActual + 1] || null : null;
-  if (fantMejor) { fantMesh = impostor(def); fantMesh.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.4; } }); scene.add(fantMesh); }
+  fantRec = [[+player.x.toFixed(1), +player.z.toFixed(1), +player.heading.toFixed(2)]]; fantAcc = 0; fantMejor = modo === 'contrarreloj' ? leerFantasmas()[camp.etapaActual + 1] || null : null;
+  if (fantMejor) { fantMesh = impostor(def); fantMesh.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.4; } }); fantMesh.position.set(fantMejor.p[0][0], 0, fantMejor.p[0][1]); fantMesh.rotation.y = fantMejor.p[0][2]; scene.add(fantMesh); }
 }
 function actualizarFantasma(dt) {
   if (modo !== 'contrarreloj' || race.state !== 'carrera') return;

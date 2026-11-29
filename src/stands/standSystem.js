@@ -34,11 +34,9 @@ export class StandSystem {
       case 'projectile': {
         r.st.act = Math.min(4, 1 + Math.floor(p * 4));
         const stun = ef.porAct ? ef.porAct[r.st.act - 1] : ef.stun;
-        const alcance = ef.porAct && r.st.act === 4 ? 1e9 : 80;
-        const act4 = ef.porAct && r.st.act === 4;
-        const target = act4 ? this.race.racers.filter(o => o !== r && o.t > r.t).sort((a, b) => b.t - a.t)[0] : this.rivalAhead(r, alcance);
-        if (!target) { ok = false; break; }
-        this.proyectiles.push({ owner: r, target, pt: r.t, ini: r.t, stun, manejoMult: ef.manejoMult, dur: ef.duracion, max: alcance });
+        const act4 = ef.porAct && r.st.act === 4, alcance = act4 ? 400 : (ef.alcance || 80), ang = r.aim ?? r.heading;
+        // Proyectil real en el mundo: sale hacia r.aim; si falla, el cooldown se gasta igual.
+        this.proyectiles.push({ owner: r, x: r.x, z: r.z, vx: Math.sin(ang) * VEL_PROYECTIL, vz: Math.cos(ang) * VEL_PROYECTIL, recorrido: 0, alcance, radio: 1.5, stun, manejoMult: ef.manejoMult, dur: ef.duracion, homing: !!act4 });
         if (ef.speedMult) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult });
         break;
       }
@@ -92,9 +90,17 @@ export class StandSystem {
       if (fx.invuln) fx.stun = false;
     }
     this.proyectiles = this.proyectiles.filter(p => {
-      p.pt += VEL_PROYECTIL / L * dt;
-      const t = p.target;
-      if (Math.abs(p.pt - t.t) * L < 2 || p.pt > t.t) {
+      if (p.homing) { // Tusk Act 4: gira hacia el rival más adelantado a 2.5 rad/s
+        const t = this.race.racers.filter(o => o !== p.owner).sort((a, b) => b.t - a.t)[0];
+        if (t) {
+          const sp = Math.hypot(p.vx, p.vz), cur = Math.atan2(p.vx, p.vz);
+          let d = Math.atan2(t.x - p.x, t.z - p.z) - cur; d = Math.atan2(Math.sin(d), Math.cos(d));
+          const n = cur + Math.max(-2.5 * dt, Math.min(2.5 * dt, d)); p.vx = Math.sin(n) * sp; p.vz = Math.cos(n) * sp;
+        }
+      }
+      p.x += p.vx * dt; p.z += p.vz * dt; p.recorrido += Math.hypot(p.vx, p.vz) * dt;
+      for (const t of this.race.racers) {
+        if (t === p.owner || Math.hypot(t.x - p.x, t.z - p.z) >= p.radio + 1) continue;
         if (!t.fx.invuln) {
           if (p.stun) this.add(t, { tipo: 'stun', restante: p.stun });
           if (p.manejoMult) this.add(t, { tipo: 'turn', restante: p.dur, v: p.manejoMult });
@@ -102,7 +108,7 @@ export class StandSystem {
         this.events.push({ tipo: 'impacto', racer: t });
         return false;
       }
-      return (p.pt - p.ini) * L < p.max;
+      return p.recorrido < p.alcance;
     });
     if (this.shout) { this.shout.t -= dt; if (this.shout.t <= 0) this.shout = null; }
   }

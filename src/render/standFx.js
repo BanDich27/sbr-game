@@ -75,8 +75,8 @@ export class StandFx {
     this.proj.forEach((m, i) => {
       const p = S.proyectiles[i];
       if (!p) { m.visible = false; return; }
-      m.visible = true; this.race.track.pointAt(p.pt, P);
-      m.position.set(P.x, 1.8 + Math.sin(now * 10) * 0.2, P.z);
+      m.visible = true;
+      m.position.set(p.x ?? 0, 1.8 + Math.sin(now * 10) * 0.2, p.z ?? 0);
       const id = p.owner.st.id, show = KIND[id] || ['bola'], k = m.userData.k;
       for (const key of Object.keys(k)) k[key].visible = show.includes(key);
       k.disco.rotation.y = now * 20; k.anillos.rotation.y = now * 8; k.sats.rotation.y = now * 6; m.rotation.y = 0;

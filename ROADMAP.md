@@ -48,7 +48,7 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - [x] [dev] A4 Orientación: baliza de luz y bandera en la meta, brújula HUD con distancia, minimapa con meta, ríos y posiciones libres → `mundo-abierto.md` §A4
 - [ ] [dev] A4b Minimapa (src/ui/minimap.js): dibujar la meta (bandera), los ríos (`track.rios`) y posicionar corredores por x,z reales en vez de por `hint`. Baja.
 - [x] [dev] A6 IA navega a la meta (ruta camino/atajo, 3 sondas para evitar obstáculos, fallback al camino si se atasca) + test: la IA termina las 5 etapas sin atascarse → `mundo-abierto.md` §A6
-- [ ] [dev] C1 Proyectiles reales en (x, z) hacia `r.aim`, fallo gasta cooldown, solo Tusk Act 4 persigue; `standFx` los dibuja en su posición → `stands-apuntado.md` §C1
+- [x] [dev] C1 Proyectiles reales en (x, z) hacia `r.aim`, fallo gasta cooldown, solo Tusk Act 4 persigue; `standFx` los dibuja en su posición → `stands-apuntado.md` §C1
 - [ ] [dev] D1 Mira/retícula en HUD: roja con rival a tiro, rombo y distancia sobre el rival fijado → `stands-apuntado.md` §D1
 - [ ] [dev] C2 Mantener E = guía de apuntado, soltar = disparo, carga opcional (alcance) → `stands-apuntado.md` §C2
 - [ ] [dev] C3 Cono de apuntado para Oh! Lonesome Me y D4C (`enCono`), sin objetivo gasta cooldown → `stands-apuntado.md` §C3

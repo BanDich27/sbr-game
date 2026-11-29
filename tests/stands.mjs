@@ -17,7 +17,7 @@ if (rs[0].fx.speedMult !== 1) fail('efecto no expira');
 if (rs[0].st.cd > 8.1) fail('cooldown no baja');
 // Tusk: Act por progreso y stun al rival
 ({ rs, race } = mk(['johnny', 'gyro']));
-rs[0].t = 0.8; rs[1].t = 0.81;
+rs[0].t = 0.8; rs[1].t = 0.81; rs[0].x = rs[0].z = 0; rs[0].aim = 0; rs[1].x = 0; rs[1].z = 30;
 race.stands.activar(rs[0]); if (rs[0].st.act !== 4) fail('Tusk Act 4');
 for (let i = 0; i < 60; i++) race.stands.update(1 / 60);
 if (!rs[1].fx.stun) fail('Tusk no aturde');
@@ -44,7 +44,7 @@ for (let i = 0; i < 60 * 15; i++) race.stands.update(1 / 60);
 if (!race.stands.ready(rs[0]) || rs[0].st.cd !== 0) fail('cooldown no llega a 0');
 // Proyectil sin rival delante (acto 2): no dispara ni gasta cooldown
 ({ rs, race } = mk(['johnny', 'gyro'])); rs[0].t = 0.3; rs[1].t = 0.1;
-if (race.stands.activar(rs[0]) || rs[0].st.cd !== 0) fail('Tusk dispara sin objetivo');
+if (!race.stands.activar(rs[0]) || !(rs[0].st.cd > 0)) fail('disparar sin objetivo debe gastar el cooldown');
 // IA: Tusk quiere disparar solo con rival a menos de 40 u
 ({ rs, race } = mk(['johnny', 'gyro'])); rs[0].t = 0.5; rs[1].t = 0.5 + 10 / track.length;
 if (!race.stands.aiWants(rs[0])) fail('IA no dispara con rival a 10 u');
@@ -53,3 +53,21 @@ if (race.stands.aiWants(rs[0])) fail('IA dispara con rival a 60 u');
 // Pesos de Hey Ya!: peso 1 en la última opción siempre la elige
 if (race.stands.pick([1.15, 1.3, 1.6], [0, 0, 1]) !== 1.6) fail('pick con pesos');
 console.log('OK: standSystem');
+
+// C1: proyectil real: acierta en línea, falla fuera de línea (y gasta cooldown); Act 4 persigue.
+{
+  let { rs, race } = mk(['johnny', 'gyro']);
+  rs[0].t = 0.1; rs[1].t = 0.11; rs[0].x = rs[0].z = 0; rs[0].aim = 0; rs[1].x = 0; rs[1].z = 40;
+  race.stands.activar(rs[0]); for (let i = 0; i < 60; i++) race.stands.update(1 / 60);
+  if (!rs[1].fx.stun) fail('proyectil recto no acierta');
+  ({ rs, race } = mk(['johnny', 'gyro']));
+  rs[0].t = 0.1; rs[1].t = 0.11; rs[0].x = rs[0].z = 0; rs[0].aim = 0; rs[1].x = 40 * Math.sin(0.52); rs[1].z = 40 * Math.cos(0.52);
+  if (!race.stands.activar(rs[0]) || !(rs[0].st.cd > 0)) fail('fallar debe gastar cooldown');
+  for (let i = 0; i < 120; i++) race.stands.update(1 / 60);
+  if (rs[1].fx.stun) fail('proyectil falla a 30° y aturde');
+  ({ rs, race } = mk(['johnny', 'gyro']));
+  rs[0].t = 0.8; rs[1].t = 0.85; rs[0].x = rs[0].z = 0; rs[0].aim = 0; rs[1].x = 60; rs[1].z = 60;
+  race.stands.activar(rs[0]); for (let i = 0; i < 180; i++) race.stands.update(1 / 60);
+  if (!rs[1].fx.stun) fail('Act 4 no persigue');
+  console.log('OK: proyectiles reales');
+}

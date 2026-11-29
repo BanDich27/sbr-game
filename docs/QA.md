@@ -169,3 +169,6 @@
 - 2026-11-29 (108dc6d, fantasma en t=0 + stands + standFx): `npm ci`, build y test en verde (exit 0). Revisados `prepararFantasma` (la posición inicial se fija tras `new Race`, así que el jugador ya está en parrilla), `data/stands.js` (sin referencias restantes a `visual.proyectil` ni `esfera_acero`) y `standFx.js`.
 - Sin imports rotos ni variables sin uso. `_anillo` con valor inicial no protege un pool vacío: apuntado como bug baja en "Bugs (QA)".
 - Bugs apuntados en "Bugs (QA)": `StandFx._anillo` sin guarda real para pool vacío (baja).
+- 2026-11-29 (0157a8f, cache de textoTex/cartelTex/banderaTex y material de proyectil liberable): `npm ci`, build y test en verde (exit 0, 0, 0). Sin imports rotos ni variables sin uso; `userData.propio` se fija tras `clone()` y `StandFx.dispose` solo libera el clon propio, no el `toonMat` compartido.
+- Las texturas cacheadas que libera `disposeModel` (menu.js) se reutilizan sin error porque three.js las vuelve a subir al próximo uso; solo se pierde eficiencia. Bug [dev] de baja prioridad añadido en "Bugs (QA)".
+- Sin bugs funcionales nuevos; `textoTex` cachea por clave `a.join('|')`, sin colisiones relevantes con los argumentos actuales.

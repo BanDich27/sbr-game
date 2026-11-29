@@ -98,3 +98,6 @@
 - 2026-11-29 (89bc782 F5 partes del Cadáver Santo): `npm ci`, build y test en verde (salida 0); imports de race.js/terrain.js/stageRun.js correctos. Reinicio OK (Race y mallas nuevas en `start()`), guardados antiguos OK (`r.partes || 0` en hud.js y stageRun.js; `sbrCamp` no guarda partes).
 - Bugs [dev] en "Bugs (QA)": 2 de 15 partes caen en río (etapa 3 y 5; media) y mallas de partes sin dispose al reiniciar (baja). Verificado con script: todas dentro de límites del mapa y a 30-40 u del camino.
 - Sin test nuevo: un test de "no en río" fallaría con los datos actuales y dejaría main roto; queda pendiente hasta arreglar el bug.
+- 2026-11-29 (ae2d524 limpieza QA: aiInput dt, minimapa, track.js, standFx.js): `npm ci`, build y test en verde (salida 0); sin referencias a `n` en minimap.js ni a `col` en standFx.js; `dt` definido en `frame()` de game.js.
+- `aiInput(r, race, player, dt = 1/60)`: tests/ai.mjs pasa sin cambios (usa el valor por defecto). Sin bugs nuevos; "Bugs (QA)" solo tiene pendiente la tarea E4 del ROADMAP, que sigue sin resolver (la línea E4 aún menciona "pose de Stand").
+- Sin cambios en `src/` ni en ROADMAP; no hubo que marcar ninguna tarea `[x]`.

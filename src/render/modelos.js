@@ -107,6 +107,22 @@ function geoPelaje(geo, cb) {
   return g;
 }
 
+// O5: gira un hueso preparado (`{hueso, q0, pq}`) desde su reposo con ángulos de Euler en el espacio del modelo.
+const _e = new THREE.Euler();
+export function girar(pr, x = 0, y = 0, z = 0) {
+  if (!pr) return;
+  _q.setFromEuler(_e.set(x, y, z));
+  pr.hueso.quaternion.copy(pr.q0).premultiply(pr.pq).premultiply(_q).premultiply(_pq.copy(pr.pq).invert());
+}
+// Poses de Stand (deltas sobre la pose montada): [brazoD x,y,z, antebrazoD x, brazoI x,y,z, antebrazoI x, pecho x,y].
+// Brazo derecho del personaje = lado -X del modelo. Montado, el brazo apunta al frente: x negativo lo sube (y lo lleva atrás).
+export const POSES = {
+  brazo: [-0.75, 0.25, 0, 0.75, 0, 0, 0, 0, -0.1, -0.25],   // Johnny: apunta el dedo (Tusk) al frente
+  esfera: [-2.3, 0, 0, -0.8, 0, 0, 0, 0, 0, 0.45],      // Gyro: echa atrás el brazo para lanzar la esfera
+  felina: [-0.7, 0, 0, 0.5, -0.7, 0, 0, 0.5, 0.35, 0],    // Diego: garras al frente, encorvado
+  generica: [-1.8, 0, 0, 0.3, 0, 0, 0, 0, 0, 0],           // brazo en alto
+};
+
 // ---- Caballo (Quaternius, Ultimate Animated Animal Pack). Mira a +Z; 5.7 u de largo -> escala 0.5.
 export const ESC_CABALLO = 0.5;
 export function caballoGLB(cb) {
@@ -130,6 +146,8 @@ export function caballoGLB(cb) {
   }
   const huesos = {}; m.traverse(o => { if (o.isBone) huesos[o.name] = o; });
   if (cb.crinEstilo) crinExtra(m, huesos, cb);
+  // O5: puntos de la boca (para las riendas), colgados del hueso Head: siguen el cabeceo del galope.
+  if (huesos.Head) { const a = anclar(huesos.Head, m); h.userData.bocas = [-1, 1].map(sd => { const o = new THREE.Object3D(); o.position.set(sd * 0.14, 3.55, 3.25); a.add(o); return o; }); }
   h.userData.legs = ['FrontUpperLegL', 'FrontUpperLegR', 'BackUpperLegL', 'BackUpperLegR'].map(n => huesos[n]).filter(Boolean);
   h.userData.glb = { mixer, acts, w: { Idle: 1 }, huesos };
   return h;
@@ -204,8 +222,11 @@ export function jineteGLB(d, montado) {
   }
   const manos = ['HandL', 'HandR'].map(n => H[n] ? H[n].getWorldPosition(new THREE.Vector3()) : new THREE.Vector3());
   // Piernas para correr a pie: cuaternión de reposo y orientación (en el modelo) del padre.
-  const piernas = ['UpperLegL', 'UpperLegR'].filter(n => H[n]).map(n => ({ hueso: H[n], q0: H[n].quaternion.clone(), pq: H[n].parent.getWorldQuaternion(new THREE.Quaternion()) }));
-  return { modelo: m, cabeza, manos, huesos: H, piernas };
+  const prep = n => H[n] && ({ hueso: H[n], q0: H[n].quaternion.clone(), pq: H[n].parent.getWorldQuaternion(new THREE.Quaternion()) });
+  const piernas = ['UpperLegL', 'UpperLegR'].map(prep).filter(Boolean);
+  // O5: huesos que se animan cada fotograma (reposo = la pose de arriba).
+  const rig = {}; for (const n of ['UpperArmL', 'UpperArmR', 'LowerArmL', 'LowerArmR', 'Chest', 'Head']) rig[n] = prep(n);
+  return { modelo: m, cabeza, manos, huesos: H, piernas, rig };
 }
 
 // ---- Scary Monsters (O3a): Diego convertido en velociraptor (Quaternius, Animated Dinosaur Pack), escamas verdes.

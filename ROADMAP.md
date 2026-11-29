@@ -44,7 +44,7 @@ Specs: `carga-modelos.md` (D1-D3). Modelos en `public/models/` (ver su README), 
 - [x] [dev] D2 `disposeModel` no debe liberar geometría compartida de los GLB clonados → `carga-modelos.md`
 - [x] [opus] O2 Rasgos por personaje sobre el GLB: patrones de pelaje (appaloosa, pío, lucero, calcetines) por color de vértice o textura, crin larga/trenzada, piezas de cuerpo unidas al hueso `Chest` (siguen la inclinación), cara/dientes GO!GO! de Gyro, rizos de Valentine, Sandman sin la mochila de pelo
 - [ ] [dev] D3 Medir draw calls con GLB y ajustar distancia del impostor → `carga-modelos.md`
-- [ ] [opus] O5 Animación del jinete por huesos: pose de Stand por personaje (brazos/torso), manos que siguen el cabeceo, Sandman con zancada de brazos; buscar clips CC0 de montar/correr compatibles
+- [x] [opus] O5 Animación del jinete por huesos: pose de Stand por personaje (brazos/torso), manos que siguen el cabeceo, Sandman con zancada de brazos; buscar clips CC0 de montar/correr compatibles
 - [ ] [opus] O4 Figuras de Stand con base CC0 (humanoide fantasmal para D4C, 20th Century Boy, Tusk Act 4, Ball Breaker) sustituyendo `standFiguras.js`
 - [ ] [opus] O6 Bisontes y carruajes CC0 para F6b (Quaternius Bull/Cow; carruaje de algún pack CC0) cuando F6b esté hecho
 - [ ] [qa] O7 Revisión visual y de rendimiento de la Fase 6 (capturas, FPS, draw calls, consola limpia, `?procedural`)

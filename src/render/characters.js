@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toonMesh, toonMat } from './toon.js';
 import { marcha, fasePatas, frecuencia, BOB } from './anim.js';
-import { caballoGLB, animarCaballoGLB, jineteGLB, zancada, raptorGLB, anclar, ESC_JINETE, CADERA, ESC_CABALLO } from './modelos.js';
+import { caballoGLB, animarCaballoGLB, jineteGLB, zancada, girar, POSES, raptorGLB, anclar, ESC_JINETE, CADERA, ESC_CABALLO } from './modelos.js';
 
 const M = (geo, color, x = 0, y = 0, z = 0, outline = true) => { const m = toonMesh(geo, color, outline); m.position.set(x, y, z); return m; };
 const cyl = (r1, r2, h, s = 6) => new THREE.CylinderGeometry(r1, r2, h, s);
@@ -256,9 +256,10 @@ function buildRacerGLB(d, alto) {
     const boca = [-1, 1].map(sd => new THREE.Vector3(sd * 0.1, 3.55 * ESC_CABALLO - riderY, 3.25 * ESC_CABALLO));
     const lg = new THREE.BufferGeometry().setFromPoints([mano[1], boca[0], mano[0], boca[1]]);
     rider.add(new THREE.LineSegments(lg, RIENDAS));
+    parts.riendas = { lg, manos: [J.huesos.HandR, J.huesos.HandL], boca };
   }
   g.add(rider); g.userData.parts = parts;
-  parts.legs = d.caballo ? null : J.piernas;
+  parts.legs = d.caballo ? null : J.piernas; parts.rig = J.rig;
   mergeStatic(rider, new Set([J.modelo]));
   if (d.stand === 'scary_monsters') { parts.humano = rider.children.slice(); parts.dino = raptorGLB(!!d.caballo) || dino(d); rider.add(parts.dino); }
   return g;
@@ -359,22 +360,46 @@ export function animateRacer(g, ph, v, dt = 1 / 60, giro = 0, vmax = 20, est = n
   }
 }
 
+const _v = new THREE.Vector3();
 function animarGLB(g, p, ph, v, dt, giro, vmax, est, k) {
-  const A = g.userData.anim ||= { lean: 0, side: 0, px: 0, pz: 0 };
-  const rel = Math.max(0, v) / vmax;
+  const A = g.userData.anim ||= { lean: 0, side: 0, px: 0, pz: 0, pk: 0, pose: 'generica', cab: 0 };
+  const rel = Math.max(0, v) / vmax, R = p.rig;
+  // O5: pose de Stand por huesos (brazos y pecho), mezclada en ~0.1 s
+  if (est?.pose) A.pose = POSES[est.pose] ? est.pose : 'generica';
+  A.pk += ((est?.pose ? 1 : 0) - A.pk) * Math.min(1, dt * 12);
+  const P = POSES[A.pose], f = A.pk;
+  A.cab += (giro * 0.35 - A.cab) * Math.min(1, dt * 6);
   if (p.horse) {
     animarCaballoGLB(p.horse, rel, dt, est);
     const bob = est?.aire ? 0.25 : rel > 0.5 ? 0.12 : rel > 0.04 ? 0.05 : 0;
     p.rider.position.y = p.riderY + Math.abs(Math.sin(ph)) * bob;
     A.lean += (0.35 * Math.min(1, Math.max(0, (rel - 0.8) / 0.4)) - A.lean) * Math.min(1, dt * 6);
     A.side += (-giro * 0.25 - A.side) * Math.min(1, dt * 6);
-    const pose = est?.pose ? { brazo: [-0.25, 0.1], esfera: [0.1, 0.45], felina: [0.55, 0] }[est.pose] || [0.3, 0] : [0, 0];
+    const pose = est?.pose ? { brazo: [-0.15, 0.05], esfera: [0.05, 0.2], felina: [0.3, 0] }[est.pose] || [0.15, 0] : [0, 0];
     A.px += (pose[0] - A.px) * Math.min(1, dt * 12); A.pz += (pose[1] - A.pz) * Math.min(1, dt * 12);
     p.rider.rotation.x = A.lean + A.px; p.rider.rotation.z = A.side + A.pz;
-  } else { // a pie (Sandman): zancada larga sobre la pose de reposo
+    if (R) { // manos que siguen el cabeceo del caballo (adelante/atrás con el galope) y torso que acompaña
+      const n = Math.sin(ph * 2) * bob * 1.2;
+      girar(R.UpperArmR, P[0] * f - n, P[1] * f, P[2] * f); girar(R.LowerArmR, P[3] * f);
+      girar(R.UpperArmL, P[4] * f - n, P[5] * f, P[6] * f); girar(R.LowerArmL, P[7] * f);
+      girar(R.Chest, P[8] * f + n * 0.5, P[9] * f); girar(R.Head, -n * 0.5, A.cab);
+    }
+    if (p.riendas) { // las riendas siguen a las manos
+      const pos = p.riendas.lg.attributes.position;
+      p.riendas.manos.forEach((h, i) => { if (!h) return; h.updateWorldMatrix(true, false); p.rider.worldToLocal(h.getWorldPosition(_v)); pos.setXYZ(i * 2, _v.x, _v.y, _v.z); });
+      p.horse.userData.bocas?.forEach((b, i) => { b.updateWorldMatrix(true, false); p.rider.worldToLocal(b.getWorldPosition(_v)); pos.setXYZ(i * 2 + 1, _v.x, _v.y, _v.z); });
+      pos.needsUpdate = true;
+    }
+  } else { // a pie (Sandman): zancada larga y braceo opuesto a las piernas
     p.legs?.forEach((l, i) => zancada(l, Math.sin(ph + i * Math.PI) * 0.9 * k));
     p.rider.position.y = p.riderY + Math.abs(Math.sin(ph)) * 0.22 * k;
     p.rider.rotation.x += (0.3 * k - p.rider.rotation.x) * Math.min(1, dt * 6);
+    if (R) {
+      const s = Math.sin(ph) * 0.9 * k;
+      girar(R.UpperArmR, P[0] * f + s, P[1] * f, P[2] * f); girar(R.LowerArmR, P[3] * f - 0.9 * k);
+      girar(R.UpperArmL, P[4] * f - s, P[5] * f, P[6] * f); girar(R.LowerArmL, P[7] * f - 0.9 * k);
+      girar(R.Chest, P[8] * f, P[9] * f + Math.sin(ph) * 0.15 * k); girar(R.Head, 0, A.cab);
+    }
   }
   if (p.dino) {
     const D = g.userData.dino ||= { k: 0 }; D.k = Math.max(0, Math.min(1, D.k + (est?.dino ? dt : -dt) / 0.3));

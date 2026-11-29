@@ -18,13 +18,13 @@ export function runGallery() {
     renderer.setAnimationLoop(t => { figs.forEach((f, i) => { f.rotation.y = t / 1200 + i; f.position.y = Math.sin(t / 300 + i) * 0.2; }); renderer.render(scene, camera); });
     return;
   }
-  const q = new URLSearchParams(location.search), rot = q.get('rot'), vel = q.get('vel'); // ?rot=1.57 fija el giro; ?vel=0 en reposo
+  const q = new URLSearchParams(location.search), rot = q.get('rot'), vel = q.get('vel'); // ?rot=1.57 fija el giro; ?vel=0 en reposo; ?pose=brazo fuerza la pose de Stand
   const solo = q.get('id'), lista = RACERS.filter(d => !solo || d.id === solo);
   if (solo && lista.length) { camera.position.set(0, 3.2, 7); camera.lookAt(0, 2.4, 0); }
   if (solo && q.has('cerca')) { camera.position.set(0, 3.6, 3); camera.lookAt(0, 3.4, 0); } // primer plano de la cara
   const models = lista.map((d, i) => { const m = buildRacer(d, { detalle: 'alto' }); m.position.x = (i - (lista.length - 1) / 2) * 4.2; scene.add(m); return m; });
   renderer.setAnimationLoop(t => {
-    models.forEach((m, i) => { m.rotation.y = rot != null ? +rot : t / 1500 + i; animateRacer(m, t / 120, vel != null ? +vel : 18, 1 / 60, 0, 20, q.has('dino') ? { dino: true } : null); });
+    models.forEach((m, i) => { m.rotation.y = rot != null ? +rot : t / 1500 + i; animateRacer(m, t / 120, vel != null ? +vel : 18, 1 / 60, 0, 20, q.has('dino') || q.has('pose') ? { dino: q.has('dino'), pose: q.get('pose') } : null); });
     renderer.render(scene, camera);
   });
 }

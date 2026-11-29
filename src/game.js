@@ -68,7 +68,10 @@ function nameTag(txt) {
 
 const keys = {};
 let standPulse = false, resetPulse = false;
-addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat) standPulse = true; if (e.code === 'KeyR' && !e.repeat) resetPulse = true; if (e.code === 'Space' && !e.repeat) { saltoPulse = true; e.preventDefault(); } keys[e.code] = true; });
+const apuntable = () => ['projectile', 'pull', 'swap'].includes(player.st?.def?.efecto?.tipo) && race?.state === 'carrera';
+let tApunta = 0;
+addEventListener('keyup', e => { if (e.code === 'KeyE' && player.apuntando) { player.apuntando = false; player.carga = Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8)); standPulse = true; } });
+addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat) { if (apuntable()) { player.apuntando = true; tApunta = 0; } else standPulse = true; } if (e.code === 'KeyR' && !e.repeat) resetPulse = true; if (e.code === 'Space' && !e.repeat) { saltoPulse = true; e.preventDefault(); } keys[e.code] = true; });
 addEventListener('keyup', e => (keys[e.code] = false));
 setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; }, () => { saltoPulse = true; });
 const clearKeys = () => { for (const k in keys) keys[k] = false; };
@@ -140,6 +143,17 @@ const clock = new THREE.Clock();
 addEventListener('keydown', () => sfx.start());
 addEventListener('pointerdown', () => sfx.start());
 const NOIN = { acel: 0, giro: 0, sprint: false };
+// Cámara orbital (D2): clic derecho mantenido + ratón gira alrededor del jinete; al soltar vuelve detrás.
+let orbita = false, camYaw = 0, camPitch = 0;
+addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('mousedown', e => { if (e.button === 2) { orbita = true; try { renderer.domElement.requestPointerLock?.(); } catch (_) {} } });
+addEventListener('mouseup', e => { if (e.button === 2) { orbita = false; try { document.exitPointerLock?.(); } catch (_) {} } });
+addEventListener('mousemove', e => {
+  if (!orbita) return;
+  camYaw = Math.max(-2.62, Math.min(2.62, camYaw - e.movementX * 0.005));
+  camPitch = Math.max(-0.17, Math.min(0.61, camPitch + e.movementY * 0.004));
+});
+const guia = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff4444, transparent: true, opacity: 0.5, depthWrite: false })); guia.visible = false; scene.add(guia);
 const back = new THREE.Vector3(), target = new THREE.Vector3();
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);
@@ -148,7 +162,9 @@ function frame() {
   input.giro = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
   input.salto = saltoPulse; saltoPulse = false;
   input.stand = standPulse; standPulse = false;
-  input.sprint = !!(keys.ShiftLeft || keys.ShiftRight);
+  input.sprint = !!(keys.ShiftLeft || keys.ShiftRight) && !(player.apuntando && tApunta > 0.4);
+  if (player.apuntando) tApunta += dt;
+  guia.visible = !!player.apuntando; if (player.apuntando) { const a = player.aim ?? player.heading, L = 80 * (1 + 0.5 * Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8))); guia.position.set(player.x + Math.sin(a) * L / 2, 0.3, player.z + Math.cos(a) * L / 2); guia.rotation.y = a; guia.scale.z = L; }
   const done = race.state === 'resultados';
   const ins = [done ? NOIN : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player))];
   race.update(dt, ins);
@@ -159,7 +175,10 @@ function frame() {
   }
   rider.position.set(player.x, player.y, player.z); rider.rotation.y = player.heading;
   sprintK += ((player.sprinting ? 1 : 0) - sprintK) * 0.08;
-  back.set(-Math.sin(player.heading) * (9 - 1.5 * sprintK), 5 - 0.8 * sprintK, -Math.cos(player.heading) * (9 - 1.5 * sprintK));
+  if (!orbita) { camYaw *= Math.max(0, 1 - dt * 6); camPitch *= Math.max(0, 1 - dt * 6); }
+  const dist = 9 - 1.5 * sprintK, ya = player.heading + camYaw + Math.PI, hz = Math.cos(camPitch) * dist;
+  back.set(Math.sin(ya) * hz, 5 - 0.8 * sprintK + Math.sin(camPitch) * dist * 1.2, Math.cos(ya) * hz);
+  player.aim = orbita || Math.abs(camYaw) > 0.05 ? player.heading + camYaw : undefined; // al orbitar se apunta hacia la cámara
   phase += dt * (6 + player.speed * 0.5); animateRacer(rider, phase, player.speed, dt, input.giro, 14 + 8 * player.def.stats.velocidad);
   camera.position.lerp(target.copy(rider.position).add(back), 0.1);
   const vk = Math.min(1, Math.max(0, player.speed) / player.maxSpeed(true));

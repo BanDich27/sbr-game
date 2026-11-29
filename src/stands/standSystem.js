@@ -51,7 +51,7 @@ export class StandSystem {
       case 'projectile': {
         r.st.act = Math.min(4, 1 + Math.floor(p * 4));
         const stun = ef.porAct ? ef.porAct[r.st.act - 1] : ef.stun;
-        const act4 = ef.porAct && r.st.act === 4, alcance = act4 ? 400 : (ef.alcance || 80), ang = r.aim ?? r.heading;
+        const act4 = ef.porAct && r.st.act === 4, alcance = (act4 ? 400 : (ef.alcance || 80)) * (1 + 0.5 * (r.carga || 0)), ang = r.aim ?? r.heading;
         // Proyectil real en el mundo: sale hacia r.aim; si falla, el cooldown se gasta igual.
         this.proyectiles.push({ owner: r, x: r.x, z: r.z, vx: Math.sin(ang) * VEL_PROYECTIL, vz: Math.cos(ang) * VEL_PROYECTIL, recorrido: 0, alcance, radio: 1.5, stun, manejoMult: ef.manejoMult, dur: ef.duracion, homing: !!act4 });
         if (ef.speedMult) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult });
@@ -80,7 +80,7 @@ export class StandSystem {
       default: ok = false;
     }
     if (!ok) return false;
-    r.st.cd = cd;
+    r.carga = 0; r.st.cd = cd;
     this.events.push({ tipo: 'activar', racer: r, nombre: ab.nombre, valor: this.lastV });
     if (r === this.race.racers[0]) this.nPlayer++;
     if (r === this.race.racers[0]) this.shout = { texto: `¡${ab.nombre}!`, t: 1 };
@@ -107,7 +107,7 @@ export class StandSystem {
     }
     this.proyectiles = this.proyectiles.filter(p => {
       if (p.homing) { // Tusk Act 4: gira hacia el rival más adelantado a 2.5 rad/s
-        const t = this.race.racers.filter(o => o !== p.owner).sort((a, b) => b.t - a.t)[0];
+        const t = this.race.racers.filter(o => o !== p.owner && o.t > p.owner.t).sort((a, b) => b.t - a.t)[0];
         if (t) {
           const sp = Math.hypot(p.vx, p.vz), cur = Math.atan2(p.vx, p.vz);
           let d = Math.atan2(t.x - p.x, t.z - p.z) - cur; d = Math.atan2(Math.sin(d), Math.cos(d));

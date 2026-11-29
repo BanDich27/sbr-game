@@ -105,7 +105,7 @@ export class Hud {
     { // H2: barra de Spin; llena brilla y avisa del definitivo (G)
       const sp = player.spin || 0, llena = sp >= 1 && !!ab?.definitivo;
       this.spin.firstChild.style.width = sp * 100 + '%'; this.spin.lastChild.textContent = llena ? 'G: DEFINITIVO' : 'SPIN';
-      this.spin.style.boxShadow = llena ? '0 0 10px 2px #ffd700' : 'none'; this.spin.style.display = ab ? 'block' : 'none';
+      this.spin.style.boxShadow = llena ? '0 0 10px 2px #ffd700' : 'none'; this.spin.firstChild.style.background = (player.maestria || 0) >= 3 ? '#ffd700' : 'linear-gradient(90deg,#b8860b,#ffd700,#fff6b0)'; // Golden Spin: barra dorada pura this.spin.style.display = ab ? 'block' : 'none';
     }
     [1, 2, 3].forEach(sl => { // H1/H3: casillas Q/F/G con su cooldown (G: barra de Spin)
       const d = this.movs[sl - 1], mv = sl === 3 ? ab?.definitivo : ab?.extra?.[sl - 1];

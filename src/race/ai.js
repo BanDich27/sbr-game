@@ -4,6 +4,7 @@ const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
 // IA de rivales: sigue la pista con carril propio, ritmo por stats y goma elástica suave.
 export function initAi(r, opts = { dificultad: 'normal', etapa: 0 }) {
   const D = DIFICULTADES[opts.dificultad] || DIFICULTADES.normal, [lo, hi] = D.ritmo;
+  r.maestria = D.maestria ?? 0; // H2b: maestría del Spin de la IA según dificultad
   r.ai = { carril: (Math.random() - 0.5) * 8, carrilObj: 0, dif: lo + Math.random() * (hi - lo) + (opts.etapa || 0) * D.rampaEtapa, giro: 0, nombre: r.def.nombre, D, ruta: Math.random() < 0.4 ? 'atajo' : 'camino', atasco: 0 };
 }
 export function aiInput(r, race, player, dt = 1 / 60) {

@@ -42,5 +42,10 @@ console.log('OK: decoración por etapa');
       if (best < track.ancho / 2) fail(`etapa ${i + 1}: chevrón sobre la pista (${best.toFixed(1)} u)`);
     }
   }
+  for (const i of [2, 4]) {
+    const c = detectarCurvas(new Track(STAGES[i]));
+    for (let k = 1; k < c.length; k++) if (Math.hypot(c[k].x - c[k - 1].x, c[k].z - c[k - 1].z) < 40) fail(`etapa ${i + 1}: dos chevrones para la misma curva`);
+  }
+  console.log('OK: un chevrón por curva');
   console.log('OK: chevrones fuera de pista');
 }

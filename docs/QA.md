@@ -149,3 +149,6 @@
 - 2026-11-29 (a4844fa, botón G táctil y barra de Spin): `npm ci`, build y test en verde (salida 0); sin imports rotos ni variables sin usar. `opts` y `ab` están en alcance en hud.js; `#tq-g` se crea en `setupTouch` y se muestra solo con Spin ≥ 1 (`visibility`, así que no recibe toques oculto).
 - `#h-spin.llena` pulsa con `spinpulso` solo sin `reducirDestellos`; el aviso «G: DEFINITIVO» y el brillo fijo siguen el mismo criterio. Sin bugs nuevos: no hay cambios en `src/` ni `tests/`.
 - Riesgo menor no tratado: `touch.js` usa `document.body.lastChild` para obtener el botón G (depende de que `mk` añada al final del body); `hud.js` busca `#tq-g` por frame (inocuo).
+- 2026-11-29 (330b29a + 3b20f54, chevrones + tecla R): `npm ci`, build y test en verde (exit 0); 330b29a había roto el build (un `//` en línea se comía `rec.reset(); }`), arreglado en 3b20f54.
+- Revisados `decor.js` (un chevrón por curva, correcto) y `game.js` (R conserva Spin restaurando `player.spin` tras el stun, correcto); sin bugs nuevos que apuntar.
+- Test ampliado en `tests/decor.mjs`: dos chevrones consecutivos deben distar >= 40 u (un chevrón por curva). Sin archivos nuevos.

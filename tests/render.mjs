@@ -196,3 +196,14 @@ console.log('OK: fusión de corredores, StandFx y almacenamiento');
   if (p.dino.visible) fail('el dino no se oculta');
   console.log('OK: Diego-raptor');
 }
+{ // P3 (QA): combo y fallo se reenvían a onEvento (game.js los consume)
+  const S2 = { events: [], proyectiles: [] };
+  const race2 = { stands: S2, racers: [racer], track: race.track };
+  const fx2 = new StandFx(scene, race2, () => modelo);
+  const recibidos = [];
+  fx2.onEvento = (t, r, e) => recibidos.push(t);
+  S2.events.push({ tipo: 'combo', racer, n: 2 }, { tipo: 'fallo', racer });
+  fx2.update(0.01);
+  if (!recibidos.includes('combo') || !recibidos.includes('fallo')) fail('onEvento no recibe combo/fallo: ' + recibidos.join(','));
+  console.log('OK: combo y fallo reenviados a onEvento');
+}

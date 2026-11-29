@@ -1,5 +1,9 @@
 # QA log
 
+- 2026-11-29 (2c46cbd, P3 combos + reenvío fallo/combo): `npm ci`, build y test en verde (exit 0, 0, 0). Comprobado el camino completo: `standSystem.js` emite `fallo`/`combo` -> `standFx.js:66` los reenvía a `onEvento` -> `game.js:241-242` los consume (`race.time` existe en `Race`; `fx.update` corre cada frame).
+- Bug de cinta de 496e7b1 (`cl.userData.c` sin resetear) resuelto en este commit; sin bugs nuevos, sin imports rotos ni variables sin uso.
+- Test nuevo al final de `tests/render.mjs` (sin WebGL, sin archivos nuevos): `StandFx` reenvía `combo` y `fallo` a `onEvento`.
+
 - 2026-11-29 (af0ce21, pulido QA): `npm ci`, build y test en verde (exit 0, 0, 0). Revisados `ai.js` (`dirMov` siempre inicializado a 0, quitar `?? heading` es seguro), `hazards.js` (aviso de carruajes con `nAvisos` indefinido = falsy, correcto), `modelos.js` (timeout y `incompleto`), `standFx.js`/`menu.js` (dispose respeta `userData.cacheada`) y `hud.js` (posiciones y medallas en empate).
 - 2026-11-29 (496e7b1, P1 polvo/splash + P2 cintas y fallo): `npm ci`, build y test en verde (exit 0, 0, 0). Evento `fallo` y sonido correctos (handler `onEvento` recibe `e.racer`; `evento('fallo')` protegido por `ctx`).
 - Bug [dev] nuevo en "Bugs (QA)": cinta de proyectil no resetea `c` al reutilizar el pool (estela con puntos viejos, prioridad media). Sin otros problemas en polvo/splash (`Dust` acepta `subida`, `emit` con lado opcional).

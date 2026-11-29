@@ -166,3 +166,6 @@
 - Bug [dev] nuevo en "Bugs (QA)": empate en la tabla de resultados muestra posiciones distintas (1º, 2º) con la misma medalla de oro (baja prioridad).
 - 2026-11-29 (74493a2, niebla en tormenta + pool de anillos): `npm ci`, build y test en verde (exit 0, 0, 0). Revisado `aplicarOpciones` (guarda de niebla coherente con `frame`, variables `stage`/`player` definidas antes de uso) y `_anillo` (libre o más antiguo, correcto con pool de 6).
 - Test nuevo en `tests/render.mjs` (2c) para `_anillo`. Bug [dev] baja prioridad añadido en "Bugs (QA)": `reduce` sin valor inicial en `_anillo` (latente).
+- 2026-11-29 (108dc6d, fantasma en t=0 + stands + standFx): `npm ci`, build y test en verde (exit 0). Revisados `prepararFantasma` (la posición inicial se fija tras `new Race`, así que el jugador ya está en parrilla), `data/stands.js` (sin referencias restantes a `visual.proyectil` ni `esfera_acero`) y `standFx.js`.
+- Sin imports rotos ni variables sin uso. `_anillo` con valor inicial no protege un pool vacío: apuntado como bug baja en "Bugs (QA)".
+- Bugs apuntados en "Bugs (QA)": `StandFx._anillo` sin guarda real para pool vacío (baja).

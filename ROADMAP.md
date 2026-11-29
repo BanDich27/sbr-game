@@ -46,7 +46,7 @@ Specs: `carga-modelos.md` (D1-D3). Modelos en `public/models/` (ver su README), 
 - [ ] [dev] D3 Medir draw calls con GLB y ajustar distancia del impostor → `carga-modelos.md`
 - [x] [opus] O5 Animación del jinete por huesos: pose de Stand por personaje (brazos/torso), manos que siguen el cabeceo, Sandman con zancada de brazos; buscar clips CC0 de montar/correr compatibles
 - [x] [opus] O4 Figuras de Stand con base CC0 (humanoide fantasmal para D4C, 20th Century Boy, Tusk Act 4, Ball Breaker) sustituyendo `standFiguras.js`
-- [ ] [opus] O6 Bisontes y carruajes CC0 para F6b (Quaternius Bull/Cow; carruaje de algún pack CC0) cuando F6b esté hecho
+- [x] [opus] O6 Bisontes y carruajes CC0 para F6b: `geoMovil('bisonte'|'carruaje')` + `MATERIAL_MOVIL` en `modelos.js` (geometría horneada para InstancedMesh); F6b debe usarla en `hazardsFx.js` con respaldo procedural
 - [ ] [qa] O7 Revisión visual y de rendimiento de la Fase 6 (capturas, FPS, draw calls, consola limpia, `?procedural`)
 
 ## Fase 5: «Que sea una bomba» (directiva Roblox 2026-11-29, PRIORIDAD MÁXIMA: antes que el resto de fases y bugs de prioridad baja/media)
@@ -120,7 +120,7 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - [x] [dev] F4 Galope rítmico: pulsar Shift al compás de la pisada (ventana 0.15 s, señal visual y clic sutil) da impulso y ahorra resistencia; fallar cansa algo más. Opcional
 - [x] [dev] F5 Partes del Cadáver Santo: 3 por etapa en zonas arriesgadas/fuera de ruta, ventaja temporal (+resistencia/cooldown) y +2 puntos de GC cada una
 - [x] [dev] F6a Desprendimientos de rocas en el desierto (etapa 2), reutilizando Hazards
-- [ ] [dev] F6b (tormenta de arena hecha) estampida (llanuras, bisontes móviles) y carruajes (Nueva York) → spec `eventos-dinamicos.md`
+- [ ] [dev] F6b (tormenta de arena hecha) estampida (llanuras, bisontes móviles) y carruajes (Nueva York) → spec `eventos-dinamicos.md`. Render: `InstancedMesh(geoMovil(tipo) || respaldo, MATERIAL_MOVIL)` de `render/modelos.js` (O6 hecho); orientar cada instancia según su velocidad y balanceo leve en Y
 - [x] [dev] F7 Rivalidad viva: bocadillos con frases cortas en español al adelantar/ser adelantado, némesis (Diego vs Johnny/Gyro), IA agresiva/defensiva según posición
 - [x] [dev] F8a Medallas oro/plata/bronce por puesto, guardadas en récords (`medallas`)
 - [x] [dev] F8b (hecho en H11: fantasma) fantasma del mejor tiempo (localStorage, muestreo 5 Hz) y retos opcionales por etapa

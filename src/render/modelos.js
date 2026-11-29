@@ -4,9 +4,11 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkel } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toonMat } from './toon.js';
 
-const RUTAS = { caballo: 'models/caballos/caballo.glb', hombre: 'models/jinetes/hombre.glb', mujer: 'models/jinetes/mujer.glb', raptor: 'models/stands/raptor.glb', caballero: 'models/stands/caballero.glb' };
+const RUTAS = { caballo: 'models/caballos/caballo.glb', hombre: 'models/jinetes/hombre.glb', mujer: 'models/jinetes/mujer.glb', raptor: 'models/stands/raptor.glb', caballero: 'models/stands/caballero.glb',
+  bisonte: 'models/caballos/bisonte.glb', carro: 'models/decorado/carro.glb' };
 export const MODELOS = {};
 let promesa = null;
 
@@ -277,4 +279,54 @@ export function estaticoGLB(tipo, mapa, escala, clip = 'Idle') {
   const a = g.animations.find(x => x.name.endsWith(clip));
   if (a) { const mx = new THREE.AnimationMixer(m); mx.clipAction(a).play(); mx.update(0.4); }
   const r = new THREE.Group(); m.scale.setScalar(escala); r.add(m); return r;
+}
+
+// ---- O6: móviles de F6b (bisontes y carruajes) horneados a UNA geometría estática con color por vértice, para
+// `InstancedMesh` (1 draw call por tipo). Pose fija tomada de un clip (galope). Material: `MATERIAL_MOVIL`.
+// Origen en el suelo, mirando a +Z. Devuelve null si el modelo no cargó (el render usa su respaldo procedural).
+const _v3 = new THREE.Vector3();
+function hornear(root, mapa, matriz) {
+  root.updateMatrixWorld(true);
+  const gs = [];
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const I = o.geometry.index, P = o.geometry.attributes.position, n = I ? I.count : P.count; // sin índices: 3 vértices por triángulo
+    const pos = new Float32Array(n * 3), colA = new Float32Array(n * 3), c = new THREE.Color(mapa[o.material.name] ?? o.material.color.getHex());
+    for (let i = 0; i < n; i++) {
+      const k = I ? I.getX(i) : i;
+      _v3.fromBufferAttribute(P, k);
+      if (o.isSkinnedMesh) o.applyBoneTransform(k, _v3); // posa el vértice con el esqueleto
+      _v3.applyMatrix4(o.matrixWorld).applyMatrix4(matriz).toArray(pos, i * 3); c.toArray(colA, i * 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(colA, 3));
+    gs.push(g);
+  });
+  const m = gs.length ? mergeGeometries(gs) : null; if (!m) return null;
+  m.computeVertexNormals(); m.userData.compartida = true; // sin índices: normales planas (low-poly)
+  return m;
+}
+function posado(tipo, clip, t) {
+  const g = MODELOS[tipo]; if (!g) return null;
+  const m = cloneSkel(g.scene), a = g.animations.find(x => x.name.endsWith('|' + clip));
+  if (a) { const mx = new THREE.AnimationMixer(m); mx.clipAction(a).play(); mx.update(t); }
+  return m;
+}
+const _moviles = {};
+export const MATERIAL_MOVIL = new THREE.MeshToonMaterial({ color: 0xffffff, vertexColors: true, gradientMap: toonMat(0).gradientMap });
+export function geoMovil(tipo) {
+  if (tipo in _moviles) return _moviles[tipo];
+  let geo = null;
+  if (tipo === 'bisonte') { // Quaternius Bull recoloreado de bisonte (pelaje pardo oscuro, cabeza y joroba más oscuras); ~3.4 u de largo
+    const m = posado('bisonte', 'Gallop', 0.25);
+    if (m) geo = hornear(m, { Main: 0x5a3a22, Main_Light: 0x3a2414, Muzzle: 0x2a1a10, Hooves: 0x1a1410, Horns: 0x1e1a16, Eye_Black: 0x111111, Eye_White: 0xffffff }, new THREE.Matrix4().makeScale(0.42, 0.42, 0.42));
+  } else if (tipo === 'carruaje') { // carro de Medieval Village (×2.8, pintado de negro) tirado por un caballo al galope
+    const carro = MODELOS.carro?.scene.clone(), cab = posado('caballo', 'Gallop', 0.3);
+    if (carro && cab) {
+      const a = hornear(carro, { Wood: 0x1e1a1a, DarkWood: 0x2a1c14, Red: 0x8a1a1a, Beige: 0xd8c8a0, Stone_Dark: 0x3a3a3a }, new THREE.Matrix4().makeScale(2.8, 2.8, 2.8).premultiply(new THREE.Matrix4().makeTranslation(0, 0, -1.2)));
+      const b = hornear(cab, { Main: 0x2a2020, Main_Light: 0x3a3030, Main_Dark: 0x1a1414, Hair: 0x111111, Muzzle: 0x1a1414, Hooves: 0x111111 }, new THREE.Matrix4().makeScale(0.45, 0.45, 0.45).premultiply(new THREE.Matrix4().makeTranslation(0, 0, 1.6)));
+      geo = a && b ? mergeGeometries([a, b]) : a || b; if (geo) geo.userData.compartida = true;
+    }
+  }
+  return (_moviles[tipo] = geo);
 }

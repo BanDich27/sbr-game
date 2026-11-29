@@ -10,4 +10,6 @@ https://github.com/trebeljahr/quaternius-showcase (`public/glb/`, licencias por 
 | `public/models/jinetes/hombre.glb` | `modular_men/Suit.glb` | Ultimate Modular Men Pack | https://quaternius.com/packs/ultimatemodularcharacters.html | CC0-1.0 |
 | `public/models/jinetes/mujer.glb` | `modular_women/Adventurer.glb` | Ultimate Modular Women Pack | https://quaternius.com/packs/ultimatemodularwomen.html | CC0-1.0 |
 | `public/models/stands/caballero.glb` | `single_knight_pack/KnightCharacter.glb` | Animated Knight Pack | https://quaternius.com/packs/knightcharacter.html | CC0-1.0 |
+| `public/models/caballos/bisonte.glb` | `animals_pack/Bull.glb` | Ultimate Animated Animal Pack | https://quaternius.com/packs/ultimateanimatedanimals.html | CC0-1.0 |
+| `public/models/decorado/carro.glb` | `medieval_village_pack/Cart.glb` | Medieval Village Pack | https://quaternius.com/packs/medievalvillage.html | CC0-1.0 |
 Recoloreados en tiempo de ejecución con la paleta de cada personaje; accesorios (sombreros, piezas) generados por código.

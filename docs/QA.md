@@ -243,3 +243,7 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build y test en verde (exit 0, 0, 0). Sin división por cero (`L = track.length`) ni eventos `jefeAviso` duplicados (`standFx` drena la cola una vez y `game.js` retorna tras atenderlo). Clones y vida se reinician con la carrera; `txt` está definido en `hud.js`.
 - Bug real medido con `node`: en la carga de bandera (c 5-7) y la recuperación (c 7-9) el jefe D4C queda fuera de pista (11.6 u del centro, mitad de ancho 7) y salta de vuelta en c=0 (QA-5, media).
 - Apuntados en "Bugs (QA)": QA-5 (media), QA-6 (barra de vida de 3 segmentos frente a 4/6/8 PV), QA-7 (¡GOLPE! al tocar un clon sin daño) y QA-8 (clon congelado al terminar, sin verificar en navegador).
+
+## Revisión QA (2026-11-29, S9 parcial y migración de partidas)
+- `npm ci`, build y test en verde (exit 0, 0, 0). Migración de `sbrSave` correcta y opciones antiguas sin campos nuevos caen a valores por defecto (cubierto en `tests/options.mjs`).
+- Bugs apuntados en "Bugs (QA)": QA-10 (QA-9 incompleto: `sbrCamp` no migra en `game.js`, media), QA-11 (`body.hud-grande` pisa `--hud-escala`, media), QA-12 (HUD táctil desplazado por el zoom, baja-media, sin verificar en navegador) y QA-13 (daltonico/escala no se aplican en el menú, baja).

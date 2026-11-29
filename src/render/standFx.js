@@ -15,6 +15,7 @@ function proyectil() {
   k.sats = new THREE.Group(); for (let i = 0; i < 3; i++) { const s = toonMesh(ico(0.18), 0x9a9aa8, false); s.position.set(Math.cos(i * 2.1) * 1.0, 0, Math.sin(i * 2.1) * 1.0); k.sats.add(s); } g.add(k.sats);
   g.userData.k = k; return g;
 }
+const KIND_DEF = ['bola'], CLAVES = ['disco', 'bola', 'anillos', 'sats'];
 const KIND = { tusk: ['disco'], ball_breaker: ['bola', 'anillos'], wrecking_ball: ['bola', 'sats'] };
 function texto(txt, color) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
@@ -109,9 +110,9 @@ export class StandFx {
         for (let j = 0; j < 6; j++) { const q = (u.c + j) % 6, src = u.n === 6 ? q : Math.min(j, u.n - 1); pa[j * 3] = h[src * 2]; pa[j * 3 + 1] = 1.8; pa[j * 3 + 2] = h[src * 2 + 1]; }
         cl.geometry.attributes.position.needsUpdate = true; cl.visible = u.n > 1 && !this.reducirDestellos; const col = p.owner.st.def?.visual?.color; if (col !== undefined) cl.material.color.setHex(col); }
       m.position.set(p.x ?? 0, 1.8 + Math.sin(now * 10) * 0.2, p.z ?? 0);
-      const id = p.owner.st.id, show = KIND[id] || ['bola'], k = m.userData.k;
+      const id = p.owner.st.id, show = KIND[id] || KIND_DEF, k = m.userData.k;
       const col = p.owner.st.def?.visual?.color; if (col !== undefined && id !== 'ball_breaker' && id !== 'wrecking_ball' && k.bola.material.color.getHex() !== col) k.bola.material.color.setHex(col); else if ((id === 'ball_breaker' || id === 'wrecking_ball') && k.bola.material.color.getHex() !== 0xc8ccd8) k.bola.material.color.setHex(0xc8ccd8);
-      for (const key of Object.keys(k)) k[key].visible = show.includes(key);
+      for (let q = 0; q < CLAVES.length; q++) k[CLAVES[q]].visible = show.includes(CLAVES[q]);
       k.disco.rotation.y = now * 20; k.anillos.rotation.y = now * 8; k.sats.rotation.y = now * 6; m.rotation.y = 0;
     });
     // Cuerda discontinua (Oh! Lonesome Me) y concha metálica (20th Century Boy)

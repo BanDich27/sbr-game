@@ -148,7 +148,7 @@ export class StandSystem {
     }
     this.proyectiles = this.proyectiles.filter(p => {
       if (p.homing) { // Tusk Act 4: gira hacia el rival más adelantado a 2.5 rad/s
-        const t = this.race.racers.filter(o => o !== p.owner && o.t > p.owner.t).sort((a, b) => b.t - a.t)[0];
+        let t = null; for (const o of this.race.racers) if (o !== p.owner && o.t > p.owner.t && (!t || o.t > t.t)) t = o;
         if (t) {
           const sp = Math.hypot(p.vx, p.vz), cur = Math.atan2(p.vx, p.vz);
           let d = Math.atan2(t.x - p.x, t.z - p.z) - cur; d = Math.atan2(Math.sin(d), Math.cos(d));

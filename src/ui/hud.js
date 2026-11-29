@@ -1,4 +1,7 @@
 import { opts } from '../options.js';
+// P9: escribe estilo/texto solo si cambia (evita reflows por frame)
+const est = (el, k, v) => { const c = (el._c ||= {}); if (c[k] !== v) { c[k] = v; el.style[k] = v; } };
+const txt = (el, v) => { if (el._t !== v) { el._t = v; el.textContent = v; } };
 import { desafioDe, fechaHoy, cumple } from '../desafio.js';
 import { leerPerfil, guardarPerfil, aplicarRecompensa, recompensaEtapa } from '../perfil.js';
 import { medallaDePuesto, actualizarRecords, leerRecords, guardarRecords } from '../records.js';
@@ -106,15 +109,16 @@ export class Hud {
       const sp = player.spin || 0, llena = sp >= 1 && !!ab?.definitivo;
       this.spin.firstChild.style.width = sp * 100 + '%'; this.spin.lastChild.textContent = llena ? 'G: DEFINITIVO' : 'SPIN';
       this.spin.classList.toggle('llena', llena && !opts.reducirDestellos); const tg = document.getElementById('tq-g'); if (tg) tg.style.visibility = sp >= 1 ? 'visible' : 'hidden';
-      this.spin.style.boxShadow = llena ? '0 0 10px 2px #ffd700' : 'none'; this.spin.firstChild.style.background = (player.maestria || 0) >= 3 ? '#ffd700' : 'linear-gradient(90deg,#b8860b,#ffd700,#fff6b0)'; // Golden Spin: barra dorada pura this.spin.style.display = ab ? 'block' : 'none';
+      est(this.spin, 'boxShadow', llena ? '0 0 10px 2px #ffd700' : 'none'); est(this.spin.firstChild, 'background', (player.maestria || 0) >= 3 ? '#ffd700' : 'linear-gradient(90deg,#b8860b,#ffd700,#fff6b0)'); // Golden Spin: barra dorada pura
+      est(this.spin, 'display', ab ? 'block' : 'none');
     }
     [1, 2, 3].forEach(sl => { // H1/H3: casillas Q/F/G con su cooldown (G: barra de Spin)
       const d = this.movs[sl - 1], mv = sl === 3 ? ab?.definitivo : ab?.extra?.[sl - 1];
-      d.style.display = mv ? 'block' : 'none'; if (!mv) return;
-      const cd = sl === 3 ? 1 - Math.min(1, player.spin || 0) : st.cds[sl], antes = d.dataset.cd > 0; d.dataset.cd = cd; d.style.borderColor = sl === 3 ? '#ffd700' : '#fff';
-      d.style.background = ab.visual ? '#' + ab.visual.color.toString(16).padStart(6, '0') : '#888';
-      d.children[0].textContent = ['', 'Q', 'F', 'G'][sl]; d.children[1].style.height = sl === 3 ? `${cd * 100}%` : `${Math.min(100, cd / (mv.cooldown || 1) * 100)}%`; d.children[2].textContent = mv.nombre;
-      d.style.transform = antes && cd <= 0 ? 'scale(1.15)' : 'scale(1)';
+      est(d, 'display', mv ? 'block' : 'none'); if (!mv) return;
+      const cd = sl === 3 ? 1 - Math.min(1, player.spin || 0) : st.cds[sl], antes = d.dataset.cd > 0; d.dataset.cd = cd; est(d, 'borderColor', sl === 3 ? '#ffd700' : '#fff');
+      est(d, 'background', ab.visual ? '#' + ab.visual.color.toString(16).padStart(6, '0') : '#888');
+      txt(d.children[0], ['', 'Q', 'F', 'G'][sl]); est(d.children[1], 'height', sl === 3 ? `${Math.round(cd * 100)}%` : `${Math.round(Math.min(100, cd / (mv.cooldown || 1) * 100))}%`); txt(d.children[2], mv.nombre);
+      est(d, 'transform', antes && cd <= 0 ? 'scale(1.15)' : 'scale(1)');
     });
     { // H9: letrero gigante con zoom-in y color del Stand
       const sh = race.stands.shout, txt = sh ? sh.texto + (sh.def ? ' ゴゴゴ' : '') : '';

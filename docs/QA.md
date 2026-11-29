@@ -221,3 +221,7 @@ Chromium headless + SwiftShader, 1280×720 (`npm run captura` y carrera con `?de
 - Rendimiento salida etapa 1: GLB 365-366 draw calls y ~133 400 triángulos; `?procedural` 454 draw calls y ~51 400 triángulos; ~20-22 FPS (software, no representativo). Triángulos del GLB → O9.
 - Bug corregido: la cuenta atrás mostraba «4» durante toda la presentación de parrilla (la `Race` está congelada con `count = 3.99`); ahora se oculta mientras dura.
 - Saturación en la salida: 6-8 bocadillos + 4 avisos centrales superpuestos y un bocadillo gigante pegado a la cámara (S1). Presentación de 11 corredores en 2.5 s ilegible (S2). Nombres de rivales solapados en la parrilla y botón E sin nombre (S12).
+
+## S8 Balance de dificultad (2026-11-29)
+Ajuste de `ritmo`: Fácil [0.78, 0.84] (antes 0.82-0.88), Normal [0.84, 0.91] (antes 0.88-0.95); Difícil sin cambios.
+Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victorias (puesto medio 2.0 y 2.8) · Normal 1/6 y 2/6 (3.8 y 5.2) · Difícil 0/6 y 0/6 (7.0 y 9.5).

@@ -12,7 +12,7 @@ export class Race {
     this.state = 'cuenta'; this.count = 3.99; this.time = 0;
     racers.forEach((r, i) => {
       r.x = (i % 2 ? 3 : -3) + track.pts[0].x; r.z = 4 * Math.floor(i / 2); r.heading = 0;
-      r.speed = 0; r.hint = 0; r.t = 0; r.finished = false; r.stamina = 1; r.exhausted = false;
+      r.speed = 0; r.hint = 0; r.estimado = false; r.t = 0; r.finished = false; r.stamina = 1; r.exhausted = false;
     });
     this.stands = new StandSystem(this);
     this.hazards = new Hazards(this);
@@ -26,6 +26,7 @@ export class Race {
       this.racers.forEach(r => r.update(dt, { acel: 0, giro: 0, sprint: false }, this.track));
       return;
     }
+    this.clock = (this.clock || 0) + dt;
     if (this.state === 'carrera') {
       this.time += dt;
       const vet = TECNICAS.veterano.efecto;
@@ -37,10 +38,10 @@ export class Race {
     this.racers.forEach((r, i) => {
       if (r.finished) { r.update(dt, { acel: 0, giro: 0, sprint: false }, this.track); return; }
       r.update(dt, inputs[i], this.track);
-      if (r.t >= 0.995) { r.finished = true; r.time = this.time; }
+      if (r.t >= 0.995) { r.finished = true; r.estimado = false; r.time = this.state === 'carrera' ? this.time : this.time + (this.clock - this.clockFin); }
     });
     this.collide();
-    if (this.racers[0].finished) { if (this.state === 'carrera') { this.state = 'resultados'; this.racers.forEach(r => { if (!r.finished) { r.estimado = true; r.time = estimarTiempo(this.time, r, this.track.length); } }); } }
+    if (this.racers[0].finished) { if (this.state === 'carrera') { this.state = 'resultados'; this.clockFin = this.clock; this.racers.forEach(r => { if (!r.finished) { r.estimado = true; r.time = estimarTiempo(this.time, r, this.track.length); } }); } }
   }
   // Colisión simple entre corredores (esferas r=1.2): separa y frena al que golpea por detrás.
   collide() {

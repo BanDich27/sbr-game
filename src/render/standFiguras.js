@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { toonMesh } from './toon.js';
 // Figuras fantasmales de Stands (spec stands-figuras.md G6-G7). Cada figura: grupo con origen en el suelo, mirando a +z.
-const cyl = (a, b, h, s = 6) => new THREE.CylinderGeometry(a, b, h, s), ico = (r, d = 0) => new THREE.IcosahedronGeometry(r, d), cone = (r, h, s = 6) => new THREE.ConeGeometry(r, h, s), box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const cyl = (a, b, h, s = 6) => new THREE.CylinderGeometry(a, b, h, s), ico = (r, d = 0) => new THREE.IcosahedronGeometry(r, d), cone = (r, h, s = 6) => new THREE.ConeGeometry(r, h, s), box = (w, h, d) => new THREE.BoxGeometry(w, h, d), torus = (r, t) => new THREE.TorusGeometry(r, t, 6, 14);
 const add = (g, geo, col, x = 0, y = 0, z = 0, out = true) => { const m = toonMesh(geo, col, out); m.position.set(x, y, z); g.add(m); return m; };
 
 // Tusk según el Act (1-4): criatura pequeña -> humanoide alto con casco de remates.
@@ -28,13 +28,30 @@ function tusk(v, act = 1) {
 // Figura de cada Stand (grupo con origen en el suelo, mirando a +z). v = stand.visual
 export const FIGURAS = {
   tusk: (v, act = 1) => tusk(v, act),
-  ball_breaker: v => { const g = new THREE.Group(); add(g, box(1.6, 1.6, 0.8), v.color, 0, 2.2, 0); add(g, ico(0.4, 1), 0xe0e0e8, 0, 2.3, 0.5); add(g, box(0.9, 0.7, 0.7), v.color, 0, 3.4, 0); add(g, box(2.4, 0.4, 0.8), v.color, 0, 2.9, 0); return g; },
+  // G10: figura dorada cuadrada con casco de caballero y esfera en el pecho, emergiendo de la esfera de Gyro
+  ball_breaker: v => { const g = new THREE.Group(); add(g, box(1.8, 1.7, 0.9), v.color, 0, 2.3, 0); add(g, ico(0.45, 1), 0xe0e0e8, 0, 2.4, 0.55); add(g, torus(0.6, 0.06), v.aura, 0, 2.4, 0.5, false);
+    add(g, box(0.9, 0.8, 0.8), v.color, 0, 3.55, 0); add(g, box(0.7, 0.1, 0.1), 0x201810, 0, 3.6, 0.42, false); add(g, cone(0.1, 0.5, 4), v.aura, 0, 4.2, 0, false); add(g, box(2.6, 0.45, 0.8), v.color, 0, 3.0, 0);
+    for (const x of [-1, 1]) { add(g, box(0.5, 1.2, 0.6), v.color, x * 0.55, 0.8, 0, false); add(g, ico(0.28, 0), v.aura, x * 1.4, 3.0, 0, false); } return g; },
   scary_monsters: v => { const g = new THREE.Group(); add(g, box(1.2, 1.4, 2.4), v.color, 0, 2.2, 0); add(g, box(0.8, 0.8, 1.2), v.color, 0, 3.4, 1.4); add(g, cone(0.5, 2.6, 5), v.color, 0, 2.0, -2).rotation.x = -1.9; for (let i = 0; i < 4; i++) add(g, cone(0.15, 0.35, 4), 0xffffff, (i - 1.5) * 0.18, 3.0, 2.0).rotation.x = Math.PI; return g; },
-  oh_lonesome_me: v => { const g = new THREE.Group(); for (let i = 0; i < 6; i++) add(g, cyl(0.15, 0.15, 0.7, 5), v.color, Math.sin(i) * 0.6, 1 + i * 0.4, 0, false).rotation.z = i * 0.7; return g; },
-  cream_starter: v => { const g = new THREE.Group(); add(g, cyl(0.3, 0.3, 1.2), v.color, 0, 1.6, 0); add(g, cone(0.3, 0.5, 6), v.aura, 0, 2.5, 0); for (let i = 0; i < 5; i++) add(g, ico(0.2), v.aura, (i - 2) * 0.35, 3.1 + (i % 2) * 0.3, 0.2, false); return g; },
-  hey_ya: v => { const g = new THREE.Group(); add(g, ico(0.35, 1), v.color, 0, 2.6, 0); add(g, cyl(0.25, 0.3, 0.7), v.color, 0, 2.0, 0); for (const s of [-1, 1]) add(g, cyl(0.06, 0.06, 0.7, 4), v.color, s * 0.4, 2.9, 0).rotation.z = -s * 0.5; g.scale.setScalar(0.8); return g; },
-  twentieth_century_boy: v => { const g = new THREE.Group(); add(g, box(1.4, 1.8, 0.9), v.color, 0, 2.4, 0); add(g, box(0.8, 0.8, 0.8), v.color, 0, 3.7, 0); add(g, box(0.5, 0.12, 0.1), v.aura, 0, 3.75, 0.45, false); return g; },
-  d4c: v => { const g = new THREE.Group(); add(g, cyl(0.5, 0.35, 1.6), v.color, 0, 2.2, 0); add(g, ico(0.45, 1), v.color, 0, 3.3, 0); for (const s of [-1, 1]) add(g, cone(0.12, 1.2, 4), v.color, s * 0.2, 4.2, 0).rotation.z = -s * 0.25; for (let i = 0; i < 4; i++) add(g, box(0.2, 0.2, 0.05), 0xffffff, (i - 1.5) * 0.25, 2.3, 0.4, false).rotation.z = Math.PI / 4; return g; },
+  // G10: humanoide de cuerda, troceado en discos unidos por una línea; sombrero de cuerda
+  oh_lonesome_me: v => { const g = new THREE.Group(); for (let i = 0; i < 6; i++) { const d = add(g, cyl(0.4 - i * 0.02, 0.4 - i * 0.02, 0.18, 8), v.color, Math.sin(i * 1.3) * 0.25, 0.7 + i * 0.5, 0); d.rotation.x = Math.sin(i) * 0.3; }
+    add(g, cyl(0.04, 0.04, 3.2, 4), v.aura, 0, 2.2, 0, false); add(g, cyl(0.7, 0.7, 0.06, 10), v.color, 0, 3.8, 0); add(g, cyl(0.35, 0.4, 0.35, 8), v.color, 0, 4.0, 0); return g; },
+  // G10: lata de spray con brazo y nube rosada de carne
+  cream_starter: v => { const g = new THREE.Group(); add(g, cyl(0.3, 0.3, 1.2), v.color, 0, 1.6, 0); add(g, cone(0.3, 0.5, 6), v.aura, 0, 2.5, 0); add(g, cyl(0.1, 0.1, 0.8, 5), v.color, 0.4, 1.8, 0.3).rotation.x = Math.PI / 2.4;
+    for (let i = 0; i < 8; i++) add(g, ico(0.22 + (i % 3) * 0.06), v.aura, 0.4 + Math.sin(i * 2) * 0.25, 2.1 + (i % 3) * 0.2, 0.9 + i * 0.22, false); return g; },
+  // G10: animador pequeño (~0.5 u) con cabeza grande, brazos en alto y pompones; se sienta en el hombro de Pocoloco
+  hey_ya: v => { const g = new THREE.Group(); add(g, ico(0.4, 1), v.color, 0, 0.9, 0); add(g, cyl(0.2, 0.25, 0.5), v.color, 0, 0.45, 0);
+    for (const s of [-1, 1]) { const a = add(g, cyl(0.05, 0.05, 0.5, 4), v.color, s * 0.35, 0.65, 0, false); a.rotation.z = -s * 0.8; g.userData['b' + s] = a; add(g, ico(0.12, 0), v.aura, s * 0.6, 0.9, 0, false); add(g, ico(0.07, 0), 0xffffff, s * 0.15, 1.0, 0.36, false); }
+    g.userData.offset = [0.45, 0.2, 1.95]; g.scale.setScalar(0.6); return g; },
+  // G9: armadura completa que envuelve al jinete: placas en pecho, brazos, piernas y casco con visor
+  twentieth_century_boy: v => { const g = new THREE.Group(), pl = 0x7a8aa0;
+    add(g, box(1.7, 1.3, 1.1), pl, 0, 2.9, 0); add(g, box(1.2, 0.5, 0.9), v.color, 0, 2.2, 0); add(g, box(1.0, 1.0, 1.0), pl, 0, 4.0, 0); add(g, box(0.8, 0.14, 0.1), v.aura, 0, 4.05, 0.52, false); add(g, cone(0.12, 0.5, 4), v.aura, 0, 4.8, 0, false);
+    for (const x of [-1, 1]) { add(g, box(0.5, 1.2, 0.5), pl, x * 1.15, 2.8, 0); add(g, box(0.6, 0.4, 0.6), v.aura, x * 1.15, 3.6, 0, false); add(g, box(0.6, 1.4, 0.6), pl, x * 0.6, 0.9, 0.5); add(g, box(0.5, 1.3, 0.7), pl, x * 0.7, 1.0, -0.8); }
+    g.userData.offset = [0, 0, 0]; g.scale.setScalar(1.4); return g; },
+  // G9: humanoide esbelto con orejas de conejo con quiebro, patrón de cruces/rombos y brazos cruzados
+  d4c: v => { const g = new THREE.Group(); add(g, cyl(0.5, 0.35, 1.6), v.color, 0, 2.2, 0); add(g, ico(0.45, 1), v.color, 0, 3.3, 0);
+    for (const s of [-1, 1]) { add(g, cone(0.1, 1.0, 4), v.color, s * 0.22, 4.05, 0).rotation.z = -s * 0.15; add(g, cone(0.08, 0.5, 4), v.color, s * 0.38, 4.7, 0, false).rotation.z = -s * 0.7; add(g, ico(0.07, 0), 0xffffff, s * 0.18, 3.4, 0.4, false); }
+    add(g, box(1.0, 0.25, 0.3), v.color, 0, 2.7, 0.4); for (let i = 0; i < 6; i++) add(g, box(0.18, 0.18, 0.05), i % 2 ? 0xffffff : v.aura, (i % 3 - 1) * 0.28, 2.0 + Math.floor(i / 3) * 0.4, 0.42, false).rotation.z = Math.PI / 4; return g; },
 };
 
 // Convierte una figura en fantasmal: materiales propios semitransparentes con brillo del color de aura.

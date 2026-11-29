@@ -57,10 +57,10 @@ export class StandFx {
       const fixed = this.reducirDestellos ? 1 : k;
       setOpacidad(f, fixed);
       const sn = Math.sin(r.heading), cs = Math.cos(r.heading);
-      f.visible = true; f.position.set(r.x - sn * 0.6 + cs * 1.2, Math.sin(now * 3) * 0.15 + (1 - k) * 0.5, r.z - cs * 0.6 - sn * 1.2);
+      f.visible = true; const of = f.userData.offset || [1.2, 0.6, 0], ox = of[0], oz = of[1]; f.position.set(r.x + cs * ox - sn * oz, (of[2] || 0) + Math.sin(now * 3) * 0.15 + (1 - k) * 0.5, r.z - sn * ox - cs * oz);
       f.rotation.y = r.heading + (id === 'ball_breaker' ? Math.sin(now * 3) * 0.4 : 0);
       const u = f.userData.uña; if (u) u.rotation.y = now * 25;
-      f.scale.setScalar((0.3 + 0.7 * k) * (id === 'hey_ya' ? 0.8 : 1));
+      f.scale.setScalar((0.3 + 0.7 * k) * (f.userData.base || (f.userData.base = f.scale.x)));
     }
     for (const a of this.aura) {
       if (!a.visible) continue;

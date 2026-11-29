@@ -66,3 +66,14 @@ console.log(`OK: impostor LOD (${RACERS.length} corredores), bocadillos F7 (${cl
   if (race.position(p) !== 1 || p.estimado || !(race.time > 0) || !Number.isFinite(p.time)) fail('posición/tiempo de un solo corredor incorrectos');
   console.log('OK: carrera de un solo corredor completa la etapa');
 }
+
+// QA: modelos CC0 (O1/D1). En Node no hay window: precargarModelos resuelve al instante sin modelos y los constructores devuelven null (respaldo procedural).
+{
+  const { precargarModelos, caballoGLB, jineteGLB, raptorGLB } = await import('../src/render/modelos.js');
+  const M = await precargarModelos(100);
+  if (!M || typeof M !== 'object') fail('precargarModelos no devuelve objeto');
+  if (caballoGLB({ color: 0x808080, crin: 0x202020, lucero: false }) !== null) fail('caballoGLB sin modelo debe ser null');
+  if (raptorGLB(false) !== null) fail('raptorGLB sin modelo debe ser null');
+  if (jineteGLB({ look: { modelo: 'hombre' } }, true) !== null) fail('jineteGLB sin modelo debe ser null');
+  console.log('OK: modelos GLB sin carga devuelven respaldo (null)');
+}

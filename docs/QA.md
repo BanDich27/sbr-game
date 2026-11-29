@@ -137,3 +137,6 @@
 - 2026-11-29 (03a15be C6b, e77f4ae E4b): `npm ci`, build y test en verde (salida 0); sin imports rotos ni variables sin usar.
 - C6b: el clon del material de la bola evita contaminar el caché de `toonMat`; Tusk/Ball Breaker correctos (color silver forzado en las bolas). Fuga menor en `dispose()` (24 materiales por carrera) y E4b: pose correcta en rig (jugador 'alto' y rivales 'bajo' comparten rig), Sandman a pie ignora `pose` sin error, menú/galería/campeón sin `est` usan pose neutra. Pendiente: 7 corredores sin pose propia (fallback 'generica').
 - Bugs [dev] añadidos en "Bugs (QA)": pose sin variantes (baja) y fuga de materiales del proyectil (baja). Sin cambios en `src/` ni `tests/`.
+- 2026-11-29 (a961cbd D1/D2, carga de modelos): `npm ci`, build y test en verde (salida 0); sin imports rotos ni variables sin usar. Test nuevo en `tests/qa.mjs`: sin carga, los constructores GLB devuelven null (respaldo procedural).
+- Revisado `main.js` (overlay de carga y `.then` sin catch), `menu.js` (`disposeModel` respeta `userData.compartida`, aviso «Modelos simplificados») y `modelos.js` (pose de brazos/piernas, `zancada` y `rotar` con cuaterniones correctos); sin fallos de render comprobables en Node.
+- Bugs [dev] añadidos en "Bugs (QA)": `.catch` ausente en el arranque de main.js (baja) y aviso «Modelos simplificados» desfasado tras el timeout de carga (baja).

@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { STAGES } from '../src/data/stages.js';
 import { getRacer } from '../src/data/racers.js';
 import { Track } from '../src/race/track.js';
@@ -17,4 +18,8 @@ if (rec.update(0.1, r, track) !== null) fail('mensaje espurio');
 // fuera de pista
 r.x += 60; for (let i = 0; i < 240; i++) m = rec.update(1 / 60, r, track);
 if (!m || !m.includes('Fuera')) fail('fuera de pista: ' + m);
+// recolocar: sobre la pista, alineado con la tangente y parado, incluso desde fuera de pista
+recolocar(r, track);
+const pe = track.pointAt(r.t, new THREE.Vector3()); if (Math.hypot(r.x - pe.x, r.z - pe.z) > 0.01) fail('no recoloca en el centro de la pista');
+const tg = track.tangentAt(r.t, new THREE.Vector3()); if (Math.sin(r.heading) * tg.x + Math.cos(r.heading) * tg.z < 0.99) fail('no mira a la tangente');
 console.log('OK: recuperación');

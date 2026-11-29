@@ -27,3 +27,6 @@
 - 2026-11-29 (5e9ea17 + d10e872, dificultad + minimapa + resultados justos): `npm ci`, build y test en verde; revisados `dificultad.js`, `ai.js`, `race.js`, `stageRun.js`, `minimap.js`, `hud.js`, `menu.js`, `game.js`, `main.js`: sin imports rotos ni variables sin uso.
 - Tests: `tests/dificultad.mjs` (sin archivos nuevos) comprueba que los niveles tienen nombre y rangos ordenados. Sin WebGL.
 - Bugs apuntados en "Bugs (QA)": rival que cruza después del jugador recibe el tiempo congelado del jugador (media, reproducido con script), `estimado` sin reinicio en "Repetir" (baja) y rama muerta del penalti `+30` en `Campeonato.calcular` (baja).
+- 2026-11-29 (a4ba929 + 8053c02, recuperación + FOV + audio de carrera + reloj de resultados): `npm ci`, build y test en verde; revisados `recovery.js`, `race.js` (reloj `clock`/`clockFin`), `audio.js` (`evento`), `game.js`, `touch.js` (botón R, sin solape con E): sin imports rotos ni variables sin uso.
+- Tests: `tests/recovery.mjs` (enlazado en `package.json`) ahora comprueba que `recolocar` deja el coche en el centro de la pista, mirando a la tangente; `tests/audio.mjs` comprueba que los eventos no lanzan sin WebAudio.
+- Bugs apuntados en "Bugs (QA)": R da invulnerabilidad en vez de stun (media) y la cámara de sprint no se baja ni acerca (baja).

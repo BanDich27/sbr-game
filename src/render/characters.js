@@ -186,7 +186,9 @@ export function animateRacer(g, ph, v, dt = 1 / 60, giro = 0, vmax = 20) {
     A.side = (A.side || 0) + (-giro * 0.25 - (A.side || 0)) * Math.min(1, dt * 6);
     p.rider.rotation.x = A.lean; p.rider.rotation.z = A.side;
   } else {
-    p.legs?.forEach((l, i) => { l.rotation.x = Math.sin(ph + i * Math.PI) * 0.8 * k; });
-    p.rider.position.y = 1.3 + Math.abs(Math.sin(ph)) * 0.15 * k;
+    // Carrera a pie (E5): zancada larga, torso inclinado y rebote más marcado
+    p.legs?.forEach((l, i) => { l.rotation.x = Math.sin(ph + i * Math.PI) * 1.15 * k; });
+    p.rider.position.y = 1.3 + Math.abs(Math.sin(ph)) * 0.22 * k;
+    p.rider.rotation.x += (0.3 * k - p.rider.rotation.x) * Math.min(1, dt * 6);
   }
 }

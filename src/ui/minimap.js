@@ -1,18 +1,19 @@
 // Minimapa del trazado + tabla de posiciones en vivo + barra de progreso. Spec: docs/specs/hud-minimapa.md.
-export function proyectar(pts, w, h, margen) {
+export function proyector(pts, w, h, margen) {
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   for (const p of pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
   const s = Math.min((w - 2 * margen) / ((x1 - x0) || 1), (h - 2 * margen) / ((z1 - z0) || 1));
   const ox = (w - (x1 - x0) * s) / 2, oz = (h - (z1 - z0) * s) / 2;
-  return pts.map(p => [ox + (p.x - x0) * s, h - (oz + (p.z - z0) * s)]);
+  return p => [ox + (p.x - x0) * s, h - (oz + (p.z - z0) * s)];
 }
+export function proyectar(pts, w, h, margen) { const f = proyector(pts, w, h, margen); return pts.map(f); }
 export class Minimap {
   constructor(track, parent) {
     this.track = track; const S = innerWidth < 600 ? 120 : 160; this.S = S; this.frame = 0;
     this.cv = Object.assign(document.createElement('canvas'), { width: S, height: S });
     this.cv.style.cssText = 'position:absolute;top:40px;left:12px;pointer-events:none;opacity:.9';
     parent.appendChild(this.cv); this.ctx = this.cv.getContext('2d');
-    const pr = proyectar(track.pts, S, S, 10);
+    const proj = proyector(track.pts, S, S, 10); this.proj = proj; const pr = track.pts.map(proj);
     const idx = Array.from({ length: 41 }, (_, i) => Math.round(i * (pr.length - 1) / 40));
     this.pr = pr; this.bg = document.createElement('canvas'); this.bg.width = this.bg.height = S;
     const g = this.bg.getContext('2d'); g.lineJoin = g.lineCap = 'round';
@@ -20,6 +21,10 @@ export class Minimap {
     g.fillStyle = '#0006'; g.fillRect(0, 0, S, S);
     trazar(); g.strokeStyle = '#000'; g.lineWidth = 6; g.stroke();
     trazar(); g.strokeStyle = '#e8d8b0'; g.lineWidth = 3; g.stroke();
+    // ríos (azul) y meta (bandera)
+    g.strokeStyle = '#4aa8ff'; g.lineWidth = 2;
+    for (const r of track.rios || []) { const a = proj({ x: r.ax, z: r.az }), b = proj({ x: r.bx, z: r.bz }); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+    const mt = proj(track.meta); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(mt[0], mt[1]); g.lineTo(mt[0], mt[1] - 9); g.stroke(); g.fillStyle = '#e02030'; g.fillRect(mt[0], mt[1] - 9, 6, 4);
     g.fillStyle = '#3c3'; g.fillRect(pr[0][0] - 3, pr[0][1] - 3, 6, 6);
     g.fillStyle = '#fff'; g.fillRect(pr[pr.length - 1][0] - 3, pr[pr.length - 1][1] - 3, 6, 6);
     // tabla y progreso
@@ -36,10 +41,10 @@ export class Minimap {
       const c = this.ctx; c.clearRect(0, 0, this.S, this.S); c.drawImage(this.bg, 0, 0);
       for (const r of race.racers) {
         if (r === player) continue;
-        const p = this.pr[Math.min(n, Math.max(0, r.hint))]; c.fillStyle = '#' + (r.def.look.ropa).toString(16).padStart(6, '0');
+        const p = this.proj(r); c.fillStyle = '#' + (r.def.look.ropa).toString(16).padStart(6, '0');
         c.beginPath(); c.arc(p[0], p[1], 3, 0, 7); c.fill();
       }
-      const p = this.pr[Math.min(n, Math.max(0, player.hint))]; c.fillStyle = '#ffd800'; c.strokeStyle = '#fff'; c.lineWidth = 2;
+      const p = this.proj(player); c.fillStyle = '#ffd800'; c.strokeStyle = '#fff'; c.lineWidth = 2;
       c.beginPath(); c.arc(p[0], p[1], 5, 0, 7); c.fill(); c.stroke();
     }
     this.tt += dt;

@@ -39,3 +39,20 @@ console.log('OK: física de giro y derrape');
   if (r2.x < L.xMin || r2.speed > 12) { console.error('FALLO límites del mundo', r2.x, r2.speed); process.exit(1); }
   console.log('OK: límites del mundo');
 }
+
+// B4: dosificar el sprint gana a esprintar siempre (etapa 1).
+{
+  const { Race } = await import('../src/race/race.js');
+  const correr = dosis => {
+    const r = new Racer(getRacer('johnny')), race = new Race(tr, [r]);
+    for (let i = 0; i < 60 * 400 && race.state !== 'resultados'; i++) {
+      const q = tr.pts[Math.min(400, r.hint + 6)];
+      let d = Math.atan2(q.x - r.x, q.z - r.z) - r.heading; d = Math.atan2(Math.sin(d), Math.cos(d));
+      race.update(1 / 60, [{ acel: 1, giro: Math.max(-1, Math.min(1, d * 3)), sprint: dosis ? (i % 600 < 200) : true }]);
+    }
+    return race.time;
+  };
+  const tDos = correr(true), tSiempre = correr(false);
+  if (!(tDos < tSiempre)) { console.error('FALLO B4: dosificar debe ganar', tDos, tSiempre); process.exit(1); }
+  console.log('OK: dosificar el sprint gana', tDos.toFixed(1), tSiempre.toFixed(1));
+}

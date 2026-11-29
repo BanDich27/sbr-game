@@ -46,7 +46,7 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - [x] [dev] E2 Ciclo de marcha paso/trote/galope (`render/anim.js` puro + `tests/anim.mjs`), bob, cabeceo, crin y cola con inercia → `caballo-anim.md` §E2
 - [x] [dev] B3 Salto con Espacio (y botón táctil): `r.y/vy`, coste de resistencia, ignora obstáculos bajos y ríos estrechos; IA salta con `error` por dificultad → `fisica-obstaculos.md` §B3
 - [x] [dev] A4 Orientación: baliza de luz y bandera en la meta, brújula HUD con distancia, minimapa con meta, ríos y posiciones libres → `mundo-abierto.md` §A4
-- [ ] [dev] A4b Minimapa (src/ui/minimap.js): dibujar la meta (bandera), los ríos (`track.rios`) y posicionar corredores por x,z reales en vez de por `hint`. Baja.
+- [x] [dev] A4b Minimapa (src/ui/minimap.js): dibujar la meta (bandera), los ríos (`track.rios`) y posicionar corredores por x,z reales en vez de por `hint`. Baja.
 - [x] [dev] A6 IA navega a la meta (ruta camino/atajo, 3 sondas para evitar obstáculos, fallback al camino si se atasca) + test: la IA termina las 5 etapas sin atascarse → `mundo-abierto.md` §A6
 - [x] [dev] C1 Proyectiles reales en (x, z) hacia `r.aim`, fallo gasta cooldown, solo Tusk Act 4 persigue; `standFx` los dibuja en su posición → `stands-apuntado.md` §C1
 - [x] [dev] D1 Mira/retícula en HUD: roja con rival a tiro, rombo y distancia sobre el rival fijado → `stands-apuntado.md` §D1
@@ -59,8 +59,8 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - [x] [dev] E3 Jinete: estribos, riendas visibles hasta la boca, inclinación en sprint y giro, acompaña el bob → `caballo-anim.md` §E3
 - [x] [dev] A3 Límites del mundo (bbox + 250 u, clamp) y borde natural por etapa (mar/acantilados) → `mundo-abierto.md` §A3
 - [ ] [dev] E4 Animaciones de estado: arranque, freno, salto, tropiezo, agotado, pose de Stand por personaje → `caballo-anim.md` §E4
-- [ ] [dev] E5 Sandman: animación de carrera a pie con zancada larga → `caballo-anim.md` §E5
-- [ ] [dev] B4 Fatiga por sprint continuo (test: dosificar gana a esprintar siempre) → `fisica-obstaculos.md` §B4
+- [x] [dev] E5 Sandman: animación de carrera a pie con zancada larga → `caballo-anim.md` §E5
+- [x] [dev] B4 Fatiga por sprint continuo (test: dosificar gana a esprintar siempre) → `fisica-obstaculos.md` §B4
 - [ ] [dev] F1 Pozos de agua/oasis (1-2 por etapa, fuera del camino): pasar a < 8 u/s recarga resistencia; en minimapa
 - [ ] [dev] F2 Sensación de impacto: temblor de cámara al tropezar/recibir golpe, pausa de 80 ms al acertar un Stand, polvo/agua bajo los cascos, avisos "¡ADELANTAMIENTO!", "¡ESQUIVA!", "¡RÉCORD!" (respeta `reducirDestellos`)
 - [ ] [dev] F3 Rebufo general (pegado < 8 u detrás de un rival en cono 20° → +8 % vel, líneas de viento) y roce sin chocar (obstáculo/rival a < 1.5 u) recarga 0.05 resistencia o 1 s de cooldown

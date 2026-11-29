@@ -11,7 +11,7 @@ export class Racer {
     this.def = def;
     this.x = 0; this.z = 0; this.heading = 0; this.speed = 0;
     this.stamina = 1; this.exhausted = false;
-    this.hint = 0; this.t = 0; this.restante = 0; this.derrape = false; this.y = 0; this.vy = 0; this.tropiezo = 0; this.dirMov = 0; this.offTrack = false;
+    this.hint = 0; this.t = 0; this.restante = 0; this.derrape = false; this.y = 0; this.vy = 0; this.fatiga = 0; this.tropiezo = 0; this.dirMov = 0; this.offTrack = false;
     this.finished = false; this.time = 0; this.sprinting = false;
     this.terreno = { tipo: 'camino', vel: 1, resist: 1 };
   }
@@ -59,8 +59,10 @@ export class Racer {
     }
     // Resistencia
     const k = this.terreno.resist * (track.stage.terreno?.resistencia ?? 1) * (1.5 - this.def.stats.resistencia) * (fx?.noStamina ? 0 : 1) * (this.def.tecnica === 'carrera_a_pie' ? TECNICAS.carrera_a_pie.efecto.resistenciaMult : 1);
-    if (input.acel <= 0) this.stamina += 0.15 * dt;
-    else this.stamina -= (sprint ? 0.25 : 0.03) * k * dt;
+    // Fatiga (B4): sube al esprintar y baja al no hacerlo; encarece el sprint y frena la recuperación.
+    this.fatiga = Math.min(1, Math.max(0, this.fatiga + (sprint ? 0.05 : -0.03) * dt));
+    if (input.acel <= 0) this.stamina += 0.15 * (1 - 0.5 * this.fatiga) * dt;
+    else this.stamina -= (sprint ? 0.25 * (1 + this.fatiga) : 0.03) * k * dt;
     this.stamina = Math.min(1, Math.max(0, this.stamina));
     if (this.stamina < 0.15) this.exhausted = true;
     else if (this.stamina >= 0.3) this.exhausted = false;

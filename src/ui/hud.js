@@ -1,4 +1,4 @@
-import { actualizarRecords, leerRecords, guardarRecords } from '../records.js';
+import { medallaDePuesto, actualizarRecords, leerRecords, guardarRecords } from '../records.js';
 import { showChampion } from './champion.js';
 import { store, save } from '../storage.js';
 import { Minimap } from './minimap.js';
@@ -33,15 +33,16 @@ export class Hud {
     this.next.onclick = () => {
       const ultima = camp.etapaActual >= 4, id = store.get('sbrPlayer'), tiempos = {}, mi = this.lastRes.find(r => r.id === id);
       if (mi && mi.finished) tiempos[camp.etapaActual + 1] = mi.time;
+      const med = {}; if (mi && mi.finished) { const puesto = 1 + this.lastRes.filter(r => r.finished && r.time < mi.time).length; med[camp.etapaActual + 1] = medallaDePuesto(puesto); }
       if (ultima) {
         camp.registrar(this.lastRes);
-        const { records, nuevos } = actualizarRecords(leerRecords(), camp, id, tiempos); guardarRecords(records);
+        const { records, nuevos } = actualizarRecords(leerRecords(), camp, id, tiempos, med); guardarRecords(records);
         save.clear(); store.remove('sbrCamp');
         this.el.remove(); this.onFin && this.onFin();
         showChampion(camp, id, nuevos, { onNuevo: () => location.reload(), onMenu: () => { store.remove('sbrPlayer'); location.reload(); }, fanfare: this.fanfare });
         return;
       }
-      guardarRecords(actualizarRecords(leerRecords(), null, id, tiempos).records);
+      guardarRecords(actualizarRecords(leerRecords(), null, id, tiempos, med).records);
       camp.registrar(this.lastRes); store.set('sbrCamp', JSON.stringify(camp.toJSON())); if (camp.terminado) { store.remove('sbrPlayer'); store.remove('sbrCamp'); save.clear(); } else save.set(store.get('sbrPlayer'), camp.toJSON()); location.reload(); }; q('#h-menu').onclick = () => { store.remove('sbrPlayer'); location.reload(); };
   }
   // Retícula: roja si hay rival a tiro en el cono de apuntado; rombo y distancia sobre el rival fijado.

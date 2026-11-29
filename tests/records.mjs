@@ -9,6 +9,7 @@ if (records.campeonatosGanados.a !== 2 || records.mejorTiempoEtapa[1] !== 90 || 
 if (!nuevos.includes('campeonato') || !nuevos.includes('etapa 2') || nuevos.includes('etapa 1')) fail('nuevos');
 if (actualizarRecords(null, c, 'b', {}).records.campeonatosGanados.b) fail('perdedor suma');
 if (actualizarRecords(null, null, 'a', {}).nuevos.length) fail('camp null');
+{ const m = actualizarRecords({ medallas: { 1: 'oro' } }, null, 'a', {}, { 1: 'plata', 2: 'bronce' }).records.medallas; if (m[1] !== 'oro' || m[2] !== 'bronce') fail('medallas'); }
 console.log('OK: récords');
 // Persistencia: sin localStorage (Node) o con almacenamiento que lanza, no debe romper.
 import { leerRecords, guardarRecords } from '../src/records.js';

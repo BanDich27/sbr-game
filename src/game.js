@@ -152,13 +152,13 @@ function frame() {
   race.update(dt, ins);
   for (const { r, m } of rivals) {
     m.position.set(r.x, 0, r.z); m.rotation.y = r.heading;
-    m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed);
+    m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed, dt, 0, 14 + 8 * r.def.stats.velocidad);
     m.children[m.children.length - 1].visible = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 14 && Math.hypot(r.x - player.x, r.z - player.z) < 60;
   }
   rider.position.set(player.x, 0, player.z); rider.rotation.y = player.heading;
   sprintK += ((player.sprinting ? 1 : 0) - sprintK) * 0.08;
   back.set(-Math.sin(player.heading) * (9 - 1.5 * sprintK), 5 - 0.8 * sprintK, -Math.cos(player.heading) * (9 - 1.5 * sprintK));
-  phase += dt * (6 + player.speed * 0.5); animateRacer(rider, phase, player.speed);
+  phase += dt * (6 + player.speed * 0.5); animateRacer(rider, phase, player.speed, dt, input.giro, 14 + 8 * player.def.stats.velocidad);
   camera.position.lerp(target.copy(rider.position).add(back), 0.1);
   const vk = Math.min(1, Math.max(0, player.speed) / player.maxSpeed(true));
   camera.fov += (70 + 10 * vk - camera.fov) * 0.08; camera.updateProjectionMatrix();

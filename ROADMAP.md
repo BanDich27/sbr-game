@@ -43,7 +43,7 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - [x] [dev] E1 Caballo low-poly nuevo con rig (cuello, cabeza, orejas, crin y cola segmentadas, patas de 2 segmentos + casco), geometría compartida, medir draw calls → `caballo-anim.md` §E1
 - [x] [dev] A2 Terreno por zonas (`race/terrain.js`: camino/campo/agua, ríos en `stages.js`, `terreno.campo` sustituye `fueraPista`) + recuperación sin "Fuera de pista" (sentido contrario respecto a meta, atascado) → `mundo-abierto.md` §A2
 - [x] [dev] B2 Obstáculos deterministas (`race/obstacles.js` + rejilla, render InstancedMesh) y tropiezo al chocar a velocidad → `fisica-obstaculos.md` §B2
-- [ ] [dev] E2 Ciclo de marcha paso/trote/galope (`render/anim.js` puro + `tests/anim.mjs`), bob, cabeceo, crin y cola con inercia → `caballo-anim.md` §E2
+- [x] [dev] E2 Ciclo de marcha paso/trote/galope (`render/anim.js` puro + `tests/anim.mjs`), bob, cabeceo, crin y cola con inercia → `caballo-anim.md` §E2
 - [ ] [dev] B3 Salto con Espacio (y botón táctil): `r.y/vy`, coste de resistencia, ignora obstáculos bajos y ríos estrechos; IA salta con `error` por dificultad → `fisica-obstaculos.md` §B3
 - [ ] [dev] A4 Orientación: baliza de luz y bandera en la meta, brújula HUD con distancia, minimapa con meta, ríos y posiciones libres → `mundo-abierto.md` §A4
 - [ ] [dev] A6 IA navega a la meta (ruta camino/atajo, 3 sondas para evitar obstáculos, fallback al camino si se atasca) + test: la IA termina las 5 etapas sin atascarse → `mundo-abierto.md` §A6

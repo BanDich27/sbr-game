@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toonMesh, toonMat } from './toon.js';
+import { marcha, fasePatas, frecuencia, BOB } from './anim.js';
 
 const M = (geo, color, x = 0, y = 0, z = 0, outline = true) => { const m = toonMesh(geo, color, outline); m.position.set(x, y, z); return m; };
 const cyl = (r1, r2, h, s = 6) => new THREE.CylinderGeometry(r1, r2, h, s);
@@ -150,10 +151,29 @@ export function buildRacer(d) {
   return g;
 }
 
-// Animación de galope: ph = fase acumulada, v = velocidad.
-export function animateRacer(g, ph, v) {
+// Animación: v = velocidad, dt = paso de tiempo, giro = entrada de giro (-1..1), vmax = velocidad base.
+export function animateRacer(g, ph, v, dt = 1 / 60, giro = 0, vmax = 20) {
   const p = g.userData.parts, k = Math.min(1, Math.abs(v) / 20);
-  p.horse?.userData.legs.forEach((l, i) => { l.rotation.x = Math.sin(ph + (i === 1 || i === 2 ? Math.PI : 0)) * 0.7 * k; });
-  p.legs?.forEach((l, i) => { l.rotation.x = Math.sin(ph + i * Math.PI) * 0.8 * k; });
-  p.rider.position.y = (p.horse ? 2.2 : 1.3) + Math.abs(Math.sin(ph)) * 0.15 * k;
+  const rig = p.horse?.userData.rig;
+  if (rig) {
+    const A = g.userData.anim ||= { fase: Math.random(), v, mez: 1, m: 'paso', crin: [0, 0, 0, 0], cola: [0, 0, 0] };
+    const rel = Math.max(0, v) / vmax, m = marcha(rel);
+    if (m !== A.m) { A.m = m; A.mez = 0; }
+    A.mez = Math.min(1, A.mez + dt / 0.2);
+    A.fase = (A.fase + dt * frecuencia(m) * (0.6 + rel)) % 1;
+    const ang = fasePatas(m, A.fase), kv = Math.min(1, rel * 2);
+    rig.patas.forEach((pt, i) => { pt.muslo.rotation.x += (ang[i].muslo * kv - pt.muslo.rotation.x) * Math.min(1, dt * 15 * (0.3 + 0.7 * A.mez)); pt.cana.rotation.x += (-ang[i].cana * kv - pt.cana.rotation.x) * Math.min(1, dt * 15); });
+    const s = Math.sin(2 * Math.PI * A.fase), bob = BOB[m] * kv;
+    rig.cuerpo.position.y = Math.abs(s) * bob; rig.cuerpo.rotation.x = s * bob * 0.3;
+    rig.cuello.rotation.x = 0.6 - s * bob * 1.5; rig.cabeza.rotation.x = 0.9 + s * bob * 1.5;
+    // Crin y cola: siguen con muelle la aceleración y el giro
+    const acc = dt > 0 ? (v - A.v) / dt : 0; A.v = v;
+    const objX = Math.max(-0.6, Math.min(0.6, -acc * 0.03)) + rel * 0.3;
+    rig.crin.forEach((c, i) => { A.crin[i] += (objX * (0.5 + i * 0.2) - A.crin[i]) * Math.min(1, dt * (8 - i)); c.rotation.x = A.crin[i]; });
+    rig.cola.forEach((c, i) => { const base = i ? 0.2 : 0.6; A.cola[i] += ((base + objX * 0.8) - A.cola[i]) * Math.min(1, dt * (6 - i)); c.rotation.x = A.cola[i]; c.rotation.z = -giro * 0.3 * (i + 1) / 3; });
+    p.rider.position.y = 2.2 + Math.abs(Math.sin(2 * Math.PI * (A.fase - 0.125))) * bob;
+  } else {
+    p.legs?.forEach((l, i) => { l.rotation.x = Math.sin(ph + i * Math.PI) * 0.8 * k; });
+    p.rider.position.y = 1.3 + Math.abs(Math.sin(ph)) * 0.15 * k;
+  }
 }

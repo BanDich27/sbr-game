@@ -4,8 +4,8 @@ Prioridad (directiva 2026-11-29): carreras + personajes + Stands. Specs en `docs
 
 - [x] [dev] Escena 3D base: suelo, jinete y caballo placeholder, cámara trasera, controles WASD
 - [x] [opus] Arquitectura de módulos y datos del roster (10 corredores) y de los 10 Stands → `src/data/`, `docs/specs/arquitectura.md`
-- [ ] [dev] Núcleo de carrera Etapa 1 (San Diego): pista con curva, salida/meta, cuenta atrás, HUD (tiempo, posición, velocidad), resultados → spec `race-core.md` (sin resistencia aún)
-- [ ] [dev] Resistencia del caballo con sprint (Shift) y barra en HUD → spec `race-core.md` §Resistencia
+- [x] [dev] Núcleo de carrera Etapa 1 (San Diego): pista con curva, salida/meta, cuenta atrás, HUD (tiempo, posición, velocidad), resultados → spec `race-core.md` (sin resistencia aún)
+- [x] [dev] Resistencia del caballo con sprint (Shift) y barra en HUD → spec `race-core.md` §Resistencia
 - [ ] [dev] Estilo toon (`render/toon.js`) + factoría `buildRacer` con los 10 personajes identificables y galería `?galeria` → spec `toon-characters.md`
 - [ ] [dev] Rivales IA: los 9 corredores restantes del roster compiten, colisiones y etiquetas de nombre → spec `rivals-ai.md`
 - [ ] [dev] Menú principal y selección de personaje (10 corredores, muestra modelo girando, Stand/técnica y stats)

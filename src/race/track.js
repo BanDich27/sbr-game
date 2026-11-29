@@ -1,0 +1,76 @@
+import * as THREE from 'three';
+
+const N = 400;
+export class Track {
+  constructor(stage) {
+    this.stage = stage;
+    this.ancho = stage.ancho;
+    this.curve = new THREE.CatmullRomCurve3(stage.puntos.map(([x, z]) => new THREE.Vector3(x * (stage.escala || 1), 0, z * (stage.escala || 1))));
+    this.pts = this.curve.getSpacedPoints(N);
+    this.length = this.curve.getLength();
+    this._tan = new THREE.Vector3();
+  }
+  // Busca localmente alrededor de `hint` (índice). Devuelve {i, t, dist}.
+  nearest(x, z, hint) {
+    const p = this.pts;
+    const lo = Math.max(0, hint - 12), hi = Math.min(N, hint + 12);
+    let best = hint, bd = Infinity;
+    for (let i = lo; i <= hi; i++) {
+      const dx = p[i].x - x, dz = p[i].z - z, d = dx * dx + dz * dz;
+      if (d < bd) { bd = d; best = i; }
+    }
+    return { i: best, t: best / N, dist: Math.sqrt(bd) };
+  }
+  pointAt(t, out) { return this.curve.getPointAt(Math.min(1, Math.max(0, t)), out); }
+  tangentAt(t, out) { return this.curve.getTangentAt(Math.min(1, Math.max(0, t)), out); }
+
+  buildMesh() {
+    const g = new THREE.Group();
+    const hw = this.ancho / 2, pos = [], idx = [];
+    const tan = new THREE.Vector3();
+    for (let i = 0; i <= N; i++) {
+      const p = this.pts[i];
+      this.tangentAt(i / N, tan);
+      const nx = -tan.z, nz = tan.x;
+      pos.push(p.x + nx * hw, 0.05, p.z + nz * hw, p.x - nx * hw, 0.05, p.z - nz * hw);
+      if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex(idx); geo.computeVertexNormals();
+    const ribbon = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: this.stage.pista, side: THREE.DoubleSide }));
+    g.add(ribbon);
+
+    // Postes en los bordes cada ~20 u (InstancedMesh)
+    const count = Math.floor(this.length / 20) * 2;
+    const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.2, 1.2, 5),
+      new THREE.MeshLambertMaterial({ color: 0xffffff }), count);
+    const m = new THREE.Matrix4(), q = new THREE.Vector3();
+    let k = 0;
+    for (let s = 0; s < count / 2; s++) {
+      const t = s / (count / 2);
+      this.pointAt(t, q); this.tangentAt(t, tan);
+      for (const side of [1, -1]) {
+        m.makeTranslation(q.x - tan.z * hw * side, 0.6, q.z + tan.x * hw * side);
+        poles.setMatrixAt(k++, m);
+      }
+    }
+    g.add(poles);
+
+    // Arcos de salida y meta
+    for (const t of [0.003, 0.997]) {
+      this.pointAt(t, q); this.tangentAt(t, tan);
+      const arch = new THREE.Group();
+      const mat = new THREE.MeshLambertMaterial({ color: t < 0.5 ? 0x2b7bd4 : 0xc0182a });
+      for (const s of [-1, 1]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.8, 7, 0.8), mat);
+        post.position.set(s * (hw + 0.5), 3.5, 0); arch.add(post);
+      }
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(this.ancho + 2, 1.2, 0.8), mat);
+      bar.position.y = 7; arch.add(bar);
+      arch.position.copy(q); arch.rotation.y = Math.atan2(tan.x, tan.z);
+      g.add(arch);
+    }
+    return g;
+  }
+}

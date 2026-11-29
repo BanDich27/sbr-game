@@ -140,3 +140,6 @@
 - 2026-11-29 (a961cbd D1/D2, carga de modelos): `npm ci`, build y test en verde (salida 0); sin imports rotos ni variables sin usar. Test nuevo en `tests/qa.mjs`: sin carga, los constructores GLB devuelven null (respaldo procedural).
 - Revisado `main.js` (overlay de carga y `.then` sin catch), `menu.js` (`disposeModel` respeta `userData.compartida`, aviso «Modelos simplificados») y `modelos.js` (pose de brazos/piernas, `zancada` y `rotar` con cuaterniones correctos); sin fallos de render comprobables en Node.
 - Bugs [dev] añadidos en "Bugs (QA)": `.catch` ausente en el arranque de main.js (baja) y aviso «Modelos simplificados» desfasado tras el timeout de carga (baja).
+- 2026-11-29 (430c53d, bugs medios): `npm ci`, build y test en verde (salida 0); sin imports rotos ni variables sin usar. Revisados `src/race/ai.js` (salto IA con una sola tirada por obstáculo), `src/stands/standSystem.js` (Tusk acto 4 del líder no gasta) y `tests/stands.mjs` (test nuevo del líder). Sin cambios en `src/` ni `tests/`.
+- Sin bugs nuevos: el salto IA se re-tira solo al salir de la ventana o al aterrizar (r.y === 0); el guard de Tusk solo afecta a `porAct` del slot 0. Riesgo menor no tratado: si la física rechaza el salto, la IA reintenta cada frame (inocuo).
+- Bugs [dev] en "Bugs (QA)": ninguno nuevo; los medios de 430c53d ya están marcados [x].

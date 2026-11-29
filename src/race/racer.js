@@ -12,23 +12,26 @@ export class Racer {
     let m = base;
     if (sprinting) m *= 1.35;
     if (this.exhausted) m *= 0.6;
-    if (this.offTrack) m *= 0.6;
+    if (this.offTrack && !this.def.tecnica?.startsWith('carrera')) m *= 0.6;
+    if (this.fx) m *= this.fx.speedMult * this.fx.rebufo;
     return m;
   }
   update(dt, input, track) {
+    const fx = this.fx;
+    if (fx?.stun) { input = { acel: 0, giro: 0, sprint: false }; this.speed *= Math.max(0, 1 - 8 * dt); }
     const sprint = input.sprint && this.stamina > 0.02 && !this.exhausted && input.acel > 0;
     this.speed += input.acel * 22 * dt;
     this.speed *= 1 - 0.6 * dt;
     const max = this.maxSpeed(sprint);
     if (this.speed > max) this.speed += (max - this.speed) * Math.min(1, 4 * dt);
     this.speed = Math.max(-5, this.speed);
-    const manejo = 1.4 + 0.8 * this.def.stats.manejo;
+    const manejo = (1.4 + 0.8 * this.def.stats.manejo) * (fx ? fx.turnMult : 1);
     this.heading += input.giro * manejo * dt * Math.min(1, Math.abs(this.speed) / 8);
     this.x += Math.sin(this.heading) * this.speed * dt;
     this.z += Math.cos(this.heading) * this.speed * dt;
 
     // Resistencia
-    const k = 1.5 - this.def.stats.resistencia;
+    const k = (1.5 - this.def.stats.resistencia) * (fx?.noStamina ? 0 : 1) * (this.def.tecnica === 'carrera_a_pie' ? 0.6 : 1);
     if (input.acel <= 0) this.stamina += 0.15 * dt;
     else this.stamina -= (sprint ? 0.25 : 0.03) * k * dt;
     this.stamina = Math.min(1, Math.max(0, this.stamina));

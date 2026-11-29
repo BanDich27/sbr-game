@@ -1,4 +1,6 @@
 // Orquesta la carrera: cuenta atrás, tiempos, posiciones y fin.
+import { StandSystem } from '../stands/standSystem.js';
+import { TECNICAS } from '../data/stands.js';
 export class Race {
   constructor(track, racers) {
     this.track = track; this.racers = racers;
@@ -7,6 +9,7 @@ export class Race {
       r.x = (i % 2 ? 3 : -3) + track.pts[0].x; r.z = -4 * Math.floor(i / 2); r.heading = 0;
       r.speed = 0; r.hint = 0; r.t = 0; r.finished = false; r.stamina = 1; r.exhausted = false;
     });
+    this.stands = new StandSystem(this);
   }
   get label() { return this.state === 'cuenta' ? String(Math.ceil(this.count)) : this.time < 1 ? '¡YA!' : ''; }
   position(r) { return 1 + this.racers.filter(o => o !== r && (o.finished ? (!r.finished || o.time < r.time) : !r.finished && o.t > r.t)).length; }
@@ -17,7 +20,13 @@ export class Race {
       this.racers.forEach(r => r.update(dt, { acel: 0, giro: 0, sprint: false }, this.track));
       return;
     }
-    if (this.state === 'carrera') this.time += dt;
+    if (this.state === 'carrera') {
+      this.time += dt;
+      const vet = TECNICAS.veterano.efecto;
+      this.racers.forEach(r => { r.fx.rebufo = r.def.tecnica === 'veterano' && this.racers.some(o => o !== r && o.t > r.t && (o.t - r.t) * this.track.length < vet.distancia) ? vet.rebufoMult : 1; });
+      this.stands.update(dt);
+      this.racers.forEach((r, i) => { if (inputs[i]?.stand && !r.finished) this.stands.activar(r); });
+    }
     this.racers.forEach((r, i) => {
       if (r.finished) { r.update(dt, { acel: 0, giro: 0, sprint: false }, this.track); return; }
       r.update(dt, inputs[i], this.track);

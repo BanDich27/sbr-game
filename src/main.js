@@ -75,7 +75,7 @@ const keys = {};
 addEventListener('keydown', e => (keys[e.code] = true));
 addEventListener('keyup', e => (keys[e.code] = false));
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-const input = { acel: 0, giro: 0, sprint: false };
+const input = { acel: 0, giro: 0, sprint: false, stand: false };
 
 let race, hud;
 function start() {
@@ -92,6 +92,7 @@ function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);
   input.acel = keys.KeyW || keys.ArrowUp ? 1 : keys.KeyS || keys.ArrowDown ? -1 : 0;
   input.giro = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
+  input.stand = !!keys.KeyE;
   input.sprint = !!(keys.ShiftLeft || keys.ShiftRight);
   const done = race.state === 'resultados';
   const ins = [done ? NOIN : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player))];

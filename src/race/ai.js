@@ -20,5 +20,5 @@ export function aiInput(r, race, player) {
   const target = r.maxSpeed(false) * dif;
   const ahead = race.racers.some(o => o !== r && o.t > r.t && (o.t - r.t) * track.length < 10);
   const sprint = r.stamina > 0.6 && (r.t > 0.75 || ahead);
-  return { acel: r.speed < target ? 1 : 0, giro: a.giro, sprint, stand: false };
+  return { acel: r.speed < target ? 1 : 0, giro: a.giro, sprint, stand: race.stands.aiWants(r) };
 }

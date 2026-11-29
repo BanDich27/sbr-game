@@ -5,7 +5,15 @@ La IA las lee ANTES que el ROADMAP, las ejecuta primero, las traduce a tareas en
 y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP, gana la orden.
 
 ## Pendientes
-(ninguna)
+- (2026-11-29) MODELOS 3D CC0 EN VEZ DE GEOMETRÍA A MANO, Y LOS ASSETS LOS HACE OPUS. Prioridad MÁXIMA, por delante de todo lo demás. Los personajes, caballos y Stands hechos con primitivas por código se ven mal. Esta orden anula la regla "todo modelado por código" de la directiva de fidelidad visual.
+  **1. Assets CC0 reales.** Se sustituyen los modelos procedurales de `src/render/characters.js` (jinetes, caballos) y de `render/standFx.js` (figuras de Stand) por modelos low-poly `.glb` con licencia CC0: por ejemplo Quaternius (personajes animados, animales, caballo), Kenney o Poly Pizza (filtrar solo CC0). Se cargan con `GLTFLoader` de `three/examples/jsm` (ya viene con three, no es dependencia nueva). Se guardan en `public/models/` y cada archivo se anota en `CREDITS.md` (autor, pack, URL, licencia).
+  - Se aprovechan los esqueletos y animaciones que traigan (correr, galopar, idle) con `AnimationMixer`.
+  - La identidad de cada personaje se consigue sobre la base común: recolorear materiales con su paleta y añadir accesorios propios (sombrero de Gyro, gorro de Johnny, casco de Diego, rizos de Valentine…) como piezas sencillas o modelos CC0 extra unidos al hueso de la cabeza/cintura.
+  - Rendimiento: compartir geometrías y texturas entre corredores (clonar con `SkeletonUtils.clone`), comprimir o reducir modelos pesados, y mantener el LOD para rivales lejanos. Precargar todo en la pantalla de carga.
+  - Si un modelo no carga, mantener un respaldo simple (cápsula) para que el juego nunca se rompa. Los tests no deben depender de descargar nada de internet.
+  **2. Opus es el dueño de los assets.** Todo el trabajo de assets lo hace el Director (Opus), no el Desarrollador (Sonnet): buscar y elegir los modelos CC0, descargarlos, revisarlos, prepararlos (escala, orientación, recoloreado, accesorios, ajuste de animaciones), integrarlos en `src/render/` y registrarlos en `CREDITS.md`. El Director crea estas tareas con la etiqueta `[opus]` y las resuelve él mismo. Sonnet no toca los modelos ni sus materiales; solo programa la lógica de juego que los usa.
+  **3. Revisión visual.** Antes de dar por buena una tarea de assets, Opus saca una captura de la galería `?galeria` y de una carrera (navegador headless) y comprueba que se ve bien. Si no, lo corrige antes del commit.
+  **Prioridad:** caballo y jinete base primero (es lo que más se ve), luego los rasgos de cada personaje, luego las figuras de Stand. Decisiones en `DECISIONS.md`.
 
 ## Hechas
 - (2026-11-29) INSPIRACIÓN EN LOS JUEGOS DE ROBLOX DE STEEL BALL RUN: QUE SEA UNA BOMBA. Objetivo de calidad permanente para el Director al diseñar cada fase.

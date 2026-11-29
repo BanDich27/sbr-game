@@ -10,7 +10,7 @@
 
 ## Cómo trabaja el equipo (UNA sesión, subagentes por modelo)
 Hay UNA sola rutina en la nube ("SBR Game - Equipo", modelo Sonnet) que se arranca cada 8 h. Esa sesión es el ORQUESTADOR (rol Desarrollador) y trabaja en bucle hasta que se agota la ventana de uso o no queda trabajo. Para los otros roles lanza SUBAGENTES con la herramienta Agent y el parámetro `model`:
-- Director -> `model: "opus"`: cuando haya DIRECTIVES pendientes, el ROADMAP tenga <3 tareas [dev] sin marcar, o `director_last` tenga >24 h. Se le pasa su sección de este archivo como instrucciones.
+- Director -> `model: "opus"`: cuando haya DIRECTIVES pendientes, haya tareas `[opus]` sin marcar (p. ej. assets 3D), el ROADMAP tenga <3 tareas [dev] sin marcar, o `director_last` tenga >24 h. Se le pasa su sección de este archivo como instrucciones.
 - Desarrollador -> lo hace el propio orquestador (Sonnet), o `model: "sonnet"` para tareas independientes.
 - QA -> `model: "haiku"`: después de cada tanda de hasta 3 tareas con commits nuevos.
 
@@ -32,6 +32,7 @@ Los subagentes no lanzan a nadie: devuelven su informe al orquestador, que decid
 - Dueño de: `DIRECTIVES.md` (mueve a "Hechas"), estructura y prioridades de `ROADMAP.md`, `DECISIONS.md`, `docs/specs/`.
 - Cada ejecución: (1) procesa DIRECTIVES pendientes -> tareas en ROADMAP con etiqueta de rol; (2) revisa `git log` de las últimas 24 h y el código cambiado: calidad, bugs, desvíos de la visión; si algo está mal, crea tarea `[dev]` correctiva con instrucciones precisas; (3) para las próximas 3-5 tareas complejas escribe un spec breve en `docs/specs/<tarea>.md` (qué, cómo, criterios de aceptación) para que el Desarrollador (Sonnet) las ejecute bien; (4) mantén el ROADMAP con al menos 8 tareas pendientes ordenadas por valor; (5) resuelve tareas marcadas `[opus]` (arquitectura/algoritmos difíciles) tú mismo.
 - No escribas código de juego salvo tareas `[opus]` o arreglos críticos.
+- **Assets 3D (modelos, materiales, animaciones, accesorios): son SIEMPRE tuyos**, como tareas `[opus]`. Buscas modelos CC0, los integras, los revisas con captura y los anotas en `CREDITS.md`. El Desarrollador no los toca.
 
 ## Desarrollador (Sonnet)
 - Dueño de: `src/`, `index.html`, `package.json`.

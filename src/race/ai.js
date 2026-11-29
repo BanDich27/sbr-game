@@ -53,7 +53,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     if (a.saltoOk) { salto = true; a.saltoOk = undefined; }
   }
   if (quiere) { const o = race.stands.rivalAhead(r, 80) || race.stands.rivalAhead(r, 400); if (o) { // puntería con anticipación lineal y error gaussiano (σ por dificultad)
-      const dist = Math.hypot(o.x - r.x, o.z - r.z), tv = dist / 60, px = o.x + Math.sin(o.heading) * o.speed * tv, pz = o.z + Math.cos(o.heading) * o.speed * tv;
+      const dist = Math.hypot(o.x - r.x, o.z - r.z), tv = dist / 60, px = o.x + Math.sin(o.dirMov ?? o.heading) * o.speed * tv, pz = o.z + Math.cos(o.dirMov ?? o.heading) * o.speed * tv;
       const g = (Math.random() + Math.random() + Math.random() - 1.5) * 2; // ~N(0,1)
       r.aim = Math.atan2(px - r.x, pz - r.z) + g * (D.sigma ?? 0.15);
     } }
@@ -63,7 +63,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     if (!race.stands.aiWants(r, sl) || Math.random() > D.standIA * 0.6) continue;
     mov = sl; a.movEspera = 2 + Math.random() * 3;
     const o = ['projectile', 'melee'].includes((sl === 3 ? r.st.def.definitivo : r.st.def.extra[sl - 1]).efecto.tipo) && (race.stands.rivalAhead(r, 80) || race.stands.rivalAhead(r, 400));
-    if (o) { const dist = Math.hypot(o.x - r.x, o.z - r.z), tv = dist / 60; r.aim = Math.atan2(o.x + Math.sin(o.heading) * o.speed * tv - r.x, o.z + Math.cos(o.heading) * o.speed * tv - r.z) + (Math.random() - 0.5) * (D.sigma ?? 0.15); }
+    if (o) { const dist = Math.hypot(o.x - r.x, o.z - r.z), tv = dist / 60; r.aim = Math.atan2(o.x + Math.sin(o.dirMov ?? o.heading) * o.speed * tv - r.x, o.z + Math.cos(o.dirMov ?? o.heading) * o.speed * tv - r.z) + (Math.random() - 0.5) * (D.sigma ?? 0.15); }
     break;
   }
   // H7: combate ligero. Golpea con probabilidad por segundo si hay rival al alcance; bloquea o esquiva proyectiles cercanos.

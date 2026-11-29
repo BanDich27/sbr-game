@@ -13,7 +13,7 @@ export class Minimap {
     this.cv = Object.assign(document.createElement('canvas'), { width: S, height: S });
     this.cv.style.cssText = 'position:absolute;top:40px;left:12px;pointer-events:none;opacity:.9';
     parent.appendChild(this.cv); this.ctx = this.cv.getContext('2d');
-    const proj = proyector(track.pts, S, S, 10); this.proj = proj; const pr = track.pts.map(proj);
+    const proj = proyector(track.pts, S, S, 10); this.proj = p => { const q = proj(p); return [Math.max(3, Math.min(S - 3, q[0])), Math.max(3, Math.min(S - 3, q[1]))]; }; const pr = track.pts.map(proj);
     const idx = Array.from({ length: 41 }, (_, i) => Math.round(i * (pr.length - 1) / 40));
     this.pr = pr; this.bg = document.createElement('canvas'); this.bg.width = this.bg.height = S;
     const g = this.bg.getContext('2d'); g.lineJoin = g.lineCap = 'round';

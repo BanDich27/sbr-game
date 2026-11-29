@@ -262,6 +262,7 @@ const NOIN = { acel: 0, giro: 0, sprint: false };
 let orbita = false, camYaw = 0, camPitch = 0;
 addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('mousedown', e => { if (e.button === 2) { orbita = true; try { renderer.domElement.requestPointerLock?.(); } catch (_) {} } });
+addEventListener('blur', () => { orbita = false; }); document.addEventListener('visibilitychange', () => { if (document.hidden) orbita = false; });
 addEventListener('mouseup', e => { if (e.button === 2) { orbita = false; try { document.exitPointerLock?.(); } catch (_) {} } });
 addEventListener('mousemove', e => {
   if (!orbita) return;

@@ -32,3 +32,16 @@ for (let i = 0; i < 60 * 20; i++) {
 }
 if (!(ia.ai.dif >= 0.88 && ia.ai.dif <= 0.95)) { console.error('FALLO IA: dificultad fuera de rango'); process.exit(1); }
 console.log('OK: entradas de IA en rango y posiciones finitas');
+
+// A6: la IA (mezcla de camino y atajo) termina las 5 etapas en 60-260 s sin atascarse.
+for (const st of STAGES) {
+  const tr = new Track(st), r = new Racer(RACERS[1]); initAi(r, { dificultad: 'normal', etapa: st.id - 1 });
+  const pj = new Racer(RACERS[0]), rc = new Race(tr, [pj, r]); rc.state = 'carrera';
+  for (const ruta of ['camino', 'atajo']) {
+    r.ai.ruta = ruta; Object.assign(r, { x: tr.pts[0].x + 3, z: 0, heading: 0, speed: 0, finished: false, hint: 0, stamina: 1 });
+    let t = 0; rc.time = 0;
+    for (; t < 300 && !r.finished; t += 1 / 60) { rc.update(1 / 60, [{ acel: 0, giro: 0, sprint: false }, aiInput(r, rc, pj)]); pj.finished = false; rc.state = 'carrera'; }
+    if (!r.finished || t < 60 || t > 260) { console.error('FALLO IA etapa', st.id, ruta, t.toFixed(0), 's', r.finished); process.exit(1); }
+    console.log('IA etapa', st.id, ruta, t.toFixed(0), 's');
+  }
+}

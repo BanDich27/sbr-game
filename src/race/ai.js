@@ -4,7 +4,7 @@ const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
 // IA de rivales: sigue la pista con carril propio, ritmo por stats y goma elástica suave.
 export function initAi(r, opts = { dificultad: 'normal', etapa: 0 }) {
   const D = DIFICULTADES[opts.dificultad] || DIFICULTADES.normal, [lo, hi] = D.ritmo;
-  r.ai = { carril: (Math.random() - 0.5) * 8, carrilObj: 0, dif: lo + Math.random() * (hi - lo) + (opts.etapa || 0) * D.rampaEtapa, giro: 0, nombre: r.def.nombre, D };
+  r.ai = { carril: (Math.random() - 0.5) * 8, carrilObj: 0, dif: lo + Math.random() * (hi - lo) + (opts.etapa || 0) * D.rampaEtapa, giro: 0, nombre: r.def.nombre, D, ruta: Math.random() < 0.4 ? 'atajo' : 'camino', atasco: 0 };
 }
 export function aiInput(r, race, player) {
   const track = race.track, a = r.ai;
@@ -12,9 +12,22 @@ export function aiInput(r, race, player) {
   a.carril += (a.carrilObj - a.carril) * 0.02;
   const t2 = Math.min(1, r.t + 25 / track.length);
   track.pointAt(t2, tmp); track.tangentAt(t2, tan);
-  const tx = tmp.x - tan.z * a.carril, tz = tmp.z + tan.x * a.carril;
+  let tx = tmp.x - tan.z * a.carril, tz = tmp.z + tan.x * a.carril;
+  if (a.ruta === 'atajo') { // en línea recta hacia un punto del camino 150 u por delante (o la meta si está cerca)
+    const N = track.pts.length - 1, j = Math.min(N, r.hint + Math.round(150 / (track.length / N)));
+    const q = Math.hypot(track.meta.x - r.x, track.meta.z - r.z) < 200 ? track.meta : track.pts[j];
+    tx = q.x; tz = q.z;
+  }
   let d = Math.atan2(tx - r.x, tz - r.z) - r.heading;
   d = Math.atan2(Math.sin(d), Math.cos(d));
+  // Evitación: 3 sondas (frente, ±25°) a 12 u contra obstáculos no saltables; gira hacia la sonda libre.
+  if (race.rejilla && r.y === 0) {
+    const libre = off => { const h = r.heading + off; return !race.rejilla.cerca(r.x + Math.sin(h) * 12, r.z + Math.cos(h) * 12, 1.2).some(o => !o.bajo); };
+    if (!libre(0)) { const L = libre(0.44), R = libre(-0.44); d = L ? 0.8 : R ? -0.8 : 0.8; }
+  }
+  // Atasco: velocidad casi nula 2 s => vuelve al camino.
+  a.atasco = r.speed < 1.5 && race.state === 'carrera' ? a.atasco + 1 / 60 : 0;
+  if (a.atasco > 2) { a.ruta = 'camino'; a.atasco = 0; }
   a.giro += (Math.max(-1, Math.min(1, d * 3)) - a.giro) * 0.3;
   let dif = a.dif;
   const gap = (r.t - player.t) * track.length;

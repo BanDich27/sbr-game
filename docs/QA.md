@@ -186,3 +186,6 @@
 - Bug apuntado en "Bugs (QA)": `import('./game.js')` no se devuelve en el `then`, así que el `.catch` no cubre fallos de carga de `game.js` (media).
 - Sin cambios funcionales nuevos desde 0157a8f; sin tests nuevos (el arranque depende del DOM).
 - 2026-11-29 (Director, D3): `?debug` en la salida de la etapa 1 con Johnny (Chromium headless + SwiftShader, 1280×720): GLB 363-364 draw calls, 133 590 triángulos; `?procedural` 495-565 draw calls, 54 316 triángulos. FPS ~20 en ambos (render por software, no representativo). Umbral 450 no superado: impostor a 60 u.
+- 2026-11-29 (6780a31, P4 recompensa animada + resumen de carrera): `npm ci`, build y test en verde (exit 0, 0, 0). Conversión km/h (×3.6) coherente con el HUD existente; el conteo animado usa rAF con salida por clic y respeta `reducirDestellos`.
+- Bug [dev] media añadido en "Bugs (QA)": `velMax`/`aciertos` no se reinician en `Race`, así que se acumulan entre reintentos del mismo corredor (campaña/desafío).
+- Sin cambios en tests/ (el bug está en src/, propiedad del Desarrollador; un test ahora fallaría y dejaría main roto).

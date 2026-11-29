@@ -136,10 +136,19 @@ export function buildRacer(d) {
   const acc = new THREE.Group();
   d.look.accesorios.forEach(a => PIEZAS[a]?.(d, acc));
   rider.add(torso, head, acc);
-  [-1, 1].forEach(s => rider.add(M(cyl(0.09, 0.09, 0.7), d.look.ropa, s * 0.5, 0, 0.1)));
+  if (d.caballo) { // brazos hacia delante hasta las manos + riendas hasta la boca
+    [-1, 1].forEach(sd => { const b = M(cyl(0.09, 0.08, 0.7).translate(0, -0.35, 0), d.look.ropa, sd * 0.42, 0.3, 0.05); b.rotation.x = -1.1; rider.add(b); });
+    const mano = [[-0.3, -0.12, 0.62], [0.3, -0.12, 0.62]], boca = [[-0.1, 0.2, 2.2], [0.1, 0.2, 2.2]];
+    const lg = new THREE.BufferGeometry().setFromPoints(mano.flatMap((m, i) => [new THREE.Vector3(...m), new THREE.Vector3(...boca[i])]));
+    rider.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x3a2412 })));
+  } else [-1, 1].forEach(s => rider.add(M(cyl(0.09, 0.09, 0.7), d.look.ropa, s * 0.5, 0, 0.1)));
   if (!d.caballo) { // piernas a pie
     parts.legs = [-1, 1].map(s => { const l = M(cyl(0.12, 0.1, 0.9), d.look.ropa, s * 0.2, -0.85, 0); rider.add(l); return l; });
-  } else [-1, 1].forEach(s => rider.add(M(cyl(0.11, 0.09, 0.8), d.look.ropa, s * 0.45, -0.6, 0.15)));
+  } else [-1, 1].forEach(s => { // piernas flexionadas con pie en el estribo
+    const muslo = M(cyl(0.13, 0.1, 0.55).translate(0, -0.27, 0), d.look.ropa, s * 0.45, -0.3, 0.1); muslo.rotation.x = -0.5; rider.add(muslo);
+    const gemelo = M(cyl(0.1, 0.08, 0.55).translate(0, -0.27, 0), d.look.ropa, s * 0.45, -0.75, 0.38); gemelo.rotation.x = 0.35; rider.add(gemelo);
+    rider.add(M(new THREE.BoxGeometry(0.16, 0.08, 0.3), 0x2a2018, s * 0.45, -1.28, 0.45, false));
+  });
   const dors = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.25), new THREE.MeshBasicMaterial({ map: dorsalTex(d.dorsal) }));
   dors.position.set(0, 0.1, -0.4); dors.rotation.y = Math.PI; rider.add(dors);
   g.add(rider); g.userData.parts = parts;
@@ -172,6 +181,10 @@ export function animateRacer(g, ph, v, dt = 1 / 60, giro = 0, vmax = 20) {
     rig.crin.forEach((c, i) => { A.crin[i] += (objX * (0.5 + i * 0.2) - A.crin[i]) * Math.min(1, dt * (8 - i)); c.rotation.x = A.crin[i]; });
     rig.cola.forEach((c, i) => { const base = i ? 0.2 : 0.6; A.cola[i] += ((base + objX * 0.8) - A.cola[i]) * Math.min(1, dt * (6 - i)); c.rotation.x = A.cola[i]; c.rotation.z = -giro * 0.3 * (i + 1) / 3; });
     p.rider.position.y = 2.2 + Math.abs(Math.sin(2 * Math.PI * (A.fase - 0.125))) * bob;
+    // Torso: se inclina al esprintar y hacia los lados al girar (suavizado)
+    A.lean = (A.lean || 0) + (0.35 * Math.min(1, Math.max(0, (rel - 0.8) / 0.4)) - (A.lean || 0)) * Math.min(1, dt * 6);
+    A.side = (A.side || 0) + (-giro * 0.25 - (A.side || 0)) * Math.min(1, dt * 6);
+    p.rider.rotation.x = A.lean; p.rider.rotation.z = A.side;
   } else {
     p.legs?.forEach((l, i) => { l.rotation.x = Math.sin(ph + i * Math.PI) * 0.8 * k; });
     p.rider.position.y = 1.3 + Math.abs(Math.sin(ph)) * 0.15 * k;

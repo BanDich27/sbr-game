@@ -43,3 +43,4 @@
 - 2026-11-29 · C1: los proyectiles viven en (x,z) y salen hacia `r.aim ?? r.heading`; activar un proyectil siempre gasta el cooldown aunque no haya objetivo. La IA fija `r.aim` hacia el rival más cercano por delante (sin error aún: C5).
 
 - 2026-11-29 · Tusk Act 4 siendo líder: dispara igualmente (vuela recto, sin homing) y gasta cooldown; coherente con "fallar cuesta" (C1). No es regresión.
+- 2026-11-29 · E3: jinete con piernas/estribos, brazos y riendas; el límite de mallas por corredor en tests/render.mjs sube a 48.

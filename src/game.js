@@ -390,6 +390,7 @@ function frame() {
     const baja = esBaja(), dentro = stage.id === 2 && player.t > 0.12 && player.t < 0.3, k = Math.min(1, dt * 1.5);
     const nTar = dentro ? 8 : baja ? 40 : 60, fTar = dentro ? 75 : baja ? 180 : 260;
     scene.fog.near += (nTar - scene.fog.near) * k; scene.fog.far += (fTar - scene.fog.far) * k;
+    if (stage.id === 2 && dentro && race.state === 'carrera' && !opts.reducirDestellos) player.heading += 0.15 * dt; // S5: viento lateral de la tormenta (se contrarresta girando)
     if (stage.id === 2) { scene.fog.color.lerp(dentro ? tormentaCol : cieloCol, k); if (dentro && !tormentaAviso) { tormentaAviso = true; aviso('¡TORMENTA DE ARENA!'); } if (!dentro && player.t < 0.1) tormentaAviso = false; if (scene.background?.isColor) scene.background.copy(scene.fog.color); }
   }
   { const j = race.jefe; if (jefeMesh && j) { jefeMesh.visible = j.estado === 'activo' || j.estado === 'espera'; jefeMesh.position.set(j.x, 0, j.z); jefeMesh.rotation.y = Math.atan2(player.x - j.x, player.z - j.z); jefeMesh.userData.vida.forEach((b, i) => { b.visible = i < Math.ceil(3 * j.vida / (j.vidaMax || j.def.vida)); }); if (j.estado === 'espera' && !jefeMesh.userData.mostrado) { /* aparece al activarse */ } } }
@@ -399,7 +400,7 @@ function frame() {
   if (race.state === 'carrera') avisoProyectil(dt); else alertaEl.style.opacity = 0;
   if (player.draft && player.speed > 5 && !opts.reducirDestellos && Math.random() < 0.5) viento.emit(player.x, player.z, player.heading, 1.2 + Math.random() * 2, (Math.random() - 0.5) * 3.5);
   viento.update(dt); dust.update(dt); dustCampo.update(dt); splash.update(dt);
-  if (race.hazards.aviso && race.hazards.avisado !== race.hazards.nAvisos) { race.hazards.avisado = race.hazards.nAvisos; aviso(race.hazards.aviso === 'estampida' ? '¡ESTAMPIDA!' : '¡CARRUAJES!'); }
+  if (race.hazards.aviso && race.hazards.avisado !== race.hazards.nAvisos) { race.hazards.avisado = race.hazards.nAvisos; { aviso(race.hazards.aviso === 'estampida' ? '¡ESTAMPIDA!' : race.hazards.aviso === 'tren' ? '¡TREN!' : '¡CARRUAJES!'); if (race.hazards.aviso === 'tren') { sfx.beep(520, 0.5, 0.2, 'sawtooth'); sfx.retardo(() => sfx.beep(390, 0.7, 0.2, 'sawtooth'), 450); } } }
   hz?.userData.update?.(race.clock || 0); fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
   hud.update(race, player, dt, camera); if (pres > 0) hud.cnt.textContent = ''; // Q1: sin «4» de cuenta durante la presentación
   renderer.render(scene, camera);

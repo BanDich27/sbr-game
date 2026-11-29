@@ -4,7 +4,7 @@ const P = new THREE.Vector3(), T = new THREE.Vector3();
 export class Hazards {
   constructor(race) {
     this.race = race; const st = race.track.stage; this.tipo = st.peligro; this.zona = st.zona; this.drops = []; this.hist = []; this.hecho = false; this.flash = 0; this.acc = 0;
-    this.moviles = []; this.ev = (st.eventos || [])[0] || null; this.estampidas = 0; this.proxima = 0; this.tiempo = 0; this.aviso = null; this.cdMov = new Map();
+    this.moviles = []; this.ev = (st.eventos || [])[0] || null; this.estampidas = 0; this.tren = (st.eventos || []).find(x => x.tipo === 'tren') || null; this.trenEst = 0; this.trenT = 0; this.trenes = 0; this.trenProx = 0; this.proxima = 0; this.tiempo = 0; this.aviso = null; this.cdMov = new Map();
     if (this.ev?.tipo === 'carruajes') this.iniciaCarruajes();
     if (this.tipo === 'catch_the_rainbow' || this.tipo === 'desprendimientos') { // F6: gotas (montaña) o rocas caídas (desierto)
       let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -42,8 +42,17 @@ export class Hazards {
     }
     this.estampidas++; this.proxima = this.tiempo + 25;
   }
+  // S5: tren de vapor. Aviso (3 s, silbato) -> 6 vagones cruzan el camino a 30 u/s con huecos de 4 u (se pueden saltar); aturde 2 s.
+  updateTren(dt) {
+    const tr = this.race.track, [a, b] = this.tren.zona, tm = (a + b) / 2, lider = Math.max(...this.race.racers.map(r => r.t));
+    if (this.trenEst === 0 && this.trenes < 2 && this.tiempo >= this.trenProx && lider >= a - 0.06 && lider <= b + 0.02) { this.trenEst = 1; this.trenT = 3; this.aviso = 'tren'; this.nAvisos = (this.nAvisos || 0) + 1; }
+    else if (this.trenEst === 1 && (this.trenT -= dt) <= 0) {
+      this.trenEst = 0; this.trenes++; this.trenProx = this.tiempo + 20; tr.pointAt(tm, P); tr.tangentAt(tm, T);
+      for (let i = 0; i < 6; i++) { const s = -120 - i * 10; this.moviles.push({ tipo: 'vagon', x: P.x - T.z * s, z: P.z + T.x * s, vx: -T.z * 30, vz: T.x * 30, r: 3.2, vida: 11, stun: 2 }); }
+    }
+  }
   updateMoviles(dt) {
-    this.tiempo += dt;
+    this.tiempo += dt; if (this.tren) this.updateTren(dt);
     if (this.ev.tipo === 'estampida') {
       const lider = Math.max(...this.race.racers.map(r => r.t));
       if (this.estampidas < 2 && this.tiempo >= this.proxima && lider >= this.ev.zona[0] - 0.04 && lider <= this.ev.zona[1]) this.lanzaEstampida();
@@ -53,7 +62,7 @@ export class Hazards {
     for (const [r, c] of this.cdMov) if ((this.cdMov.set(r, c - dt), c - dt <= 0)) this.cdMov.delete(r);
     for (const m of this.moviles) for (const r of this.race.racers) {
       if (r.fx.invuln || (r.y || 0) > 0.5 || this.cdMov.has(r) || Math.hypot(r.x - m.x, r.z - m.z) > m.r) continue;
-      this.race.stands.add(r, { tipo: 'stun', restante: 0.8 }); r.speed *= 0.4; this.cdMov.set(r, 1.5);
+      this.race.stands.add(r, { tipo: 'stun', restante: m.stun || 0.8 }); r.speed *= 0.4; this.cdMov.set(r, 1.5);
     }
   }
   update(dt) {

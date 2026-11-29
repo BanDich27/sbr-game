@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toonMesh } from './toon.js';
 
 const M = (geo, color, x = 0, y = 0, z = 0, outline = true) => { const m = toonMesh(geo, color, outline); m.position.set(x, y, z); return m; };
@@ -73,6 +74,26 @@ function horse(d) {
   h.userData.legs = legs; return h;
 }
 
+// Fusiona las mallas estáticas por material (menos draw calls). Las patas animadas se dejan aparte.
+function mergeStatic(root, keep) {
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const porMat = new Map(), quitar = [];
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    for (let a = o; a && a !== root.parent; a = a.parent) if (keep.has(a)) return;
+    if (Array.isArray(o.material)) return;
+    const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') g.deleteAttribute(k);
+    if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+    g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+    if (!porMat.has(o.material)) porMat.set(o.material, []);
+    porMat.get(o.material).push(g); quitar.push(o);
+  });
+  quitar.forEach(o => o.parent && o.parent.remove(o));
+  for (const [mat, gs] of porMat) root.add(new THREE.Mesh(mergeGeometries(gs), mat));
+}
+
 export function buildRacer(d) {
   const g = new THREE.Group(), parts = {};
   const rider = new THREE.Group();
@@ -92,6 +113,10 @@ export function buildRacer(d) {
   const dors = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.25), new THREE.MeshBasicMaterial({ map: dorsalTex(d.dorsal) }));
   dors.position.set(0, 0.1, -0.4); dors.rotation.y = Math.PI; rider.add(dors);
   g.add(rider); g.userData.parts = parts;
+  const keep = new Set([...(parts.horse?.userData.legs || []), ...(parts.legs || [])]);
+  g.updateMatrixWorld(true);
+  if (parts.horse) mergeStatic(parts.horse, keep);
+  mergeStatic(rider, keep); // `rider` sube y baja al galopar: se fusiona en su propio sistema local
   return g;
 }
 

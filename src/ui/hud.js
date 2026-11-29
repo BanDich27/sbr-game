@@ -1,3 +1,4 @@
+import { store } from '../storage.js';
 import { fmt } from '../race/race.js';
 const css = `#hud{position:fixed;inset:0;pointer-events:none;color:#fff;font:bold 18px sans-serif;text-shadow:0 0 4px #000}
 #hud>div{position:absolute}#h-st{top:10px;left:12px}#h-t{top:10px;right:12px;font-size:26px}
@@ -23,7 +24,7 @@ export class Hud {
     this.t = q('#h-t'); this.pos = q('#h-pos'); this.vel = q('#h-vel'); this.bar = q('#h-bar i');
     this.cnt = q('#h-cnt'); this.ico = q('#h-st2'); this.shout = q('#h-shout'); this.res = q('#h-res'); this.table = q('table'); this.shown = false;
     this.gc = q('#h-gc'); this.next = q('#h-next'); q('#h-rep').onclick = onRepeat;
-    this.next.onclick = () => { camp.registrar(this.lastRes); try { sessionStorage.setItem('sbrCamp', JSON.stringify(camp.toJSON())); } catch {} if (camp.terminado) { sessionStorage.removeItem('sbrPlayer'); sessionStorage.removeItem('sbrCamp'); } location.reload(); }; q('#h-menu').onclick = () => { sessionStorage.removeItem('sbrPlayer'); location.reload(); };
+    this.next.onclick = () => { camp.registrar(this.lastRes); store.set('sbrCamp', JSON.stringify(camp.toJSON())); if (camp.terminado) { store.remove('sbrPlayer'); store.remove('sbrCamp'); } location.reload(); }; q('#h-menu').onclick = () => { store.remove('sbrPlayer'); location.reload(); };
   }
   update(race, player) {
     this.t.textContent = fmt(race.time);

@@ -71,7 +71,6 @@ export class StandSystem {
     if (r === this.race.racers[0]) this.shout = { texto: `¡${ab.nombre}!`, t: 1 };
     return true;
   }
-  leader(r) { return this.race.racers.filter(o => o !== r).sort((a, b) => b.t - a.t)[0]; }
   pick(ops, pesos) { let x = Math.random(), i = 0; for (; i < ops.length - 1; i++) { x -= pesos[i]; if (x < 0) break; } return ops[i]; }
   update(dt) {
     const L = this.race.track.length;

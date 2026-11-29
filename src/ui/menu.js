@@ -12,6 +12,9 @@ const css = `#menu{position:fixed;inset:0;background:linear-gradient(#1a2a5a,#c0
 #menu .st{margin:4px 0}#menu .st i{display:inline-block;height:10px;background:#3c3;vertical-align:middle}
 #menu #go{margin-top:10px;font:bold 22px sans-serif;padding:10px 30px;cursor:pointer;background:#c0182a;color:#fff;border:3px solid #fff;border-radius:8px}`;
 
+function disposeModel(m) {
+  m.traverse(o => { if (o.geometry) o.geometry.dispose(); const mat = o.material; if (mat && mat.map) { mat.map.dispose(); mat.dispose(); } });
+}
 // Menú principal: elige corredor y llama a onStart(id). Devuelve función para destruirlo.
 export function showMenu(onStart) {
   const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
@@ -26,7 +29,7 @@ export function showMenu(onStart) {
   const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(5, 10, 8); scene.add(sun);
   let sel = RACERS[0], model = null;
   const pick = d => {
-    sel = d; if (model) scene.remove(model); model = buildRacer(d); scene.add(model);
+    sel = d; if (model) { scene.remove(model); disposeModel(model); } model = buildRacer(d); scene.add(model);
     const st = d.stand ? STANDS[d.stand] : null, bar = v => `<i style="width:${Math.round(v * 100)}px"></i>`;
     txt.innerHTML = `<h2 style="margin:8px 0 2px">${d.nombre}</h2><div>${st ? 'Stand: ' + st.nombre : 'Técnica: ' + String(d.tecnica).replace(/_/g, ' ')}</div>
 <div class="st">Velocidad ${bar(d.stats.velocidad)}</div><div class="st">Resistencia ${bar(d.stats.resistencia)}</div><div class="st">Manejo ${bar(d.stats.manejo)}</div>`;

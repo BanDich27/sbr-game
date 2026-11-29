@@ -70,3 +70,16 @@ console.log('OK: física de giro y derrape');
   if (!(a.stamina > 0.54)) { console.error('FALLO roce', a.stamina); process.exit(1); }
   console.log('OK: rebufo y roce');
 }
+
+// H5 (QA): mejoras del establo en Racer.
+{
+  const base = new Racer(getRacer('johnny')), mejor = new Racer(getRacer('johnny'));
+  mejor.mods.vel = 1.1;
+  if (Math.abs(mejor.maxSpeed(false) / base.maxSpeed(false) - 1.1) > 1e-9) { console.error('FALLO mods.vel', mejor.maxSpeed(false), base.maxSpeed(false)); process.exit(1); }
+  const saltos = new Racer(getRacer('johnny')), alto = new Racer(getRacer('johnny'));
+  alto.mods.salto = 9;
+  saltos.update(1 / 60, { acel: 0, giro: 0, sprint: false, salto: true }, tr);
+  alto.update(1 / 60, { acel: 0, giro: 0, sprint: false, salto: true }, tr);
+  if (Math.abs(saltos.vy - (7 - 20 / 60)) > 0.05 || Math.abs(alto.vy - (9 - 20 / 60)) > 0.05) { console.error('FALLO mods.salto', saltos.vy, alto.vy); process.exit(1); }
+  console.log('OK: mods de establo (velocidad y salto)');
+}

@@ -83,8 +83,14 @@ function bocadillo() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 56; const tex = new THREE.CanvasTexture(c);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true })); s.scale.set(6, 1.3, 1); s.position.y = 6.4; s.renderOrder = 11; s.visible = false; s.userData = { c, tex, t: 0 }; return s;
 }
-function decir(rv, id) {
-  const b = rv.bub, f = FRASES[id] || FRASES.default, u = b.userData, g = u.c.getContext('2d'); g.clearRect(0, 0, 256, 56);
+// P12: frases de Stand al activar (definitivo o movimiento 1), máx. 1 cada 8 s por corredor y solo a < 40 u de la cámara
+const FRASES_STAND = { johnny: ['¡Tusk!', '¡Rotación dorada!'], gyro: ['¡Nyo-ho-ho!', '¡Bola de acero!'], diego: ['¡Scary Monsters!', '¡Gaaah!'], valentine: ['Dojyaaan', '¡D4C!'], default: ['¡Ahora!', '¡Toma esto!'] };
+function fraseStand(r, slot) {
+  const rv = rivals.find(x => x.r === r); if (!rv || (slot !== 0 && slot !== 3) || (rv.cdFrase || 0) > race.time || Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 40) return;
+  rv.cdFrase = race.time + 8; const f = FRASES_STAND[r.def.id] || FRASES_STAND.default; decir(rv, null, f);
+}
+function decir(rv, id, frases) {
+  const b = rv.bub, f = frases || FRASES[id] || FRASES.default, u = b.userData, g = u.c.getContext('2d'); g.clearRect(0, 0, 256, 56);
   g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 4; g.beginPath(); if (g.roundRect) g.roundRect(4, 4, 248, 40, 14); else g.rect(4, 4, 248, 40); g.fill(); g.stroke();
   g.fillStyle = '#111'; g.font = 'bold 22px sans-serif'; g.textAlign = 'center'; g.fillText(f[Math.floor(Math.random() * f.length)], 128, 32, 236);
   u.tex.needsUpdate = true; u.t = 2; b.visible = true;
@@ -188,7 +194,7 @@ const aplicarOpciones = () => {
 };
 function pausar(v) {
   if (v === paused || !race || race.state === 'resultados') return;
-  paused = v; sfx.suspender(v);
+  paused = v; sfx.suspender(v); if (v) { consejoT = 0; consejoEl.style.opacity = 0; }
   if (!v) { pausaEl?.remove(); pausaEl = null; return; }
   pausaEl = document.createElement('div'); pausaEl.id = 'pausa';
   pausaEl.style.cssText = 'position:fixed;inset:0;z-index:15;background:#000a;color:#fff;font:bold 22px sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px';
@@ -226,7 +232,7 @@ flash.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:#b0
 document.body.appendChild(flash);
 // P10: consejos contextuales (solo Campeonato/Exploración en la etapa 1; cada uno una vez, guardados en localStorage)
 const consejoEl = document.createElement('div'); consejoEl.style.cssText = 'position:fixed;bottom:14%;left:50%;transform:translateX(-50%);max-width:80%;padding:8px 16px;background:#000b;color:#fff;font:bold 16px sans-serif;border:2px solid #ffd34a;border-radius:8px;z-index:6;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center'; document.body.appendChild(consejoEl);
-let consejoT = 0; const consejosVistos = (() => { try { return JSON.parse(localStorage.getItem('sbrConsejos')) || []; } catch { return []; } })();
+let consejoT = 0; const consejosVistos = (() => { try { const v = JSON.parse(localStorage.getItem('sbrConsejos')); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch { return []; } })();
 function consejos(dt) {
   if (consejoT > 0 && (consejoT -= dt) <= 0) consejoEl.style.opacity = 0;
   if (consejoT > 0 || !opts.consejos || stage.id !== 1 || !(modo === 'campeonato' || modo === 'exploracion') || race.state !== 'carrera') return;
@@ -239,6 +245,7 @@ function consejos(dt) {
 }
 let pres = 0, presK = -1, slowT = 0, slowHecho = false;
 function start() {
+  consejoT = 0; consejoEl.style.opacity = 0;
   bajaAuto = false; fpsMed = 60; calEst = { bajo: 0, hecho: false };
   pres = modo === 'campeonato' && !opts.reducirDestellos && !new URLSearchParams(location.search).has('sinpres') ? 2.5 : 0; presK = -1; slowT = 0; slowHecho = false;
   sfx.reset(); rec.reset(); lastCnt = 4; lastStam = 1; metaHecho = false; yaHecho = false;
@@ -250,6 +257,7 @@ function start() {
   if (jefeMesh) { scene.remove(jefeMesh); jefeMesh.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); jefeMesh = null; }
   hz = buildHazards(race.hazards); if (hz) scene.add(hz);
   fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
+    if (t === 'activar') { fraseStand(r, e.slot); return; }
     if (t === 'definitivo') { if (r === player) aviso('¡DEFINITIVO! ' + e.nombre); return; }
     if (t === 'jefe') {
       if (e.fase === 'inicio') { aviso('¡ENCUENTRO DE STAND! ' + JEFES[e.id].nombre + ' · ' + JEFES[e.id].stand); jefeMesh ||= crearJefeMesh(race.jefe); }

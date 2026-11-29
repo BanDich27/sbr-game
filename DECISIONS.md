@@ -54,3 +54,12 @@
 - 2026-11-29 F10: Diego velocidad 0.82→0.78 (semilla fija: Diego 3, Pocoloco 3, Sandman 1, Gyro 1).
 - 2026-11-29 F5: 3 partes por etapa a 30-40 u del camino; primero en pasar la recoge (+0.3 resistencia, +2 pts GC). Robarlas a rivales y poderes únicos: pendiente.
 - 2026-11-29 Proyectil: el color por Stand no se aplica (bola compartida); se eliminó el bloque vacío. Pendiente en C6b.
+
+- 2026-11-29 (Director): Directiva Roblox → Fase 5 (H1-H14) por delante de todo lo pendiente. Orden: movimientos por Stand → Spin → definitivo → perfil/establo → juice → combate → partes robables → maestría → jefes → modos.
+- 2026-11-29 (Director): Teclas de movimientos E/Q/F + definitivo G (no R/T: R ya es recolocar y T queda lejos). Combate: golpe clic izq./V, bloqueo C, dash X (+A/D). Nunca Ctrl (Ctrl+W cierra la pestaña).
+- 2026-11-29 (Director): El movimiento 1 (E) conserva `efecto`/`cooldown` y `r.st.cd` para no romper tests; Q/F/G van en `extra`/`definitivo` y `r.st.cds`. Las técnicas pasivas (Sandman, Norisuke) también ganan Q/F/G.
+- 2026-11-29 (Director): El definitivo no tiene cooldown: gasta la barra de Spin entera. Spin potencia ×(1 + 0.3·spin) stun/alcance/bonus de velocidad.
+- 2026-11-29 (Director): Mejoras del establo solo para el jugador (máx. +10 % vel, −30 % gasto de resistencia): asumimos la ventaja como recompensa de progresión; la dificultad Difícil la compensa. Repetir etapa vuelve a pagar (un jugador, sin economía que proteger).
+- 2026-11-29 (Director): Desbloqueos solo de Diego y Valentine (resto libre desde el inicio) para no frustrar al nuevo jugador; los bloqueados siguen corriendo como IA.
+- 2026-11-29 (Director): Jefes centrados en el jugador. Sandman es a la vez corredor y jefe (su IA entra en modo encuentro en la etapa 2; si el jugador es Sandman no hay encuentro). Ringo sustituye al rebobinado automático de Mandom: rebobina solo si te acierta 2 veces.
+- 2026-11-29 (Director): F2b (pausa al acertar/«¡ESQUIVA!») queda absorbida por H9/H7 y F8b (fantasma) por H11.

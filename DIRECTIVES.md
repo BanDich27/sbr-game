@@ -5,6 +5,9 @@ La IA las lee ANTES que el ROADMAP, las ejecuta primero, las traduce a tareas en
 y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP, gana la orden.
 
 ## Pendientes
+(ninguna)
+
+## Hechas
 - (2026-11-29) INSPIRACIÓN EN LOS JUEGOS DE ROBLOX DE STEEL BALL RUN: QUE SEA UNA BOMBA. Objetivo de calidad permanente para el Director al diseñar cada fase.
   **Qué tomar:** la sensación y las mecánicas que hacen adictivos los juegos de JoJo/SBR de Roblox. No se copian código, modelos, texturas, sonidos, UI ni nombres de esos juegos. Todo se hace nuevo, por código y con identidad propia. Las mecánicas y el género sí se pueden tomar como referencia.
   **Mecánicas de referencia a valorar e integrar:**
@@ -17,9 +20,7 @@ y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP,
   - **Sensación muy "juicy":** grandes letreros de Stand al activarlo, números de daño o impacto, efectos exagerados, ondas de choque, cámara dinámica, sonidos contundentes, menús llamativos con colores fuertes y animaciones al pasar el ratón.
   - **Modos extra:** contrarreloj, carrera libre por el mapa sin rivales (exploración), y en el futuro opcionalmente desafíos diarios generados por fecha (con semilla, sin servidor).
   **Prioridad:** el Director lo convierte en tareas por valor y diversión, empezando por lo que más cambia la sensación de juego (varios movimientos por Stand, barra de Spin, progresión y mejoras de caballo). Anota las decisiones en `DECISIONS.md`.
-
-
-## Hechas
+  → Hecha 2026-11-29 (Director): traducida a la Fase 5 del ROADMAP (H1-H14: movimientos E/Q/F + definitivo G, barra de Spin y maestría, perfil con dólares/XP/rangos, establo de mejoras, desbloqueos, juice de Stand, combate ligero golpe/bloqueo/dash, robo y poderes de partes, jefes Sandman/Blackmore/Ringo, modos Contrarreloj/Exploración, desafío diario). Specs: moveset.md, spin.md, progresion.md, combate.md, jefes.md. **Sigue vigente como objetivo de calidad permanente**: el Director la aplica al diseñar cada fase nueva.
 - (2026-11-29) FIDELIDAD VISUAL: PERSONAJES Y STANDS PARECIDOS A LOS ORIGINALES + META GIGANTE. Prioridad alta, por delante de los bugs de baja prioridad.
   **1. Personajes muy parecidos a los del manga.** El estilo toon low-poly actual es demasiado genérico. Hay que subir mucho el parecido con el diseño original de cada uno: proporciones (altos y estilizados, estilo Araki), peinado y silueta exactos, ropa con sus piezas reales y colores fieles a las portadas a color, y rasgos de la cara (ojos, cejas, labios, marcas). Ejemplos de lo que debe reconocerse al instante:
   - Johnny: gorro de punto con estrellas y lazo, pelo rubio, ropa con estrellas.

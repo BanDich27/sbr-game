@@ -140,24 +140,34 @@ function horseGeo() {
     muslo: cyl(0.13, 0.1, 0.55).translate(0, -0.275, 0),
     cana: cyl(0.09, 0.07, 0.5).translate(0, -0.25, 0),
     casco: cyl(0.1, 0.11, 0.12).translate(0, -0.5, 0),
+    lucero: new THREE.BoxGeometry(0.1, 0.3, 0.02), mancha: ico(0.14, 0).scale(1, 1, 1.2),
+    calcetin: cyl(0.1, 0.095, 0.22), trenza: ico(0.11, 0).translate(0, 0.08, 0),
   });
 }
 const piv = (x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); return g; };
 function horse(d) {
-  const G = horseGeo(), h = new THREE.Group(), c = d.caballo.color, cr = d.caballo.crin;
+  const G = horseGeo(), h = new THREE.Group(), cb = d.caballo, c = cb.color, cr = cb.crin;
   const cuerpo = new THREE.Group(); h.add(cuerpo);
   cuerpo.add(M(G.barril, c, 0, 1.55, 0), M(G.pecho, c, 0, 1.55, 0.7), M(G.grupa, c, 0, 1.6, -0.7));
   const cuello = piv(0, 1.75, 0.95); cuello.rotation.x = 0.6; cuerpo.add(cuello);
   cuello.add(M(G.cuello, c));
+  if (cb.fino) cuello.scale.x = 0.75;
   const cabeza = piv(0, 0.9, 0); cabeza.rotation.x = 0.9; cuello.add(cabeza);
   cabeza.add(M(G.craneo, c), M(G.hocico, c, 0, 0, 0, false));
+  if (cb.lucero) cabeza.add(M(G.lucero, 0xffffff, 0, 0.42, 0.185, false));
+  if (cb.patron) { // manchas (appaloosa: grupa moteada; pío: parches blancos en el flanco). Se fusionan en 1 malla
+    const ap = cb.patron === 'appaloosa', col = ap ? 0x3a2414 : 0xffffff, zs = ap ? [-1.05, -0.8, -0.55, -0.3] : [-0.5, 0.1];
+    zs.forEach((z, i) => [-1, 1].forEach(sd => cuerpo.add(M(G.mancha, col, sd * (ap ? 0.4 : 0.44), 1.65 + (i % 2) * 0.12 - (ap ? 0.02 : 0), z, false))));
+    if (ap) cuerpo.add(M(G.mancha, 0xf4ece0, 0, 2.08, -0.75, false)).scale.set(5, 0.6, 3.5);
+  }
   [-1, 1].forEach(sd => { const o = M(G.oreja, c, sd * 0.1, 0.02, -0.2, false); cabeza.add(o); });
-  const crin = [0, 1, 2, 3].map(i => { const p = piv(0, 0.12 + i * 0.2, -0.22); p.add(M(G.crin, cr, 0, 0, 0, false)); cuello.add(p); return p; });
+  const crin = [0, 1, 2, 3].map(i => { const p = piv(0, 0.12 + i * 0.2, -0.22); const m = M(cb.crinEstilo === 'trenzada' ? G.trenza : G.crin, cr, 0, 0, 0, false); if (cb.crinEstilo === 'larga') m.scale.set(1, 1.7, 1.5); p.add(m); cuello.add(p); return p; });
   const cola = []; let padre = cuerpo;
   for (let i = 0; i < 3; i++) { const p = piv(0, i ? -0.5 : 1.7, i ? 0 : -1.15); p.rotation.x = i ? 0.2 : 0.6; p.add(M(G.cola, cr, 0, 0, 0, false)); padre.add(p); padre = p; cola.push(p); }
   const patas = [[-0.3, 0.65], [0.3, 0.65], [-0.3, -0.65], [0.3, -0.65]].map(([x, z]) => {
     const muslo = piv(x, 1.1, z); muslo.add(M(G.muslo, c));
-    const cn = piv(0, -0.55, 0); cn.add(M(G.cana, c, 0, 0, 0, false), M(G.casco, 0x1a1a1a, 0, 0, 0, false)); muslo.add(cn);
+    const cn = piv(0, -0.55, 0); cn.add(M(G.cana, c, 0, 0, 0, false), M(G.casco, 0x1a1a1a, 0, 0, 0, false));
+    if (cb.calcetines && z > 0) cn.add(M(G.calcetin, 0xffffff, 0, -0.34, 0, false)); muslo.add(cn);
     cuerpo.add(muslo); return { muslo, cana: cn };
   });
   h.userData.legs = patas.map(p => p.muslo);

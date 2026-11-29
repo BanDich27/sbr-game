@@ -48,7 +48,7 @@ Specs: `personajes-fieles.md` (G1-G5), `stands-figuras.md` (G6-G11), `meta-gigan
 - [ ] [dev] G1b LOD de rivales: modelo `'bajo'` cerca e impostor fusionado (1-3 mallas) a > 60 u (`THREE.LOD`); medir draw calls en E1 con 11 corredores (no superar las actuales) y anotar en DECISIONS.md → `personajes-fieles.md` §G1b
 - [x] [dev] G8 Scary Monsters: Diego se transforma en humanoide-raptor (hocico, dientes, cola, escamas, casco con "D") con transición de 0.3 s y aura verde → `stands-figuras.md` §G8
 - [ ] [dev] G9 D4C (orejas de conejo, patrón de cruces, aparición en franjas) y 20th Century Boy (armadura completa que envuelve a Magent) → `stands-figuras.md` §G9
-- [ ] [dev] G5 Caballos fieles: `patron/calcetines/lucero/crinEstilo` en racers.js; Slow Dancer appaloosa, Valkyrie castaño oscuro, Silver Bullet tordo plateado y fino, rasgo propio para el resto (≤ +4 mallas) → `personajes-fieles.md` §G5
+- [x] [dev] G5 Caballos fieles: `patron/calcetines/lucero/crinEstilo` en racers.js; Slow Dancer appaloosa, Valkyrie castaño oscuro, Silver Bullet tordo plateado y fino, rasgo propio para el resto (≤ +4 mallas) → `personajes-fieles.md` §G5
 - [ ] [dev] G10 Hey Ya! (animador pequeño en el hombro), Cream Starter (spray + nube de carne), Oh! Lonesome Me (troceado unido por cuerda), Ball Breaker (figura dorada desde la esfera) → `stands-figuras.md` §G10
 - [ ] [dev] G4a Resto del roster fiel (1/2): Mountain Tim, Sandman, Hot Pants, Wekapipo con sus piezas clave → `personajes-fieles.md` §G2-G4
 - [ ] [dev] G4b Resto del roster fiel (2/2): Magent Magent, Pocoloco, Norisuke → `personajes-fieles.md` §G2-G4

@@ -46,6 +46,18 @@ y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP,
   - Decidir y anotar en `DECISIONS.md` si se apunta hacia donde mira la cámara (más preciso, permite disparar a los lados) o hacia donde mira el caballo. Recomendado: hacia la cámara mientras se mantiene el clic derecho.
   - Que el clic derecho no abra el menú contextual del navegador (`contextmenu` → `preventDefault`). Opcional: bloquear el puntero (pointer lock) mientras se gira la cámara.
 
+  **6. Diversión y sensación de juego** (el Director prioriza por valor y diversión)
+  - Galope rítmico: pulsar la tecla de sprint al compás de la pisada del caballo (con una señal visual y sonora sutil) da un impulso extra y ahorra resistencia. Fallar el ritmo cansa más. Recompensa la habilidad sin ser obligatorio.
+  - Rebufo: ir pegado detrás de un rival da velocidad extra y se ve con líneas de viento. Pasar rozando obstáculos o rivales sin chocar recarga un poco la resistencia o el cooldown del Stand. Así se premia el riesgo.
+  - Partes del Cadáver Santo como coleccionables escondidos en el mundo abierto (en zonas arriesgadas o fuera de ruta). Dan una ventaja temporal o permanente durante la etapa y puntos extra en la general. Encajan con el lore y premian explorar. Es exploración, no historia, así que no choca con la directiva anterior.
+  - Eventos dinámicos de etapa: tormenta de arena en el desierto, estampida de bisontes en las llanuras, desprendimientos en las montañas y tráfico de carruajes en Nueva York. Cambian la ruta óptima en cada partida.
+  - Pozos de agua y oasis donde parar o pasar despacio recupera resistencia: decidir si merece la pena desviarse.
+  - Rivalidad viva: los rivales cercanos te pican (bocadillos con frases cortas en español), algunos tienen némesis (Diego contra Johnny y Gyro) y la IA se vuelve agresiva o defensiva según la posición.
+  - Sensación de velocidad e impactos: el campo de visión (FOV) aumenta con la velocidad, la cámara tiembla al tropezar o recibir un golpe, hay una pausa breve al acertar con un Stand, partículas de polvo y agua bajo los cascos, y avisos en pantalla ("¡ADELANTAMIENTO!", "¡ESQUIVA!", "¡RÉCORD!").
+  - Rejugabilidad: medallas por etapa (bronce, plata y oro por tiempo y posición), fantasma con tu mejor tiempo guardado en localStorage, y retos opcionales por etapa (ganar sin usar el Stand, coger todas las partes del cadáver, etc.).
+  - Dificultad seleccionable (Fácil, Normal, Difícil) que ajuste la precisión y agresividad de la IA y la goma elástica.
+  - Equilibrio: playtest automático en los tests (simular carreras con IA de distinta dificultad). Ningún personaje debe ganar siempre y ninguna habilidad debe ser inútil. Los resultados se anotan en `docs/QA.md`.
+
   **Criterios generales:** el juego sigue jugable en cada commit y con los tests actualizados (la IA termina las 5 etapas y no se queda atascada en obstáculos). La UI sigue en español. Todo procedural, sin assets con copyright. Las decisiones de diseño se anotan en `DECISIONS.md`.
 
 ## Hechas

@@ -5,7 +5,7 @@ Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fid
 
 ## Fase 8: Clímax, variedad y legibilidad (Director 2026-11-29, ordenado por valor)
 Specs: `fase8-legibilidad.md` (S1/S2/S12), `fase8-jefe-d4c.md` (S3), `fase8-etapas-eventos.md` (S4/S5), `fase8-logros-modos.md` (S6/S7), `fase8-accesibilidad.md` (S9).
-- [ ] [dev] S1 Bocadillos y avisos sin saturación: módulo puro `src/ui/charla.js` (máx. 2 bocadillos, prioridad Stand > adelantamiento, silencio los 5 primeros s, enfriamiento 1.2 s), ocultar a < 6 u de cámara, escala acotada y cola de avisos centrales + `tests/charla.mjs` → `fase8-legibilidad.md` §S1
+- [x] [dev] S1 Bocadillos y avisos sin saturación: módulo puro `src/ui/charla.js` (máx. 2 bocadillos, prioridad Stand > adelantamiento, silencio los 5 primeros s, enfriamiento 1.2 s), ocultar a < 6 u de cámara, escala acotada y cola de avisos centrales + `tests/charla.mjs` → `fase8-legibilidad.md` §S1
 - [ ] [dev] S2 Presentación de parrilla legible: 4 tarjetas (3 rivales destacados + jugador) de 0.8 s con cámara interpolada, tarjeta DOM con nombre/dorsal/Stand/caballo, sin mira ni bocadillos; `elegirPresentados` puro con test → §S2
 - [ ] [dev] S3 Jefe final D4C en Nueva York: clones (solo el verdadero recibe daño), intercambio en cono con aviso, carga con bandera bloqueable; vida por dificultad, premio y «¡DOJYAAAN!» + tests → `fase8-jefe-d4c.md`
 - [ ] [dev] S4 Dos etapas nuevas antes de Nueva York (Río Misisipi con barro y vados; Lago Michigan con hielo resbaladizo y nieve), campaña de 7 etapas y migración de récords de la etapa 5 a la 7 → `fase8-etapas-eventos.md` §S4

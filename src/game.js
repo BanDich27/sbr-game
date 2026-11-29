@@ -15,6 +15,8 @@ import { setupTouch } from './ui/touch.js';
 import { Dust } from './render/dust.js';
 import { decidirCalidad } from './calidad.js';
 import { siguienteConsejo, CONSEJOS } from './tutorial.js';
+import { Charla } from './ui/charla.js';
+const charla = new Charla(); // S1: máx. 2 bocadillos, prioridad Stand > adelantamiento
 import { DIFICULTADES } from './data/dificultad.js';
 import { buildObstacles } from './render/obstaclesFx.js';
 import { generarObstaculos } from './race/obstacles.js';
@@ -76,7 +78,8 @@ const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || (
 const avisoEl = document.createElement('div'); document.body.appendChild(avisoEl);
 avisoEl.style.cssText = 'position:fixed;top:22%;left:0;right:0;text-align:center;font:900 40px sans-serif;color:#ffe070;-webkit-text-stroke:2px #000;text-shadow:0 0 10px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s';
 const now2 = () => performance.now() / 1000; let recordT = 0, lastAviso = 0, avisoT = 0, shake = 0, tropPrev = 0;
-function aviso(txt) { avisoEl.textContent = txt; avisoEl.style.opacity = 1; clearTimeout(avisoT); avisoT = setTimeout(() => { avisoEl.style.opacity = 0; }, 1100); }
+let avisoP = 0, avisoT0 = -1e9; // S1: un aviso de menor prioridad no pisa a otro que lleva < 0.6 s visible
+function aviso(txt, prio = 1) { const n = performance.now(); if (n - avisoT0 < 600 && prio < avisoP) return; avisoP = prio; avisoT0 = n; avisoEl.textContent = txt; avisoEl.style.opacity = 1; clearTimeout(avisoT); avisoT = setTimeout(() => { avisoEl.style.opacity = 0; }, 1100); }
 // F7: bocadillos de rivalidad al adelantar / ser adelantado (frases cortas, canvas redibujado solo al activarse)
 const FRASES = { diego: ['¡Quítate de mi camino!', '¡Yo soy el mejor!'], gyro: ['¡Nyo ho ho!', '¡GO! GO!'], johnny: ['No me rendiré...', '¡Voy a ganar!'], valentine: ['Por mi nación.', 'Nada personal.'], default: ['¡Te alcanzaré!', '¡Adiós!', '¡Cuidado!'] };
 function bocadillo() {
@@ -87,7 +90,7 @@ function bocadillo() {
 const FRASES_STAND = { johnny: ['¡Tusk!', '¡Rotación dorada!'], gyro: ['¡Nyo-ho-ho!', '¡Bola de acero!'], diego: ['¡Scary Monsters!', '¡Gaaah!'], valentine: ['Dojyaaan', '¡D4C!'], default: ['¡Ahora!', '¡Toma esto!'] };
 function fraseStand(r, slot) {
   const rv = rivals.find(x => x.r === r); if (!rv || (slot !== 0 && slot !== 3) || (rv.cdFrase || 0) > race.time || Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 40) return;
-  rv.cdFrase = race.time + 8; const f = FRASES_STAND[r.def.id] || FRASES_STAND.default; decir(rv, null, f);
+  rv.cdFrase = race.time + 8; const f = FRASES_STAND[r.def.id] || FRASES_STAND.default; if (charla.pedir(r.def.id, 2, race.time)) decir(rv, null, f);
 }
 function decir(rv, id, frases) {
   const b = rv.bub, f = frases || FRASES[id] || FRASES.default, u = b.userData, g = u.c.getContext('2d'); g.clearRect(0, 0, 256, 56);
@@ -245,6 +248,7 @@ function consejos(dt) {
 }
 let pres = 0, presK = -1, slowT = 0, slowHecho = false;
 function start() {
+  charla.reset();
   rivals.forEach(x => { x.cdFrase = 0; });
   consejoT = 0; consejoEl.style.opacity = 0;
   bajaAuto = false; fpsMed = 60; calEst = { bajo: 0, hecho: false };
@@ -259,7 +263,7 @@ function start() {
   hz = buildHazards(race.hazards); if (hz) scene.add(hz);
   fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
     if (t === 'activar') { fraseStand(r, e.slot); return; }
-    if (t === 'definitivo') { if (r === player) aviso('¡DEFINITIVO! ' + e.nombre); return; }
+    if (t === 'definitivo') { if (r === player) aviso('¡DEFINITIVO! ' + e.nombre, 2); return; }
     if (t === 'jefe') {
       if (e.fase === 'inicio') { aviso('¡ENCUENTRO DE STAND! ' + JEFES[e.id].nombre + ' · ' + JEFES[e.id].stand); jefeMesh ||= crearJefeMesh(race.jefe); }
       else { aviso('¡JEFE DERROTADO! +$300'); const pm = race.partes[race.partes.length - 1]; const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(pm.x, 2.2, pm.z); scene.add(m); partesMesh.push(m); }
@@ -324,10 +328,11 @@ function frame() {
     const { r, m, imp, bub } = rv;
     if (race.state === 'carrera') { // adelantamientos entre el jugador y el rival
       const d = r.t > player.t; rv.cd -= dt;
-      if (rv.delante !== null && d !== rv.delante && rv.cd <= 0 && Math.hypot(r.x - player.x, r.z - player.z) < 25) { decir(rv, r.def.id); rv.cd = 8; if (!d && now2() - lastAviso > 2) { aviso('¡ADELANTAMIENTO!'); lastAviso = now2(); } }
+      if (rv.delante !== null && d !== rv.delante && rv.cd <= 0 && Math.hypot(r.x - player.x, r.z - player.z) < 25) { rv.cd = 8; if (race.time >= 5 && Math.hypot(r.x - camera.position.x, r.z - camera.position.z) >= 6 && charla.pedir(r.def.id, 1, race.time)) decir(rv, r.def.id); if (!d && race.time >= 5 && now2() - lastAviso > 2) { aviso('¡ADELANTAMIENTO!', 0); lastAviso = now2(); } }
       rv.delante = d;
     }
     if (bub.userData.t > 0 && (bub.userData.t -= dt) <= 0) bub.visible = false;
+    if (bub.visible && Math.hypot(r.x - camera.position.x, r.z - camera.position.z) < 6) bub.visible = false; // pegado a la cámara tapa el HUD
     const lejos = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > (esBaja() ? 40 : 60); // G1b: LOD (impostor de 2 mallas)
     m.visible = !lejos; imp.visible = lejos; imp.position.set(r.x, r.y, r.z); imp.rotation.y = r.heading;
     if (lejos) continue;

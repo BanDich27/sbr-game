@@ -1,0 +1,14 @@
+import { Charla } from '../src/ui/charla.js';
+const fail = m => { console.error('FALLO charla:', m); process.exit(1); };
+let c = new Charla(2, 1.2, 5);
+if (!c.pedir('a', 1, 10)) fail('primero');
+if (c.pedir('b', 1, 10.5)) fail('enfriamiento global');
+if (!c.pedir('b', 1, 11.3)) fail('segundo tras enfriamiento');
+if (c.pedir('c', 1, 12.6)) fail('límite de 2 con misma prioridad');
+if (!c.pedir('s', 2, 12.6)) fail('Stand debe sustituir a un adelantamiento');
+if (c.vis.length !== 2 || !c.vis.some(b => b.id === 's') || c.vis.some(b => b.id === 'a')) fail('sustituye al más antiguo de menor prioridad');
+if (!c.pedir('t', 2, 14)) fail('Stand sustituye al adelantamiento restante');
+if (c.pedir('u', 2, 15.5)) fail('Stand no sustituye a Stand');
+if (!new Charla(2, 1.2, 2).pedir('x', 1, 0)) fail('nuevo');
+const d = new Charla(2, 1.2, 2); d.pedir('a', 1, 10); if (!d.pedir('b', 1, 12.5)) fail('caducados liberan hueco');
+console.log('OK: charla');

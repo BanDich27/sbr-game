@@ -12,6 +12,8 @@ import { Sfx } from './audio.js';
 import { setupTouch } from './ui/touch.js';
 import { Dust } from './render/dust.js';
 import { DIFICULTADES } from './data/dificultad.js';
+import { buildObstacles } from './render/obstaclesFx.js';
+import { generarObstaculos } from './race/obstacles.js';
 import { Recovery, recolocar } from './race/recovery.js';
 import { opts, setOpcion } from './options.js';
 import { openOptions } from './ui/optionsPanel.js';
@@ -40,6 +42,7 @@ const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.Mes
 ground.rotation.x = -Math.PI / 2; scene.add(ground);
 const track = new Track(stage);
 scene.add(track.buildMesh());
+scene.add(buildObstacles(generarObstaculos(track.stage, track)));
 
 // Mar al oeste (plano azul)
 const sea = new THREE.Mesh(new THREE.PlaneGeometry(600, 2200), new THREE.MeshLambertMaterial({ color: 0x2f8fd0 }));

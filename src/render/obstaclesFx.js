@@ -1,0 +1,20 @@
+import * as THREE from 'three';
+import { toonMat } from './toon.js';
+// Un InstancedMesh por tipo de obstáculo; geometrías low-poly compartidas.
+const GEO = {
+  roca: [() => new THREE.IcosahedronGeometry(1, 0), 0x8a8a90, 0.7], roca_grande: [() => new THREE.IcosahedronGeometry(1, 1), 0x70707a, 0.8],
+  cactus: [() => new THREE.CylinderGeometry(0.45, 0.55, 3, 6), 0x3f8f3a, 1.5], tronco: [() => new THREE.CylinderGeometry(0.4, 0.4, 2.6, 6).rotateZ(Math.PI / 2), 0x6a4a2a, 0.4],
+  arbol: [() => new THREE.ConeGeometry(1.2, 4, 6), 0x2f7a3a, 2], valla: [() => new THREE.BoxGeometry(3, 0.8, 0.3), 0xb88a50, 0.5],
+  carro: [() => new THREE.BoxGeometry(2.4, 1.6, 3.4), 0x7a3a2a, 0.8],
+};
+export function buildObstacles(obs) {
+  const g = new THREE.Group(), por = {};
+  obs.forEach(o => (por[o.tipo] ||= []).push(o));
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  for (const [tipo, lista] of Object.entries(por)) {
+    const [mk, color, y] = GEO[tipo], im = new THREE.InstancedMesh(mk(), toonMat(color), lista.length);
+    lista.forEach((o, i) => { e.set(0, (o.x * 13 + o.z * 7) % 6.28, 0); q.setFromEuler(e); m.compose(new THREE.Vector3(o.x, y * o.r, o.z), q, new THREE.Vector3(o.r, o.r, o.r)); im.setMatrixAt(i, m); });
+    g.add(im);
+  }
+  return g;
+}

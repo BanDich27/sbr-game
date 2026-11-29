@@ -1,0 +1,41 @@
+// Obstáculos deterministas (B2). Puro, sin Three. Devuelve [{ tipo, x, z, r, bajo }] y una rejilla de consulta.
+const TIPOS = {
+  playa: [['roca', 1.2, true], ['tronco', 1.0, true], ['roca_grande', 2.3, false]],
+  desierto: [['cactus', 0.9, false], ['roca', 1.2, true], ['roca_grande', 2.4, false]],
+  montana: [['roca_grande', 2.5, false], ['arbol', 1.1, false], ['tronco', 1.0, true]],
+  llanura: [['valla', 1.1, true], ['arbol', 1.1, false]],
+  ciudad: [['carro', 1.6, false], ['valla', 1.1, true]],
+};
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+export function generarObstaculos(stage, track, seed = stage.id) {
+  const rnd = mulberry32(seed * 7919), tipos = TIPOS[stage.decor] || TIPOS.llanura, bajos = tipos.filter(t => t[2]), out = [];
+  const N = track.pts.length - 1, paso = Math.max(1, Math.round(20 / (track.length / N)));
+  const ok = (x, z) => Math.hypot(x - track.pts[0].x, z - track.pts[0].z) >= 40 && Math.hypot(x - track.meta.x, z - track.meta.z) >= track.radioMeta + 10;
+  let accCamino = 0;
+  for (let i = 4; i < N - 2; i += paso) {
+    const p = track.pts[i], q = track.pts[i + 1], tx = q.x - p.x, tz = q.z - p.z, l = Math.hypot(tx, tz) || 1, nx = -tz / l, nz = tx / l;
+    for (let k = 0; k < 2; k++) { // campo a través: a los lados del camino
+      const lado = rnd() < 0.5 ? -1 : 1, off = lado * (track.ancho / 2 + 4 + rnd() * 110), [tipo, r, bajo] = tipos[Math.floor(rnd() * tipos.length)];
+      const x = p.x + nx * off, z = p.z + nz * off;
+      if (ok(x, z)) out.push({ tipo, x, z, r: r * (0.85 + rnd() * 0.3), bajo });
+    }
+    accCamino += track.length / N * paso;
+    if (accCamino >= 250) { // sobre el camino: pocos y siempre saltables
+      accCamino = 0;
+      const [tipo, r] = bajos[Math.floor(rnd() * bajos.length)], off = (rnd() - 0.5) * track.ancho * 0.6;
+      const x = p.x + nx * off, z = p.z + nz * off;
+      if (ok(x, z)) out.push({ tipo, x, z, r: Math.min(r, 1.3), bajo: true });
+    }
+  }
+  return out;
+}
+const CELDA = 20;
+export class Rejilla {
+  constructor(obs) { this.m = new Map(); for (const o of obs) { const k = this.k(o.x, o.z); (this.m.get(k) || this.m.set(k, []).get(k)).push(o); } }
+  k(x, z) { return Math.floor(x / CELDA) + ',' + Math.floor(z / CELDA); }
+  cerca(x, z, radio) {
+    const out = [], c = Math.ceil((radio + 3) / CELDA), cx = Math.floor(x / CELDA), cz = Math.floor(z / CELDA);
+    for (let i = -c; i <= c; i++) for (let j = -c; j <= c; j++) for (const o of this.m.get((cx + i) + ',' + (cz + j)) || []) if (Math.hypot(o.x - x, o.z - z) <= radio + o.r) out.push(o);
+    return out;
+  }
+}

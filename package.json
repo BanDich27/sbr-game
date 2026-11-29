@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tests/smoke.mjs && node tests/race.mjs && node tests/fisica.mjs && node tests/terrain.mjs && node tests/ai.mjs && node tests/stands.mjs && node tests/stages.mjs && node tests/campeonato.mjs && node tests/hazards.mjs && node tests/dificultad.mjs && node tests/recovery.mjs && node tests/options.mjs && node tests/records.mjs && node tests/decor.mjs && node tests/render.mjs && node tests/audio.mjs"
+    "test": "node tests/smoke.mjs && node tests/race.mjs && node tests/fisica.mjs && node tests/terrain.mjs && node tests/obstacles.mjs && node tests/ai.mjs && node tests/stands.mjs && node tests/stages.mjs && node tests/campeonato.mjs && node tests/hazards.mjs && node tests/dificultad.mjs && node tests/recovery.mjs && node tests/options.mjs && node tests/records.mjs && node tests/decor.mjs && node tests/render.mjs && node tests/audio.mjs"
   },
   "dependencies": { "three": "^0.170.0" },
   "devDependencies": { "vite": "^6.0.0" }

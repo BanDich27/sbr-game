@@ -1,6 +1,7 @@
 // Orquesta la carrera: cuenta atrás, tiempos, posiciones y fin.
 import { Hazards } from './hazards.js';
 import { StandSystem } from '../stands/standSystem.js';
+import { generarObstaculos, Rejilla } from './obstacles.js';
 import { TECNICAS } from '../data/stands.js';
 // Tiempo estimado de llegada de un corredor que no ha terminado (spec: Resultados justos).
 export function estimarTiempo(tiempoActual, r, longitud) {
@@ -16,6 +17,7 @@ export class Race {
     });
     this.stands = new StandSystem(this);
     this.hazards = new Hazards(this);
+    this.obstaculos = generarObstaculos(track.stage, track); this.rejilla = new Rejilla(this.obstaculos);
   }
   get label() { return this.state === 'cuenta' ? String(Math.ceil(this.count)) : this.time < 1 ? '¡YA!' : ''; }
   position(r) { return 1 + this.racers.filter(o => o !== r && (o.finished ? (!r.finished || o.time < r.time) : !r.finished && o.t > r.t)).length; }
@@ -40,8 +42,21 @@ export class Race {
       r.update(dt, inputs[i], this.track);
       if (r.t >= 0.995 || Math.hypot(r.x - this.track.meta.x, r.z - this.track.meta.z) < this.track.radioMeta) { r.finished = true; r.estimado = false; r.time = this.state === 'carrera' ? this.time : this.time + (this.clock - this.clockFin); }
     });
-    this.collide();
+    this.collide(); this.colisionObstaculos(dt);
     if (this.racers[0].finished) { if (this.state === 'carrera') { this.state = 'resultados'; this.clockFin = this.clock; this.racers.forEach(r => { if (!r.finished) { r.estimado = true; r.time = estimarTiempo(this.time, r, this.track.length); } }); } }
+  }
+  // Obstáculos: empuja fuera; a velocidad (>8) provoca tropiezo (aturdimiento corto y pérdida de velocidad).
+  colisionObstaculos(dt) {
+    for (const r of this.racers) {
+      r.tropiezo = Math.max(0, (r.tropiezo || 0) - dt);
+      if (r.finished || (r.y || 0) > 0.5) continue;
+      for (const o of this.rejilla.cerca(r.x, r.z, 0.9)) {
+        const dx = r.x - o.x, dz = r.z - o.z, d = Math.hypot(dx, dz) || 0.01, min = o.r + 0.9;
+        if (d >= min) continue;
+        r.x += dx / d * (min - d); r.z += dz / d * (min - d);
+        if (r.speed > 8 && !r.tropiezo) { this.stands.add(r, { tipo: 'stun', restante: 0.6 }); r.speed *= 0.4; r.tropiezo = 0.6; }
+      }
+    }
   }
   // Colisión simple entre corredores (esferas r=1.2): separa y frena al que golpea por detrás.
   collide() {

@@ -3,6 +3,9 @@
 Fan game NO comercial inspirado en *JoJo's Bizarre Adventure: Steel Ball Run*.
 Aventura por etapas en 3D (Three.js + Vite), publicada en GitHub Pages.
 
+## Equipo
+Este proyecto lo trabajan 3 agentes con roles distintos (Director/Opus, Desarrollador/Sonnet, QA/Haiku). **Lee `TEAM.md` y actúa SOLO según el rol que te indique tu prompt.**
+
 ## Modo autónomo (lee esto primero en CADA ejecución)
 Trabajas sin supervisión. Nadie responde preguntas: **decide tú**.
 1. Lee `DIRECTIVES.md`: las órdenes del jefe tienen prioridad absoluta sobre todo. Luego lee `ROADMAP.md` y toma la PRIMERA tarea sin marcar `[ ]`.

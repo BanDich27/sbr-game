@@ -66,7 +66,7 @@ export class Hud {
   // Retícula: roja si hay rival a tiro en el cono de apuntado; rombo y distancia sobre el rival fijado.
   actualizarMira(race, player, camera) {
     const ef = player.st?.def?.efecto, apunta = !!ef && ['projectile', 'pull', 'swap'].includes(ef.tipo) && race.state !== 'resultados';
-    this.mira.style.display = apunta ? 'block' : 'none';
+    this.mira.style.display = apunta && race.state !== 'cuenta' ? 'block' : 'none';
     let o = null;
     if (apunta) o = race.stands.enConoMejor(player, ef.tipo === 'swap' ? 0.52 : ef.tipo === 'pull' ? 0.7 : 0.35, (ef.alcance || (ef.porAct && player.st.act === 4 ? 400 : 80)) * (player.mods?.catalejo ?? 1), ef.tipo === 'swap');
     this.mira.classList.toggle('on', !!o);
@@ -98,7 +98,7 @@ export class Hud {
     this.ico.style.borderColor = ab?.efecto?.opciones && race.stands.pulsoHeyYa(race.clock || 0).verde ? '#3f3' : '#fff'; // Hey Ya!: verde = momento óptimo
     if (ab) {
       const col = ab.visual ? '#' + ab.visual.color.toString(16).padStart(6, '0') : '#888';
-      this.ico.style.background = col; this.ico.firstChild.textContent = 'E';
+      this.ico.style.background = col; txt(this.ico.firstChild, 'E·' + (ab.nombre || '').slice(0, 5));
       this.ico.lastChild.style.height = `${Math.min(100, st.cd / (ab.cooldown || 1) * 100)}%`;
     }
     { // H8: poderes de las partes del Cadáver que tiene el jugador
@@ -160,7 +160,7 @@ export class Hud {
           else if (this.modo === 'exploracion') { const d = 150 * (pl.partes || 0) + 300 * (pl.jefes || 0); rec = { dolares: d, xp: Math.round(d / 5) }; }
           const a = aplicarRecompensa(leerPerfil(), rec, pl.spinGanado || 0);
           if (this.modo === 'desafio' && this.desafioOk) { a.perfil.desafios[fechaHoy()] = true; }
-          const lg = comprobarLogros(a.perfil, { puesto, finished: true, velMax: (pl.velMax || 0) * 3.6, aciertos: pl.aciertos || 0, mejorCombo: pl.mejorCombo || 0, partes: pl.partes || 0, jefes: pl.jefes || 0, modo: this.modo, dificultad: store.get('sbrDif') || 'normal' }, fechaHoy());
+          const lg = this.modo === 'contrarreloj' ? { perfil: a.perfil, nuevos: [] } : comprobarLogros(a.perfil, { puesto, finished: true, velMax: (pl.velMax || 0) * 3.6, aciertos: pl.aciertos || 0, mejorCombo: pl.mejorCombo || 0, partes: pl.partes || 0, jefes: pl.jefes || 0, modo: this.modo, dificultad: store.get('sbrDif') || 'normal' }, fechaHoy());
           a.perfil = lg.perfil; guardarPerfil(a.perfil); const logroTxt = lg.nuevos.map(l => '<br>¡LOGRO! ' + l.nombre + ' (+$' + l.premio + ')').join('');
           const fin = (d, x) => '+$' + d + ' · +' + x + ' XP', resto = extraTxt + logroTxt + (a.subeRango ? '<br>¡SUBES DE RANGO: ' + a.rango.nombre + '!' : '')
             + '<br><small style="font:14px sans-serif;color:#fff">Vel. máx ' + Math.round((pl.velMax || 0) * 3.6) + ' km/h · Aciertos ' + (pl.aciertos || 0) + ' · Partes ' + (pl.partes || 0) + ' · Mejor combo x' + (pl.mejorCombo || 0) + '</small>';

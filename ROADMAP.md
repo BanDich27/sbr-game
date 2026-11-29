@@ -16,7 +16,7 @@ Specs: `fase8-legibilidad.md` (S1/S2/S12), `fase8-jefe-d4c.md` (S3), `fase8-etap
 - [ ] [dev] S9 Accesibilidad: remapeo de teclas, modo daltónico (barras, mira y minimapa con formas), escala del HUD 80-140 % y subtítulos de sonidos clave → `fase8-accesibilidad.md`
 - [ ] [dev] S10 Mapa de la etapa a pantalla completa (tecla Tab, pausa la carrera fuera de campaña; en campaña solo se superpone): ruta, camino, ríos, partes pendientes, jefe, abrevaderos y posición de rivales; reutiliza `src/ui/minimap.js`
 - [ ] [dev] S11 Rendimiento en calidad baja (pendiente de P8 en DECISIONS): impostores a 40 u ya existen; faltan decorado al 60 %, polvo/estelas al 50 %, sin sombras de decorado y tope de 3 bocadillos/etiquetas; medir draw calls con `?debug` antes/después en `docs/QA.md`
-- [ ] [dev] S12 Pulido del HUD: nombre del movimiento en el botón E, mira oculta en la cuenta atrás y etiquetas de nombre solo de los 4 rivales más cercanos con fundido de 30 a 50 u → `fase8-legibilidad.md` §S12
+- [x] [dev] S12 Pulido del HUD: nombre del movimiento en el botón E, mira oculta en la cuenta atrás y etiquetas de nombre solo de los 4 rivales más cercanos con fundido de 30 a 50 u → `fase8-legibilidad.md` §S12
 - [ ] [dev] S13 Prueba de humo en navegador: `npm run e2e` (Playwright, fuera de `npm test`) que abre la carrera, salta la presentación, acelera 5 s, pulsa E/Q y falla si hay errores de consola o FPS = 0; usar el mismo arranque que `scripts/captura.mjs`
 - [ ] [dev] B1 Lote de bugs bajos de QA (uno por commit si hace falta):
   - `tests/hazards.mjs`: aviso de carruajes (`hazards.aviso` vacío al inicio, `'carruajes'` al cruzar `zona[0] - 0.05`, `nAvisos` = 1).
@@ -37,7 +37,7 @@ Specs: `fase8-legibilidad.md` (S1/S2/S12), `fase8-jefe-d4c.md` (S3), `fase8-etap
 - Eventos entre etapas (diálogos, decisiones)
 
 ## Bugs (QA)
-- [ ] [dev] QA-1 (baja) `src/game.js` `start()`: reiniciar `avisoP = 0; avisoT0 = -1e9` junto a `avisoEl.style.opacity = 0`; hoy un reintento puede suprimir un aviso de prioridad menor durante hasta 600 ms.
+- [x] [dev] QA-1 (baja) `src/game.js` `start()`: reiniciar `avisoP = 0; avisoT0 = -1e9` junto a `avisoEl.style.opacity = 0`; hoy un reintento puede suprimir un aviso de prioridad menor durante hasta 600 ms.
 - [ ] [dev] QA-2 (baja) `aviso()` no encola: S1 promete «cola de avisos centrales», pero un aviso de menor prioridad dentro de 600 ms se descarta sin mostrarse después. Elegir: encolarlo o dejar el descarte y anotarlo en `DECISIONS.md`.
-- [ ] [dev] QA-3 (media) `src/ui/hud.js` bloque de recompensa (~l. 159-163): en contrarreloj `rec` se pone a 0, pero `comprobarLogros(...)` se sigue llamando y los logros pagan `premio` en dólares. Contrarreloj debe ser sin premio: no llamar a `comprobarLogros` en ese modo (o no sumar `premio`) y anotarlo en `DECISIONS.md`. Añadir a `tests/logros.mjs` la comprobación que corresponda.
-- [ ] [dev] QA-4 (baja) `src/perfil.js` `leerPerfil()`: el filtro de `logros` acepta valores `""` (`typeof v === 'string'`). Como `!logros[id]` es entonces `true`, un perfil corrupto vuelve a cobrar el premio de ese logro. Filtrar también valores vacíos (`typeof v === 'string' && v.length > 0`) y añadir caso a `tests/logros.mjs` o `tests/perfil.mjs`.
+- [x] [dev] QA-3 (media) `src/ui/hud.js` bloque de recompensa (~l. 159-163): en contrarreloj `rec` se pone a 0, pero `comprobarLogros(...)` se sigue llamando y los logros pagan `premio` en dólares. Contrarreloj debe ser sin premio: no llamar a `comprobarLogros` en ese modo (o no sumar `premio`) y anotarlo en `DECISIONS.md`. Añadir a `tests/logros.mjs` la comprobación que corresponda.
+- [x] [dev] QA-4 (baja) `src/perfil.js` `leerPerfil()`: el filtro de `logros` acepta valores `""` (`typeof v === 'string'`). Como `!logros[id]` es entonces `true`, un perfil corrupto vuelve a cobrar el premio de ese logro. Filtrar también valores vacíos (`typeof v === 'string' && v.length > 0`) y añadir caso a `tests/logros.mjs` o `tests/perfil.mjs`.

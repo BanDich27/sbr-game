@@ -74,3 +74,17 @@ console.log('OK: standSystem');
   if (!rs[1].fx.stun) fail('Act 4 no persigue');
   console.log('OK: proyectiles reales');
 }
+
+// C4: coste de resistencia, Scary Monsters gira peor, 20th Century Boy bloquea y recupera resistencia.
+{
+  let { rs, race } = mk(['diego', 'gyro']);
+  race.stands.activar(rs[0]); race.stands.update(0.01);
+  if (!(rs[0].stamina < 1) || !(rs[0].fx.turnMult < 1)) fail('Scary Monsters: coste/giro');
+  ({ rs, race } = mk(['magent', 'johnny']));
+  rs[0].x = rs[0].z = 0; rs[1].x = 0; rs[1].z = -30; rs[1].aim = 0; rs[0].stamina = 0.5;
+  race.stands.activar(rs[0]); race.stands.update(0.01);
+  const s0 = rs[0].stamina; race.stands.activar(rs[1]); rs[1].aim = 0;
+  for (let i = 0; i < 40; i++) race.stands.update(1 / 60);
+  if (rs[0].fx.stun || !(rs[0].stamina > s0)) fail('20th Century Boy no bloquea');
+  console.log('OK: costes y bloqueo');
+}

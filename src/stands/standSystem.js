@@ -46,6 +46,8 @@ export class StandSystem {
     if (!this.ready(r)) return false;
     const ab = r.st.def, ef = ab.efecto, race = this.race, p = race.racers.length ? r.t : 0;
     const cd = ab.cooldown; this.lastV = undefined;
+    // Coste de resistencia al activar (C4): ef.coste, por defecto 0.08 salvo restauradores.
+    if (ef.tipo !== 'staminaRestore') r.stamina = Math.max(0, r.stamina - (ef.coste ?? 0.08));
     let ok = true;
     switch (ef.tipo) {
       case 'projectile': {
@@ -58,12 +60,17 @@ export class StandSystem {
         break;
       }
       case 'speedMult': {
-        const v = ef.opciones ? this.pick(ef.opciones, ef.pesos) : ef.speedMult; this.lastV = v;
+        let v = ef.opciones ? this.pick(ef.opciones, ef.pesos) : ef.speedMult;
+        if (ef.opciones && r === race.racers[0] && race.clock !== undefined) { // Hey Ya!: timing con pulso (zona verde = mejor resultado)
+          const verde = this.pulsoHeyYa(race.clock).verde, ops = ef.opciones; v = verde ? ops[ops.length - 1 - (Math.random() < 0.35 ? 1 : 0)] : ops[0];
+        }
+        this.lastV = v;
         this.add(r, { tipo: 'speedMult', restante: ef.duracion, v, noStamina: !!ef.sinGastoResistencia });
+        if (ef.turnMult) this.add(r, { tipo: 'turn', restante: ef.duracion, v: ef.turnMult });
         break;
       }
       case 'staminaRestore': r.stamina = Math.min(1, r.stamina + ef.cantidad); break;
-      case 'invuln': this.add(r, { tipo: 'invuln', restante: ef.duracion }); if (ef.speedMult) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult }); break;
+      case 'invuln': this.add(r, { tipo: 'invuln', restante: ef.duracion, bloqueo: true }); if (ef.speedMult !== undefined) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult }); break;
       case 'pull': {
         const target = this.enConoMejor(r, 0.7, ef.alcance, false); // cono 40°; sin objetivo también gasta cooldown
         if (target) this.add(r, { tipo: 'pull', restante: ef.duracion, target });
@@ -86,6 +93,8 @@ export class StandSystem {
     if (r === this.race.racers[0]) this.shout = { texto: `¡${ab.nombre}!`, t: 1 };
     return true;
   }
+  // Pulso de Hey Ya! (ciclo 1.2 s, zona verde 0.25 s).
+  pulsoHeyYa(clock) { const f = clock % 1.2; return { fase: f / 1.2, verde: f < 0.25 }; }
   pick(ops, pesos) { let x = Math.random(), i = 0; for (; i < ops.length - 1; i++) { x -= pesos[i]; if (x < 0) break; } return ops[i]; }
   update(dt) {
     const L = this.race.track.length;
@@ -117,6 +126,7 @@ export class StandSystem {
       p.x += p.vx * dt; p.z += p.vz * dt; p.recorrido += Math.hypot(p.vx, p.vz) * dt;
       for (const t of this.race.racers) {
         if (t === p.owner || Math.hypot(t.x - p.x, t.z - p.z) >= p.radio + 1) continue;
+        if (t.fx.invuln && t.st.efectos.some(e => e.bloqueo)) { t.stamina = Math.min(1, t.stamina + 0.2); this.events.push({ tipo: 'bloqueo', racer: t }); }
         if (!t.fx.invuln) {
           if (p.stun) this.add(t, { tipo: 'stun', restante: p.stun });
           if (p.manejoMult) this.add(t, { tipo: 'turn', restante: p.dur, v: p.manejoMult });

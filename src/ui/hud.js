@@ -76,6 +76,7 @@ export class Hud {
     this.cnt.textContent = race.label;
     const st = player.st, ab = st?.def;
     this.ico.style.display = ab && ab.tipo === 'activo' ? 'block' : 'none';
+    this.ico.style.borderColor = ab?.efecto?.opciones && race.stands.pulsoHeyYa(race.clock || 0).verde ? '#3f3' : '#fff'; // Hey Ya!: verde = momento óptimo
     if (ab) {
       const col = ab.visual ? '#' + ab.visual.color.toString(16).padStart(6, '0') : '#888';
       this.ico.style.background = col; this.ico.firstChild.textContent = 'E';

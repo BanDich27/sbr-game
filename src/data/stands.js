@@ -17,7 +17,7 @@ export const STANDS = {
   },
   scary_monsters: {
     nombre: 'Scary Monsters', usuario: 'diego', tipo: 'activo', cooldown: 14,
-    efecto: { tipo: 'speedMult', speedMult: 1.35, duracion: 5, sinGastoResistencia: true },
+    efecto: { tipo: 'speedMult', speedMult: 1.35, duracion: 5, sinGastoResistencia: true, turnMult: 0.7, coste: 0.1 },
     visual: { color: 0x3fa04a, aura: 0xb0ff80, forma: 'dinosaurio' },
   },
   oh_lonesome_me: {
@@ -38,7 +38,7 @@ export const STANDS = {
   },
   twentieth_century_boy: {
     nombre: '20th Century Boy', usuario: 'magent', tipo: 'activo', cooldown: 12,
-    efecto: { tipo: 'invuln', duracion: 3, speedMult: 0.4 },
+    efecto: { tipo: 'invuln', duracion: 1.5, speedMult: 0, coste: 0.05 },
     visual: { color: 0x707a90, aura: 0x20d0d0, forma: 'armadura' },
   },
   d4c: {

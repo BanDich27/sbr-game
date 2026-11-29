@@ -1,4 +1,5 @@
 import { TECNICAS } from '../data/stands.js';
+import { terrenoEn, construirRios } from './terrain.js';
 // Giro efectivo: a más velocidad, peor giro (B1).
 export function giroEfectivo(manejo, speed, vmaxBase) {
   const f = Math.min(1.4, Math.max(0, speed / vmaxBase));
@@ -12,20 +13,19 @@ export class Racer {
     this.stamina = 1; this.exhausted = false;
     this.hint = 0; this.t = 0; this.restante = 0; this.derrape = false; this.dirMov = 0; this.offTrack = false;
     this.finished = false; this.time = 0; this.sprinting = false;
-    this.terreno = { fueraPista: 0.6, resistencia: 1 };
+    this.terreno = { tipo: 'camino', vel: 1, resist: 1 };
   }
   maxSpeed(sprinting) {
     const base = 14 + 8 * this.def.stats.velocidad;
     let m = base;
     if (sprinting) m *= 1.35;
     if (this.exhausted) m *= 0.6;
-    if (this.offTrack && !this.def.tecnica?.startsWith('carrera')) m *= this.terreno.fueraPista;
+    if (!(this.terreno.tipo === 'campo' && this.def.tecnica?.startsWith('carrera'))) m *= this.terreno.vel;
     if (this.fx) m *= this.fx.speedMult * this.fx.rebufo;
     return m;
   }
   update(dt, input, track) {
     const fx = this.fx;
-    this.terreno = track.stage.terreno || { fueraPista: 0.6, resistencia: 1 };
     if (fx?.stun) { input = { acel: 0, giro: 0, sprint: false }; this.speed *= Math.max(0, 1 - 8 * dt); }
     const sprint = input.sprint && this.stamina > 0.02 && !this.exhausted && input.acel > 0;
     this.speed += input.acel * 22 * dt;
@@ -47,7 +47,7 @@ export class Racer {
     this.z += Math.cos(this.dirMov) * this.speed * dt;
 
     // Resistencia
-    const k = this.terreno.resistencia * (1.5 - this.def.stats.resistencia) * (fx?.noStamina ? 0 : 1) * (this.def.tecnica === 'carrera_a_pie' ? TECNICAS.carrera_a_pie.efecto.resistenciaMult : 1);
+    const k = this.terreno.resist * (track.stage.terreno?.resistencia ?? 1) * (1.5 - this.def.stats.resistencia) * (fx?.noStamina ? 0 : 1) * (this.def.tecnica === 'carrera_a_pie' ? TECNICAS.carrera_a_pie.efecto.resistenciaMult : 1);
     if (input.acel <= 0) this.stamina += 0.15 * dt;
     else this.stamina -= (sprint ? 0.25 : 0.03) * k * dt;
     this.stamina = Math.min(1, Math.max(0, this.stamina));
@@ -59,6 +59,8 @@ export class Racer {
     const n = track.restante(this.x, this.z, this.hint, (this._f = (this._f || 0) + 1) % 10 === 0);
     this.hint = n.i; this.restante = n.restante;
     this.t = Math.min(1, Math.max(0, 1 - n.restante / track.acum[track.acum.length - 1]));
-    this.offTrack = n.dist > track.ancho / 2;
+    track.rios ||= construirRios(track.stage, track);
+    this.terreno = terrenoEn(track.stage, track.rios, this.x, this.z, n.dist);
+    this.offTrack = this.terreno.tipo !== 'camino';
   }
 }

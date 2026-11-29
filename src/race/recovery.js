@@ -2,22 +2,22 @@ import * as THREE from 'three';
 // Recuperación: detecta fuera de pista prolongado o sentido contrario y recoloca al jugador (tecla R).
 const tan = new THREE.Vector3(), pt = new THREE.Vector3();
 export class Recovery {
-  constructor() { this.fuera = 0; this.contra = 0; }
+  constructor() { this.atasc = 0; this.contra = 0; }
   // Devuelve un mensaje o null.
-  update(dt, r, track) {
-    track.tangentAt(r.t, tan); track.pointAt(r.t, pt);
-    const d = Math.hypot(r.x - pt.x, r.z - pt.z) - track.ancho / 2;
-    this.fuera = d > 6 ? this.fuera + dt : 0;
-    const cos = Math.sin(r.heading) * tan.x + Math.cos(r.heading) * tan.z;
+  update(dt, r, track, acel = 1) {
+    // Sentido contrario respecto a la dirección hacia la meta (mundo abierto).
+    const mx = track.meta.x - r.x, mz = track.meta.z - r.z, l = Math.hypot(mx, mz) || 1;
+    const cos = (Math.sin(r.heading) * mx + Math.cos(r.heading) * mz) / l;
     this.contra = cos < -0.3 && Math.abs(r.speed) > 2 ? this.contra + dt : 0;
+    this.atasc = acel > 0 && Math.abs(r.speed) < 1 ? this.atasc + dt : 0;
     if (this.contra > 1.5) return '¡Sentido contrario! Pulsa R';
-    if (this.fuera > 3) return 'Fuera de pista. Pulsa R';
+    if (this.atasc > 3) return 'Atascado. Pulsa R';
     return null;
   }
-  reset() { this.fuera = this.contra = 0; }
+  reset() { this.atasc = this.contra = 0; }
 }
 // Recoloca en el punto de pista más cercano mirando a la tangente, parado.
 export function recolocar(r, track) {
-  track.pointAt(r.t, pt); track.tangentAt(r.t, tan);
-  r.x = pt.x; r.z = pt.z; r.heading = Math.atan2(tan.x, tan.z); r.speed = 0;
+  const p = track.pts[r.hint], q = track.pts[Math.min(track.pts.length - 1, r.hint + 1)];
+  r.x = p.x; r.z = p.z; r.heading = Math.atan2(q.x - p.x, q.z - p.z); r.speed = 0;
 }

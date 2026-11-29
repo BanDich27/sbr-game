@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { construirRios } from './terrain.js';
 
 const N = 400;
 export class Track {
@@ -92,6 +93,14 @@ export class Track {
       bar.position.y = 7; arch.add(bar);
       arch.position.copy(q); arch.rotation.y = Math.atan2(tan.x, tan.z);
       g.add(arch);
+    }
+    // Ríos (el camino pasa por encima como puente: la cinta está a y=0.05)
+    this.rios ||= construirRios(this.stage, this);
+    for (const r of this.rios) {
+      const len = Math.hypot(r.bx - r.ax, r.bz - r.az);
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(r.ancho, len), new THREE.MeshLambertMaterial({ color: 0x2a7fd4 }));
+      w.rotation.x = -Math.PI / 2; w.rotation.z = Math.atan2(r.bx - r.ax, r.bz - r.az) + Math.PI;
+      w.position.set((r.ax + r.bx) / 2, 0.03, (r.az + r.bz) / 2); g.add(w);
     }
     return g;
   }

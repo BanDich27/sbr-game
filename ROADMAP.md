@@ -41,7 +41,7 @@ Orden por dependencias y valor. Specs: `mundo-abierto.md` (A), `fisica-obstaculo
 - [x] [dev] A1 Progreso por distancia restante a meta: `Track.acum`/`restante()` con búsqueda global, `r.t` derivado, `r.restante`, meta por radio + tests → `mundo-abierto.md` §A1
 - [x] [dev] B1 Inercia de giro y derrape (`giroEfectivo`, `dirMov`) + `tests/fisica.mjs` → `fisica-obstaculos.md` §B1
 - [x] [dev] E1 Caballo low-poly nuevo con rig (cuello, cabeza, orejas, crin y cola segmentadas, patas de 2 segmentos + casco), geometría compartida, medir draw calls → `caballo-anim.md` §E1
-- [ ] [dev] A2 Terreno por zonas (`race/terrain.js`: camino/campo/agua, ríos en `stages.js`, `terreno.campo` sustituye `fueraPista`) + recuperación sin "Fuera de pista" (sentido contrario respecto a meta, atascado) → `mundo-abierto.md` §A2
+- [x] [dev] A2 Terreno por zonas (`race/terrain.js`: camino/campo/agua, ríos en `stages.js`, `terreno.campo` sustituye `fueraPista`) + recuperación sin "Fuera de pista" (sentido contrario respecto a meta, atascado) → `mundo-abierto.md` §A2
 - [ ] [dev] B2 Obstáculos deterministas (`race/obstacles.js` + rejilla, render InstancedMesh) y tropiezo al chocar a velocidad → `fisica-obstaculos.md` §B2
 - [ ] [dev] E2 Ciclo de marcha paso/trote/galope (`render/anim.js` puro + `tests/anim.mjs`), bob, cabeceo, crin y cola con inercia → `caballo-anim.md` §E2
 - [ ] [dev] B3 Salto con Espacio (y botón táctil): `r.y/vy`, coste de resistencia, ignora obstáculos bajos y ríos estrechos; IA salta con `error` por dificultad → `fisica-obstaculos.md` §B3

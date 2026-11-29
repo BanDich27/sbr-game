@@ -168,7 +168,7 @@ function frame() {
   if (player.stamina < 0.2 && lastStam >= 0.2) sfx.evento('cansancio');
   lastStam = player.stamina;
   if (race.state === 'carrera' && !player.finished) {
-    msg.textContent = rec.update(dt, player, track) || '';
+    msg.textContent = rec.update(dt, player, track, input.acel) || '';
     if (resetPulse) { recolocar(player, track); race.stands.add(player, { tipo: 'stun', restante: 1.5 }); rec.reset(); }
   } else msg.textContent = '';
   resetPulse = false;

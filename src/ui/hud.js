@@ -64,7 +64,7 @@ export class Hud {
     const ef = player.st?.def?.efecto, apunta = !!ef && ['projectile', 'pull', 'swap'].includes(ef.tipo) && race.state !== 'resultados';
     this.mira.style.display = apunta ? 'block' : 'none';
     let o = null;
-    if (apunta) o = race.stands.enConoMejor(player, ef.tipo === 'swap' ? 0.52 : ef.tipo === 'pull' ? 0.7 : 0.35, ef.alcance || (ef.porAct && player.st.act === 4 ? 400 : 80), ef.tipo === 'swap');
+    if (apunta) o = race.stands.enConoMejor(player, ef.tipo === 'swap' ? 0.52 : ef.tipo === 'pull' ? 0.7 : 0.35, (ef.alcance || (ef.porAct && player.st.act === 4 ? 400 : 80)) * (player.mods?.catalejo ?? 1), ef.tipo === 'swap');
     this.mira.classList.toggle('on', !!o);
     if (o && camera) {
       const v = this.pv ||= { x: 0, y: 0, z: 0 }; v.x = o.x; v.y = 4.5; v.z = o.z;

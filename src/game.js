@@ -100,7 +100,7 @@ function avisoProyectil(dt) {
   if (!mejor) { alertaEl.style.opacity = 0; return; }
   // lado: producto cruzado entre la dirección de cámara (hacia delante del jinete + camYaw) y el vector al proyectil
   const ang = Math.atan2(mejor.x - player.x, mejor.z - player.z) - (player.heading + camYaw);
-  const izq = Math.sin(ang) < 0;
+  const izq = Math.sin(ang) > 0; // sin(rel) > 0 = izquierda de la cámara (derecha = (-cos h, sin h))
   alertaEl.style.left = izq ? '0' : 'auto'; alertaEl.style.right = izq ? 'auto' : '0';
   alertaEl.style.background = 'linear-gradient(' + (izq ? '90deg' : '270deg') + ',rgba(255,40,40,.55),rgba(255,40,40,0))'; alertaEl.style.opacity = opts.reducirDestellos ? 0.5 : 1;
   if (alertaCd <= 0) { sfx.evento('alerta'); alertaCd = 0.8; }

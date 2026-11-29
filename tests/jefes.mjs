@@ -26,3 +26,17 @@ for (const [e, id] of [[1, 'sandman'], [2, 'blackmore'], [3, 'ringo']]) {
   for (let i = 0; i < 90 && !rs[0].fx.stun; i++) race.stands.update(1 / 60); if (!rs[0].fx.stun) fail('proyectil de jefe no aturde');
 }
 console.log('OK: jefes');
+{ // S3: D4C en Nueva York
+  const { rs, race } = mk(4); const j = race.jefe; if (!j || j.id !== 'd4c') fail('jefe de NY');
+  race.dificultad = 'dificil'; rs[0].x = j.x + 30; rs[0].z = j.z; rs[0].t = Math.max(0, j.t - 0.01); rs[0].speed = 0; j.update(0.016);
+  if (j.estado !== 'activo' || j.vida !== 8) fail('d4c vida difícil ' + j.vida);
+  j.edad = 0; j.update(0.016); if (j.clones.length !== 3) fail('clones ' + j.clones.length);
+  const v0 = j.vida; j.clones[0].x = rs[0].x; j.clones[0].z = rs[0].z; j.update(0.016); if (j.vida !== v0 || j.clones.length !== 2) fail('clon sin daño y desaparece al tocarlo');
+  // intercambio solo dentro del cono de 25 u (c entre 7 y 9: sin recolocar ni cargar)
+  j.edad = 7.5; j.avisoSwap = 0.01; rs[0].x = j.x + 10; rs[0].z = j.z; const jx = j.x; j.update(0.05); if (Math.abs(rs[0].x - jx) > 1) fail('no intercambia en el cono');
+  j.edad = 7.5; j.avisoSwap = 0.01; rs[0].x = j.x + 100; const x2 = rs[0].x; j.update(0.05); if (rs[0].x !== x2) fail('intercambia fuera del cono');
+  // la bandera bloqueada aturde y duplica el daño
+  j.edad = 5.5; j.aturdido = 0; rs[0].x = j.x + 2; rs[0].z = j.z; rs[0].cb.bloqueo = true; j.update(0.016); if (!(j.aturdido > 0)) fail('bloqueo no aturde');
+  j.inv = 0; const v1 = j.vida; j.dañar(1); if (v1 - j.vida !== 2) fail('daño x2 aturdido');
+}
+console.log('OK: jefe D4C');

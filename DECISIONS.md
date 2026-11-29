@@ -103,3 +103,4 @@
 - (2026-11-29) Director O8: Tusk Act 2 y 3 siguen procedurales (sin GLB adecuado CC0; son criaturas, no humanoides); Act 3 lleva `userData.uña` como Act 4 para que standFx la haga girar. Hey Ya! a escala 0.9 (1.5×) con offset x 0.5 para que no se meta en la cabeza de Pocoloco.
 - (2026-11-29) S6: 12 logros (no 15) comprobables con los datos actuales; los de 7 etapas, contrarreloj y desafío de 3 días quedan para cuando existan S4/S7.
 - (2026-11-29) S12: hecho el nombre del movimiento en E (abreviado a 5 letras) y la mira oculta en la cuenta atrás; las etiquetas de nombre de los 4 rivales más cercanos quedan pendientes.
+- (2026-11-29) S3: D4C usa la figura procedural de jefe (cuerpo+sombrero) con clones translúcidos; sin la figura del Stand D4C ni música propia (pendiente). Vida por dificultad se fija al activarse (race.dificultad).

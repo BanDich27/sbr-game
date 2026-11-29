@@ -152,7 +152,7 @@ const input = { acel: 0, giro: 0, sprint: false, stand: false };
 const sfx = new Sfx();
 const dust = new Dust(scene, stage.suelo), dustCampo = new Dust(scene, new THREE.Color(stage.suelo).multiplyScalar(0.85).getHex(), 60), splash = new Dust(scene, 0xcfe8ff, 60, 2.4); splash.pts.material.size = 0.9; // P1: polvo por terreno y salpicaduras
 const polvo = (r) => { if (opts.reducirDestellos && Math.random() < 0.5) return; const t = r.terreno?.tipo; if (t === 'agua') { if (r.speed > 4) { splash.emit(r.x, r.z, r.heading, 0.2, 0.8); splash.emit(r.x, r.z, r.heading, 0.2, -0.8); } } else (t === 'campo' ? dustCampo : dust).emit(r.x, r.z, r.heading); };
-let partesMesh = [], jefeMesh = null;
+let partesMesh = [], jefeMesh = null; const cloneMeshes = [];
 // H11: fantasma del mejor tiempo (contrarreloj): muestreo a 5 Hz en localStorage `sbrFantasma` { [etapa]: { t, p: [[x, z, heading]...] } }
 const leerFantasmas = () => { try { return JSON.parse(localStorage.getItem('sbrFantasma')) || {}; } catch { return {}; } };
 let fantRec = [], fantAcc = 0, fantMejor = null, fantMesh = null;
@@ -263,11 +263,12 @@ function start() {
   if (hz) { scene.remove(hz); hz.traverse(c => { if (!c.geometry?.userData.compartida) c.geometry?.dispose(); if (c.material !== MATERIAL_MOVIL) c.material?.dispose(); }); }
   race = new Race(track, [player, ...rivals.map(x => x.r)]); shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
-  prepararFantasma(); presLista = elegirPresentados(race.racers, player, camp.puntos);
+  race.dificultad = camp.dificultad; prepararFantasma(); presLista = elegirPresentados(race.racers, player, camp.puntos);
   if (jefeMesh) { scene.remove(jefeMesh); jefeMesh.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); jefeMesh = null; }
   hz = buildHazards(race.hazards); if (hz) scene.add(hz);
   fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
     if (t === 'activar') { fraseStand(r, e.slot); return; }
+    if (t === 'jefeAviso') { aviso(e.texto, 2); return; }
     if (t === 'definitivo') { if (r === player) aviso('¡DEFINITIVO! ' + e.nombre, 2); return; }
     if (t === 'jefe') {
       if (e.fase === 'inicio') { aviso('¡ENCUENTRO DE STAND! ' + JEFES[e.id].nombre + ' · ' + JEFES[e.id].stand); jefeMesh ||= crearJefeMesh(race.jefe); }
@@ -392,6 +393,8 @@ function frame() {
     if (stage.id === 2) { scene.fog.color.lerp(dentro ? tormentaCol : cieloCol, k); if (dentro && !tormentaAviso) { tormentaAviso = true; aviso('¡TORMENTA DE ARENA!'); } if (!dentro && player.t < 0.1) tormentaAviso = false; if (scene.background?.isColor) scene.background.copy(scene.fog.color); }
   }
   { const j = race.jefe; if (jefeMesh && j) { jefeMesh.visible = j.estado === 'activo' || j.estado === 'espera'; jefeMesh.position.set(j.x, 0, j.z); jefeMesh.rotation.y = Math.atan2(player.x - j.x, player.z - j.z); jefeMesh.userData.vida.forEach((b, i) => { b.visible = i < j.vida; }); if (j.estado === 'espera' && !jefeMesh.userData.mostrado) { /* aparece al activarse */ } } }
+  { const j = race.jefe; if (j?.clones) { // S3: clones translúcidos de D4C (pool de 3)
+    for (let q = 0; q < 3; q++) { let m = cloneMeshes[q]; if (!m) { m = cloneMeshes[q] = new THREE.Group(); const mt = new THREE.MeshBasicMaterial({ color: 0x4a6ad0, transparent: true, opacity: 0.45, depthWrite: false }); const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 3, 8), mt), c2 = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 6), mt); c1.position.y = 1.5; c2.position.y = 3.4; m.add(c1, c2); m.visible = false; scene.add(m); } const k = j.clones[q]; m.visible = !!k && j.estado === 'activo'; if (k) { m.position.set(k.x, 0, k.z); m.rotation.y = Math.atan2(player.x - k.x, player.z - k.z); } } } }
   escudo.visible = !!player.cb.bloqueo; if (escudo.visible) { escudo.position.set(player.x + Math.sin(player.heading) * 2.2, player.y + 2.2, player.z + Math.cos(player.heading) * 2.2); escudo.rotation.y = player.heading; }
   if (race.state === 'carrera') avisoProyectil(dt); else alertaEl.style.opacity = 0;
   if (player.draft && player.speed > 5 && !opts.reducirDestellos && Math.random() < 0.5) viento.emit(player.x, player.z, player.heading, 1.2 + Math.random() * 2, (Math.random() - 0.5) * 3.5);

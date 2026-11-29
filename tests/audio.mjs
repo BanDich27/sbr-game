@@ -7,6 +7,6 @@ if (s.ctx !== null) fail('sin window no debería haber AudioContext');
 s.update(30, true, 1);
 s.update(0, false, 0);
 if (s.n !== 0) fail('el contador de Stand no debería cambiar sin contexto');
-for (const ev of ['cuenta', 'ya', 'meta', 'cansancio', 'desconocido']) s.evento(ev);
+for (const ev of ['cuenta', 'ya', 'meta', 'alerta', 'cansancio', 'desconocido']) s.evento(ev);
 s.beep(440);
 console.log('OK: audio sin WebAudio');

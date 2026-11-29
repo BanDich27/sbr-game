@@ -93,3 +93,5 @@
 - 2026-11-29 (365480c F6a desprendimientos): `npm ci`, build y test en verde; zona [0.55,0.8] sobre el camino (gotas a <= ancho/2 del eje), río de la etapa 2 en t=0.4, fuera de zona.
 - Test nuevo en `tests/hazards.mjs`: 24 rocas, todas sobre el camino y dentro de la zona de la etapa 2. Sin tests previos de stages/hazards para el tipo nuevo.
 - Bug [dev] en "Bugs (QA)": `desprendimientos` no está en `data/stands.js` (baja).
+- 2026-11-29 (7be974e F3 viento, 2ffcf36 + d1e3529 C6a aviso): `npm ci`, build y test en verde (salida 0); sin imports rotos ni variables sin definir; `alertaEl` y `viento` se crean una sola vez a nivel de módulo (sin fuga de DOM ni de Points por reinicio); `race.stands` se recrea en cada carrera, así que los proyectiles no sobreviven a "Reiniciar etapa".
+- Bug [dev] en "Bugs (QA)": lado del aviso de proyectil invertido (alta: el borde rojo aparece en el lado contrario); `Dust.emit(lado)` con signo al revés respecto a su nombre (baja). Test ampliado en `tests/audio.mjs`: `evento('alerta')` sin WebAudio no lanza. Lado y reducirDestellos (opacidad 0.5, sin viento) verificados por lectura; sin test de DOM.

@@ -235,3 +235,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build y test en verde (exit 0, 0, 0). Sin dependencias circulares: `data/logros.js` importa `perfil.js`, que solo importa `data/equipo.js`. Sin doble cobro al reabrir: el bloque de recompensa corre una vez (`shown` y `premiado`). `velMax` es m/s x 3.6, coherente con el HUD.
 - Bugs apuntados en "Bugs (QA)": QA-3 (media, contrarreloj cobra logros en dólares pese a ser sin premio) y QA-4 (baja, logro con valor vacío en el perfil vuelve a cobrarse).
 - Sin cambios de código por QA: ambos bugs son de comportamiento y van a `dev`.
+
+## Revisión QA (2026-11-29, S3 D4C y S12 HUD parcial)
+- `npm ci`, build y test en verde (exit 0, 0, 0). Sin división por cero (`L = track.length`) ni eventos `jefeAviso` duplicados (`standFx` drena la cola una vez y `game.js` retorna tras atenderlo). Clones y vida se reinician con la carrera; `txt` está definido en `hud.js`.
+- Bug real medido con `node`: en la carga de bandera (c 5-7) y la recuperación (c 7-9) el jefe D4C queda fuera de pista (11.6 u del centro, mitad de ancho 7) y salta de vuelta en c=0 (QA-5, media).
+- Apuntados en "Bugs (QA)": QA-5 (media), QA-6 (barra de vida de 3 segmentos frente a 4/6/8 PV), QA-7 (¡GOLPE! al tocar un clon sin daño) y QA-8 (clon congelado al terminar, sin verificar en navegador).

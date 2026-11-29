@@ -5,10 +5,12 @@ La IA las lee ANTES que el ROADMAP, las ejecuta primero, las traduce a tareas en
 y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP, gana la orden.
 
 ## Pendientes
+(ninguna)
+
+## Hechas
 - (2026-11-29) CARRERAS Y PERSONAJES. Prioridad alta, antes que el resto del ROADMAP:
   1. Carreras de Steel Ball Run jugables, etapa a etapa, con competidores de la carrera original (mínimo: Johnny Joestar, Gyro Zeppeli, Diego Brando, Mountain Tim, Sandman, Hot Pants, Wekapipo, Magent Magent, Pocoloco, Norisuke Higashikata/Benjamin Bunny; el Director puede ajustar la lista y añadir más).
   2. Los 10 Stands más importantes de la saga SBR como habilidades/mecánicas, con identidad propia. Propuesta inicial (el Director decide la lista final): Tusk (Acts 1-4), Ball Breaker, D4C, Scary Monsters, Mandom, Hey Ya!, Cream Starter, Oh! Lonesome Me, Catch the Rainbow, 20th Century Boy.
   3. Cada personaje y Stand debe ser identificable de un vistazo, pero SIN buscar realismo: estilo low-poly estilizado/cel-shading con contorno grueso, siluetas y paleta de colores distintivas, accesorios icónicos (p. ej. sombrero y esferas de Gyro, uniforme y látigo de Diego), y poses/efectos visuales propios por Stand. Todo procedural o CC0, sin assets oficiales.
   4. Por ahora solo esto: carreras + personajes + Stands. Nada de combates complejos ni historia hasta nueva orden.
-
-## Hechas
+  → Hecha 2026-11-29 (Director): traducida a tareas en ROADMAP, roster y Stands en src/data/, specs en docs/specs/. Lista final de Stands en docs/specs/stands.md.

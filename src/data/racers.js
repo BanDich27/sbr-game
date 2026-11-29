@@ -1,0 +1,96 @@
+// Roster de corredores (datos puros, sin Three.js). Fuente única de verdad.
+// Colores en hex. stats: 0..1 (velocidad punta, resistencia, manejo).
+// stand: id en stands.js o null. tecnica: habilidad sin Stand (ver docs/specs/stands.md).
+// look: piezas para la factoría de personajes (docs/specs/toon-characters.md).
+
+export const RACERS = [
+  {
+    id: 'johnny', nombre: 'Johnny Joestar', dorsal: 'A-1',
+    stats: { velocidad: 0.7, resistencia: 0.7, manejo: 0.8 },
+    stand: 'tusk', tecnica: null,
+    caballo: { nombre: 'Slow Dancer', color: 0xb07a3a, crin: 0xf2e2c0 },
+    look: { piel: 0xf3c9a0, ropa: 0x2b3a8c, acento: 0xf2d43a, pelo: 0xf2d43a,
+      sombrero: 'gorro_estrellas', accesorios: ['estrellas_gorro'] },
+  },
+  {
+    id: 'gyro', nombre: 'Gyro Zeppeli', dorsal: 'B-1',
+    stats: { velocidad: 0.8, resistencia: 0.7, manejo: 0.7 },
+    stand: 'ball_breaker', tecnica: null,
+    caballo: { nombre: 'Valkyrie', color: 0x3a2a1c, crin: 0x111111 },
+    look: { piel: 0xe8b98c, ropa: 0x2e7d4f, acento: 0xd4af37, pelo: 0xf0e070,
+      sombrero: 'gyro', accesorios: ['esferas_cinturon', 'dientes_oro'] },
+  },
+  {
+    id: 'diego', nombre: 'Diego Brando', dorsal: 'C-1',
+    stats: { velocidad: 0.9, resistencia: 0.6, manejo: 0.8 },
+    stand: 'scary_monsters', tecnica: null,
+    caballo: { nombre: 'Silver Bullet', color: 0xd8d8e0, crin: 0x8890a0 },
+    look: { piel: 0xf5d2b0, ropa: 0xf0f0f0, acento: 0xc0182a, pelo: 0xf2d43a,
+      sombrero: 'casco_jockey', accesorios: ['latigo', 'botas_altas'] },
+  },
+  {
+    id: 'mountain_tim', nombre: 'Mountain Tim', dorsal: 'D-1',
+    stats: { velocidad: 0.65, resistencia: 0.8, manejo: 0.7 },
+    stand: 'oh_lonesome_me', tecnica: null,
+    caballo: { nombre: 'Caballo de Tim', color: 0x7a4a24, crin: 0x2a1a0c },
+    look: { piel: 0xe0b08a, ropa: 0x8a5a2b, acento: 0xe0c080, pelo: 0x2a1a0c,
+      sombrero: 'vaquero', accesorios: ['lazo', 'chaleco_flecos'] },
+  },
+  {
+    id: 'sandman', nombre: 'Sandman', dorsal: 'E-1',
+    stats: { velocidad: 0.6, resistencia: 1.0, manejo: 0.9 },
+    stand: null, tecnica: 'carrera_a_pie',
+    caballo: null, // corre a pie: modelo sin caballo
+    look: { piel: 0x9a5a34, ropa: 0xc89a5a, acento: 0x3aa0a0, pelo: 0x1a1010,
+      sombrero: 'pluma', accesorios: ['pelo_largo', 'collar'] },
+  },
+  {
+    id: 'hot_pants', nombre: 'Hot Pants', dorsal: 'F-1',
+    stats: { velocidad: 0.7, resistencia: 0.75, manejo: 0.75 },
+    stand: 'cream_starter', tecnica: null,
+    caballo: { nombre: 'Caballo de Hot Pants', color: 0xf0e8dc, crin: 0xc0b0a0 },
+    look: { piel: 0xf3cfb0, ropa: 0xd86aa8, acento: 0xffffff, pelo: 0xe8c070,
+      sombrero: 'casco_plumas', accesorios: ['spray'] },
+  },
+  {
+    id: 'wekapipo', nombre: 'Wekapipo', dorsal: 'G-1',
+    stats: { velocidad: 0.7, resistencia: 0.7, manejo: 0.75 },
+    stand: null, tecnica: 'wrecking_ball',
+    caballo: { nombre: 'Caballo de Wekapipo', color: 0x4a3020, crin: 0x1a1008 },
+    look: { piel: 0xe0b48c, ropa: 0x3a3a5a, acento: 0x9a9aa8, pelo: 0x1a1a1a,
+      sombrero: 'bombin', accesorios: ['bigote', 'esferas_acero'] },
+  },
+  {
+    id: 'magent', nombre: 'Magent Magent', dorsal: 'H-1',
+    stats: { velocidad: 0.65, resistencia: 0.7, manejo: 0.6 },
+    stand: 'twentieth_century_boy', tecnica: null,
+    caballo: { nombre: 'Caballo de Magent', color: 0x5a3a2a, crin: 0x222222 },
+    look: { piel: 0xe8c0a0, ropa: 0x6a2a8a, acento: 0x20d0d0, pelo: 0x222222,
+      sombrero: 'cresta', accesorios: ['gafas_sol'] },
+  },
+  {
+    id: 'pocoloco', nombre: 'Pocoloco', dorsal: 'I-1',
+    stats: { velocidad: 0.75, resistencia: 0.65, manejo: 0.65 },
+    stand: 'hey_ya', tecnica: null,
+    caballo: { nombre: 'Caballo de Pocoloco', color: 0xc08a50, crin: 0xf0e0a0 },
+    look: { piel: 0x8a5030, ropa: 0xf08a20, acento: 0x20a050, pelo: 0x1a1010,
+      sombrero: 'vaquero_ancho', accesorios: ['sonrisa'] },
+  },
+  {
+    id: 'norisuke', nombre: 'Norisuke Higashikata', dorsal: 'J-1',
+    stats: { velocidad: 0.7, resistencia: 0.8, manejo: 0.85 },
+    stand: null, tecnica: 'veterano',
+    caballo: { nombre: 'Caballo de Norisuke', color: 0x2a2a2a, crin: 0xdddddd },
+    look: { piel: 0xf0c8a0, ropa: 0x204070, acento: 0xd0d0d0, pelo: 0xdddddd,
+      sombrero: 'kasa', accesorios: ['barba'] },
+  },
+];
+
+// Antagonistas que NO corren: aparecen como peligros de etapa (ver stages).
+export const ANTAGONISTAS = [
+  { id: 'valentine', nombre: 'Funny Valentine', stand: 'd4c' },
+  { id: 'ringo', nombre: 'Ringo Roadagain', stand: 'mandom' },
+  { id: 'blackmore', nombre: 'Blackmore', stand: 'catch_the_rainbow' },
+];
+
+export const getRacer = id => RACERS.find(r => r.id === id);

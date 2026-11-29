@@ -77,3 +77,11 @@ console.log(`OK: impostor LOD (${RACERS.length} corredores), bocadillos F7 (${cl
   if (jineteGLB({ look: { modelo: 'hombre' } }, true) !== null) fail('jineteGLB sin modelo debe ser null');
   console.log('OK: modelos GLB sin carga devuelven respaldo (null)');
 }
+{ // S4: migración de partidas guardadas antiguas
+  const mem = {}; globalThis.localStorage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; }, removeItem: k => delete mem[k] };
+  const { save } = await import('../src/storage.js');
+  mem.sbrSave = JSON.stringify({ player: 'johnny', camp: { etapaActual: 4 } }); if (save.get().camp.etapaActual !== 6) { console.error('FALLO qa: migración de partida'); process.exit(1); }
+  mem.sbrSave = JSON.stringify({ v: 2, player: 'johnny', camp: { etapaActual: 4 } }); if (save.get().camp.etapaActual !== 4) { console.error('FALLO qa: partida ya migrada'); process.exit(1); }
+  delete globalThis.localStorage;
+}
+console.log('OK: migración de partidas');

@@ -46,6 +46,14 @@ console.log('OK: equipamiento P5');
   const e = elegirCaballo(c1.perfil, 'mustang'); if (!e.ok || !(modsDePerfil(e.perfil).acel > 1.1)) f('elegir aplica mods');
   if (comprarCaballo({ ...rico, xp: 0 }, 'arabe').ok) f('el árabe exige rango 2');
   const tope = modsDePerfil({ ...V, mejoras: { velocidad: 5, resistencia: 5, salto: 5, manejo: 5 }, cuadra: { comprados: ['propio', 'mustang'], puesto: 'mustang' }, equipo: { comprados: [], puestos: [] } });
-  if (tope.vel > 1.35 || tope.acel > 1.35 || tope.manejo > 1.35 || tope.salto > 7 * 1.35) f('tope ×1.35');
+  if (tope.vel > 1.35 || tope.acel > 1.35 || tope.manejo > 1.35 || tope.salto > (7 + 0.5 * 5) * 1.35) f('tope ×1.35');
   console.log('OK: cuadra de caballos');
+}
+{
+  const { modsDePerfil, PERFIL_VACIO: V, comprarCaballo } = await import('../src/perfil.js');
+  const f = m => { console.error('FALLO cuadra2:', m); process.exit(1); };
+  const t = modsDePerfil({ ...V, mejoras: { velocidad: 0, resistencia: 5, salto: 0, manejo: 0 }, cuadra: { comprados: ['propio', 'percheron'], puesto: 'percheron' }, equipo: { comprados: [], puestos: [] } });
+  if (1 / t.resist > 1.35 + 1e-9) f('aguante ≤ ×1.35');
+  if (comprarCaballo({ ...V, dolares: 9999 }, 'constructor').ok) f('clave heredada');
+  console.log('OK: tope de aguante y claves heredadas');
 }

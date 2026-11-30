@@ -116,3 +116,4 @@
 - (2026-11-30, Director) O10: obstáculos con GLB CC0 horneados (1 InstancedMesh por tipo, sin esqueleto). Las rocas del pack son lajas altas: se aplastan en Y (máx. 1.5/2.1 u). El pino se reduce por rejilla (2.2k -> ~1k tris); el carro NO (la reducción lo rompe): 84 carros en Nueva York ≈ 220k tris, se ataca con T7 (trozos con frustum culling) y O12 (carro reducido). Colisiones sin cambios (siguen usando `r`).
 
 - (2026-11-30) T2: barro/hielo/vado implementados (terrain.js/racer.js/decor.js). Sin salpicadura de barro ni indicador HUD de terreno (no existe indicador); IA solo reduce giro 30 % en hielo.
+- (2026-11-30) T5/QA-26: Mustang acel 1.2/vel 1.0; Percherón resist 1.25/vel 0.98; tope de salto relativo a la base; aguante máx ×1.35.

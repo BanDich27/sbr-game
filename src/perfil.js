@@ -9,7 +9,7 @@ export const BLOQUEO = { diego: { rango: 1, precio: 1500 }, valentine: { rango: 
 const copia = () => ({ ...PERFIL_VACIO, mejoras: { ...PERFIL_VACIO.mejoras }, desbloqueados: [], desafios: {}, logros: {}, cuadra: { comprados: ['propio'], puesto: 'propio' }, equipo: { comprados: [], puestos: [] } });
 const limpiaEquipo = e => { const ok = x => typeof x === 'string' && x in EQUIPO, c = Array.isArray(e?.comprados) ? [...new Set(e.comprados.filter(ok))] : [], p = Array.isArray(e?.puestos) ? [...new Set(e.puestos.filter(x => c.includes(x)))].slice(0, MAX_PUESTOS) : []; return { comprados: c, puestos: p }; };
 function limpiaCuadra(c) {
-  const comp = Array.isArray(c?.comprados) ? c.comprados.filter(x => typeof x === 'string' && CABALLOS[x]) : [];
+  const comp = Array.isArray(c?.comprados) ? c.comprados.filter(x => typeof x === 'string' && Object.hasOwn(CABALLOS, x)) : [];
   if (!comp.includes('propio')) comp.unshift('propio');
   return { comprados: [...new Set(comp)], puesto: comp.includes(c?.puesto) ? c.puesto : 'propio' };
 }
@@ -48,7 +48,7 @@ export const modsDePerfil = p => {
   for (const id of p.equipo?.puestos || []) for (const [k, v] of Object.entries(EQUIPO[id]?.mod || {})) m[k] *= v;
   const h = CABALLOS[p.cuadra?.puesto]?.mods || {}; // T5: caballo elegido (resist alto = más aguante = menor gasto)
   if (h.vel) m.vel *= h.vel; if (h.acel) m.acel *= h.acel; if (h.giro) m.manejo *= h.giro; if (h.salto) m.salto *= h.salto; if (h.resist) m.resist /= h.resist;
-  const T = TOPE_MOD; m.vel = Math.min(m.vel, T); m.acel = Math.min(m.acel, T); m.manejo = Math.min(m.manejo, T); m.salto = Math.min(m.salto, 7 * T); m.resist = Math.max(m.resist, 1 / T / 1.1);
+  const T = TOPE_MOD; m.vel = Math.min(m.vel, T); m.acel = Math.min(m.acel, T); m.manejo = Math.min(m.manejo, T); m.salto = Math.min(m.salto, (7 + 0.5 * n.salto) * T); m.resist = Math.max(m.resist, 1 / T);
   return m;
 };
 // P5: equipamiento. Inmutables: devuelven { ok, perfil }.
@@ -75,7 +75,7 @@ export const nivelMaestria = spinXp => (spinXp >= 250 ? 3 : spinXp >= 100 ? 2 : 
 
 // T5: cuadra (inmutables → { ok, perfil })
 export function comprarCaballo(perfil, id) {
-  const c = CABALLOS[id], q = perfil.cuadra || { comprados: ['propio'], puesto: 'propio' };
+  const c = Object.hasOwn(CABALLOS, id) ? CABALLOS[id] : null, q = perfil.cuadra || { comprados: ['propio'], puesto: 'propio' };
   if (!c || q.comprados.includes(id) || perfil.dolares < c.precio || rangoDe(perfil.xp).nivel < c.rango) return { ok: false, perfil };
   return { ok: true, perfil: { ...perfil, dolares: perfil.dolares - c.precio, cuadra: { ...q, comprados: [...q.comprados, id] } } };
 }

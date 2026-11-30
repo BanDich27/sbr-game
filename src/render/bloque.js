@@ -213,7 +213,10 @@ function caraTex(d) {
 // Piezas básicas de pelo
 function pelo(p, c, { flequillo = true, largo = 0, lados = 0.2 } = {}) {
   B(p, HW + 0.06, 0.14, HD + 0.06, c, 0, 0.3, 0);                       // casquete
-  B(p, HW + 0.06, 0.34 + largo, 0.1, c, 0, 0.17 - (0.34 + largo) / 2, -0.31); // nuca/melena
+  // P8: nuca/melena en mechones de dos tonos con las puntas a distinta altura (antes una losa lisa: de espaldas no se leía como pelo)
+  const L = 0.42 + largo, c2 = mezclaHex(c, 0x000000, 0.22), n = 5, w = (HW + 0.06) / n;
+  B(p, HW + 0.02, L * 0.6, 0.08, c2, 0, 0.25 - L * 0.3, -0.3);
+  for (let i = 0; i < n; i++) { const l = L * (i % 2 ? 0.88 : 1) + (i === 2 ? 0.05 : 0); B(p, w + 0.01, l, 0.1, i % 2 ? c2 : c, -(HW + 0.06) / 2 + w * (i + 0.5), 0.25 - l / 2, -0.32 - (i % 2) * 0.012, 0, 0, (i - 2) * 0.04); }
   [-1, 1].forEach(s => B(p, 0.06, lados + 0.1, HD * 0.7, c, s * 0.34, 0.25 - (lados + 0.1) / 2, -0.06)); // patillas
   if (flequillo) B(p, HW + 0.02, 0.1, 0.06, c, 0, 0.24, 0.3);
 }
@@ -262,6 +265,8 @@ const SOMBRERO = {
       const a = mesh(g, c, p, x, y, z, 0, ry, 0.5); a.scale.set(r, r, r * 0.8); const b = mesh(g, c2, p, x, y, z, 0, ry, 2.5); b.scale.set(r * 0.45, r * 0.45, r * 0.7); };
     [-1, 1].forEach(s => { rizo(s * 0.5, 0.06, 0.04, 0.13, 0); rizo(s * 0.52, -0.22, 0.0, 0.14, 0); rizo(s * 0.46, -0.48, -0.06, 0.12, 0); rizo(s * 0.3, -0.62, -0.2, 0.11, s * 0.6); });
     rizo(0, -0.5, -0.4, 0.12, Math.PI);
+    // P8: de espaldas también rizos en espiral sobre la melena (antes una losa lisa)
+    for (const [x, y, r] of [[-0.2, 0.12, 0.1], [0.2, 0.12, 0.1], [0, -0.06, 0.11], [-0.24, -0.24, 0.1], [0.24, -0.24, 0.1], [0, -0.34, 0.09]]) rizo(x, y, -0.41, r, Math.PI);
   },
   // P3 Mountain Tim: sombrero de vaquero con rayas de cebra, ala curvada; pelo rubio oscuro.
   vaquero: (d, p) => {

@@ -41,3 +41,19 @@ console.log('OK: jefes');
   j.inv = 0; const v1 = j.vida; j.dañar(1); if (v1 - j.vida !== 2) fail('daño x2 aturdido');
 }
 console.log('OK: jefe D4C');
+// T8: Carrera de jefes
+{
+  const { ORDEN, estadoJefes, registrarTramo } = await import('../src/race/carreraJefes.js');
+  const { STAGES } = await import('../src/data/stages.js');
+  const f = m => { console.error('FALLO carrera de jefes:', m); process.exit(1); };
+  if (ORDEN.length !== 4 || ORDEN.some(i => !STAGES[i].jefe)) f('4 etapas con jefe');
+  let e = estadoJefes(null), r; for (let k = 0; k < 4; k++) { r = registrarTramo(e, 30 + k); e = r.estado; if (r.terminado !== (k === 3)) f('terminado solo al 4.º'); }
+  if (r.total !== 126) f('total ' + r.total);
+  if (estadoJefes({ tiempos: [1, -3, 'x', NaN, 5] }).i !== 2 || estadoJefes('x').i !== 0) f('estado corrupto');
+  const { Race } = await import('../src/race/race.js'); const { Track } = await import('../src/race/track.js'); const { Racer } = await import('../src/race/racer.js'); const { getRacer } = await import('../src/data/racers.js');
+  const st = STAGES[ORDEN[0]], race = new Race(new Track(st), [new Racer(getRacer('johnny'))]); race.finAlJefe = true;
+  for (let i = 0; i < 400 && race.state !== 'carrera'; i++) race.update(1 / 30, [{ acel: 0, giro: 0 }]);
+  race.jefe.estado = 'derrotado'; race.update(1 / 30, [{ acel: 0, giro: 0 }]);
+  if (!race.racers[0].finished || race.state !== 'resultados') f('termina al derrotar al jefe');
+  console.log('OK: carrera de jefes');
+}

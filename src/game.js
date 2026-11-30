@@ -34,6 +34,7 @@ import { detectarDuelo, resolverDuelo, estadoDuelo } from './race/duelo.js';
 import { colocarEtiquetas, nombreCorto } from './ui/etiquetas.js';
 import { leerRecords, mejorTiempo } from './records.js';
 import { opts, setOpcion, canonTecla } from './options.js';
+import { ORDEN as ORDEN_JEFES, estadoJefes } from './race/carreraJefes.js';
 import { abrirMapa } from './ui/mapaGrande.js';
 import { openOptions } from './ui/optionsPanel.js';
 import { Hud } from './ui/hud.js';
@@ -49,7 +50,8 @@ const modo = store.get('sbrModo') || 'campeonato'; // H11: 'campeonato' | 'contr
 if (modo === 'campeonato') camp.nemesis = estadoNemesis(camp.nemesis, chosen); // T4
 const nemId = modo === 'campeonato' ? nemesisDe(camp.nemesis) : null;
 const desafio = modo === 'desafio' ? desafioDe(fechaHoy(), chosen) : null; // H13
-if (modo !== 'campeonato') camp.etapaActual = desafio ? desafio.etapa : Math.min(STAGES.length - 1, Math.max(0, +store.get('sbrEtapa') || 0));
+if (modo === 'jefes') camp.etapaActual = ORDEN_JEFES[estadoJefes((() => { try { return JSON.parse(store.get('sbrJefes')); } catch { return null; } })()).i % ORDEN_JEFES.length]; // T8
+else if (modo !== 'campeonato') camp.etapaActual = desafio ? desafio.etapa : Math.min(STAGES.length - 1, Math.max(0, +store.get('sbrEtapa') || 0));
 const stage = STAGES[Math.min(camp.etapaActual, STAGES.length - 1)];
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(stage.cielo);
@@ -280,7 +282,7 @@ function start() {
   sfx.reset(); rec.reset(); lastCnt = 4; lastStam = 1; metaHecho = false; yaHecho = false;
   if (fx) fx.dispose();
   if (hz) { scene.remove(hz); hz.traverse(c => { if (!c.geometry?.userData.compartida) c.geometry?.dispose(); if (c.material !== MATERIAL_MOVIL) c.material?.dispose(); }); }
-  race = new Race(track, [player, ...rivals.map(x => x.r)]); shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
+  race = new Race(track, [player, ...rivals.map(x => x.r)]); race.finAlJefe = modo === 'jefes'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
   race.dificultad = camp.dificultad; prepararFantasma(); presLista = elegirPresentados(race.racers, player, camp.puntos);
   if (jefeMesh) { scene.remove(jefeMesh); jefeMesh.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); jefeMesh = null; }

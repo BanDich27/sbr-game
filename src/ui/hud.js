@@ -6,6 +6,7 @@ import { desafioDe, fechaHoy, cumple } from '../desafio.js';
 import { leerPerfil, guardarPerfil, aplicarRecompensa, recompensaEtapa } from '../perfil.js';
 import { comprobarLogros } from '../data/logros.js';
 import { abrev } from './etiquetas.js';
+import { registrarTramo } from '../race/carreraJefes.js';
 import { progresar } from '../contratos.js';
 import { estadoNemesis, registrarFinal } from '../race/nemesis.js';
 import { medallaDePuesto, registrarTiempoModo, actualizarRecords, leerRecords, guardarRecords } from '../records.js';
@@ -50,6 +51,15 @@ export class Hud {
       if (this.modo !== 'campeonato') { // H11: contrarreloj / exploración: guarda el récord y vuelve al menú
         const id0 = store.get('sbrPlayer'), mi0 = this.lastRes.find(r => r.id === id0);
         if (mi0 && mi0.finished && this.modo === 'contrarreloj') guardarRecords(registrarTiempoModo(leerRecords(), 'contrarreloj', store.get('sbrDif'), camp.etapaActual + 1, mi0.time, id0).records);
+        if (this.modo === 'jefes') { // T8: encadena los 4 jefes; al final guarda el récord `jefes|dificultad|0`
+          let st; try { st = JSON.parse(store.get('sbrJefes')); } catch { st = null; }
+          if (mi0 && mi0.finished) {
+            const r = registrarTramo(st, mi0.time);
+            if (!r.terminado) { store.set('sbrJefes', JSON.stringify(r.estado)); location.reload(); return; }
+            guardarRecords(registrarTiempoModo(leerRecords(), 'jefes', store.get('sbrDif'), 0, r.total, id0).records);
+          }
+          store.remove('sbrJefes');
+        }
         store.remove('sbrPlayer'); store.remove('sbrCamp'); location.reload(); return;
       }
       const ultima = camp.etapaActual >= 4, id = store.get('sbrPlayer'), tiempos = {}, mi = this.lastRes.find(r => r.id === id);
@@ -164,7 +174,7 @@ export class Hud {
             extraTxt = '<br>' + (ok ? '¡DESAFÍO CUMPLIDO!' : 'Desafío fallido') + ' · ' + d.condicion.texto; this.desafioOk = ok;
           }
           if (this.modo === 'contrarreloj') rec = { dolares: 0, xp: 0 }; // sin premio: solo récord y fantasma
-          else if (this.modo === 'exploracion') { const d = 150 * (pl.partes || 0) + 300 * (pl.jefes || 0); rec = { dolares: d, xp: Math.round(d / 5) }; }
+          else if (this.modo === 'exploracion' || this.modo === 'jefes') { const d = 150 * (pl.partes || 0) + 300 * (pl.jefes || 0); rec = { dolares: d, xp: Math.round(d / 5) }; }
           const a = aplicarRecompensa(leerPerfil(), rec, pl.spinGanado || 0);
           if (this.modo === 'desafio' && this.desafioOk) { a.perfil.desafios[fechaHoy()] = true; }
           const lg = this.modo === 'contrarreloj' ? { perfil: a.perfil, nuevos: [] } : comprobarLogros(a.perfil, { puesto, finished: true, velMax: (pl.velMax || 0) * 3.6, aciertos: pl.aciertos || 0, mejorCombo: pl.mejorCombo || 0, partes: pl.partes || 0, jefes: pl.jefes || 0, modo: this.modo, dificultad: store.get('sbrDif') || 'normal' }, fechaHoy());

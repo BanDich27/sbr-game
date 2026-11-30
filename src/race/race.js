@@ -59,6 +59,7 @@ export class Race {
       if (r.t >= 0.995 || Math.hypot(r.x - this.track.meta.x, r.z - this.track.meta.z) < this.track.radioMeta) { r.finished = true; r.estimado = false; r.time = this.state === 'carrera' ? this.time : this.time + (this.clock - this.clockFin); }
     });
     this.recogerPartes(); this.collide(); this.colisionObstaculos(dt);
+    if (this.finAlJefe && this.jefe?.estado === 'derrotado' && !this.racers[0].finished && this.state === 'carrera') { const p0 = this.racers[0]; p0.finished = true; p0.estimado = false; p0.time = this.time; } // T8: Carrera de jefes termina al derrotar al jefe
     if (this.racers[0].finished) { if (this.state === 'carrera') { this.state = 'resultados'; this.clockFin = this.clock; this.racers.forEach(r => { if (!r.finished) { r.estimado = true; r.time = estimarTiempo(this.time, r, this.track.length); } }); } }
   }
   // F5: el primero que pasa cerca recoge la parte: +0.3 resistencia y +2 pts de clasificación general al final.

@@ -380,6 +380,7 @@ if (DEBUG) window.__sbr = { race: () => race, player, track, iniciarRepeticion, 
 repBtn.onclick = iniciarRepeticion; repBanner.onclick = finRepeticion;
 addEventListener('keydown', e => { if (replay && e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); finRepeticion(); } }, true);
 function frameReplay(dt0) {
+  if (jefeMesh) jefeMesh.visible = false; partesMesh.forEach(m => { m.visible = false; }); cloneMeshes.forEach(m => { m.visible = false; }); // QA-80: sin jefe/partes en su posición final
   const lento = replay.t > replay.t1 - 1 ? 0.5 : 1; replay.t += dt0 * lento; replay.e += dt0;
   if (replay.t >= replay.t1) { finRepeticion(); return; }
   const pj = muestra(grab, 0, replay.t, _m); rider.position.set(pj.x, pj.y, pj.z); rider.rotation.y = pj.heading; phase += dt0 * (6 + pj.speed * 0.5); animateRacer(rider, phase, pj.speed, dt0, 0, 14 + 8 * player.def.stats.velocidad, estadoAnim(player));

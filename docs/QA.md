@@ -1,5 +1,10 @@
 # QA log
 
+## Revisión QA (2026-11-30, J4/J1/J2/J6 roles de Stands, QA-109 a QA-118)
+- `npm ci`, `npm run build` y `npm test` en verde (exit 0). Sin cambios de código ni tests: la revisión solo añade bugs en "Bugs (QA)".
+- Bugs verificados con scripts sobre `src/` (no en navegador): reflejo sin fin (QA-109), fantasma congelado tras terminar (QA-111, alta), lazo sobre eliminado (QA-112), coste de fantasma (QA-113) y Armadura de IA muerta (QA-114). Spec sin implementar: raptor +30 % alcance, G +50 % stun, señuelo en IA (QA-115/116).
+- Nombres viejos (Bandera, Embestida, Raptores) no aparecen en src/ ni en la ayuda; solo en `docs/specs/moveset.md` y `docs/specs/fase8-jefe-d4c.md` (históricos, sin cambios).
+
 ## Revisión QA (2026-11-30, W1 cámara, W2 mira, W3 racha)
 - `npm ci`, build y `npm test` en verde (exit 0, 0, 0). W1 (`paramsCamara`, opción Cámara, handlers de Opciones) y W2 (mira) revisados sin fallo; el comentario `//` de Opciones ya no traga los handlers.
 - Fallo real: QA-97 (media) en W3, `tropPrev` queda dentro de un comentario en `game.js` (temblor y racha se reasignan cada frame durante el tropiezo). Baja: QA-98 (R no rompe la racha). Racha: reinicio en `start()` y bonus de fin de etapa una sola vez, sin doble pago.

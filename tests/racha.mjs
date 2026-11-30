@@ -7,7 +7,8 @@ dias.forEach((d, i) => { const x = actualizarRacha(q, d); if (x.dia !== i + 2 ||
 if (PREMIOS_RACHA[6] !== 1000) fail('cofre día 7'); const v = actualizarRacha(q, 20261207); if (v.dia !== 1) fail('tras el 7 vuelve al 1');
 if (actualizarRacha(r.perfil, 20261201).dia !== 2 || actualizarRacha(r.perfil, 20261202).dia !== 1) fail('perder un día reinicia');
 if (diasEntre(20261231, 20270101) !== 1 || diasEntre(20260228, 20260301) !== 1) fail('cambio de mes/año');
-if (actualizarRacha({ dolares: 0, racha: { fecha: 20261230, n: 3 } }, 20261129).dia !== 1) fail('fecha futura reinicia');
+{ const f = actualizarRacha({ dolares: 7, racha: { fecha: 20261230, n: 3 } }, 20261129); if (f.nuevo || f.perfil.dolares !== 7) fail('fecha futura no cobra'); }
+if (limpiaRacha({ fecha: 20261340, n: 1 }) !== null) fail('fecha inexistente');
 for (const x of [null, 5, { fecha: 'x', n: 2 }, { fecha: 20261130, n: 9 }, { fecha: 20261130, n: 2.5 }]) if (limpiaRacha(x) !== null) fail('corrupto');
 if (actualizarRacha({ dolares: 0, racha: { fecha: 'x', n: 99 } }, 20261130).dia !== 1) fail('racha corrupta reinicia');
 console.log('OK: racha diaria');

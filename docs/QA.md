@@ -323,3 +323,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - Establo (Playwright, 6 aperturas y 3 clics de nombre): sin fuga de contextos WebGL (10 creados, 9 perdidos por `forceContextLoss`, 0 vivos en el diálogo) y sin errores de consola. Es un coste de rendimiento (QA-57), no una fuga.
 - Render con `?debug` (contrarreloj, Johnny): etapa 1 = 151 draw calls / 67k tris; etapa 4 = 138 / 127k; etapa 7 = 131 / 126k. Texturas no medibles (el renderer no es accesible desde `window`).
 - Nuevos bugs QA-55..58 (U9 adelantamientos y barra de rango; U8 renderer por compra y liberación). Sin fallo funcional grave.
+
+## Revisión QA (2026-11-30, U3 desafío semanal, QA-59..61)
+- `npm ci`, build y `npm test` en verde; `npm run e2e` en verde en modos campeonato, semanal, jefes y eliminatoria (sin errores de consola).
+- Revisado U3 (`desafioSemanal`, semanas lunes-domingo, reglas, premio semanal sin doble cobro, `perfil.semanal`, `dobleSpin` sin acumulación en reintentos porque `start()` no recrea el corredor): correcto salvo lo siguiente.
+- Fallos: QA-59 la regla Nocturna se revierte por el lerp de niebla en ~1 s; QA-60 la etapa semanal cambia según el corredor; QA-61 la tarjeta del menú no se refresca al cambiar de corredor.

@@ -251,3 +251,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 ## Revisión QA (2026-11-29, S9 parcial y migración de partidas)
 - `npm ci`, build y test en verde (exit 0, 0, 0). Migración de `sbrSave` correcta y opciones antiguas sin campos nuevos caen a valores por defecto (cubierto en `tests/options.mjs`).
 - Bugs apuntados en "Bugs (QA)": QA-10 (QA-9 incompleto: `sbrCamp` no migra en `game.js`, media), QA-11 (`body.hud-grande` pisa `--hud-escala`, media), QA-12 (HUD táctil desplazado por el zoom, baja-media, sin verificar en navegador) y QA-13 (daltonico/escala no se aplican en el menú, baja).
+
+## Revisión QA (2026-11-30, B1 parcial y QA-7)
+- `npm ci`, build y test en verde (exit 0). Cambios de `retardo` (flag `susp`), `Musica.tick` (umbral 0), guardas de `_anillo` y evento `destello` revisados: sin regresiones en los tests.
+- Bug nuevo: QA-19 (baja). El evento `destello` de QA-7 no tiene consumidor, así que al tocar un clon no hay feedback visual; apuntado en "Bugs (QA)".
+- Sin cambios de código por QA: el fallo es de comportamiento y va a `dev`. Faltan los tests de B1 (hazards, `_anillo`, opciones) que siguen en la tarea B1.

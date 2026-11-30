@@ -54,7 +54,8 @@ export function caballoBloque(cb) {
   // Tronco, pecho y grupa
   bloquePelaje(cuerpo, cb, 'tronco', 0.7 * fino, 0.6, 1.3, 0, 1.13, 0);
   bloquePelaje(cuerpo, cb, 'pecho', 0.74 * fino, 0.7, 0.5, 0, 1.12, 0.72);
-  bloquePelaje(cuerpo, cb, 'grupa', 0.78 * fino, 0.7, 0.66, 0, 1.17, -0.68);
+  bloquePelaje(cuerpo, cb, 'grupa', 0.78 * fino, 0.66, 0.62, 0, 1.14, -0.66);
+  bloquePelaje(cuerpo, cb, 'grupa', 0.74 * fino, 0.36, 0.36, 0, 1.33, -0.94, 0.75); // P4: grupa redondeada (sin canto cuadrado arriba-atrás)
   B(cuerpo, 0.5 * fino, 0.12, 0.9, oscuro, 0, 0.8, 0); // vientre
   // Silla, manta y estribos
   B(cuerpo, 0.84 * fino, 0.05, 0.74, 0xb02a2a, 0, 1.45, -0.08);
@@ -89,9 +90,9 @@ export function caballoBloque(cb) {
   if (!trenzada) B(cuello, 0.12, 0.95, 0.1, crin, larga ? 0.08 : 0, 0.38, -0.25);
   B(cabeza, 0.14, 0.12, 0.16, crin, 0, 0.27, 0.12, -0.3); // tupé
   // Cola: 3 tramos encadenados
-  const cola = piv(cuerpo, 0, 1.38, -1.0); let seg = cola; const colas = [];
-  [[0.14, 0.32], [0.18, 0.36], [0.2, larga ? 0.5 : 0.36]].forEach(([g, l], i) => {
-    B(seg, g, g, l, crin, 0, 0, -l / 2); colas.push(seg);
+  const cola = piv(cuerpo, 0, 1.36, -1.04); let seg = cola; const colas = [];
+  [[0.13, 0.3, 0.14], [0.17, 0.36, 0.2], [0.2, larga ? 0.5 : 0.4, 0.26]].forEach(([g, l, a], i) => { // P4: se ensancha hacia la punta (mechón), no un palo
+    B(seg, g, a, l, crin, 0, 0, -l / 2); colas.push(seg);
     if (i < 2) seg = piv(seg, 0, 0, -l + 0.02);
   });
   // Patas: muslo + caña con casco (calcetines blancos o cañas negras del bayo)
@@ -143,7 +144,7 @@ export function animarCaballoBloque(h, rel, dt, est) {
   // Cola: cae en reposo, se levanta con la velocidad y ondea con inercia
   const levanta = Math.min(1, rel * 1.4);
   S.cola.forEach((sg, i) => {
-    sg.rotation.x = i === 0 ? -1.15 + levanta * 0.85 + Math.sin(w) * 0.12 * levanta : 0.15 + Math.sin(w - i * 0.9) * 0.18 * levanta;
+    sg.rotation.x = i === 0 ? -1.15 + levanta * 0.6 + Math.sin(w) * 0.1 * levanta : -0.14 + Math.sin(w - i * 0.9) * 0.16 * levanta; // P4: al galope ondea hacia atrás y abajo, nunca tiesa en horizontal
     sg.rotation.y = Math.sin(S.t * (quieto ? 1.3 : 5) - i * 0.7) * (quieto ? 0.18 : 0.12);
   });
 }

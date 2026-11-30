@@ -63,8 +63,9 @@ export function showMenu(onStart, saved, onContinue) {
     go.disabled = !libre(sel.id);
     if (go.disabled) { const b = BLOQUEO[sel.id], u = document.createElement('button'); u.id = 'unlock'; u.className = 'r'; u.textContent = 'Desbloquear $' + b.precio; u.disabled = perfil.dolares < b.precio; u.onclick = () => { const r = comprarPersonaje(perfil, sel.id); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); lista.querySelectorAll('button.r').forEach(x => { if (x.dataset.id === sel.id) x.textContent = x.textContent.replace('🔒 ', ''); }); refrescaBloqueo(); } }; go.after(u); }
   };
+  let refrescaSemanal = () => {}; // QA-61
   const pick = d => {
-    sel = d; if (model) { scene.remove(model); disposeModel(model); } const vr = varianteDe(d.id, perfil.vestuario?.puesto?.[d.id]); model = buildRacer(vr ? { ...d, variante: vr } : d, { detalle: 'alto' }); scene.add(model);
+    sel = d; refrescaSemanal(); if (model) { scene.remove(model); disposeModel(model); } const vr = varianteDe(d.id, perfil.vestuario?.puesto?.[d.id]); model = buildRacer(vr ? { ...d, variante: vr } : d, { detalle: 'alto' }); scene.add(model);
     const st = d.stand ? STANDS[d.stand] : null, bar = v => `<i style="width:${Math.round(v * 100)}px"></i>`;
     txt.innerHTML = `<h2 style="margin:8px 0 2px">${d.nombre}</h2><div>${st ? 'Stand: ' + st.nombre : 'Técnica: ' + String(d.tecnica).replace(/_/g, ' ')}</div>
 <div class="st">Velocidad ${bar(d.stats.velocidad)}</div><div class="st">Resistencia ${bar(d.stats.resistencia)}</div><div class="st">Manejo ${bar(d.stats.manejo)}</div>`;
@@ -114,17 +115,18 @@ export function showMenu(onStart, saved, onContinue) {
     bt.onclick = () => {
       const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:18px;z-index:5';
       let vistaId = null, vista = null;
-      const liberarVista = () => { if (vista) { cancelAnimationFrame(vista.raf); vista.rend.dispose(); vista.rend.forceContextLoss(); vista = null; } };
+      let rendCab = null; // QA-57: un único renderer por Establo
+      const liberarVista = (final = true) => { if (vista) { cancelAnimationFrame(vista.raf); vista.cab?.traverse(o => { if (o.geometry && !o.geometry.userData?.compartida) o.geometry.dispose(); }); vista = null; } if (final && rendCab) { rendCab.dispose(); rendCab.forceContextLoss(); rendCab = null; } };
       const mostrarCaballo = (dlg, id) => { // U8: vista 3D del caballo de bloques con su capa
-        liberarVista(); const cont = dlg.querySelector('#vista-cab'); if (!cont) return;
+        liberarVista(false); const cont = dlg.querySelector('#vista-cab'); if (!cont) return;
         const h = CABALLOS[id], base = sel.caballo || { color: 0xb07a3a, crin: 0xf2e2c0 };
-        const rend = new THREE.WebGLRenderer({ antialias: false, alpha: true }); rend.setSize(240, 130); cont.innerHTML = ''; cont.appendChild(rend.domElement);
+        const rend = rendCab || (rendCab = new THREE.WebGLRenderer({ antialias: false, alpha: true })); rend.setSize(240, 130); cont.innerHTML = ''; cont.appendChild(rend.domElement);
         const sc = new THREE.Scene(), cm = new THREE.PerspectiveCamera(35, 240 / 130, 0.1, 50); cm.position.set(0, 1.8, 6); cm.lookAt(0, 1, 0);
         sc.add(new THREE.HemisphereLight(0xffffff, 0x886644, 1.4)); const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(3, 6, 4); sc.add(sun);
         const cab = caballoBloque(PELAJES[h.pelaje] ? conPelaje(base, h.pelaje) : base); sc.add(cab);
         const t0 = performance.now(); let tp = t0, raf = 0;
-        const bucle = t => { cab.rotation.y = (t - t0) / 1500; animarCaballoBloque(cab, 0, (t - tp) / 1000, null); tp = t; rend.render(sc, cm); vista.raf = requestAnimationFrame(bucle); };
-        vista = { rend, raf }; vista.raf = requestAnimationFrame(bucle);
+        const bucle = t => { cab.rotation.y = (t - t0) / 1500; animarCaballoBloque(cab, 0, (t - tp) / 1000, null); tp = t; if (!cont.isConnected) { liberarVista(); return; } rend.render(sc, cm); vista.raf = requestAnimationFrame(bucle); }; // QA-58
+        vista = { rend, raf, cab }; vista.raf = requestAnimationFrame(bucle);
       };
       const pinta = () => {
         dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Establo · $' + perfil.dolares + '</h2>' + Object.entries(MEJORAS).map(([k, n]) => {
@@ -163,7 +165,8 @@ export function showMenu(onStart, saved, onContinue) {
   [['campeonato', 'Campeonato'], ['contrarreloj', 'Contrarreloj'], ['exploracion', 'Exploración'], ['desafio', 'Desafío diario'], ['jefes', 'Carrera de jefes'], ['eliminatoria', 'Eliminatoria'], ['semanal', 'Desafío semanal']].forEach(([k, n]) => { const b = document.createElement('button'); b.className = 'r' + (k === modo ? ' sel' : ''); b.style.margin = '0 4px'; b.textContent = n; b.onclick = () => { modo = k; [...mEl.children].forEach(c => c.classList.toggle('sel', c === b)); eEl.style.display = k === 'campeonato' || k === 'desafio' || k === 'jefes' || k === 'semanal' ? 'none' : 'inline-block'; }; mEl.appendChild(b); });
   { // U3: tarjeta del desafío semanal (regla en grande y cuenta atrás hasta el lunes)
     const card = document.createElement('div'); card.style.cssText = 'margin:6px 4px;padding:6px 10px;border:2px solid #ffd34a;border-radius:8px;background:#0007;font-size:14px;display:none'; mEl.after(card);
-    mEl.addEventListener('click', () => { if (modo !== 'semanal') { card.style.display = 'none'; return; } const d = desafioSemanal(fechaHoy(), sel.id), dl = diasHastaLunes(fechaHoy()); card.style.display = 'block'; card.innerHTML = '<b style="font-size:18px;color:#ffd34a">' + d.regla.nombre + '</b><br>' + d.regla.texto + '<br>' + STAGES[d.etapa].nombre + ' · Podio = $' + PREMIO_SEMANAL.dolares + ' + ' + PREMIO_SEMANAL.xp + ' XP · cambia en ' + dl + ' día' + (dl > 1 ? 's' : ''); });
+    refrescaSemanal = () => { if (modo !== 'semanal') { card.style.display = 'none'; return; } const d = desafioSemanal(fechaHoy(), sel.id), dl = diasHastaLunes(fechaHoy()); card.style.display = 'block'; card.innerHTML = '<b style="font-size:18px;color:#ffd34a">' + d.regla.nombre + '</b><br>' + d.regla.texto + '<br>' + STAGES[d.etapa].nombre + ' · Podio = $' + PREMIO_SEMANAL.dolares + ' + ' + PREMIO_SEMANAL.xp + ' XP · cambia en ' + dl + ' día' + (dl > 1 ? 's' : ''); };
+    mEl.addEventListener('click', () => refrescaSemanal());
   }
   const arrancar = () => { renderer.setAnimationLoop(null); renderer.dispose(); el.remove(); onStart(sel.id, dif, modo, modo === 'campeonato' ? 0 : etapaSel); };
   el.querySelector('#go').onclick = () => {

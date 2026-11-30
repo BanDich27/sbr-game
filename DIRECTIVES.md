@@ -5,6 +5,9 @@ La IA las lee ANTES que el ROADMAP, las ejecuta primero, las traduce a tareas en
 y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP, gana la orden.
 
 ## Pendientes
+(ninguna)
+
+## Hechas
 - (2026-11-30) ESTILO DE LOS MODELOS: FUERA PROPORCIONES REALISTAS, ESTILO JUEGO TIPO ROBLOX Y QUE SE PAREZCAN DE VERDAD. **PRIORIDAD PRINCIPAL AHORA**, por delante de todo (incluida la directiva de modelos CC0 de abajo, que se ajusta a esta).
   **Problema:** el estilo actual de los modelos es feísimo y los personajes no se parecen en nada a los originales. Las proporciones realistas no gustan nada.
   **Qué se quiere:**
@@ -13,8 +16,7 @@ y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP,
   - El cuerpo base puede ser simple y común a todos; la identidad va en la cabeza (peinado + gorro), la ropa (colores, piezas, estampados) y los accesorios.
   - Si un modelo CC0 base tiene proporciones realistas, se cambia por uno estilo bloque/juego o se usa un cuerpo base simple por código; lo que importa es el resultado.
   **Cómo:** lo lleva el Director (Opus), tareas `[opus]`. Primero un cuerpo base estilo juego, luego personaje a personaje empezando por Johnny, Gyro, Diego y Valentine, después el resto y los caballos. Revisión visual obligatoria en `?galeria` comparando con la referencia antes de cada commit. Decisiones en `DECISIONS.md`.
-
-## Hechas
+  → Hecha 2026-11-30 (Director): Fase 10 R1-R5 — jinetes de bloques con identidad en gorros/pelo/ropa/accesorios (`bloque.js`), caballos de bloques con animación procedural y pelajes (`caballoBloque.js`), figuras humanoides de Stand e impostor en bloques, Nueva York por código (`ciudadBloque.js`); GLB realistas retirados. Remates en O13-O16. **Sigue vigente como objetivo de calidad**: todo modelo nuevo, en estilo bloque y reconocible por gorro, pelo, ropa y accesorios.
 - (2026-11-29) MODELOS 3D CC0 EN VEZ DE GEOMETRÍA A MANO, Y LOS ASSETS LOS HACE OPUS. Prioridad MÁXIMA, por delante de todo lo demás. Los personajes, caballos y Stands hechos con primitivas por código se ven mal. Esta orden anula la regla "todo modelado por código" de la directiva de fidelidad visual.
   **1. Assets CC0 reales.** Se sustituyen los modelos procedurales de `src/render/characters.js` (jinetes, caballos) y de `render/standFx.js` (figuras de Stand) por modelos low-poly `.glb` con licencia CC0: por ejemplo Quaternius (personajes animados, animales, caballo), Kenney o Poly Pizza (filtrar solo CC0). Se cargan con `GLTFLoader` de `three/examples/jsm` (ya viene con three, no es dependencia nueva). Se guardan en `public/models/` y cada archivo se anota en `CREDITS.md` (autor, pack, URL, licencia).
   - Se aprovechan los esqueletos y animaciones que traigan (correr, galopar, idle) con `AnimationMixer`.

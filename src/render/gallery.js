@@ -37,7 +37,7 @@ export function runGallery() {
     let t0 = 0; renderer.setAnimationLoop(t => { const dt = Math.min(0.05, (t - t0) / 1000); t0 = t; hs.forEach(h => animarCaballoBloque(h, 0, dt, null)); renderer.render(scene, camera); }); return;
   }
   const q = new URLSearchParams(location.search), rot = q.get('rot'), vel = q.get('vel'); // ?rot=1.57 fija el giro; ?vel=0 en reposo; ?pose=brazo fuerza la pose de Stand
-  const solo = q.get('id'), lista = RACERS.filter(d => !solo || d.id === solo);
+  const solo = q.get('id'), vr = q.get('variante'), lista = RACERS.filter(d => !solo || d.id === solo).map(d => vr ? { ...d, variante: { camisa: +vr, mangas: +vr } } : d); // U1: ?variante=0xa02020
   if (solo && lista.length) { camera.position.set(0, 3.2, 7); camera.lookAt(0, 2.4, 0); }
   if (solo && q.has('torso')) { camera.position.set(0, 2.9, 4.2); camera.lookAt(0, 2.4, 0); } // primer plano del torso (ropa)
   if (solo && q.has('cerca')) { camera.position.set(0, 3.6, 3); camera.lookAt(0, 3.4, 0); } // primer plano de la cara

@@ -103,10 +103,12 @@ const ROPA = {
     frente: g => { g.fillStyle = '#f0f0f0'; g.beginPath(); g.moveTo(14, 0); g.lineTo(36, 40); g.lineTo(42, 40); g.lineTo(22, 0); g.fill(); g.beginPath(); g.moveTo(50, 0); g.lineTo(28, 40); g.lineTo(22, 40); g.lineTo(42, 0); g.fill(); g.fillStyle = '#9a9aa8'; g.fillRect(0, 44, 64, 10); },
     espalda: g => { g.fillStyle = '#f0f0f0'; g.beginPath(); g.arc(32, 24, 10, 0, 7); g.fill(); g.fillStyle = '#204070'; g.beginPath(); g.arc(32, 24, 5, 0, 7); g.fill(); g.fillStyle = '#9a9aa8'; g.fillRect(0, 44, 64, 10); } },
 };
-const ropaDe = d => ROPA[d.id] || { camisa: d.look.ropa, mangas: d.look.ropa, pantalon: 0x4a4a5a, botas: 0x2a2018, frente: () => {}, espalda: () => {} };
+// U1 (vestuario): `d.variante` = { camisa?, mangas?, pantalon?, botas? } (colores) sustituye esos colores de la ropa base;
+// el dibujo del pecho/espalda se conserva. Las texturas se cachean por color de camisa.
+const ropaDe = d => { const R = ROPA[d.id] || { camisa: d.look.ropa, mangas: d.look.ropa, pantalon: 0x4a4a5a, botas: 0x2a2018, frente: () => {}, espalda: () => {} }; return d.variante ? { ...R, ...Object.fromEntries(Object.entries(d.variante).filter(([k, v]) => ['camisa', 'mangas', 'pantalon', 'botas'].includes(k) && Number.isFinite(v))) } : R; };
 function matsTorso(d, R) {
   const base = hex(R.camisa), lado = toonMat(R.camisa);
-  const cara = (n, f) => matTex(d.id + n, tex('torso' + d.id + n, 64, 64, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); f(g, w, h); }));
+  const cara = (n, f) => matTex(d.id + n + R.camisa, tex('torso' + d.id + n + R.camisa, 64, 64, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); f(g, w, h); }));
   // orden de caras de BoxGeometry: +X, -X, +Y, -Y, +Z (frente), -Z (espalda)
   return [lado, lado, lado, lado, cara('f', R.frente), cara('e', R.espalda)];
 }

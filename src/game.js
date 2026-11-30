@@ -234,7 +234,7 @@ function flotar(txt, r, color) {
   el.animate([{ opacity: 1, transform: 'translate(-50%,-50%) scale(1.6)' }, { opacity: 1, transform: 'translate(-50%,-90%) scale(1)', offset: 0.3 }, { opacity: 0, transform: 'translate(-50%,-220%) scale(1)' }], { duration: 800, fill: 'forwards' });
 }
 let dustAcc = 0;
-const viento = new Dust(scene, 0xffffff, 30, 1.2, { raya: true }); const lluviaFx = lluvia ? new Dust(scene, 0xcfe0ff, 140, -40, { raya: true }) : null; // V6 // F3: líneas de rebufo
+const viento = new Dust(scene, 0xffffff, 30, 1.2, { raya: true }); let lluviaAcc = 0; const lluviaFx = lluvia ? new Dust(scene, 0xcfe0ff, 140, -40, { raya: true, vertical: true }) : null; // V6 // F3: líneas de rebufo
 // Pausa y opciones
 let paused = false, pausaEl = null;
 const aplicarOpciones = () => {
@@ -486,7 +486,7 @@ function frame() {
   escudo.visible = !!player.cb.bloqueo; if (escudo.visible) { escudo.position.set(player.x + Math.sin(player.heading) * 2.2, player.y + 2.2, player.z + Math.cos(player.heading) * 2.2); escudo.rotation.y = player.heading; }
   if (race.state === 'carrera') avisoProyectil(dt); else alertaEl.style.opacity = 0;
   if (player.draft && player.speed > 5 && !opts.reducirDestellos && Math.random() < 0.5) viento.emit(player.x, player.z, player.heading, 1.2 + Math.random() * 2, (Math.random() - 0.5) * 3.5);
-  if (lluviaFx) { const n = opts.reducirDestellos ? 1 : esBaja() ? 2 : 4; for (let i = 0; i < n; i++) lluviaFx.emit(camera.position.x + (Math.random() - 0.5) * 50, camera.position.z + (Math.random() - 0.5) * 50, 0, 16 + Math.random() * 6); lluviaFx.update(dt, camera.position); }
+  if (lluviaFx) { lluviaAcc += dt * (opts.reducirDestellos ? 60 : esBaja() ? 120 : 240); /* QA-79: tasa por segundo, no por frame */ for (; lluviaAcc >= 1; lluviaAcc--) lluviaFx.emit(camera.position.x + (Math.random() - 0.5) * 50, camera.position.z + (Math.random() - 0.5) * 50, 0, 16 + Math.random() * 6); lluviaFx.update(dt, camera.position); }
   viento.update(dt, camera.position); dust.update(dt, camera.position); dustCampo.update(dt, camera.position); splash.update(dt, camera.position);
   if (race.hazards.aviso && race.hazards.avisado !== race.hazards.nAvisos) { race.hazards.avisado = race.hazards.nAvisos; { aviso(race.hazards.aviso === 'estampida' ? '¡ESTAMPIDA!' : race.hazards.aviso === 'tren' ? '¡TREN!' : '¡CARRUAJES!'); if (race.hazards.aviso === 'tren') { sfx.beep(520, 0.5, 0.2, 'sawtooth'); sfx.retardo(() => sfx.beep(390, 0.7, 0.2, 'sawtooth'), 450); } } }
   hz?.userData.update?.(race.clock || 0); fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);

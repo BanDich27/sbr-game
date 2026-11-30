@@ -19,6 +19,7 @@ export const TITULOS = [
 ];
 export const desbloqueados = (p, mes) => TITULOS.filter(t => t.ok(p, mes)).map(t => t.id);
 export function elegirTitulo(p, id, mes) {
+  if (id === '') return { ok: true, perfil: { ...p, titulo: null } }; // QA-76: sin título
   if (!Object.hasOwn(Object.fromEntries(TITULOS.map(t => [t.id, 1])), id) || !desbloqueados(p, mes).includes(id)) return { ok: false, perfil: p };
   return { ok: true, perfil: { ...p, titulo: id } };
 }

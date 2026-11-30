@@ -165,7 +165,7 @@ export class Hud {
           let rec = recompensaEtapa({ puesto, partes: pl.partes || 0, jefes: pl.jefes || 0, medalla: medallaDePuesto(puesto) });
           let extraTxt = ''; if (pl.sprintsOro) { rec = { dolares: rec.dolares + 100 * pl.sprintsOro, xp: rec.xp }; extraTxt += '<br>¡SPRINT ganado x' + pl.sprintsOro + '! +$' + 100 * pl.sprintsOro; }
           if (this.modo === 'campeonato') { // T4: némesis (puntos por quién termina delante; «venganza» si el némesis termina detrás)
-            const nr = registrarFinal(estadoNemesis(camp.nemesis, id), id, this.lastRes); camp.nemesis = nr.estado;
+            const nr = registrarFinal(estadoNemesis(this.camp.nemesis, id), id, this.lastRes); this.camp.nemesis = nr.estado;
             if (nr.venganza) { rec = { dolares: rec.dolares + 150, xp: rec.xp }; extraTxt += '<br>¡VENGANZA! +$150'; }
           }
           if (this.modo === 'desafio') { // H13: premio doble si se cumple la condición del día; se guarda en el perfil

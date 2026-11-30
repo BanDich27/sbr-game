@@ -38,6 +38,7 @@ import { leerRecords, mejorTiempo } from './records.js';
 import { opts, setOpcion, canonTecla } from './options.js';
 import { activarSanto } from './race/combate.js';
 import { varianteDe } from './data/vestuario.js';
+import { crearGrabador, grabar, muestra, rango } from './race/grabacion.js';
 import { SPRINT_T } from './race/sprints.js';
 import { llueve, gris } from './data/clima.js';
 import { crearRetos, actualizarReto, cobrarReto, TIPOS } from './race/retos.js';
@@ -287,7 +288,7 @@ const msg = Object.assign(document.createElement('div'), {});
 msg.style.cssText = 'position:fixed;top:30%;left:0;right:0;text-align:center;font:bold 34px sans-serif;color:#fff;text-shadow:0 0 6px #000;z-index:2;pointer-events:none';
 document.body.appendChild(msg);
 let celeb = null, lastCnt = 4, lastStam = 1, metaHecho = false, yaHecho = false;
-let race, hud, fx, hz, duelo = estadoDuelo();
+let race, hud, fx, hz, duelo = estadoDuelo(), grab = null, replay = null; // V1: grabación y repetición
 const flash = Object.assign(document.createElement('div'), {});
 flash.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:#b08a50;opacity:0;mix-blend-mode:multiply;z-index:0';
 document.body.appendChild(flash);
@@ -317,7 +318,7 @@ function start() {
   sfx.reset(); rec.reset(); lastCnt = 4; lastStam = 1; metaHecho = false; yaHecho = false;
   if (fx) fx.dispose();
   if (hz) { scene.remove(hz); hz.traverse(c => { if (!c.geometry?.userData.compartida) c.geometry?.dispose(); if (c.material !== MATERIAL_MOVIL) c.material?.dispose(); }); }
-  race = new Race(track, [player, ...rivals.map(x => x.r)]); race.finAlJefe = modo === 'jefes'; track.clima = lluvia ? { lluvia: true } : null; race.reglas = semanal?.regla || null; track.reglas = race.reglas; if (race.reglas?.id === 'nocturna') { scene.fog.near = 12; scene.fog.far = 70; } race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
+  race = new Race(track, [player, ...rivals.map(x => x.r)]); race.finAlJefe = modo === 'jefes'; grab = crearGrabador(race.racers.length); finRepeticion(); track.clima = lluvia ? { lluvia: true } : null; race.reglas = semanal?.regla || null; track.reglas = race.reglas; if (race.reglas?.id === 'nocturna') { scene.fog.near = 12; scene.fog.far = 70; } race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
   race.dificultad = camp.dificultad; prepararFantasma(); presLista = elegirPresentados(race.racers, player, camp.puntos);
   if (jefeMesh) { scene.remove(jefeMesh); jefeMesh.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); jefeMesh = null; }
@@ -374,8 +375,31 @@ addEventListener('mousemove', e => {
 const guia = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff4444, transparent: true, opacity: 0.5, depthWrite: false })); guia.visible = false; scene.add(guia);
 const estadoAnim = r => ({ pose: r.st?.poseT > 0 ? (r.def.look.pose || 'generica') : null, aire: r.y > 0, stun: r.fx?.stun || r.tropiezo > 0.3, agotado: r.exhausted, freno: r.speed > 6 && r._vPrev - r.speed > 0.4, dino: r.st?.id === 'scary_monsters' && r.st.efectos.some(e => e.tipo === 'speedMult'), arranque: race.state === 'carrera' && race.time < 1 && r.speed < 8, _: (r._vPrev = r.speed) });
 const back = new THREE.Vector3(), target = new THREE.Vector3();
+// V1: repetición del final (últimos 8 s, 3 cámaras, cámara lenta al cruzar). Esc / clic / botón «Saltar» la terminan.
+const _m = {};
+const repBtn = Object.assign(document.createElement('button'), { textContent: '▶ Repetición' }); repBtn.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:30;display:none;font:bold 16px sans-serif;padding:8px 16px;cursor:pointer'; document.body.appendChild(repBtn);
+const repBanner = document.createElement('div'); repBanner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:30;display:none;background:#000a;color:#fff;font:bold 22px sans-serif;text-align:center;padding:6px;cursor:pointer'; repBanner.textContent = '● REPETICIÓN · clic o Esc para saltar'; document.body.appendChild(repBanner);
+function finRepeticion() { if (!replay) return; replay = null; repBanner.style.display = 'none'; hud.el.style.display = ''; pb.style.display = 'flex'; document.body.style.cursor = ''; }
+function iniciarRepeticion() { if (!grab || grab.len < 20 || replay) return; const [t0, t1] = rango(grab); replay = { t: Math.max(t0, t1 - 8), t0, t1, e: 0 }; hud.el.style.display = 'none'; repBanner.style.display = 'block'; repBtn.style.display = 'none'; consejoEl.style.opacity = 0; pb.style.display = 'none'; }
+if (DEBUG) window.__sbr = { race: () => race, player, track, iniciarRepeticion, replay: () => replay }; // solo con ?debug (pruebas e2e)
+repBtn.onclick = iniciarRepeticion; repBanner.onclick = finRepeticion;
+addEventListener('keydown', e => { if (replay && e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); finRepeticion(); } }, true);
+function frameReplay(dt0) {
+  const lento = replay.t > replay.t1 - 1 ? 0.5 : 1; replay.t += dt0 * lento; replay.e += dt0;
+  if (replay.t >= replay.t1) { finRepeticion(); return; }
+  const pj = muestra(grab, 0, replay.t, _m); rider.position.set(pj.x, pj.y, pj.z); rider.rotation.y = pj.heading; phase += dt0 * (6 + pj.speed * 0.5); animateRacer(rider, phase, pj.speed, dt0, 0, 14 + 8 * player.def.stats.velocidad, estadoAnim(player));
+  const px = pj.x, pz = pj.z, ph = pj.heading;
+  rivals.forEach((rv, i) => { if (rv.r.eliminado) return; const o = muestra(grab, i + 1, replay.t, {}); rv.m.visible = true; rv.imp.visible = false; rv.m.position.set(o.x, o.y, o.z); rv.m.rotation.y = o.heading; rv.m.userData.ph += dt0 * (6 + o.speed * 0.5); animateRacer(rv.m, rv.m.userData.ph, o.speed, dt0, 0, 14 + 8 * rv.r.def.stats.velocidad, estadoAnim(rv.r)); const tg = rv.m.children[rv.m.children.length - 1]; if (tg) tg.visible = false; });
+  const c = Math.floor(replay.e / 2.7) % 3, sx = Math.sin(ph), cz = Math.cos(ph);
+  if (c === 0) camera.position.set(px + cz * 9, 1.6, pz - sx * 9); // lateral baja
+  else if (c === 1) camera.position.set(px - sx * 10, 4.5, pz - cz * 10); // persecución
+  else camera.position.set(track.meta.x + 14 * Math.cos(ph), 3, track.meta.z - 14 * Math.sin(ph)); // frente al arco de meta
+  camera.lookAt(px, 1.8, pz); renderer.render(scene, camera);
+}
 function frame() {
   const dt0 = Math.min(clock.getDelta(), 0.05), dt = dt0 * (slowT > 0 ? 0.3 : 1); if (slowT > 0) slowT -= dt0; // P6: cámara lenta en finales ajustados
+  if (replay) { frameReplay(dt0); return; }
+  repBtn.style.display = race.state === 'resultados' && grab && grab.len > 20 && !paused ? 'block' : 'none';
   if (paused) { santoPulse = false; standPulse = resetPulse = saltoPulse = golpePulse = false; movPulse = 0; dashPulse = null; renderer.render(scene, camera); return; } // QA-31: sin pulsos en cola durante la pausa
   input.acel = keys.KeyW || keys.ArrowUp ? 1 : keys.KeyS || keys.ArrowDown ? -1 : 0;
   input.giro = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
@@ -387,6 +411,7 @@ function frame() {
   const done = race.state === 'resultados';
   const ins = [done ? NOIN : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player, dt))];
   if (hitStop > 0) hitStop -= dt; else if (pres <= 0) race.update(dt, ins); // H9: pausa breve al acertar
+  if (race.state === 'carrera' && !player.finished && grab) grabar(grab, race.time, race.racers);
   if (player.finished && !slowHecho) { slowHecho = true; if (!opts.reducirDestellos && race.racers.some(r => r !== player && !r.finished && r.restante / Math.max(r.speed, 1) < 1)) slowT = 0.6; }
   consejos(dt);
   actualizarFantasma(dt);

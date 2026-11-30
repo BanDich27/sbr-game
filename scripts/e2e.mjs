@@ -19,7 +19,7 @@ try {
   page.on('pageerror', e => errores.push('pageerror: ' + e.message));
   await page.addInitScript(([j, m]) => { sessionStorage.setItem('sbrPlayer', j); sessionStorage.setItem('sbrModo', m); }, [RACERS[0].id, process.env.E2E_MODO || 'campeonato']);
   await page.addInitScript(() => addEventListener('blur', e => e.stopImmediatePropagation(), true)); // en headless la ventana pierde el foco y el juego se pausaría
-  await page.goto(base + '?sinpres');
+  await page.goto(base + '?debug&sinpres');
   await page.waitForFunction(() => document.querySelector('#h-cnt')?.textContent.includes('YA'), null, { timeout: 90000 }); // carga + cuenta atrás (lenta con WebGL por software)
   await page.keyboard.down('KeyW');
   await page.keyboard.press('KeyE'); await page.keyboard.press('KeyQ');
@@ -30,6 +30,14 @@ try {
   await page.keyboard.press('Tab'); await page.waitForTimeout(300);
   fps = await page.evaluate(() => new Promise(res => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 1000) requestAnimationFrame(f); else res(n); }; requestAnimationFrame(f); }));
   await page.keyboard.up('KeyW');
+  // Final de carrera: teletransporta al jugador a la meta, espera resultados (recompensas, némesis, contratos…) y prueba la repetición
+  await page.evaluate(() => { const s = window.__sbr, m = s.track.meta, pl = s.player; pl.x = m.x; pl.z = m.z; pl.t = 0.999; });
+  await page.waitForFunction(() => window.__sbr.race().state === 'resultados', null, { timeout: 60000 });
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => window.__sbr.iniciarRepeticion()); await page.waitForTimeout(2500);
+  if (!(await page.evaluate(() => !!window.__sbr.replay()))) errores.push('la repetición no se inicia');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  if (await page.evaluate(() => !!window.__sbr.replay())) errores.push('Esc no cierra la repetición');
 } finally { await browser.close(); await server.close(); }
 if (errores.length) { console.error('FALLO e2e: errores de consola:\n' + errores.join('\n')); process.exit(1); }
 if (!(fps > 0)) { console.error('FALLO e2e: FPS = 0'); process.exit(1); }

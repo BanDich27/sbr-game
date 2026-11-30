@@ -19,14 +19,21 @@ export function crearRelieve(stage, track) {
   const barrancos = (cfg.barrancos || []).map(b => { const c = marco(b.t, b.lado, b.off), q = marco(Math.min(1, b.t + 0.01), b.lado, b.off), l = Math.hypot(q.x - c.x, q.z - c.z) || 1; return { ...c, dx: (q.x - c.x) / l, dz: (q.z - c.z) / l, largo: b.largo, ancho: b.ancho, hondo: b.hondo }; });
   const emb = stage.embudo || null, p0 = pts[0], pm = track.meta;
   const distSegmento = (x, z, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2)); return Math.hypot(x - a.x - dx * u, z - a.z - dz * u); };
-  const cerca = (x, z) => { let bd = Infinity, bi = 0; for (let i = 0; i < N; i += 1) { const d = Math.hypot(x - pts[i].x, z - pts[i].z); if (d < bd) { bd = d; bi = i; } } return { d: bd, t: track.acum[bi] / track.acum[N] }; };
+  // QA-125: índice espacial de los puntos del camino (cubos de 64 u) para `cerca`
+  const CB = 64, cub = new Map(); for (let i = 0; i < N; i++) { const k = Math.floor(pts[i].x / CB) + ',' + Math.floor(pts[i].z / CB); (cub.get(k) || cub.set(k, []).get(k)).push(i); }
+  const cerca = (x, z) => { let bd = Infinity, bi = 0; const cx = Math.floor(x / CB), cz = Math.floor(z / CB); for (let r = 1; r <= 4 && bd === Infinity; r++) for (let a = -r; a <= r; a++) for (let c = -r; c <= r; c++) { const l = cub.get((cx + a) + ',' + (cz + c)); if (l) for (const i of l) { const d = Math.hypot(x - pts[i].x, z - pts[i].z); if (d < bd) { bd = d; bi = i; } } } if (bd === Infinity || bd > 3 * CB) { bd = Infinity; for (let i = 0; i < N; i += 12) { // lejos del camino: basta una aproximación (muestreo cada 12 puntos)
+       const d = Math.hypot(x - pts[i].x, z - pts[i].z); if (d < bd) { bd = d; bi = i; } } } return { d: bd, t: track.acum[bi] / track.acum[N] }; };
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const x = L.xMin + i * CELDA, z = L.zMin + j * CELDA;
     let h = amp * (0.65 * ruido(x, z, 120, s) + 0.35 * ruido(x, z, 40, s + 7) - 0.5) * 2;
     if (stage.decor === 'desierto') h = Math.max(h, Math.round(h / 3) * 3); // mesetas escalonadas
     for (const c of colinas) { const d2 = (x - c.x) ** 2 + (z - c.z) ** 2; if (d2 < 9 * c.r * c.r) h += c.h * Math.exp(-d2 / (c.r * c.r)); }
     let muro = false;
-    for (const a of acantilados) { const dl = distSegmento(x, z, a.a, a.b); if (dl < 40) { const dx = a.b.x - a.a.x, dz = a.b.z - a.a.z, lado = (x - a.a.x) * -dz + (z - a.a.z) * dx > 0 ? 1 : 0; if (dl < 40) h += a.alto * suave(Math.max(0, Math.min(1, (lado ? 3 - dl / 2 : dl / 2 - 3) / 6 + 0.5))) * (distSegmento(x, z, a.a, a.b) < 80 ? 1 : 0); } }
+    for (const a of acantilados) { // meseta de `alto` u a un lado del segmento a-b, con escalón de 6 u (pendiente > 1 → muro); se afina a 60-80 u
+      const dl = distSegmento(x, z, a.a, a.b); if (dl >= 80) continue;
+      const dx = a.b.x - a.a.x, dz = a.b.z - a.a.z, alto = (x - a.a.x) * -dz + (z - a.a.z) * dx > 0 ? 1 : 0, sd = alto ? -dl : dl; // sd < 0: lado alto
+      h += a.alto * suave(Math.max(0, Math.min(1, -sd / 3 + 0.5))) * Math.max(0, Math.min(1, (80 - dl) / 20));
+    }
     for (const b of barrancos) { const rx = x - b.x, rz = z - b.z, u = rx * b.dx + rz * b.dz, v = Math.abs(-rx * b.dz + rz * b.dx); if (Math.abs(u) < b.largo / 2 && v < b.ancho / 2) h -= b.hondo * (1 - (v / (b.ancho / 2)) ** 2); }
     const { d, t } = cerca(x, z);
     const w = suave(Math.max(0, Math.min(1, (d - (ancho / 2 + 4)) / 24))); // aplanado junto al camino

@@ -66,8 +66,10 @@ export class Racer {
       this.pend = R.pendiente(this.x, this.z, this.dirMov); this.suelo += (R.altura(this.x, this.z) - this.suelo) * Math.min(1, dt / 0.15);
     } else { this.pend = 0; this.suelo = 0; }
     if (this.cb.dashT > 0) { // dash lateral (H7)
+      const dx0 = this.x, dz0 = this.z; // QA-128: el dash tampoco atraviesa paredes
       this.cb.dashT -= dt;
       if (this.cb.dashDir) { this.x += -Math.cos(this.heading) * 18 * dt * this.cb.dashDir; this.z += Math.sin(this.heading) * 18 * dt * this.cb.dashDir; }
+      if (R && R.muro(this.x, this.z)) { this.x = dx0; this.z = dz0; }
     }
 
     const L = track.limites;

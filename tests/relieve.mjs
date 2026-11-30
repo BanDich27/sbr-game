@@ -22,3 +22,10 @@ if (R.altura(1e6, 1e6) !== 0 || R.muro(1e6, 1e6)) fail('fuera de rejilla');
 // el resto de etapas no cambian
 if (STAGES.filter(s => s.abierto).length !== 1) fail('solo la etapa 4 es abierta');
 console.log('OK: relieve (' + ms + ' ms, celda ' + CELDA + ' u)');
+// QA-126: el acantilado (t 0.45-0.6, lado -1, off 60) tiene escalón de pared (muro) cruzándolo en perpendicular
+{
+  const a = tr.pointAt(0.52), a2 = tr.pointAt(0.522), la = Math.hypot(a2.x - a.x, a2.z - a.z), nxx = -(a2.z - a.z) / la, nzz = (a2.x - a.x) / la; let muros = 0, hmax = 0;
+  for (let o = 20; o <= 120; o += 2) { const x = a.x - nxx * o, z = a.z - nzz * o; if (R.muro(x, z)) muros++; hmax = Math.max(hmax, R.altura(x, z)); }
+  if (muros < 2 || hmax < 6) fail('acantilado: ' + muros + ' celdas muro, altura máx ' + hmax.toFixed(1));
+}
+console.log('OK: acantilado con pared');

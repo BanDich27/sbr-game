@@ -142,3 +142,4 @@
 - `fantasma()` baja la transparencia (opacidad 0.8) y el brillo de aura (0.22) para que se lean los colores de la ficha en carrera.
 - `humanoideBloque` expone hombros/codos/muslos/rodillas y la pose `jarras` (D4C); `raptorBloque` acepta `garra` y `extra` (corona de Scary Monsters).
 - Herramienta nueva `scripts/captura-urls.mjs` para capturar URLs sueltas de la galería (sin dependencias nuevas).
+- P2 (4 principales): manda la referencia sobre tareas antiguas: se quitan las chaparreras de Johnny (R3), la coleta y el verde de Gyro, el blanco/rojo de Diego y la casaca azul con hombreras/chorrera/bandera de Valentine. `look.ropa/acento/pelo` actualizados (afectan a minimapa, vestuario alternativo e impostor).

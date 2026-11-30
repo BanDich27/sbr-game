@@ -23,7 +23,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
   }
   { // V5: atajos de riesgo (cuerda que corta una curva, con barro): decisión por atajo según dificultad
     track.atajos ||= construirAtajos(track); const at = track.atajos.findIndex(q => r.t > q.desde - 0.01 && r.t < q.hasta);
-    if (at >= 0) { a.tomar ||= {}; if (a.tomar[at] === undefined) a.tomar[at] = tomaAtajo(D0 === DIFICULTADES.dificil ? 'dificil' : D0 === DIFICULTADES.facil ? 'facil' : 'normal', r.stamina, Math.random()); if (a.tomar[at]) { tx = track.atajos[at].b.x; tz = track.atajos[at].b.z; } }
+    if (at >= 0) { a.tomar ||= {}; if (a.tomar[at] === undefined) a.tomar[at] = tomaAtajo(D0 === DIFICULTADES.dificil ? 'dificil' : D0 === DIFICULTADES.facil ? 'facil' : 'normal', r.stamina, Math.random()); if (a.tomar[at] && !(a.sinAtajoHasta > r.t)) { tx = track.atajos[at].b.x; tz = track.atajos[at].b.z; } }
   }
   if (P.desvioPartes && race.partes) { const pa = race.partes.find(q => !q.dueño && Math.hypot(q.x - r.x, q.z - r.z) < P.desvioPartes); if (pa) { tx = pa.x; tz = pa.z; } } // Pocoloco va a por las partes
   let d = Math.atan2(tx - r.x, tz - r.z) - r.heading;
@@ -35,9 +35,9 @@ export function aiInput(r, race, player, dt = 1 / 60) {
   }
   // Atasco: velocidad casi nula 2 s => vuelve al camino.
   a.atasco = r.speed < 1.5 && race.state === 'carrera' ? a.atasco + dt : 0;
-  if (a.atasco > 2) { a.ruta = 'camino'; a.atasco = 0; }
+  if (a.atasco > 2) { a.ruta = 'camino'; a.atasco = 0; a.sinAtajoHasta = r.t + 0.1; } // QA-82: atascada → abandona también el atajo de riesgo
   // QA-68: sin progreso real (rebotes contra obstáculos) durante 3 s => vuelve al camino aunque la velocidad no sea nula
-  if (race.state === 'carrera') { if (a.tRef === undefined || r.t - a.tRef > 0.003) { a.tRef = r.t; a.tSin = 0; } else if ((a.tSin += dt) > 3) { a.ruta = 'camino'; a.carrilObj = 0; a.tSin = 0; a.tRef = r.t; } }
+  if (race.state === 'carrera') { if (a.tRef === undefined || r.t - a.tRef > 0.003) { a.tRef = r.t; a.tSin = 0; } else if ((a.tSin += dt) > 3) { a.ruta = 'camino'; a.sinAtajoHasta = r.t + 0.1; a.carrilObj = 0; a.tSin = 0; a.tRef = r.t; } }
   a.giro += (Math.max(-1, Math.min(1, d * 3)) - a.giro) * 0.3;
   let dif = a.dif;
   const gap = (r.t - player.t) * track.length;

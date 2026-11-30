@@ -46,7 +46,7 @@ export class Jefe {
     this.clones = this.clones.filter(k => {
       k.t -= dt; if (!k.disparo && k.t < 2.5) { k.disparo = true; const a = Math.atan2(pl.x - k.x, pl.z - k.z); this.race.stands.proyectiles.push({ owner: this, x: k.x, z: k.z, vx: Math.sin(a) * 25, vz: Math.cos(a) * 25, recorrido: 0, alcance: 60, radio: 1.5, stun: 0.5, homing: false }); }
       const tocado = Math.hypot(pl.x - k.x, pl.z - k.z) < 3 || this.race.stands.proyectiles.some(p => p.owner === pl && Math.hypot(p.x - k.x, p.z - k.z) < 3);
-      if (tocado) { ev.push({ tipo: 'jefeGolpe', racer: this }); return false; } // destello: sin daño
+      if (tocado) { ev.push({ tipo: 'destello', racer: this }); return false; } // destello: sin daño
       return k.t > 0;
     });
     // intercambio de posición: aviso 1 s antes, solo si el jugador está en el cono de 25 u y no hace dash

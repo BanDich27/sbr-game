@@ -48,3 +48,5 @@ console.log('OK: audio sin WebAudio y retardos cancelables');
   m.parar();
 }
 console.log('OK: música con AudioContext falso (un intervalo, parar corta notas)');
+// B1: con el audio suspendido, retardo() se ignora hasta reanudar.
+{ const t = new Sfx(); let n = 0; t.suspender(true); t.retardo(() => n++, 5); await sleep(30); if (n !== 0) fail('retardo debe ignorarse suspendido'); t.suspender(false); t.retardo(() => n++, 5); await sleep(30); if (n !== 1) fail('retardo debe funcionar al reanudar'); console.log('OK: retardo ignorado en suspensión'); }

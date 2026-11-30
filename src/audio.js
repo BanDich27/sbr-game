@@ -4,8 +4,8 @@ export class Sfx {
   constructor() { this.ctx = null; this.next = 0; this.n = 0; this.musica = new Musica(this); }
   reset() { this.n = 0; }
   aplicar() { if (this.master) this.master.gain.value = opts.silencio ? 0 : opts.volumen; this.musica?.aplicar(); }
-  retardo(fn, ms) { this.timers = this.timers || new Set(); const id = setTimeout(() => { this.timers.delete(id); fn(); }, ms); this.timers.add(id); }
-  suspender(v) { if (v) this.musica?.parar(); if (v && this.timers) { this.timers.forEach(clearTimeout); this.timers.clear(); } try { v ? this.ctx?.suspend() : this.ctx?.resume(); } catch {} }
+  retardo(fn, ms) { if (this.susp) return; this.timers = this.timers || new Set(); const id = setTimeout(() => { this.timers.delete(id); fn(); }, ms); this.timers.add(id); }
+  suspender(v) { this.susp = !!v; if (v) this.musica?.parar(); if (v && this.timers) { this.timers.forEach(clearTimeout); this.timers.clear(); } try { v ? this.ctx?.suspend() : this.ctx?.resume(); } catch {} }
   start() {
     if (this.ctx) { this.ctx.resume?.(); return; }
     try {
@@ -89,7 +89,7 @@ export class Musica {
   update(speed, progreso, running) { this.vel = Math.max(0, speed || 0); this.progreso = progreso || 0; if (!running && this.activa) this.parar(); else if (running && !this.activa && this.sfx.ctx) this.iniciar(this.etapa + 1); }
   tick() {
     const c = this.sfx.ctx; if (!c || !this.activa) return;
-    if (this.sig < c.currentTime - 0.3) this.sig = c.currentTime; // tras un retraso largo (pestaña en segundo plano) no se programa una ráfaga
+    if (this.sig < c.currentTime) this.sig = c.currentTime; // tras un retraso largo (pestaña en segundo plano) no se programa una ráfaga
     while (this.sig < c.currentTime + 0.1) {
       this.bpm += (110 + 40 * Math.min(1, this.vel / 30) - this.bpm) * 0.05;
       this.nota(this.paso, this.sig); this.sig += 60 / this.bpm / 2; this.paso = (this.paso + 1) % 8;

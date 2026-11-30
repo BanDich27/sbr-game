@@ -1,0 +1,76 @@
+// O12 (estilo bloque, directiva 2026-11-30): piezas de Nueva York por código, horneadas a UNA geometría con color
+// por vértice cada una (para InstancedMesh): edificio de ladrillo con ventanas, farola, barril y carro/carruaje ligeros.
+// Sustituyen al carro GLB (2,6k tris por instancia): el carro de bloques tiene ~200.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+const _c = new THREE.Color();
+// piezas: [geo, color, x, y, z, rx?, ry?, rz?]. Devuelve geometría sin índices con 'color' y normales.
+export function hornearPiezas(piezas) {
+  const m = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
+  const gs = piezas.map(([geo, col, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0]) => {
+    const g = (geo.index ? geo.toNonIndexed() : geo.clone());
+    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+    g.clearGroups(); g.applyMatrix4(m.compose(p.set(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), one));
+    _c.set(col); const a = new Float32Array(g.attributes.position.count * 3);
+    for (let i = 0; i < a.length; i += 3) _c.toArray(a, i);
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g;
+  });
+  const r = mergeGeometries(gs); gs.forEach(g => g.dispose()); r.userData.compartida = true; return r;
+}
+// Hornea un grupo ya construido (p. ej. caballoBloque) a una geometría con color por vértice.
+export function hornearGrupo(root, matriz = new THREE.Matrix4()) {
+  root.updateMatrixWorld(true); const gs = [];
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone());
+    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'color') g.deleteAttribute(k);
+    g.clearGroups(); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(matriz, o.matrixWorld));
+    if (!g.attributes.color) { _c.copy(o.material.color || _c.set(0xffffff)); if (o.material.map) _c.set(0xd8d0c0); const a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) _c.toArray(a, i); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); }
+    gs.push(g);
+  });
+  const r = mergeGeometries(gs); gs.forEach(g => g.dispose()); r.userData.compartida = true; return r;
+}
+
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, s = 8) => new THREE.CylinderGeometry(a, b, h, s);
+const _cache = {};
+const una = (k, f) => _cache[k] ||= f();
+
+// Carro de madera (obstáculo): eje largo sobre X, base en y=0, ~3.6 × 2.0 × 1.7.
+export const carroGeo = () => una('carro', () => {
+  const P = [[box(3.0, 0.2, 1.7), 0x7a3a2a, 0, 0.75, 0]];
+  for (const s of [-1, 1]) { P.push([box(3.0, 0.5, 0.1), 0x8a4a30, 0, 1.08, s * 0.82], [box(0.1, 0.5, 1.7), 0x8a4a30, s * 1.45, 1.08, 0]); }
+  for (const x of [-1, 1]) for (const z of [-1, 1]) { P.push([cyl(0.5, 0.5, 0.12, 10), 0x4a2a1a, x * 1.0, 0.5, z * 0.92, Math.PI / 2], [cyl(0.12, 0.12, 0.16, 6), 0x3a3a3a, x * 1.0, 0.5, z * 0.92, Math.PI / 2]); }
+  P.push([box(0.9, 0.08, 0.08), 0x4a2a1a, 1.9, 0.75, 0.3], [box(0.9, 0.08, 0.08), 0x4a2a1a, 1.9, 0.75, -0.3]); // varas
+  P.push([box(0.7, 0.5, 0.6), 0xd8c8a0, -0.6, 1.1, 0.2], [cyl(0.3, 0.3, 0.6, 8), 0x8a5a2a, 0.6, 1.15, -0.1]); // carga: saco y barril
+  return hornearPiezas(P);
+});
+// Carruaje negro de Nueva York (móvil, mira a +Z) con el caballo de bloques al galope delante.
+export function carruajeGeo(caballoBloque) {
+  return una('carruaje', () => {
+    const P = [[box(1.8, 1.4, 2.6), 0x1e1a1a, 0, 1.6, -1.2], [box(1.9, 0.12, 2.8), 0x8a1a1a, 0, 2.36, -1.2], [box(1.82, 0.5, 1.6), 0x2a2a3a, 0, 1.85, -1.2]];
+    for (const s of [-1, 1]) { P.push([box(0.02, 0.5, 0.9), 0xd8c8a0, s * 0.92, 1.85, -1.2]); for (const z of [-2.2, -0.3]) P.push([cyl(0.55, 0.55, 0.12, 10), 0x2a1c14, s * 1.0, 0.55, z, 0, 0, Math.PI / 2]); }
+    P.push([box(1.2, 0.5, 0.6), 0x1e1a1a, 0, 1.2, 0.2], [box(0.06, 0.06, 1.6), 0x2a1c14, 0.35, 1.0, 0.9], [box(0.06, 0.06, 1.6), 0x2a1c14, -0.35, 1.0, 0.9]);
+    const geos = [hornearPiezas(P)];
+    if (caballoBloque) geos.push(hornearGrupo(caballoBloque, new THREE.Matrix4().makeTranslation(0, 0, 2.4)));
+    const r = geos.length > 1 ? mergeGeometries(geos) : geos[0]; r.userData.compartida = true; return r;
+  });
+}
+// Edificio bajo de ladrillo (brownstone) 8 × 10 × 8 con ventanas, cornisa y escalinata; mira a ±X y ±Z por igual.
+export const edificioGeo = (col = 0x9a4a32) => una('edif' + col, () => {
+  const P = [[box(8, 10, 8), col, 0, 5, 0], [box(8.6, 0.6, 8.6), 0xd8d0c0, 0, 10.1, 0], [box(8.2, 0.8, 8.2), 0x5a5a62, 0, 0.4, 0]];
+  for (const [ry, dx, dz] of [[0, 0, 4.02], [Math.PI, 0, -4.02], [Math.PI / 2, 4.02, 0], [-Math.PI / 2, -4.02, 0]])
+    for (let f = 0; f < 3; f++) for (let c = 0; c < 3; c++) {
+      const u = (c - 1) * 2.4, x = dx + Math.cos(ry) * u, z = dz - Math.sin(ry) * u;
+      P.push([box(1.1, 1.6, 0.1), f === 0 && c === 1 ? 0x3a2414 : 0xf0e0a0, x, f === 0 && c === 1 ? 1.6 : 2.4 + f * 2.8, z, 0, ry]);
+    }
+  P.push([box(1.2, 2.2, 1.2), 0x6a4a2a, 2, 11.8, 2], [cyl(0.7, 0.8, 1.2, 8), 0x6a4a2a, 2, 13.4, 2], [cyl(0.05, 0.05, 2.2, 4), 0x3a3a3a, -2.5, 11.4, -2.5]); // depósito de agua
+  return hornearPiezas(P);
+});
+// Farola de gas: poste negro, farol amarillo. ~4.2 u.
+export const farolaGeo = () => una('farola', () => hornearPiezas([
+  [box(0.5, 0.3, 0.5), 0x1a1a1a, 0, 0.15, 0], [cyl(0.08, 0.1, 3.6, 6), 0x1a1a1a, 0, 1.9, 0],
+  [box(0.5, 0.6, 0.5), 0xffe080, 0, 3.95, 0], [box(0.62, 0.1, 0.62), 0x1a1a1a, 0, 4.3, 0], [box(0.62, 0.08, 0.62), 0x1a1a1a, 0, 3.62, 0]]));
+// Barril con aros.
+export const barrilGeo = () => una('barril', () => hornearPiezas([
+  [cyl(0.42, 0.42, 1.1, 8), 0x8a5a2a, 0, 0.55, 0], [cyl(0.45, 0.45, 0.08, 8), 0x3a3a3a, 0, 0.25, 0], [cyl(0.45, 0.45, 0.08, 8), 0x3a3a3a, 0, 0.85, 0]]));

@@ -49,7 +49,7 @@ Specs: `fase9-superficies.md` (T2), `fase9-misiones.md` (T3), `fase9-nemesis.md`
 - [x] [dev] T10 Bug de rendimiento latente: etiquetas y bocadillos en calidad baja con tope de 3 (resto de S11) y contador de sessionStorage para no reintentar la calidad alta en cada carrera (pendiente de P8)
 - [x] [opus] O10 Obstáculos con modelos CC0 (Quaternius Ultimate Nature + Medieval Village): cactus, roca (aplastada), pino (reducido a ~1k tris), tronco, valla y carro horneados a geometría con color por vértice (`geoObstaculo` en `modelos.js`, `MATERIAL_MOVIL`), base en el suelo; respaldo con primitivas. Revisión: `?galeria&obstaculos`
 - [x] [opus] O11 Pelajes de la cuadra (tras T5): `colorPelaje` por capa (`bayo`, `tordo`, `negro`, `alazan`, `moteado` con manchas por vértice) y vista en la galería → `PELAJES`/`conPelaje` en caballoBloque.js (texturas pixeladas), `?galeria&pelajes`, el jugador ve la capa del caballo puesto en la cuadra.
-- [ ] [opus] O12 Nueva York con más cara: farolas, barriles y edificios bajos CC0 en el decorado de la ciudad (Quaternius), y versión reducida del carro (hoy 2,6k tris por instancia)
+- [x] [opus] O12 Nueva York con más cara: farolas, barriles y edificios bajos CC0 en el decorado de la ciudad (Quaternius), y versión reducida del carro (hoy 2,6k tris por instancia) → hecho por código en estilo bloque (`ciudadBloque.js`): brownstones con ventanas y depósito de agua, farolas de gas, barriles; carro ~200 tris y carruaje con caballo de bloques. Retirados los GLB sin uso (caballo, hombre, mujer, caballero, carro).
 
 ## Ideas para fases siguientes (Director)
 - [opus] Más clips CC0 del jinete (montar/cabalgar) si aparecen packs compatibles.

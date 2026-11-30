@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { construirSuperficies } from '../race/terrain.js';
+import { edificioGeo, farolaGeo, barrilGeo } from './ciudadBloque.js';
 // Decoración procedural por etapa: InstancedMesh, semilla fija, a > ancho/2 + 4 u de la pista (<= ~300 instancias).
 const lam = c => new THREE.MeshLambertMaterial({ color: c });
+let lamVC;
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, s = 6) => new THREE.CylinderGeometry(a, b, h, s), cone = (r, h, s = 6) => new THREE.ConeGeometry(r, h, s);
 // Cada tipo: lista de {geo, color, n, y (centro), sc:[min,max], dist:[min,max] extra, sxz?}
 const TIPOS = {
@@ -11,7 +13,10 @@ const TIPOS = {
   llanura: [{ geo: cone(0.4, 1.6, 4), color: 0xb0c050, n: 120, y: 0.8, sc: [0.8, 1.6] }, { geo: box(8, 4, 6), color: 0xa03a2a, n: 10, y: 2, dist: [25, 70], g: 'granja' }, { geo: box(8.5, 1.5, 6.5), color: 0x6a3a2a, n: 10, y: 4.5, dist: [25, 70], g: 'granja' }, { geo: cyl(0.4, 0.8, 12), color: 0xe8e8e8, n: 8, y: 6, dist: [30, 90], g: 'molino' }, { geo: box(0.3, 9, 1.5), color: 0xdddddd, n: 8, y: 12, dist: [30, 90], g: 'molino' }],
   pantano: [{ geo: cyl(0.5, 0.8, 8), color: 0x5a4a30, n: 90, y: 4, g: 'ciprés' }, { geo: cone(3.2, 5, 7), color: 0x3a6a3a, n: 90, y: 9, g: 'ciprés' }, { geo: cone(0.3, 2.2, 4), color: 0x7a9a40, n: 140, y: 1.1, sc: [0.8, 1.8] }, { geo: box(10, 0.6, 3), color: 0x6a4a2a, n: 8, y: 0.4, dist: [8, 20] }],
   invierno: [{ geo: cyl(0.3, 0.4, 3), color: 0x4a3220, n: 100, y: 1.5, g: 'pino' }, { geo: cone(2.4, 6, 7), color: 0xe8f0f4, n: 100, y: 5.5, g: 'pino' }, { geo: new THREE.DodecahedronGeometry(1.4), color: 0xdfe8ee, n: 60, y: 0.8, sc: [0.8, 1.8] }, { geo: cone(16, 26, 5), color: 0xcfd8e0, n: 10, y: 13, sc: [0.8, 1.4], dist: [60, 140] }],
-  ciudad: [{ geo: box(10, 1, 10), color: 0x8a8a96, n: 110, y: 0.5, g: 'edif', alt: [12, 40] }],
+  // O12: rascacielos grises al fondo + brownstones de ladrillo, farolas de gas y barriles junto al camino (color por vértice)
+  ciudad: [{ geo: box(10, 1, 10), color: 0x8a8a96, n: 60, y: 0.5, g: 'edif', alt: [16, 40], dist: [24, 70] },
+    { geo: () => edificioGeo(0x9a4a32), vc: true, n: 40, y: 0, sc: [0.8, 1.1], dist: [6, 16] }, { geo: () => edificioGeo(0x7a5a4a), vc: true, n: 30, y: 0, sc: [0.8, 1.2], dist: [7, 20] },
+    { geo: () => farolaGeo(), vc: true, n: 70, y: 0, sc: [1, 1], dist: [-2.5, -1.5] }, { geo: () => barrilGeo(), vc: true, n: 40, y: 0, sc: [0.9, 1.2], dist: [-1, 3] }],
 };
 export function buildDecor(stage, track) {
   const grupo = new THREE.Group(), defs = TIPOS[stage.decor] || [];
@@ -19,7 +24,7 @@ export function buildDecor(stage, track) {
   let seed = 7 + stage.id; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const share = {}; // semilla compartida por grupo: mismas posiciones para las piezas de un mismo objeto
   for (const d of defs) {
-    const im = new THREE.InstancedMesh(d.geo, lam(d.color), d.n);
+    const im = new THREE.InstancedMesh(typeof d.geo === 'function' ? d.geo() : d.geo, d.vc ? (lamVC ||= new THREE.MeshLambertMaterial({ vertexColors: true })) : lam(d.color), d.n);
     for (let i = 0; i < d.n; i++) {
       const key = d.g ? d.g + i : null;
       let c = key && share[key];

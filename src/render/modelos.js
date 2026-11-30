@@ -5,10 +5,14 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkel } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { caballoBloque, animarCaballoBloque } from './caballoBloque.js';
+import { carroGeo, carruajeGeo } from './ciudadBloque.js';
 import { toonMat } from './toon.js';
 
-const RUTAS = { caballo: 'models/caballos/caballo.glb', hombre: 'models/jinetes/hombre.glb', mujer: 'models/jinetes/mujer.glb', raptor: 'models/stands/raptor.glb', caballero: 'models/stands/caballero.glb',
-  bisonte: 'models/caballos/bisonte.glb', carro: 'models/decorado/carro.glb',
+// Directiva estilo bloque: jinetes, caballos, figuras humanoides y carros se hacen por código (bloque.js, caballoBloque.js,
+// ciudadBloque.js); sus GLB (Horse, Suit, Adventurer, Knight, Cart) se retiraron. Quedan el raptor, el bisonte y los obstáculos.
+const RUTAS = { raptor: 'models/stands/raptor.glb',
+  bisonte: 'models/caballos/bisonte.glb',
   ob_cactus: 'models/obstaculos/cactus.glb', ob_roca: 'models/obstaculos/roca.glb', ob_pino: 'models/obstaculos/pino.glb', ob_tronco: 'models/obstaculos/tronco.glb', ob_valla: 'models/obstaculos/valla.glb' };
 export const MODELOS = {};
 let promesa = null;
@@ -382,12 +386,9 @@ export function geoMovil(tipo) {
     const m = posado('bisonte', 'Gallop', 0.25);
     if (m) geo = hornear(m, { Main: 0x5a3a22, Main_Light: 0x3a2414, Muzzle: 0x2a1a10, Hooves: 0x1a1410, Horns: 0x1e1a16, Eye_Black: 0x111111, Eye_White: 0xffffff }, new THREE.Matrix4().makeScale(0.42, 0.42, 0.42));
   } else if (tipo === 'carruaje') { // carro de Medieval Village (×2.8, pintado de negro) tirado por un caballo al galope
-    const carro = MODELOS.carro?.scene.clone(), cab = posado('caballo', 'Gallop', 0.3);
-    if (carro && cab) {
-      const a = hornear(carro, { Wood: 0x1e1a1a, DarkWood: 0x2a1c14, Red: 0x8a1a1a, Beige: 0xd8c8a0, Stone_Dark: 0x3a3a3a }, new THREE.Matrix4().makeScale(2.8, 2.8, 2.8).premultiply(new THREE.Matrix4().makeTranslation(0, 0, -1.2)));
-      const b = hornear(cab, { Main: 0x2a2020, Main_Light: 0x3a3030, Main_Dark: 0x1a1414, Hair: 0x111111, Muzzle: 0x1a1414, Hooves: 0x111111 }, new THREE.Matrix4().makeScale(0.45, 0.45, 0.45).premultiply(new THREE.Matrix4().makeTranslation(0, 0, 1.6)));
-      geo = a && b ? mergeGeometries([a, b]) : a || b; if (geo) geo.userData.compartida = true;
-    }
+    // O12: carruaje y caballo de bloques horneados (antes carro GLB ×2.8 + caballo GLB, ~5k tris)
+    const cab = caballoBloque({ color: 0x2a2020, crin: 0x111111 }); for (let i = 0; i < 12; i++) animarCaballoBloque(cab, 1, 0.03, null);
+    geo = carruajeGeo(cab);
   }
   return (_moviles[tipo] = geo);
 }
@@ -408,6 +409,7 @@ const OBST = {
 const _obst = {};
 export function geoObstaculo(tipo) {
   if (tipo in _obst) return _obst[tipo];
+  if (tipo === 'carro') return (_obst[tipo] = carroGeo().clone().translate(-0.4, 0, 0)); // O12: carro de bloques (~200 tris)
   const d = OBST[tipo], g = d && MODELOS[d[0]];
   let geo = g ? hornear(g.scene.clone(), d[3], new THREE.Matrix4()) : null;
   if (geo) {

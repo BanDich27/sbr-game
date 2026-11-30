@@ -5,7 +5,7 @@ Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fid
 
 ## Fase 12: PARECIDO REAL CON REFERENCIAS (directiva 2026-11-30) — PRIORIDAD PRINCIPAL, VA ANTES QUE TODO
 Orquestador: lanza al Director YA en la siguiente vuelta y, hasta cerrar esta fase, cada tanda empieza por estas tareas (los bugs y la Fase 11 esperan).
-- [ ] P0 [opus] `npm run referencias`, revisar cada imagen y escribir `docs/specs/fichas-visuales.md` (una ficha por personaje y Stand).
+- [x] P0 [opus] `npm run referencias`, revisar cada imagen y escribir `docs/specs/fichas-visuales.md` (una ficha por personaje y Stand). Hecho: fichas con paletas y "pieza clave" de cada uno; también sirven si en la nube no se pueden bajar las imágenes.
 - [ ] P1 [opus] Stands uno a uno con su referencia: Tusk Acts 1-4, D4C, 20th Century Boy, Ball Breaker, Scary Monsters, Hey Ya!, Cream Starter, Oh! Lonesome Me, Mandom, Catch the Rainbow.
 - [ ] P2 [opus] Johnny, Gyro, Diego y Valentine rehechos con su referencia (p. ej. Johnny: ropa azul claro con estrellas rosas, herradura dorada en el gorro, camiseta morada).
 - [ ] P3 [opus] Resto de corredores y jefes (Ringo, Blackmore) con su referencia.

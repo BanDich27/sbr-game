@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toonMesh, toonMat } from './toon.js';
 import { marcha, fasePatas, frecuencia, BOB } from './anim.js';
-import { jineteBloque, PIERNA } from './bloque.js';
+import { jineteBloque, PIERNA, coloresImpostor, fusionar } from './bloque.js';
 import { caballoBloque, animarCaballoBloque } from './caballoBloque.js';
 import { caballoGLB, animarCaballoGLB, jineteGLB, zancada, girar, POSES, raptorGLB, anclar, conLOD, ESC_JINETE, CADERA, ESC_CABALLO } from './modelos.js';
 
@@ -463,7 +463,11 @@ function animarGLB(g, p, ph, v, dt, giro, vmax, est, k) {
 // G1b: impostor lejano de un corredor (2 mallas: caballo y jinete). Sin animación.
 export function impostor(d) {
   const g = new THREE.Group();
-  if (d.caballo) g.add(M(new THREE.BoxGeometry(0.9, 1.1, 2.6), d.caballo.color, 0, 1.6, 0, false));
-  g.add(M(new THREE.BoxGeometry(0.7, 1.9, 0.5), d.look.ropa, 0, d.caballo ? 3.2 : 1.4, 0, false));
-  return g;
+  const C = coloresImpostor(d), y = d.caballo ? 1.62 : 0.75; // R4: bloques con camisa, cabeza y gorro de su color
+  if (d.caballo) { g.add(M(new THREE.BoxGeometry(0.75, 0.7, 2.1), d.caballo.color, 0, 1.12, 0, false)); g.add(M(new THREE.BoxGeometry(0.4, 1.0, 0.45), d.caballo.color, 0, 1.6, 1.0, false)); }
+  else g.add(M(new THREE.BoxGeometry(0.55, 0.75, 0.3), C.pantalon, 0, 0.37, 0, false));
+  g.add(M(new THREE.BoxGeometry(0.6, 0.7, 0.35), C.camisa, 0, y + 0.35, 0, false));
+  g.add(M(new THREE.BoxGeometry(0.55, 0.5, 0.5), C.piel, 0, y + 0.98, 0, false));
+  g.add(M(new THREE.BoxGeometry(0.62, 0.22, 0.56), C.sombrero, 0, y + 1.28, 0, false));
+  fusionar(g); return g; // 1 draw call
 }

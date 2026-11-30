@@ -378,3 +378,35 @@ export function jineteBloque(d, montado, alto = true) {
   // piernas para correr a pie: misma interfaz que zancada() (hueso, q0, pq)
   return { modelo: m, rig, manos, cabeza, piernas: piernas.map(prep) };
 }
+
+// ---- R4: humanoide de bloques para figuras de Stand (un color, ojos brillantes, pose fija) ------------
+// Origen en el suelo, mira a +Z. Devuelve el grupo con userData { cabeza, pecho, manoD, manoI } (pivotes: centro de la cabeza,
+// cintura y mano). `alto` = altura total aproximada. Las piezas que se añadan después no se fusionan.
+export function humanoideBloque(col, { col2 = col, ojos = 0xffffff, pose = 'reposo', alto = 3, ancho = 1 } = {}) {
+  const g = new THREE.Group(), m = piv(g, 0, PIERNA, 0);
+  [-1, 1].forEach(s => { const c = piv(m, s * 0.17 * ancho, 0, 0); B(c, 0.3 * ancho, 0.44, 0.32, col2, 0, -0.22, 0); const r = piv(c, 0, -0.42, 0); B(r, 0.29 * ancho, 0.42, 0.31, col, 0, -0.21, 0); });
+  const pecho = piv(m, 0, 0, 0); B(pecho, 0.7 * ancho, TORSO, 0.4, col, 0, TORSO / 2, 0); B(pecho, 0.6 * ancho, 0.16, 0.36, col2, 0, 0.06, 0);
+  const manos = [-1, 1].map(s => {
+    const h = piv(pecho, s * 0.48 * ancho, TORSO - 0.08, 0); B(h, 0.26 * ancho, 0.38, 0.3, col2, 0, -0.12, 0);
+    const c = piv(h, 0, -0.32, 0); B(c, 0.25 * ancho, 0.42, 0.29, col, 0, -0.18, 0);
+    const mano = piv(c, 0, -0.42, 0); B(mano, 0.27 * ancho, 0.14, 0.3, col2, 0, 0.04, 0);
+    if (pose === 'cruzados') { h.rotation.set(-0.35, -s * 0.95, 0); c.rotation.x = -1.65; }
+    else if (pose === 'guardia') { h.rotation.set(-0.9, -s * 0.3, 0); c.rotation.x = -1.1; }
+    else if (pose === 'apunta' && s < 0) { h.rotation.set(-1.45, 0.1, 0); }
+    else h.rotation.z = s * 0.12;
+    return mano;
+  });
+  const cabeza = piv(pecho, 0, TORSO + 0.38, 0); B(cabeza, HW, CABEZA_H, HD, col, 0, 0, 0);
+  [-1, 1].forEach(s => B(cabeza, 0.14, 0.08, 0.02, ojos, s * 0.14, 0.04, HD / 2 + 0.01));
+  fusionar(g); g.scale.setScalar(alto / (PIERNA + TORSO + 0.38 + CABEZA_H / 2));
+  g.userData = { cabeza, pecho, manoD: manos[0], manoI: manos[1] };
+  return g;
+}
+
+// R4: colores para el impostor lejano (camisa, pantalón y color dominante del gorro/pelo).
+const COLOR_SOMBRERO = { gorro_estrellas: 0x23285e, gyro: 0x2e6a3f, casco_jockey: null, rizos_valentine: null, vaquero: 0x7a4a24, vaquero_ancho: 0xe0b060, pluma: null, casco_plumas: 0xf4f4f8, bombin: 0x1a1a1a, cresta: null, kasa: 0xd8c070 };
+export function coloresImpostor(d) {
+  const R = ropaDe(d), k = d.look.sombrero;
+  const sombrero = k === 'casco_jockey' ? d.look.acento : COLOR_SOMBRERO[k] ?? d.look.pelo;
+  return { camisa: R.camisa, pantalon: R.pantalon, sombrero, piel: d.look.piel };
+}

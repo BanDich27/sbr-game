@@ -24,3 +24,10 @@ console.log('OK: campo de distancias a meta (' + ms + ' ms)');
   if (!(r.t > ta + 0.2)) fail('t sale del campo: ' + ta + ' → ' + r.t); if (!(r.restante < C.restante(pa.x, pa.z))) fail('restante');
   console.log('OK: t y restante desde el campo');
 }
+// M1e: llegada por cruce del plano de meta dentro del ancho del embudo
+{
+  const { cruzaMeta } = await import('../src/race/campoMeta.js'); const m = tr.meta, P = tr.pts, N = P.length - 1, gx = P[N].x - P[N - 3].x, gz = P[N].z - P[N - 3].z, lg = Math.hypot(gx, gz), tx = gx / lg, tz = gz / lg;
+  if (cruzaMeta(tr, m.x - tx * 10, m.z - tz * 10)) fail('antes del plano no llega'); if (!cruzaMeta(tr, m.x + tx * 3, m.z + tz * 3)) fail('al cruzar el plano llega');
+  if (cruzaMeta(tr, m.x + tx * 3 - tz * 80, m.z + tz * 3 + tx * 80)) fail('fuera del embudo no llega'); if (!cruzaMeta(tr, m.x + tx * 3 - tz * 30, m.z + tz * 3 + tx * 30)) fail('dentro del ancho llega');
+  console.log('OK: meta de lado a lado');
+}

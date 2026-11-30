@@ -42,3 +42,10 @@ export function crearCampoMeta(stage, track, relieve) {
   const p0 = pts[0];
   return { restante, salida: restante(p0.x, p0.z), W, H, dist, vel };
 }
+
+// M1e: meta de lado a lado. Cruzar el plano de meta ((p − meta)·tangente ≥ 0) dentro del ancho del embudo.
+export function cruzaMeta(track, x, z) {
+  const P = track.pts, N = P.length - 1, m = track.meta, tx = P[N].x - P[N - 3].x, tz = P[N].z - P[N - 3].z, l = Math.hypot(tx, tz) || 1; // tangente final (últimos puntos)
+  const dx = x - m.x, dz = z - m.z, along = (dx * tx + dz * tz) / l, lado = Math.abs(-dx * tz + dz * tx) / l, ancho = track.stage.embudo?.ancho ?? track.ancho;
+  return along >= 0 && lado <= ancho / 2 + 2;
+}

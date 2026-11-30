@@ -2,7 +2,7 @@
 import { Hazards } from './hazards.js';
 import { controlar } from './eliminatoria.js';
 import { crearRelieve } from './relieve.js';
-import { crearCampoMeta } from './campoMeta.js';
+import { crearCampoMeta, cruzaMeta } from './campoMeta.js';
 import { generarRampas, despega, giroAire, aterrizaje, IMPULSO } from './rampas.js';
 import { crearSprints, actualizarSprints, puntosSprint } from './sprints.js';
 import { Jefe } from './jefes.js';
@@ -73,7 +73,7 @@ export class Race {
       if (r.eliminado) { r.speed = 0; return; } // U4
       if (r.finished) { r.update(dt, { acel: 0, giro: 0, sprint: false }, this.track); return; }
       r.update(dt, inputs[i], this.track); this.procesarRampa(r, inputs[i], dt);
-      if (r.t >= 0.995 || Math.hypot(r.x - this.track.meta.x, r.z - this.track.meta.z) < this.track.radioMeta) { r.finished = true; r.estimado = false; r.time = this.state === 'carrera' ? this.time : this.time + (this.clock - this.clockFin); }
+      if (this.track.campo ? cruzaMeta(this.track, r.x, r.z) : (r.t >= 0.995 || Math.hypot(r.x - this.track.meta.x, r.z - this.track.meta.z) < this.track.radioMeta)) { r.finished = true; r.estimado = false; r.time = this.state === 'carrera' ? this.time : this.time + (this.clock - this.clockFin); }
     });
     this.recogerPartes(); this.collide(); this.colisionObstaculos(dt);
     if (this.state === 'carrera' && this.racers.length > 1) { this.sprints ||= crearSprints(); for (const e of actualizarSprints(this.sprints, this.racers)) { const pt = puntosSprint(e.puesto); if (!pt) continue; e.racer.sprintPts = (e.racer.sprintPts || 0) + pt; if (e.puesto === 1) e.racer.sprintsOro = (e.racer.sprintsOro || 0) + 1; this.stands.events.push({ tipo: 'sprint', racer: e.racer, puesto: e.puesto, sprint: e.sprint }); } } // V4

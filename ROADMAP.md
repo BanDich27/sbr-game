@@ -18,7 +18,7 @@ Orquestador: lanza al Director YA. Ver las dos directivas de DIRECTIVES.md. Va p
   - [x] M1b [dev] Física sobre relieve en `racer.js`: `r.y`, pendiente (velocidad y resistencia), muros de acantilado/embudo, puentes; cámara y modelo a `r.y` + test → §2
   - [x] M1c [dev] `src/race/campoMeta.js`: campo de distancias a meta (Dijkstra en rejilla de 8 u con coste por terreno) → `r.restante`/`r.t` en etapas abiertas + test (atajo por colinas da más progreso, muro = ∞) → §3
   - [ ] M1d [dev] `src/render/terrenoBloque.js`: terreno por trozos con color por vértice escalonado (roca en pendiente), LOD lejano; camino, ríos, decorado, obstáculos, pozos y rampas a la altura del suelo; niebla 520 u → §6
-  - [ ] M1e [dev] Embudo final y meta de lado a lado (franja a cuadros, llegada por cruce del plano dentro del ancho) + test → §4
+  - [x] M1e [dev] (lógica de llegada; falta dibujar la franja a cuadros de lado a lado: render) Embudo final y meta de lado a lado (franja a cuadros, llegada por cruce del plano dentro del ancho) + test → §4
 - [ ] M2 [dev] IA que elige rutas distintas en mapa abierto (evita acantilados, usa puentes) + test.
 - [ ] M3 [opus] Pasar el resto de etapas a mapa abierto con su relieve propio y revisión visual con capturas.
 
@@ -288,3 +288,4 @@ Specs: `fase9-superficies.md` (T2), `fase9-misiones.md` (T3), `fase9-nemesis.md`
 - [x] [dev] QA-128 (baja, M1b) `src/race/racer.js` dash lateral (`cb.dashT`): mueve x/z sin comprobar `R.muro`; solo lo frenan los límites del mundo. Con relieve activo puede atravesar paredes del embudo. Arreglo: aplicar la misma comprobación de muro (con deslizamiento) tras el dash.
 - [x] [dev] QA-129 (baja, M1c) `src/race/campoMeta.js`: `const idx` (l. 15) sin usar; eliminar. El coste medido de `crearCampoMeta` es 72–88 ms; la spec §3 estimaba < 30 ms con 22 k celdas, pero la rejilla real es ~41 k (169 × 243). Aceptable; corregir la cifra en la spec.
 - [ ] [dev] M1b2 Activar la física del relieve en carrera: poner `relieveFisico: true` en la etapa 4 solo cuando M1d (terreno 3D por trozos) dibuje el suelo; mientras tanto `r.suelo` ya se suma en `rider.position.y` (game.js) pero falta sumarlo en rivales (`m`/`imp`), cámara (`lookAt`), StandFx, polvo y bocadillos.
+- [ ] [opus] M1e2 Franja de meta a cuadros de lado a lado del embudo (`buildMeta`/`src/render/meta.js` con `ancho = stage.embudo.ancho`) cuando la etapa abierta se active.

@@ -5,6 +5,7 @@ const txt = (el, v) => { if (el._t !== v) { el._t = v; el.textContent = v; } };
 import { desafioDe, fechaHoy, cumple } from '../desafio.js';
 import { leerPerfil, guardarPerfil, aplicarRecompensa, recompensaEtapa } from '../perfil.js';
 import { comprobarLogros } from '../data/logros.js';
+import { abrev } from './etiquetas.js';
 import { medallaDePuesto, registrarTiempoModo, actualizarRecords, leerRecords, guardarRecords } from '../records.js';
 import { showChampion } from './champion.js';
 import { store, save } from '../storage.js';
@@ -98,7 +99,7 @@ export class Hud {
     this.ico.style.borderColor = ab?.efecto?.opciones && race.stands.pulsoHeyYa(race.clock || 0).verde ? '#3f3' : '#fff'; // Hey Ya!: verde = momento óptimo
     if (ab) {
       const col = ab.visual ? '#' + ab.visual.color.toString(16).padStart(6, '0') : '#888';
-      this.ico.style.background = col; txt(this.ico.firstChild, 'E·' + (ab.nombre || '').slice(0, 5));
+      this.ico.style.background = col; txt(this.ico.firstChild, 'E·' + abrev(ab.nombre, 5));
       this.ico.lastChild.style.height = `${Math.min(100, st.cd / (ab.cooldown || 1) * 100)}%`;
     }
     { // H8: poderes de las partes del Cadáver que tiene el jugador
@@ -118,7 +119,7 @@ export class Hud {
       est(d, 'display', mv ? 'block' : 'none'); if (!mv) return;
       const cd = sl === 3 ? 1 - Math.min(1, player.spin || 0) : st.cds[sl], antes = d.dataset.cd > 0; d.dataset.cd = cd; est(d, 'borderColor', sl === 3 ? '#ffd700' : '#fff');
       est(d, 'background', ab.visual ? '#' + ab.visual.color.toString(16).padStart(6, '0') : '#888');
-      txt(d.children[0], ['', 'Q', 'F', 'G'][sl]); est(d.children[1], 'height', sl === 3 ? `${Math.round(cd * 100)}%` : `${Math.round(Math.min(100, cd / (mv.cooldown || 1) * 100))}%`); txt(d.children[2], mv.nombre);
+      txt(d.children[0], ['', 'Q', 'F', 'G'][sl]); est(d.children[1], 'height', sl === 3 ? `${Math.round(cd * 100)}%` : `${Math.round(Math.min(100, cd / (mv.cooldown || 1) * 100))}%`); txt(d.children[2], abrev(mv.nombre));
       est(d, 'transform', antes && cd <= 0 ? 'scale(1.15)' : 'scale(1)');
     });
     { // H9: letrero gigante con zoom-in y color del Stand

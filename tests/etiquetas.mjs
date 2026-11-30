@@ -1,0 +1,9 @@
+const { colocarEtiquetas, abrev, nombreCorto } = await import('../src/ui/etiquetas.js');
+const fail = m => { console.error('FALLO etiquetas:', m); process.exit(1); };
+const r = colocarEtiquetas([{ x: 100, y: 100, w: 90, h: 18, dist: 20 }, { x: 110, y: 100, w: 90, h: 18, dist: 10 }, { x: 105, y: 100, w: 90, h: 18, dist: 30 }, { x: 108, y: 100, w: 90, h: 18, dist: 40 }]);
+if (r[1].dy !== 0 || r[0].dy !== 18 || r[2].dy !== 36) fail(JSON.stringify(r));
+if (!r[3].oculta) fail('la cuarta debe ocultarse (máx. 2 pasos)');
+if (colocarEtiquetas([{ x: 0, y: 0, w: 90, h: 18, dist: 1 }, { x: 500, y: 0, w: 90, h: 18, dist: 2 }]).some(p => p.dy || p.oculta)) fail('sin solape no se mueven');
+if (abrev('Ball Breaker') !== 'Ball' || abrev('Cortito') !== 'Cortito' || abrev('Superlargonombre') !== 'Superla.') fail('abrev ' + abrev('Ball Breaker'));
+if (nombreCorto({ nombre: 'Norisuke Higashikata' }) !== 'Norisuke') fail('nombreCorto');
+console.log('OK: etiquetas sin solape y textos abreviados');

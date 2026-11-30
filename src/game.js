@@ -29,6 +29,7 @@ import { openControles } from './ui/ayuda.js';
 import { desafioDe, fechaHoy } from './desafio.js';
 import { JEFES } from './race/jefes.js';
 import { leerPerfil, modsDePerfil, nivelMaestria } from './perfil.js';
+import { colocarEtiquetas, nombreCorto } from './ui/etiquetas.js';
 import { leerRecords, mejorTiempo } from './records.js';
 import { opts, setOpcion } from './options.js';
 import { openOptions } from './ui/optionsPanel.js';
@@ -76,7 +77,7 @@ const player = new Racer(def); const perfil = leerPerfil(); player.mods = modsDe
 const rider = buildRacer(def, { detalle: 'alto' }); scene.add(rider);
 let phase = 0;
 // Rivales
-const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || (desafio && desafio.rivales.includes(r.id)))).map(d => { const r = new Racer(d); initAi(r, { dificultad: camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(d.nombre)); const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
+const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || (desafio && desafio.rivales.includes(r.id)))).map(d => { const r = new Racer(d); initAi(r, { dificultad: camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(nombreCorto(d))); const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
 // F2: avisos grandes y temblor de cámara
 const avisoEl = document.createElement('div'); document.body.appendChild(avisoEl);
 avisoEl.style.cssText = 'position:fixed;top:22%;left:0;right:0;text-align:center;font:900 40px sans-serif;color:#ffe070;-webkit-text-stroke:2px #000;text-shadow:0 0 10px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s';
@@ -348,6 +349,12 @@ function frame() {
     m.position.set(r.x, r.y, r.z); m.rotation.y = r.heading;
     m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed, dt, 0, 14 + 8 * r.def.stats.velocidad, estadoAnim(r));
     m.children[m.children.length - 1].visible = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 14 && Math.hypot(r.x - player.x, r.z - player.z) < 60;
+  }
+  { // T1: etiquetas de nombre sin solaparse (proyección a pantalla; sube la más lejana o la oculta)
+    const it = [], tg = [], W = innerWidth, H = innerHeight, v = new THREE.Vector3();
+    for (const { r, m } of rivals) { const t = m.children[m.children.length - 1]; if (!m.visible || !t.visible) continue; t.position.y = 5; v.set(r.x, r.y + 5, r.z).project(camera); if (v.z > 1) continue; it.push({ x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, w: 90, h: 18, dist: Math.hypot(r.x - camera.position.x, r.z - camera.position.z) }); tg.push(t); }
+    const pos = colocarEtiquetas(it), wpp = 2 * Math.tan(camera.fov * Math.PI / 360) / H;
+    pos.forEach((p, i) => { tg[i].visible = !p.oculta; tg[i].position.y = 5 + p.dy * wpp * it[i].dist; });
   }
   rider.position.set(player.x, player.y, player.z); rider.rotation.y = player.heading;
   sprintK += ((player.sprinting ? 1 : 0) - sprintK) * 0.08;

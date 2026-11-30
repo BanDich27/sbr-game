@@ -30,7 +30,7 @@ if (!frases) fail('no se encuentra FRASES en src/game.js');
 const claves = [...frases[1].matchAll(/(\w+):\s*\[/g)].map(m => m[1]).filter(k => k !== 'default');
 const ids = new Set(RACERS.map(r => r.id));
 for (const k of claves) if (!ids.has(k)) fail(`FRASES.${k} no es id de corredor`);
-const iBub = src.indexOf('m.add(bub)'), iTag = src.indexOf('m.add(nameTag(d.nombre))');
+const iBub = src.indexOf('m.add(bub)'), iTag = src.indexOf('m.add(nameTag(nombreCorto(d)))');
 if (iBub < 0 || iTag < 0 || iBub > iTag) fail('el bocadillo debe añadirse antes que nameTag (m.children[último])');
 
 console.log(`OK: impostor LOD (${RACERS.length} corredores), bocadillos F7 (${claves.length} claves, orden de hijos)`);

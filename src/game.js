@@ -207,7 +207,7 @@ const aplicarOpciones = () => {
   document.body.classList.toggle('hud-grande', opts.hudGrande); document.body.classList.toggle('daltonico', !!opts.daltonico); document.body.style.setProperty('--hud-escala', (opts.hudEscala ?? 1) * (opts.hudGrande ? 1.3 : 1)); sfx.aplicar();
 };
 function pausar(v) {
-  if (v === paused || !race || race.state === 'resultados') return;
+  if (v === paused || !race || race.state === 'resultados' || mapa?.vivo) return; // QA-36: con el mapa abierto no se alterna la pausa
   paused = v; sfx.suspender(v); if (v) { consejoT = 0; consejoEl.style.opacity = 0; }
   if (!v) { pausaEl?.remove(); pausaEl = null; return; }
   pausaEl = document.createElement('div'); pausaEl.id = 'pausa';

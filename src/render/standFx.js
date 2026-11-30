@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { toonMesh } from './toon.js';
 import { FIGURAS, fantasma, setOpacidad } from './standFiguras.js';
+import { impostor } from './characters.js';
 export { FIGURAS };
 // Efectos visuales de Stands con identidad propia (spec stand-fx-v2.md). Pools fijos: sin mallas nuevas por frame.
 const P = new THREE.Vector3();
@@ -23,6 +24,32 @@ function texto(txt, color) {
   return new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
 }
 
+// J7: nube de carne (Cream Starter): bultos rosados irregulares con vetas rojas y anillo de aviso en el suelo (radio 1).
+function nubeCarne() {
+  const g = new THREE.Group(), bultos = [];
+  const rosa = [0xf0a0a8, 0xe88894, 0xf6b8b8, 0xd87080];
+  for (let i = 0; i < 9; i++) { const a = i * 2.4, d = i ? 0.35 + (i % 3) * 0.18 : 0, m = add(g, ico(0.42 + (i % 2) * 0.12, 1), rosa[i % 4], Math.cos(a) * d, 0.35 + (i % 4) * 0.12, Math.sin(a) * d, i < 4); m.userData.b = m.position.y; m.userData.f = i * 1.7; bultos.push(m); }
+  for (let i = 0; i < 4; i++) { const v = add(g, box(0.5, 0.05, 0.05), 0xb03048, 0, 0, 0, false); v.position.set(Math.cos(i * 1.6) * 0.35, 0.6 + i * 0.08, Math.sin(i * 1.6) * 0.35); v.rotation.set(i, i * 2, 0.6); }
+  const aviso = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 32), new THREE.MeshBasicMaterial({ color: 0xff4060, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }));
+  aviso.rotation.x = -Math.PI / 2; aviso.position.y = 0.08; g.add(aviso);
+  const suelo = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: 0xe06078, transparent: true, opacity: 0.22, depthWrite: false }));
+  suelo.rotation.x = -Math.PI / 2; suelo.position.y = 0.06; g.add(suelo);
+  g.userData = { bultos, aviso }; return g;
+}
+// J7: marcador de "Mira esa piedra" (Hey Ya!): aro amarillo en el suelo y flecha que rebota encima del obstáculo.
+function marcaRevelar() {
+  const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: 0xffe040, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
+  const aro = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 24), mat); aro.rotation.x = -Math.PI / 2; aro.position.y = 0.1; g.add(aro);
+  const fl = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.9, 4), mat); fl.rotation.x = Math.PI; g.add(fl);
+  g.userData = { aro, fl }; return g;
+}
+// Copia translúcida del impostor del corredor (señuelo de D4C y modo fantasma). Material propio por copia.
+function doble(def, color, op) {
+  const m = impostor(def); m.castShadow = false; m.userData.op = op; if (!m.isMesh) return m; m.geometry.userData.compartida = true; m.material = m.material.clone(); m.material.userData.propio = true;
+  Object.assign(m.material, { transparent: true, opacity: op, depthWrite: false }); if (m.material.emissive) { m.material.emissive.setHex(color); m.material.emissiveIntensity = 0.45; }
+  m.castShadow = false; m.userData.op = op; return m;
+}
+
 export class StandFx {
   constructor(scene, race) {
     this.reducirDestellos = false;
@@ -36,6 +63,7 @@ export class StandFx {
   }
   fig(id, v, act = 1) { const key = id === 'tusk' ? id + act : id; if (!this.figs[key]) { const f = fantasma((FIGURAS[id] || FIGURAS.d4c)(v, act), v.aura); f.visible = false; f.userData.t = 0; this.scene.add(f); this.figs[key] = f; } return this.figs[key]; }
   dispose() {
+    this.tapEl?.remove(); this.tapEl = null;
     const all = [...this.proj, ...this.cintas, ...(this.estela || []).map(x => x.m), ...this.aura, ...Object.values(this.figs), ...this.extra];
     all.forEach(o => { this.scene.remove(o); o.traverse(c => { if (c.geometry && !c.geometry.userData.compartida) c.geometry.dispose(); if (c.material) { if (!c.material.map?.userData.cacheada) c.material.map?.dispose(); if ((!c.material.isMeshToonMaterial || c.material.userData.propio) && c.material !== undefined && c.material.dispose) c.material.dispose(); } }); });
   }
@@ -129,6 +157,59 @@ export class StandFx {
         if (on && !c) { c = toonMesh(cyl(0.9, 0.7, 2.6, 8), 0x707a90, false); this.scene.add(c); this.extra.push(c); this.conchas[r.def.id] = c; }
         if (c) { c.visible = on; c.position.set(r.x, 2.9, r.z); c.rotation.y = r.heading; }
       }
+    }
+    this._rol(dt, now);
+  }
+  // J7: efectos de rol (trampas, señuelos, fantasma, revelar, pantalla tapada). Pools perezosos y fijos.
+  _rol(dt, now) {
+    const S = this.race.stands, jug = this.race.racers.find(r => !r.ai) || this.race.racers[0];
+    // Nube de carne
+    this.nubes ||= [];
+    S.trampas.forEach((tr, i) => {
+      let n = this.nubes[i]; if (!n) { if (i >= 8) return; n = nubeCarne(); this.scene.add(n); this.extra.push(n); this.nubes[i] = n; }
+      n.visible = true; n.position.set(tr.x, tr.y ?? 0, tr.z); n.scale.setScalar(tr.r);
+      const fin = Math.min(1, tr.t / 0.5), ini = Math.min(1, (n.userData.vivo = (n.userData.tr === tr ? n.userData.vivo : 0) + dt) / 0.3); n.userData.tr = tr;
+      for (const b of n.userData.bultos) { b.position.y = b.userData.b + Math.sin(now * 2.5 + b.userData.f) * 0.06; b.scale.setScalar((0.4 + 0.6 * ini) * fin * (1 + Math.sin(now * 3 + b.userData.f) * 0.08)); }
+      const enemiga = tr.owner !== jug && !(tr.owner.bando && tr.owner.bando === jug.bando), cerca = enemiga && Math.hypot(jug.x - tr.x, jug.z - tr.z) < tr.r + 25;
+      n.userData.aviso.material.opacity = enemiga ? (cerca ? 0.55 + 0.45 * Math.abs(Math.sin(now * 8)) : 0.6) : 0.25;
+      n.userData.aviso.material.color.setHex(enemiga ? 0xff3050 : 0xf0a0b0);
+    });
+    for (let i = S.trampas.length; i < this.nubes.length; i++) this.nubes[i].visible = false;
+    const avisoNube = S.trampas.find(tr => tr.owner !== jug && !(tr.owner.bando && tr.owner.bando === jug.bando) && Math.hypot(jug.x - tr.x, jug.z - tr.z) < tr.r + 25);
+    if (avisoNube) { if (!this.textos.nube) { const s = texto('¡Nube de carne!', '#ff7090'); s.scale.set(6, 1.5, 1); this.scene.add(s); this.extra.push(s); this.textos.nube = s; } const s = this.textos.nube; s.visible = true; s.userData.t = 0.1; s.userData.racer = { x: avisoNube.x, z: avisoNube.z }; }
+    // Señuelos (D4C «Otro yo»): doble translúcido del dueño que se desvanece y parpadea al final
+    this.dobles ||= new Map();
+    for (const q of S.senuelos) {
+      let d = this.dobles.get(q); if (!d) { d = doble(q.owner.def, 0x8090ff, 0.5); d.rotation.y = q.owner.heading; this.scene.add(d); this.extra.push(d); this.dobles.set(q, d); }
+      d.position.set(q.x, (q.owner.y ?? 0) + Math.sin(now * 2) * 0.05, q.z); if (d.material) d.material.opacity = d.userData.op * Math.min(1, q.t / 0.6) * (q.t < 1 ? 0.6 + 0.4 * Math.sin(now * 30) : 1);
+    }
+    for (const [q, d] of this.dobles) if (!S.senuelos.includes(q)) { this.scene.remove(d); d.material?.dispose(); this.extra.splice(this.extra.indexOf(d), 1); this.dobles.delete(q); }
+    // Fantasma (D4C «Pasar a otro mundo»): silueta azulada desplazada que tiembla + anillos de "otro mundo"
+    this.fantas ||= {};
+    for (const r of this.race.racers) {
+      const k = r.def.id; let f = this.fantas[k];
+      if (!r.fx?.fantasma) { if (f) f.visible = false; continue; }
+      if (!f) { f = new THREE.Group(); f.userData.d = [doble(r.def, 0x60c0ff, 0.35), doble(r.def, 0xff60e0, 0.25)]; f.add(...f.userData.d); f.userData.an = [0, 1].map(() => { const a = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.05, 4, 24), new THREE.MeshBasicMaterial({ color: 0xc0e0ff, transparent: true, opacity: 0.6, depthWrite: false })); a.rotation.x = Math.PI / 2; f.add(a); return a; }); this.scene.add(f); this.extra.push(f); this.fantas[k] = f; }
+      f.visible = true; f.position.set(r.x, r.y ?? 0, r.z); f.rotation.y = r.heading;
+      const [a, b] = f.userData.d, j = Math.sin(now * 23) * 0.18; a.position.set(j, 0, -0.3); b.position.set(-j, 0.05, -0.7);
+      f.userData.an.forEach((an, i) => { const u = (now * 0.9 + i * 0.5) % 1; an.position.y = 0.3 + u * 3.8; an.material.opacity = 0.6 * (1 - u); an.scale.setScalar(1 - u * 0.3); });
+    }
+    // Revelar (Hey Ya! «Mira esa piedra»): solo se ve en la pantalla del que lo activa (el jugador)
+    this.marcas ||= [];
+    const obs = jug.fx?.revelar && this.race.rejilla ? this.race.rejilla.cerca(jug.x, jug.z, 45) : [];
+    obs.slice(0, 16).forEach((o, i) => {
+      let m = this.marcas[i]; if (!m) { m = marcaRevelar(); this.scene.add(m); this.extra.push(m); this.marcas[i] = m; }
+      const rr = Math.max(1.2, (o.r || 1) * 1.3); m.visible = true; m.position.set(o.x, o.y ?? 0, o.z);
+      m.userData.aro.scale.setScalar(rr * (1 + 0.1 * Math.sin(now * 6 + i))); m.userData.fl.position.y = rr + 2.2 + Math.abs(Math.sin(now * 4 + i)) * 0.8;
+    });
+    for (let i = Math.min(16, obs.length); i < this.marcas.length; i++) this.marcas[i].visible = false;
+    // Pantalla tapada (Nube de carne sobre el jugador): manchas rosas en media pantalla que se van retirando
+    if (jug.tapado > 0) { this.tapT = Math.max(this.tapT || 0, jug.tapado); this.tapD = this.tapT; jug.tapado = 0; }
+    if (typeof document !== 'undefined' && (this.tapT > 0 || this.tapEl)) {
+      if (!this.tapEl) { const e = this.tapEl = document.createElement('div'); e.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:5;transition:none;background:radial-gradient(circle at 18% 30%,#f2a0aa 0 14%,transparent 15%),radial-gradient(circle at 38% 62%,#e88894 0 17%,transparent 18%),radial-gradient(circle at 12% 80%,#f6b8b8 0 13%,transparent 14%),radial-gradient(circle at 46% 18%,#e07888 0 10%,transparent 11%),radial-gradient(circle at 30% 45%,#f0a0a8 0 20%,transparent 21%),radial-gradient(circle at 60% 85%,#ea8c98 0 9%,transparent 10%),radial-gradient(circle at 58% 40%,#c85068 0 3%,transparent 4%),radial-gradient(circle at 22% 58%,#b03048 0 2.5%,transparent 3.5%)'; document.body.appendChild(e); this.extraDom = e; }
+      this.tapT = Math.max(0, (this.tapT || 0) - dt); const k = this.tapD ? this.tapT / this.tapD : 0;
+      this.tapEl.style.opacity = this.reducirDestellos ? Math.min(0.6, k * 2) : Math.min(1, k * 2); this.tapEl.style.transform = `translateX(${-(1 - Math.min(1, k * 1.5)) * 60}%)`;
+      if (this.tapT <= 0) this.tapEl.style.opacity = 0;
     }
   }
 }

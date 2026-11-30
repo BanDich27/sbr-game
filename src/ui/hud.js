@@ -189,7 +189,7 @@ export class Hud {
           a.perfil = lg.perfil; // T3: contratos diarios (no progresan en Contrarreloj)
           const ct = progresar(a.perfil.contratos, fechaHoy(), { puesto, finished: true, velMax: (pl.velMax || 0) * 3.6, aciertos: pl.aciertos || 0, mejorCombo: pl.mejorCombo || 0, partes: pl.partes || 0, jefes: pl.jefes || 0, usosE: pl.usosE || 0, modo: this.modo, dificultad: store.get('sbrDif') || 'normal' });
           a.perfil = { ...a.perfil, contratos: ct.estado, dolares: a.perfil.dolares + ct.premio.dolares, xp: a.perfil.xp + ct.premio.xp };
-          const pz = sumarXpPase(a.perfil, mesDe(fechaHoy()), a.perfil.xp - leerPerfil().xp); a.perfil = pz.perfil; // V2: XP del mes para el pase
+          const pz = sumarXpPase(a.perfil, mesDe(fechaHoy()), rec.xp + ct.premio.xp); a.perfil = pz.perfil; // V2: XP del mes para el pase
           guardarPerfil(a.perfil); const logroTxt = (pz.subio ? '<br>¡NIVEL DE PASE ' + pz.subio + '!' : '') + lg.nuevos.map(l => '<br>¡LOGRO! ' + l.nombre + ' (+$' + l.premio + ')').join('') + ct.completados.map(c => '<br>¡CONTRATO! ' + c.texto + ' (+$' + c.premio + ')').join('') + (ct.cofre ? '<br>¡COFRE DIARIO! +$500' : '');
           const fin = (d, x) => '+$' + d + ' · +' + x + ' XP', resto = extraTxt + logroTxt + (a.subeRango ? '<br>¡SUBES DE RANGO: ' + a.rango.nombre + '!' : '')
             + '<br><small style="font:14px sans-serif;color:#fff">Vel. máx ' + Math.round((pl.velMax || 0) * 3.6) + ' km/h · Aciertos ' + (pl.aciertos || 0) + ' · Partes ' + (pl.partes || 0) + ' · Mejor combo x' + (pl.mejorCombo || 0) + ' · Adelantamientos ' + (pl.adelantamientos || 0) + '</small>'

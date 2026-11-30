@@ -18,5 +18,6 @@ export function cobrarPase(perfil, mes, nivel) {
   if (!Number.isInteger(nivel) || nivel < 1 || nivel > NIVELES || nivel > nivelPase(perfil, mes) || p.cobrados.includes(nivel)) return { ok: false, perfil, premio: null };
   const pr = PREMIOS[nivel - 1], v = perfil.vestuario || { comprados: [], puesto: {} };
   const comprados = pr.traje && !v.comprados.includes(pr.traje) ? [...v.comprados, pr.traje] : v.comprados;
-  return { ok: true, premio: pr, perfil: { ...perfil, dolares: (perfil.dolares || 0) + (pr.dolares || 0), vestuario: { ...v, comprados }, pase: { ...p, cobrados: [...p.cobrados, nivel] } } };
+  const compensa = pr.traje && v.comprados.includes(pr.traje) ? (pr.traje.endsWith(':dorado') ? 2500 : 600) : 0; // QA-71: traje ya comprado → su valor en dólares
+  return { ok: true, premio: pr, perfil: { ...perfil, dolares: (perfil.dolares || 0) + (pr.dolares || 0) + compensa, vestuario: { ...v, comprados }, pase: { ...p, cobrados: [...p.cobrados, nivel] } } };
 }

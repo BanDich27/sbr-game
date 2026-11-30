@@ -86,7 +86,7 @@ export function showMenu(onStart, saved, onContinue) {
     bp.onclick = () => { // V2: pase de temporada
       const mes = mesDe(fechaHoy()), dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:15px;z-index:5';
       const pinta = () => {
-        const niv = nivelPase(perfil, mes), pa = limpiaPase(perfil.pase, mes), sig = XP_ACUM[niv] ?? null, base = niv ? XP_ACUM[niv - 1] : 0;
+        const niv = nivelPase(perfil, mes), pa = limpiaPase(perfil.pase, mes), sig = XP_ACUM[niv] ?? null;
         dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Pase de temporada ' + mes + ' · Nivel ' + niv + '/' + NIVELES + '</h2><small>' + (sig ? pa.xp + '/' + sig + ' XP' : 'completado') + '</small><div style="width:80%;max-width:900px;overflow-x:auto;display:flex;gap:6px;padding:6px">' + PREMIOS.map((pr, i) => { const n = i + 1, ok = n <= niv, co = pa.cobrados.includes(n); return '<div style="flex:0 0 96px;text-align:center;padding:6px;border:3px solid ' + (n === niv ? '#ffd34a' : '#fff4') + ';border-radius:8px;background:' + (ok ? '#ffd34a22' : '#0006') + '">' + (ok ? '' : '🔒 ') + 'Nv ' + n + '<br><small>' + pr.texto + '</small><br>' + (ok && !co ? '<button class="r" data-n="' + n + '">Cobrar</button>' : co ? '✅' : '') + '</div>'; }).join('') + '</div><button class="r cerrar">Cerrar</button>';
         dlg.querySelectorAll('button[data-n]').forEach(b => { b.onclick = () => { const r = cobrarPase(perfil, mes, +b.dataset.n); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); pinta(); } }; });
         dlg.querySelector('.cerrar').onclick = () => dlg.remove();

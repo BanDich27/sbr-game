@@ -430,3 +430,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - Pendiente: QA-103 no tiene entrada en `DECISIONS.md` (lo pide su tarea). Sin verificar en navegador.
 
 - J5 (Dev): equilibrio por rol con 8 carreras seeded (etapa 1): melee 3, distancia 3, apoyo 1, control 1, defensivo 0 (sin victorias, con 8 carreras no es concluyente). Pendiente QA-118: subir a 40 carreras en un script aparte (no en npm test, por tiempo).
+
+## Revisión QA (2026-11-30, J5 icono de rol, QA-109/111–114/117)
+- `npm ci`, `npm run build` y `npm test` en verde (exit 0). Sin cambios de código: los commits de QA-109/111–114/117 revisados y correctos; sin `//` que tape código ni `rolEl` duplicado (guardado con `if (!this.rolEl)`), `limpiarFinal` no rompe resultados.
+- Bugs nuevos: QA-119 (icono #h-rol solapa #h-st2 en escritorio y no tiene override táctil), QA-120 (regresión: `limpiar` ya no quita lentitudes ajenas), QA-121 (guarda preventiva en menú para `ROLES`).
+- Sin verificar en navegador (solo código, build y tests). QA-118 sigue abierto; QA-110/115/116 siguen abiertos sin cambios.

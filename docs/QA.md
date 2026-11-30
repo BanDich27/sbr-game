@@ -408,3 +408,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - Sin verificar en navegador: QA-12 a escalas 0.8 y 1.4 en modo táctil; no se lanzó `npm run e2e`.
 
 - W6 (Dev): precarga de figuras de Stand (jugador y némesis) con un render previo en start(); sin medición de frame largo porque el navegador headless va por software (3-8 FPS) y no es representativo.
+
+## Revisión QA (2026-11-30, QA-99/100: Álbum W4 y precarga W6)
+- `npm ci`, `npm run build` y `npm test` en verde (exit 0). Álbum: el hook de `frame()` no pisa el perfil (hud.js relee `leerPerfil()` al terminar) y `limpiaAlbum` cubre perfiles viejos sin `album`.
+- Bugs nuevos: QA-99 (el Álbum paga $2000 en Contrarreloj, contra QA-3) y QA-100 (Spin inicial del Álbum en Contrarreloj). W6 `precalentarStands` correcto: figuras ocultas tras el render y error capturado.
+- Sin verificar en navegador: precarga W6 (headless por software); menú «Álbum» solo comprobado por código.

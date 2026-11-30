@@ -308,3 +308,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build, `npm test` y `npm run e2e` en verde (e2e sin errores de consola, 6 FPS). Sin cambios de código en esta revisión.
 - Fallo real U4: los rivales eliminados siguen atacando, siendo objetivo y empujando a los vivos; el minimapa y la tabla de puestos los cuentan (QA-42 alta, QA-43 y QA-44 media, QA-45 baja). U5 parry: ventana de `bloqueoT` con un frame de desfase (QA-46 baja, por lectura).
 - QA-41 revisado: sin regresiones; la meta de jefes exige jefe derrotado. Recompensas y récord de Eliminatoria correctos para el jugador eliminado (sin premio, texto ELIMINADO).
+
+## Revisión QA (2026-11-30, U1 vestuario, QA-42..46 eliminados/parry)
+- `npm ci`, build, `npm test` y `npm run e2e` en verde (e2e sin errores de consola, 7 FPS). Añadido caso en `tests/perfil.mjs`: perfil heredado sin `vestuario`, puesto sin compra descartado y compra de dorado con rango Campeón; `PERFIL_VACIO` no se muta.
+- Revisado U1 (compra/poner inmutables, `limpiaVestuario`, claves heredadas con `Object.hasOwn`, `varianteDe` y menú/carrera/podio): sin fallos funcionales. Fallo leve de memoria: `disposeModel` omite materiales sin `map` (collar), y el podio libera geometrías compartidas (QA-47 baja, QA-48 baja de rendimiento).
+- Tareas nuevas: QA-47 (fuga por materiales sin textura al cambiar de corredor), QA-48 (dispose de compartidos en el podio), QA-49 (`copia()` comparte `vestuario` con `PERFIL_VACIO`), QA-50 (lecturas duplicadas en menú y podio). Sin cambios en `src/`.

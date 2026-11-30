@@ -72,3 +72,17 @@ console.log('OK: equipamiento P5');
   if (l.vestuario.comprados.length !== 1 || Object.keys(l.vestuario.puesto).length) f('perfil corrupto se limpia');
   console.log('OK: vestuario');
 }
+// QA: vestuario, perfil heredado y dorado con rango
+{
+  const { comprarTraje, leerPerfil, PERFIL_VACIO: V } = await import('../src/perfil.js');
+  const f = m => { console.error('FALLO vestuario QA:', m); process.exit(1); };
+  const conDatos = s => { globalThis.localStorage = { getItem: () => s }; const l = leerPerfil(); delete globalThis.localStorage; return l; };
+  const viejo = conDatos(JSON.stringify({ dolares: 100, xp: 0 })); // partida previa a U1: sin clave vestuario
+  if (!viejo.vestuario || viejo.vestuario.comprados.length || Object.keys(viejo.vestuario.puesto).length) f('perfil sin vestuario');
+  const d = conDatos(JSON.stringify({ vestuario: { comprados: [], puesto: { gyro: 'dorado' } } })); // puesto sin compra: se descarta
+  if (d.vestuario.puesto.gyro) f('puesto sin compra no debe persistir');
+  const alto = { ...V, dolares: 9000, xp: 3000 }; const r = comprarTraje(alto, 'gyro', 'dorado');
+  if (!r.ok || r.perfil.dolares !== 6500 || !r.perfil.vestuario.comprados.includes('gyro:dorado')) f('dorado con rango Campeón');
+  if (V.vestuario.comprados.length) f('PERFIL_VACIO mutado');
+  console.log('OK: vestuario QA (perfil heredado, dorado con rango)');
+}

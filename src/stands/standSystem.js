@@ -221,7 +221,7 @@ export class StandSystem {
       case 'projectile': return !!this.rivalAhead(r, 40);
       case 'pull': return !!this.enConoMejor(r, 0.7, ef.alcance || 40, false); // QA-116: con cono
       case 'speedMult': return r.stamina > 0.3 && Math.abs(r.heading) < 2;
-      case 'staminaRestore': return r.stamina < 0.3;
+      case 'staminaRestore': return r.stamina < (ef.speedMult ? 0.5 : 0.3); // si además da velocidad, la IA lo usa antes
       case 'swap': { const o = this.enConoMejor(r, 0.52, ef.alcance, true); return !!o && (r.t > 0.6 || race.racers.every(x => x.t <= o.t)); }
       case 'limpiar': return r.fx.stun || r.st.efectos.some(e => e.tipo === 'turn' && e.v < 1);
       case 'trampa': return race.racers.some(o => o !== r && !(r.bando && o.bando === r.bando) && o.t < r.t && (r.t - o.t) * race.track.length < 15);

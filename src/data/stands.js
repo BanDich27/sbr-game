@@ -35,7 +35,7 @@ export const STANDS = {
   },
   cream_starter: {
     nombre: 'Cream Starter', nombreE: 'Curar', rol: 'defensivo', usuario: 'hot_pants', tipo: 'activo', cooldown: 15,
-    efecto: { tipo: 'staminaRestore', cantidad: 0.5 },
+    efecto: { tipo: 'staminaRestore', cantidad: 0.5, speedMult: 1.2, duracion: 2.5 }, // balance: Curar da también un empujón
     visual: { color: 0xd8b038, aura: 0xffc0e0, forma: 'spray_carne' },
   },
   hey_ya: {
@@ -46,7 +46,7 @@ export const STANDS = {
   },
   twentieth_century_boy: {
     nombre: '20th Century Boy', nombreE: 'Armadura', rol: 'defensivo', usuario: 'magent', tipo: 'activo', cooldown: 12,
-    efecto: { tipo: 'invuln', duracion: 1.5, speedMult: 0, coste: 0.05, refleja: true },
+    efecto: { tipo: 'invuln', duracion: 1.2, speedMult: 0.3, coste: 0.05, refleja: true }, // balance: no se queda clavado (0.3 en vez de 0)
     visual: { color: 0x4a62c8, aura: 0x20d0d0, forma: 'armadura' },
   },
   d4c: {

@@ -46,7 +46,7 @@ export const RACERS = [
   },
   {
     id: 'hot_pants', nombre: 'Hot Pants', dorsal: 'F-1',
-    stats: { velocidad: 0.7, resistencia: 0.75, manejo: 0.75 },
+    stats: { velocidad: 0.78, resistencia: 0.82, manejo: 0.8 },
     stand: 'cream_starter', tecnica: null,
     caballo: { nombre: 'Caballo de Hot Pants', color: 0xf0e8dc, crin: 0xc0b0a0, crinEstilo: 'trenzada' },
     look: { modelo: 'mujer', piel: 0xf3cfb0, ropa: 0xc0408a, acento: 0xe8c030, pelo: 0xd090d0,
@@ -62,7 +62,7 @@ export const RACERS = [
   },
   {
     id: 'magent', nombre: 'Magent Magent', dorsal: 'H-1',
-    stats: { velocidad: 0.65, resistencia: 0.7, manejo: 0.6 },
+    stats: { velocidad: 0.78, resistencia: 0.8, manejo: 0.75 },
     stand: 'twentieth_century_boy', tecnica: null,
     caballo: { nombre: 'Caballo de Magent', color: 0x5a3a2a, crin: 0x222222, lucero: true },
     look: { piel: 0xe8c0a0, ropa: 0x6a2040, acento: 0xe0a0c0, pelo: 0x3a1a20,
@@ -70,7 +70,7 @@ export const RACERS = [
   },
   {
     id: 'pocoloco', nombre: 'Pocoloco', dorsal: 'I-1',
-    stats: { velocidad: 0.75, resistencia: 0.65, manejo: 0.65 },
+    stats: { velocidad: 0.7, resistencia: 0.6, manejo: 0.65 },
     stand: 'hey_ya', tecnica: null,
     caballo: { nombre: 'Caballo de Pocoloco', color: 0xc08a50, crin: 0xf0e0a0, patron: 'pio' },
     look: { piel: 0x6a4020, ropa: 0xe0b030, acento: 0xb08010, pelo: 0x1a1010,

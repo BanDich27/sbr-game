@@ -450,3 +450,5 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, `npm run build`, `npm test` y `npm run e2e` en verde (e2e: sin errores de consola). Sin `stage.relieveFisico` en HEAD: `track.campo`/`track.relieve` quedan sin definir, `cruzaMeta` y la recolocación no se ejecutan en etapas normales. Ojo: el árbol de trabajo tiene `relieveFisico: true` en la etapa 4 sin commitear (WIP, no revisado aquí).
 - Revisado: `cruzaMeta` correcto con su guarda (`track.campo ? … : …`); `//` sin código tapado en ai.js (los `/* */` van bien); QA-129 resuelto (`idx` eliminado, sin referencias).
 - Bugs: QA-130 (`a.parado` recoloca a corredores terminados/eliminados; medido un salto tras la meta). Sin verificar en navegador.
+
+- QA-118 (Dev): equilibrio por rol, 40 carreras seeded (node scripts/balance40.mjs), etapa 1: distancia 23 %, melee 28 %, defensivo 5 %, apoyo 30 %, control 15 % (límite spec: ni >35 % ni <5 %). Ajustes: stats de Pocoloco a la baja y de Magent/Hot Pants al alza, Armadura speedMult 0.3 (antes 0) y Curar con speedMult 1.2.

@@ -381,3 +381,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build y `npm test` en verde (exit 0). Cambios revisados sin errores de sintaxis ni imports rotos; `topeVisibles` y el conteo de adelantamientos (sin doble cuenta) correctos.
 - Bug nuevo QA-88 (media): tras una Eliminatoria, reiniciar desde la pausa deja a los rivales eliminados fuera de carrera (`eliminado` nunca se resetea en `start()`/`Race`). Tarea [dev] en "Bugs (QA)"; QA-45 queda parcialmente inoperante hasta arreglarlo.
 - Sin tests nuevos: `topeVisibles` ya tiene caso en `tests/etiquetas.mjs`; el reinicio no es testable sin tocar `src/` (pendiente en QA-88).
+
+## Revisión QA (2026-11-30, QA-52/89/90, QA-54/38/56)
+- `npm ci`, `npm run build` y `npm test` en verde (exit 0). Sin referencias a `santoT` que quedaran tras quitarlo; `propio` en materiales lo marcan `characters.js`, `standFx.js` y `standFiguras.js`, así que la liberación de QA-89 es coherente.
+- Barra de rango (QA-56) correcta en subida normal (inicio = XP previa, restando `rec.xp` y `ct.premio.xp`; cofre incluido). Bug nuevo QA-91 (baja-media): al subir de rango la barra baja hacia atrás; tarea [dev] en "Bugs (QA)".
+- Cambios sin commitear en `src/render/` (bloque.js, standFiguras.js) del Director: no incluidos ni revisados.

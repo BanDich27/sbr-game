@@ -35,7 +35,6 @@ console.log('OK: terreno camino/agua/campo');
   const s5 = STAGES[4], t5 = new Track(s5), rs5 = construirRios(s5, t5), p5 = t5.pts[Math.round(0.25 * (t5.pts.length - 1))];
   if (terrenoEn(s5, rs5, p5.x, p5.z, 0).tipo !== 'vado') fail('vado en el cruce del camino');
   const s6 = STAGES[5], t6 = new Track(s6), sf6 = construirSuperficies(s6, t6);
-  const dirT = r => { r.x = sf6[0].x; r.z = sf6[0].z; return r; };
   const r = new Racer(getRacer('johnny')); r.speed = 20; r.heading = 0; r.dirMov = 0; r.terreno = { tipo: 'hielo', vel: 1.05, resist: 0.9, agarre: 0.35 };
   r.heading = Math.PI / 2; let tAl = 0;
   for (let i = 0; i < 180; i++) { r.terreno = { tipo: 'hielo', vel: 1.05, resist: 0.9, agarre: 0.35 }; r.update(1 / 60, { acel: 1, giro: 0, sprint: false }, t6); r.x = 0; r.z = 0; if (Math.abs(Math.atan2(Math.sin(r.heading - r.dirMov), Math.cos(r.heading - r.dirMov))) < 0.1) { tAl = (i + 1) / 60; break; } }

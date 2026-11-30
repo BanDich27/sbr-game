@@ -266,3 +266,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build y test en verde (exit 0). `npm run e2e` en verde (OK, 8 FPS, sin errores de consola).
 - Revisado S7: `registrarTiempoModo` no pierde entradas en `hud.js` (cada escritura relee `leerRecords()`); `actualizarRecords` conserva `mejorTiempoModo`.
 - Bug nuevo: QA-20 (baja). En `exploracion` y `desafio` el «¡RÉCORD!» aparece siempre al terminar, porque esos modos no guardan récords; apuntado en "Bugs (QA)".
+
+## Revisión QA (2026-11-30, T1 etiquetas, QA-20 y T2 superficies)
+- `npm ci`, build y test en verde (exit 0). Nuevo `tests/ia-superficies.mjs` (en `npm test`): la IA termina las etapas 5 (barro/vados) y 6 (hielo) por camino y atajo en 98-130 s, sin atascarse; pelotón de 11 con IA: 10/11 terminan (el 11.º es el jugador parado en la simulación).
+- Revisados T1 (`colocarEtiquetas` mapea índices bien), QA-20 y T2 (`terrenoEn` con orden camino > vado > agua > barro/hielo): sin bugs nuevos confirmados. Sin verificar en navegador: solape real de etiquetas (sprites de 256×48 px frente a los 90 px supuestos) y z-fighting de las manchas de hielo/barro con la pista (y = 0.03).
+- Limpieza: quitada la función `dirT` sin uso en `tests/terrain.mjs`. "Bugs (QA)" sin entradas nuevas.

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { DIFICULTADES } from '../data/dificultad.js';
+import { construirAtajos, tomaAtajo } from './atajos.js';
 import { iaDe } from '../data/ia.js';
 const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
 // IA de rivales: sigue la pista con carril propio, ritmo por stats y goma elástica suave.
@@ -9,7 +10,7 @@ export function initAi(r, opts = { dificultad: 'normal', etapa: 0 }) {
   r.ai = { carril: (Math.random() - 0.5) * 8, carrilObj: 0, dif: lo + Math.random() * (hi - lo) + (opts.etapa || 0) * D.rampaEtapa, giro: 0, nombre: r.def.nombre, D, ruta: Math.random() < 0.4 ? 'atajo' : 'camino', atasco: 0 };
 }
 export function aiInput(r, race, player, dt = 1 / 60) {
-  const track = race.track, a = r.ai, P = iaDe(r.def.id); // V3: personalidad
+  const track = race.track, a = r.ai, P = iaDe(r.def.id), D0 = a.D || DIFICULTADES.normal; // V3: personalidad
   if (Math.random() < 0.01) a.carrilObj = (Math.random() - 0.5) * 8;
   a.carril += (a.carrilObj - a.carril) * 0.02;
   const t2 = Math.min(1, r.t + 25 / track.length);
@@ -19,6 +20,10 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     const N = track.pts.length - 1, j = Math.min(N, r.hint + Math.round(150 / (track.length / N)));
     const q = Math.hypot(track.meta.x - r.x, track.meta.z - r.z) < 200 ? track.meta : track.pts[j];
     tx = q.x; tz = q.z;
+  }
+  { // V5: atajos de riesgo (cuerda que corta una curva, con barro): decisión por atajo según dificultad
+    track.atajos ||= construirAtajos(track); const at = track.atajos.findIndex(q => r.t > q.desde - 0.01 && r.t < q.hasta);
+    if (at >= 0) { a.tomar ||= {}; if (a.tomar[at] === undefined) a.tomar[at] = tomaAtajo(D0 === DIFICULTADES.dificil ? 'dificil' : D0 === DIFICULTADES.facil ? 'facil' : 'normal', r.stamina, Math.random()); if (a.tomar[at]) { tx = track.atajos[at].b.x; tz = track.atajos[at].b.z; } }
   }
   if (P.desvioPartes && race.partes) { const pa = race.partes.find(q => !q.dueño && Math.hypot(q.x - r.x, q.z - r.z) < P.desvioPartes); if (pa) { tx = pa.x; tz = pa.z; } } // Pocoloco va a por las partes
   let d = Math.atan2(tx - r.x, tz - r.z) - r.heading;

@@ -129,3 +129,4 @@
 - (2026-11-30) QA-70: el bono de sprint entra en el ×2 del Desafío diario (aceptable: premio por rendimiento).
 - (2026-11-30) QA-77: los títulos de pase caducan al cambiar de mes (tituloDe ya no los muestra si no cumplen); aceptado.
 - (2026-11-30) Bug crítico corregido: hud.js usaba `camp` (no definido) en el bloque de resultados desde T4: la excepción abortaba recompensas, contratos, pase y némesis en carrera real. El e2e ahora llega a resultados (teletransporte con ?debug) para detectar este tipo de fallos.
+- (2026-11-30) V5: atajos = cuerda que corta una curva (≥ 5 % de ahorro, máx. 2/etapa) cubierta de barro ×0.8; sin ramales con datos a mano (la etapa 4 recta no tiene). IA: Difícil con aguante > 50 %, Normal 30 %, Fácil nunca.

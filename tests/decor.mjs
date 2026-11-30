@@ -11,6 +11,7 @@ for (const st of STAGES) {
   const g = buildDecor(st, track);
   if (!g.children.length) fail(`etapa ${st.id} sin decoración`);
   for (const im of g.children) {
+    if (im.userData.superficie) continue; // manchas de barro/hielo y atajos (V5): no son decorado
     if (im.count > 300) fail(`etapa ${st.id}: ${im.count} instancias`);
     for (let i = 0; i < im.count; i++) {
       im.getMatrixAt(i, mat);

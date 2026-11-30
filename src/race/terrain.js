@@ -1,3 +1,4 @@
+import { construirAtajos, manchasAtajo } from './atajos.js';
 // Terreno por zonas (A2): camino (opcional, rápido), agua (ríos) y campo a través. Puro, sin Three.
 const CAMPO = { playa: { vel: 0.85, resist: 1.1 }, desierto: { vel: 0.8, resist: 1.3 }, montana: { vel: 0.75, resist: 1.4 }, llanura: { vel: 0.9, resist: 1.0 }, ciudad: { vel: 0.8, resist: 1.0 }, pantano: { vel: 0.8, resist: 1.1 }, invierno: { vel: 0.8, resist: 1.2 } };
 const CAMINO = { tipo: 'camino', vel: 1, resist: 1 };
@@ -17,6 +18,10 @@ function distSeg(x, z, s) {
 }
 // T2: manchas de barro/hielo. stage.superficies = [{ tipo, t, lado, off, r }] -> [{ tipo, x, z, r }] (deterministas).
 export function construirSuperficies(stage, track) {
+  const base = construirSuperficiesBase(stage, track); track.atajos ||= construirAtajos(track); // V5: el barro de los atajos entra como superficie
+  return [...base, ...track.atajos.flatMap(manchasAtajo)];
+}
+function construirSuperficiesBase(stage, track) {
   return (stage.superficies || []).map(sf => {
     const i = Math.round(sf.t * (track.pts.length - 2)), p = track.pts[i], q = track.pts[i + 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1;
     return { tipo: sf.tipo, x: p.x - (q.z - p.z) / l * sf.off * sf.lado, z: p.z + (q.x - p.x) / l * sf.off * sf.lado, r: sf.r };

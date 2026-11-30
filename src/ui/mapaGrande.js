@@ -15,6 +15,7 @@ export function abrirMapa(ctx, onCerrar) {
     const pr = track.pts.map(proj), paso = Math.max(1, Math.floor(pr.length / 200)), trazar = () => { b.beginPath(); for (let i = 0; i < pr.length; i += paso) (i ? b.lineTo(pr[i][0], pr[i][1]) : b.moveTo(pr[i][0], pr[i][1])); b.lineTo(pr[pr.length - 1][0], pr[pr.length - 1][1]); };
     trazar(); b.strokeStyle = '#000'; b.lineWidth = 12; b.stroke(); trazar(); b.strokeStyle = '#e8d8b0'; b.lineWidth = 7; b.stroke();
     b.strokeStyle = '#4aa8ff'; b.lineWidth = 5; for (const r of track.rios || []) { const a = proj({ x: r.ax, z: r.az }), c = proj({ x: r.bx, z: r.bz }); b.beginPath(); b.moveTo(a[0], a[1]); b.lineTo(c[0], c[1]); b.stroke(); }
+    b.save(); b.setLineDash([10, 8]); b.strokeStyle = '#ffb040'; b.lineWidth = 4; for (const at of track.atajos || []) { const a = proj(at.a), c = proj(at.b); b.beginPath(); b.moveTo(a[0], a[1]); b.lineTo(c[0], c[1]); b.stroke(); } b.restore();
     b.fillStyle = '#4aa8ff'; for (const w of track.pozos || []) { const a = proj(w); b.beginPath(); b.arc(a[0], a[1], 7, 0, 7); b.fill(); b.fillStyle = '#fff'; b.font = '12px sans-serif'; b.fillText('💧', a[0] - 6, a[1] + 4); b.fillStyle = '#4aa8ff'; }
     const m = proj(track.meta); b.fillStyle = '#e02030'; b.fillRect(m[0] - 2, m[1] - 20, 22, 12); b.fillStyle = '#fff'; b.fillRect(m[0] - 2, m[1] - 20, 3, 28);
     b.fillStyle = '#3c3'; b.beginPath(); b.arc(pr[0][0], pr[0][1], 7, 0, 7); b.fill();

@@ -50,7 +50,7 @@ export function buildDecor(stage, track) {
     const mat = new THREE.MeshBasicMaterial(tipo === 'barro' ? { color: 0x5a4128 } : { color: 0xd8f0ff, transparent: true, opacity: 0.7 });
     const im = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), mat, l.length);
     l.forEach((f, i) => { m.makeScale(f.r, 1, f.r); m.setPosition(f.x, 0.03, f.z); im.setMatrixAt(i, m); });
-    grupo.add(im);
+    im.userData.superficie = true; grupo.add(im);
   }
   return grupo;
 }

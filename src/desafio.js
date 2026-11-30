@@ -36,7 +36,7 @@ export const PREMIO_SEMANAL = { dolares: 1500, xp: 300 };
 export const semanaDe = fecha => Math.floor((Date.UTC(Math.floor(fecha / 10000), Math.floor(fecha / 100) % 100 - 1, fecha % 100) / 86400000 - 4) / 7);
 export const diasHastaLunes = fecha => 7 - ((Math.floor(Date.UTC(Math.floor(fecha / 10000), Math.floor(fecha / 100) % 100 - 1, fecha % 100) / 86400000) - 4) % 7);
 export function desafioSemanal(fecha, jugadorId) {
-  const sem = semanaDe(fecha), rnd = mulberry(sem * 31 + 7), otros = RACERS.filter(r => r.id !== jugadorId).map(r => r.id);
+  const sem = semanaDe(fecha), rnd = mulberry(sem * 31 + 7), etapa = Math.floor(rnd() * STAGES.length), otros = RACERS.filter(r => r.id !== jugadorId).map(r => r.id); // QA-60: la etapa no depende del corredor
   for (let i = otros.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [otros[i], otros[j]] = [otros[j], otros[i]]; }
-  return { semana: sem, etapa: Math.floor(rnd() * STAGES.length), regla: REGLAS[((sem % 5) + 5) % 5], rivales: otros.slice(0, 5) };
+  return { semana: sem, etapa, regla: REGLAS[((sem % 5) + 5) % 5], rivales: otros.slice(0, 5) };
 }

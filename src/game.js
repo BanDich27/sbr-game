@@ -446,7 +446,7 @@ function frame() {
   race.partes.forEach((p, i) => { const m = partesMesh[i]; if (!m) return; m.visible = !p.dueño; m.rotation.y += dt * 2; m.position.y = 2.2 + Math.sin(performance.now() / 400 + i) * 0.3; if (p.dueño === player && !p.avisada) { p.avisada = true; aviso('¡PARTE DEL CADÁVER SANTO!'); } });
   { // F6b: tormenta de arena en el desierto (etapa 2): la niebla se cierra y se tiñe de arena entre t 0.12 y 0.3
     const baja = esBaja(), dentro = stage.id === 2 && player.t > 0.12 && player.t < 0.3, k = Math.min(1, dt * 1.5);
-    const nTar = dentro ? 8 : baja ? 40 : 60, fTar = dentro ? 75 : baja ? 180 : 260;
+    const noct = semanal?.regla.id === 'nocturna', nTar = noct ? 12 : dentro ? 8 : baja ? 40 : 60, fTar = noct ? 70 : dentro ? 75 : baja ? 180 : 260; // QA-59
     scene.fog.near += (nTar - scene.fog.near) * k; scene.fog.far += (fTar - scene.fog.far) * k;
     if (stage.id === 2 && dentro && race.state === 'carrera' && !opts.reducirDestellos) player.heading += derivaViento(dt, true, opts.reducirDestellos); // S5: viento lateral de la tormenta (se contrarresta girando)
     if (stage.id === 2) { scene.fog.color.lerp(dentro ? tormentaCol : cieloCol, k); if (dentro && !tormentaAviso) { tormentaAviso = true; aviso('¡TORMENTA DE ARENA!'); } if (!dentro && player.t < 0.1) tormentaAviso = false; if (scene.background?.isColor) scene.background.copy(scene.fog.color); }

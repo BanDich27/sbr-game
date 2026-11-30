@@ -25,3 +25,4 @@ console.log('OK: desafío diario');
   if (!race.stands.activar(rs[0])) f('sin regla: E funciona'); rs[0].st.cd = 0; race.reglas = { id: 'sinStand' }; if (race.stands.activar(rs[0])) f('sinStand impide activar');
   console.log('OK: desafío semanal');
 }
+{ const { desafioSemanal } = await import('../src/desafio.js'); const { RACERS } = await import('../src/data/racers.js'); const e = new Set(RACERS.map(r => desafioSemanal(20261130, r.id).etapa)); if (e.size !== 1) { console.error('FALLO semanal: la etapa depende del corredor'); process.exit(1); } }

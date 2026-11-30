@@ -148,7 +148,7 @@ addEventListener('keydown', e => {
   else { ganarSpin(player, -0.02); player.stamina = Math.max(0, player.stamina - 0.03); ritmoEl.textContent = 'Fuera de ritmo'; ritmoEl.style.color = '#ff9a7a'; }
   ritmoEl.style.opacity = 1; clearTimeout(ritmoT); ritmoT = setTimeout(() => { ritmoEl.style.opacity = 0; }, 500);
 });
-addEventListener('keyup', e => (keys[cc(e)] = false));
+addEventListener('keyup', e => { keys[cc(e)] = false; keys[e.code] = false; }); // QA-32: libera también la tecla física
 setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; }, () => { saltoPulse = true; }, n => { movPulse = n; }, () => { golpePulse = true; }, () => { dashPulse = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); });
 const clearKeys = () => { for (const k in keys) keys[k] = false; };
 addEventListener('blur', clearKeys);
@@ -324,7 +324,7 @@ const estadoAnim = r => ({ pose: r.st?.poseT > 0 ? (r.def.look.pose || 'generica
 const back = new THREE.Vector3(), target = new THREE.Vector3();
 function frame() {
   const dt0 = Math.min(clock.getDelta(), 0.05), dt = dt0 * (slowT > 0 ? 0.3 : 1); if (slowT > 0) slowT -= dt0; // P6: cámara lenta en finales ajustados
-  if (paused) { renderer.render(scene, camera); return; }
+  if (paused) { standPulse = resetPulse = saltoPulse = golpePulse = false; movPulse = 0; dashPulse = null; renderer.render(scene, camera); return; } // QA-31: sin pulsos en cola durante la pausa
   input.acel = keys.KeyW || keys.ArrowUp ? 1 : keys.KeyS || keys.ArrowDown ? -1 : 0;
   input.giro = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
   input.salto = saltoPulse; saltoPulse = false;

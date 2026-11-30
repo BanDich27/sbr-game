@@ -418,3 +418,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, `npm run build` y `npm test` en verde (exit 0). `tests/bandos.mjs` tenía una aserción muerta (`&& false`) y un caso de empate que no empataba: ahora hay empate real (15/15/15) con desempate por mejor puesto.
 - Fuego amigo: `enConoMejor` excluye compañeros y cubre melee, pull, swap, golpe de combate e IA; los proyectiles aún golpean a aliados (QA-101). Rivales sin bando son `null`, no `undefined`; el jugador sin bando (Magent/Norisuke) funciona.
 - Pendiente: QA-102 a QA-104 en "Bugs (QA)" (equipo vacío, ringo/blackmore sin bando, rebufo de aliado). Sin verificar en navegador.
+
+## Revisión QA (2026-11-30, W5 rampas y QA-101/102/103)
+- `npm ci`, `npm run build` y `npm test` en verde (exit 0). QA-101 (fuego amigo, homing), QA-102 (bandos vacíos) y QA-103 (ringo/blackmore excluidos de Relevos) revisados en código: correctos.
+- Bugs W5: QA-105 (estado de rampa/truco/giroVis no se resetea al reiniciar: Spin gratis o giro en la cuenta atrás), QA-106 (rampas sobre tronco/valla bajos en etapas 3 y 7), QA-107 (agua solo comprobada en el eje), QA-108 (sin feedback al despegar). Sin bug en meshes (geometría memoizada, se quitan al reiniciar) ni en rampas sobre meta/salida.
+- Pendiente: QA-103 no tiene entrada en `DECISIONS.md` (lo pide su tarea). Sin verificar en navegador.

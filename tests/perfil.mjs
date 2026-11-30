@@ -35,3 +35,17 @@ console.log('OK: perfil');
   if (leerPerfil().equipo.puestos.length !== 0) fail('migración equipo'); delete globalThis.localStorage;
 }
 console.log('OK: equipamiento P5');
+// T5: cuadra
+{
+  const { comprarCaballo, elegirCaballo, modsDePerfil, PERFIL_VACIO: V } = await import('../src/perfil.js');
+  const f = m => { console.error('FALLO cuadra:', m); process.exit(1); };
+  if (comprarCaballo(V, 'mustang').ok) f('compra sin dinero');
+  const rico = { ...V, dolares: 5000, xp: 1000 }, c1 = comprarCaballo(rico, 'mustang');
+  if (!c1.ok || c1.perfil.dolares !== 4200 || comprarCaballo(c1.perfil, 'mustang').ok) f('compra y no dos veces');
+  if (elegirCaballo(rico, 'mustang').ok) f('elegir no comprado');
+  const e = elegirCaballo(c1.perfil, 'mustang'); if (!e.ok || !(modsDePerfil(e.perfil).acel > 1.1)) f('elegir aplica mods');
+  if (comprarCaballo({ ...rico, xp: 0 }, 'arabe').ok) f('el árabe exige rango 2');
+  const tope = modsDePerfil({ ...V, mejoras: { velocidad: 5, resistencia: 5, salto: 5, manejo: 5 }, cuadra: { comprados: ['propio', 'mustang'], puesto: 'mustang' }, equipo: { comprados: [], puestos: [] } });
+  if (tope.vel > 1.35 || tope.acel > 1.35 || tope.manejo > 1.35 || tope.salto > 7 * 1.35) f('tope ×1.35');
+  console.log('OK: cuadra de caballos');
+}

@@ -1,18 +1,24 @@
 import { EQUIPO, MAX_PUESTOS } from './data/equipo.js';
 // Perfil del jugador (H4/H5/H6): dólares, XP, mejoras de caballo y desbloqueos. Lógica pura + localStorage con try/catch.
-export const PERFIL_VACIO = { v: 1, dolares: 0, xp: 0, spinXp: 0, mejoras: { velocidad: 0, resistencia: 0, salto: 0, manejo: 0 }, desbloqueados: [], desafios: {}, logros: {}, contratos: null, equipo: { comprados: [], puestos: [] } };
+export const PERFIL_VACIO = { v: 1, dolares: 0, xp: 0, spinXp: 0, mejoras: { velocidad: 0, resistencia: 0, salto: 0, manejo: 0 }, desbloqueados: [], desafios: {}, logros: {}, contratos: null, cuadra: { comprados: ['propio'], puesto: 'propio' }, equipo: { comprados: [], puestos: [] } };
 export const RANGOS = [[0, 'Novato'], [300, 'Jinete'], [800, 'Veterano'], [1600, 'As del galope'], [3000, 'Campeón'], [5000, 'Leyenda']];
 export const MEJORAS = { velocidad: 'Velocidad', resistencia: 'Resistencia', salto: 'Salto', manejo: 'Manejo' };
+import { CABALLOS, TOPE_MOD } from './data/caballos.js';
 export const MAX_MEJORA = 5;
 export const BLOQUEO = { diego: { rango: 1, precio: 1500 }, valentine: { rango: 3, precio: 4000 } };
-const copia = () => ({ ...PERFIL_VACIO, mejoras: { ...PERFIL_VACIO.mejoras }, desbloqueados: [], desafios: {}, logros: {}, equipo: { comprados: [], puestos: [] } });
+const copia = () => ({ ...PERFIL_VACIO, mejoras: { ...PERFIL_VACIO.mejoras }, desbloqueados: [], desafios: {}, logros: {}, cuadra: { comprados: ['propio'], puesto: 'propio' }, equipo: { comprados: [], puestos: [] } });
 const limpiaEquipo = e => { const ok = x => typeof x === 'string' && x in EQUIPO, c = Array.isArray(e?.comprados) ? [...new Set(e.comprados.filter(ok))] : [], p = Array.isArray(e?.puestos) ? [...new Set(e.puestos.filter(x => c.includes(x)))].slice(0, MAX_PUESTOS) : []; return { comprados: c, puestos: p }; };
+function limpiaCuadra(c) {
+  const comp = Array.isArray(c?.comprados) ? c.comprados.filter(x => typeof x === 'string' && CABALLOS[x]) : [];
+  if (!comp.includes('propio')) comp.unshift('propio');
+  return { comprados: [...new Set(comp)], puesto: comp.includes(c?.puesto) ? c.puesto : 'propio' };
+}
 export function leerPerfil() {
   try {
     const p = JSON.parse(localStorage.getItem('sbrPerfil')); if (!p || typeof p !== 'object') return copia();
     const b = copia(), num = (v, def, max = Infinity) => (Number.isFinite(v) ? Math.min(max, Math.max(0, v)) : def);
     const mejoras = {}; for (const k of Object.keys(b.mejoras)) mejoras[k] = Math.floor(num(p.mejoras?.[k], 0, 5));
-    return { ...b, dolares: num(p.dolares, 0), xp: num(p.xp, 0), spinXp: num(p.spinXp, 0), mejoras, desbloqueados: Array.isArray(p.desbloqueados) ? p.desbloqueados.filter(x => typeof x === 'string') : [], equipo: limpiaEquipo(p.equipo), logros: p.logros && typeof p.logros === 'object' && !Array.isArray(p.logros) ? Object.fromEntries(Object.entries(p.logros).filter(([, v]) => typeof v === 'string' && v.length > 0)) : {}, contratos: p.contratos && typeof p.contratos === 'object' && !Array.isArray(p.contratos) ? { fecha: Number.isFinite(p.contratos.fecha) ? p.contratos.fecha : 0, progreso: p.contratos.progreso && typeof p.contratos.progreso === 'object' ? p.contratos.progreso : {}, cobrados: Array.isArray(p.contratos.cobrados) ? p.contratos.cobrados.filter(x => typeof x === 'string') : [] } : null, desafios: p.desafios && typeof p.desafios === 'object' && !Array.isArray(p.desafios) ? Object.fromEntries(Object.entries(p.desafios).filter(([, v]) => v === true)) : {} };
+    return { ...b, dolares: num(p.dolares, 0), xp: num(p.xp, 0), spinXp: num(p.spinXp, 0), mejoras, desbloqueados: Array.isArray(p.desbloqueados) ? p.desbloqueados.filter(x => typeof x === 'string') : [], equipo: limpiaEquipo(p.equipo), logros: p.logros && typeof p.logros === 'object' && !Array.isArray(p.logros) ? Object.fromEntries(Object.entries(p.logros).filter(([, v]) => typeof v === 'string' && v.length > 0)) : {}, cuadra: limpiaCuadra(p.cuadra), contratos: p.contratos && typeof p.contratos === 'object' && !Array.isArray(p.contratos) ? { fecha: Number.isFinite(p.contratos.fecha) ? p.contratos.fecha : 0, progreso: p.contratos.progreso && typeof p.contratos.progreso === 'object' ? p.contratos.progreso : {}, cobrados: Array.isArray(p.contratos.cobrados) ? p.contratos.cobrados.filter(x => typeof x === 'string') : [] } : null, desafios: p.desafios && typeof p.desafios === 'object' && !Array.isArray(p.desafios) ? Object.fromEntries(Object.entries(p.desafios).filter(([, v]) => v === true)) : {} };
   } catch { return copia(); }
 }
 export function guardarPerfil(p) { try { localStorage.setItem('sbrPerfil', JSON.stringify(p)); } catch {} }
@@ -40,6 +46,9 @@ export function comprarMejora(perfil, stat) {
 export const modsDePerfil = p => {
   const n = p.mejoras, m = { vel: 1 + 0.02 * n.velocidad, resist: 1 - 0.06 * n.resistencia, salto: 7 + 0.5 * n.salto, manejo: 1 + 0.04 * n.manejo, acel: 1, recup: 1, tropiezo: 1, costeSalto: 1, spin: 1, catalejo: 1 };
   for (const id of p.equipo?.puestos || []) for (const [k, v] of Object.entries(EQUIPO[id]?.mod || {})) m[k] *= v;
+  const h = CABALLOS[p.cuadra?.puesto]?.mods || {}; // T5: caballo elegido (resist alto = más aguante = menor gasto)
+  if (h.vel) m.vel *= h.vel; if (h.acel) m.acel *= h.acel; if (h.giro) m.manejo *= h.giro; if (h.salto) m.salto *= h.salto; if (h.resist) m.resist /= h.resist;
+  const T = TOPE_MOD; m.vel = Math.min(m.vel, T); m.acel = Math.min(m.acel, T); m.manejo = Math.min(m.manejo, T); m.salto = Math.min(m.salto, 7 * T); m.resist = Math.max(m.resist, 1 / T / 1.1);
   return m;
 };
 // P5: equipamiento. Inmutables: devuelven { ok, perfil }.
@@ -63,3 +72,15 @@ export function comprarPersonaje(perfil, id) {
 // H2b: maestría del Spin
 export const MAESTRIAS = ['Rotación', 'Rotación de acero', 'Rotación perfecta', 'Golden Spin'];
 export const nivelMaestria = spinXp => (spinXp >= 250 ? 3 : spinXp >= 100 ? 2 : spinXp >= 30 ? 1 : 0);
+
+// T5: cuadra (inmutables → { ok, perfil })
+export function comprarCaballo(perfil, id) {
+  const c = CABALLOS[id], q = perfil.cuadra || { comprados: ['propio'], puesto: 'propio' };
+  if (!c || q.comprados.includes(id) || perfil.dolares < c.precio || rangoDe(perfil.xp).nivel < c.rango) return { ok: false, perfil };
+  return { ok: true, perfil: { ...perfil, dolares: perfil.dolares - c.precio, cuadra: { ...q, comprados: [...q.comprados, id] } } };
+}
+export function elegirCaballo(perfil, id) {
+  const q = perfil.cuadra || { comprados: ['propio'], puesto: 'propio' };
+  if (!q.comprados.includes(id)) return { ok: false, perfil };
+  return { ok: true, perfil: { ...perfil, cuadra: { ...q, puesto: id } } };
+}

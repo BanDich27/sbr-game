@@ -266,8 +266,8 @@ addEventListener('keydown', e => {
   const pausa = modo !== 'campeonato'; if (pausa) { paused = true; sfx.suspender(true); }
   mapa = abrirMapa({ track, stage, race: () => race, player: () => player }, () => { mapa = null; if (pausa) { paused = false; sfx.suspender(false); } });
 }, true);
-addEventListener('blur', () => pausar(true));
-document.addEventListener('visibilitychange', () => { if (document.hidden) pausar(true); });
+addEventListener('blur', () => { cerrarMapa(); pausar(true); }); // QA-37
+document.addEventListener('visibilitychange', () => { if (document.hidden) { cerrarMapa(); pausar(true); } });
 const pb = Object.assign(document.createElement('div'), { textContent: 'II' });
 pb.style.cssText = 'position:fixed;top:140px;right:12px;z-index:6;width:40px;height:40px;border-radius:50%;border:2px solid #fff;color:#fff;background:#0007;font:bold 16px sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none';
 pb.onclick = () => pausar(true); document.body.appendChild(pb);

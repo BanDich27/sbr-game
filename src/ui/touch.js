@@ -18,6 +18,7 @@ export function setupTouch(keys, onStand, onReset, onSalto, onMov, onGolpe, onDa
   mk('E', R(0, 1), onStand, () => {});
   if (onMov) { mk('Q', R(1, 1), () => onMov(1), () => {}); mk('F', R(2, 1), () => onMov(2), () => {}); mk('G', R(0, 2) + ';border-color:#ffd700;color:#ffd700', () => onMov(3), () => {}); document.body.lastChild.id = 'tq-g'; document.body.lastChild.style.visibility = 'hidden'; }
   if (onSanto) mk('H', R(2, 2) + ';border-color:#ffd700;color:#ffd700', onSanto, () => {});
+  mk('🗺', R(2, 3) + ';font-size:22px', () => dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab', bubbles: true })), () => {}); // QA-39: mapa grande
   if (onReset) mk('R', R(1, 2), onReset, () => {});
   if (onGolpe) mk('👊', L(0, 1), onGolpe, () => {});
   mk('🛡', L(1, 1), () => (keys.KeyC = true), () => (keys.KeyC = false));

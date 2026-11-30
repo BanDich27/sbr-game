@@ -5,12 +5,12 @@ import { proyector } from './minimap.js';
 export function abrirMapa(ctx, onCerrar) {
   const cv = document.createElement('canvas'); cv.dataset.modal = ''; cv.removeAttribute('data-modal');
   cv.style.cssText = 'position:fixed;inset:0;z-index:12;background:#000c;cursor:pointer';
-  const W = cv.width = innerWidth, H = cv.height = innerHeight, g = cv.getContext('2d');
+  const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = '100vw'; cv.style.height = '100vh'; const g = cv.getContext('2d'); g.scale(dpr, dpr); // QA-40: nítido en pantallas HiDPI
   const { track, stage } = ctx, proj = proyector(track.pts, W, H, 70);
-  let vivo = true; cv.onclick = () => cerrar();
+  let vivo = true; cv.onclick = () => cerrar(); addEventListener('resize', () => cerrar(), { once: true }); // QA-40: al redimensionar se cierra
   const cerrar = () => { if (!vivo) return; vivo = false; cv.remove(); onCerrar && onCerrar(); };
   const punto = (p, r, col) => { const q = proj(p); g.fillStyle = col; g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fill(); g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke(); return q; };
-  const bg = document.createElement('canvas'); bg.width = W; bg.height = H; const b = bg.getContext('2d'); b.lineJoin = b.lineCap = 'round';
+  const bg = document.createElement('canvas'); bg.width = W * dpr; bg.height = H * dpr; const b = bg.getContext('2d'); b.scale(dpr, dpr); b.lineJoin = b.lineCap = 'round';
   { // fondo estático: camino, ríos, abrevaderos, meta
     const pr = track.pts.map(proj), paso = Math.max(1, Math.floor(pr.length / 200)), trazar = () => { b.beginPath(); for (let i = 0; i < pr.length; i += paso) (i ? b.lineTo(pr[i][0], pr[i][1]) : b.moveTo(pr[i][0], pr[i][1])); b.lineTo(pr[pr.length - 1][0], pr[pr.length - 1][1]); };
     trazar(); b.strokeStyle = '#000'; b.lineWidth = 12; b.stroke(); trazar(); b.strokeStyle = '#e8d8b0'; b.lineWidth = 7; b.stroke();
@@ -26,7 +26,7 @@ export function abrirMapa(ctx, onCerrar) {
   const tmp = new THREE.Vector3();
   const dibujar = () => {
     if (!vivo) return;
-    g.clearRect(0, 0, W, H); g.drawImage(bg, 0, 0);
+    g.clearRect(0, 0, W, H); g.drawImage(bg, 0, 0, W, H);
     for (const p of ctx.race().partes || []) if (!p.dueño) { const q = proj(p); g.fillStyle = '#ffd800'; g.font = 'bold 22px sans-serif'; g.fillText('◆', q[0] - 8, q[1] + 8); }
     if (stage.jefe && ctx.race().jefe?.estado !== 'derrotado') { const t = stage.jefeT ?? 0.5; track.pointAt(t, tmp); const q = proj(tmp); g.font = 'bold 24px sans-serif'; g.fillStyle = '#ff4060'; g.fillText('☠', q[0] - 10, q[1] + 8); }
     const pl = ctx.player();

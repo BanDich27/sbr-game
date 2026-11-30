@@ -16,6 +16,7 @@ export const C = (p, r1, r2, h, c, x, y, z, rx, ry, rz, s) => mesh(cil(r1, r2, h
 export const S = (p, r, c, x, y, z) => mesh(esf(r), c, p, x, y, z);
 export const piv = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
 const hex = c => '#' + new THREE.Color(c).getHexString();
+const mezclaHex = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex();
 let _star;
 function estrella(p, r, c, x, y, z, ry = 0) {
   if (!_star) { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, rr = i % 2 ? 0.45 : 1; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * rr, Math.cos(a) * rr); } _star = new THREE.ExtrudeGeometry(s, { depth: 0.3, bevelEnabled: false }); _star.userData.compartida = true; }
@@ -180,7 +181,7 @@ const SOMBRERO = {
     B(p, HW + 0.14, 0.1, HD + 0.14, 0xe8e8f0, 0, 0.28, 0);
     B(p, HW * 0.75, 0.05, 0.2, az, 0, 0.25, 0.42, 0.15);
     B(p, 0.2, 0.08, 0.2, az, 0, 0.6, 0);
-    estrella(p, 0.09, 0xf2d43a, 0, 0.44, 0.335);
+    estrella(p, 0.085, 0xf2d43a, 0, 0.49, 0.335);
     [-1, 1].forEach(s => { estrella(p, 0.07, 0xf2d43a, s * 0.2, 0.47, 0.335); estrella(p, 0.08, 0xf2d43a, s * 0.365, 0.44, 0, s * Math.PI / 2); });
     estrella(p, 0.09, 0xf2d43a, 0, 0.44, -0.335, Math.PI);
   },
@@ -231,10 +232,20 @@ const SOMBRERO = {
     C(p, 0.385, 0.385, 0.08, d.look.acento, 0, 0.38, 0, 0, 0, 0, 12);
   },
   // Sandman: cinta en la frente con pluma; melena negra larga por la espalda.
+  // R2: melena en mechones (no un bloque), dos trenzas delante con cuentas, cinta con dibujo y dos plumas.
   pluma: (d, p) => {
-    pelo(p, d.look.pelo, { largo: 0.7, lados: 0.55 });
+    const c = d.look.pelo, c2 = mezclaHex(c, 0x5a3418, 0.35);
+    B(p, HW + 0.06, 0.12, HD + 0.06, c, 0, 0.31, 0);
+    B(p, HW + 0.02, 0.08, 0.06, c, 0, 0.24, 0.3);
+    for (let i = 0; i < 6; i++) { const l = 0.62 + (i % 3) * 0.14; B(p, 0.11, l, 0.1, i % 2 ? c2 : c, (i - 2.5) * 0.11, 0.3 - l / 2, -0.32 - (i % 2) * 0.03, (i % 2 ? 0.08 : 0.03), 0, (i - 2.5) * 0.03); }
+    [-1, 1].forEach(s => {
+      B(p, 0.08, 0.36, HD * 0.8, c, s * 0.35, 0.12, -0.04);
+      for (let i = 0; i < 4; i++) B(p, 0.1, 0.11, 0.1, i % 2 ? c2 : c, s * 0.33, -0.15 - i * 0.11, 0.18, 0, 0, i % 2 ? 0.4 : -0.4);
+      B(p, 0.11, 0.07, 0.11, 0x3aa0a0, s * 0.33, -0.62, 0.18);
+    });
     B(p, HW + 0.1, 0.08, HD + 0.1, d.look.acento, 0, 0.18, 0);
-    B(p, 0.07, 0.42, 0.03, 0xf0e8d0, 0.2, 0.42, -0.32, 0, 0, -0.3); B(p, 0.07, 0.12, 0.031, 0x1a1a1a, 0.27, 0.6, -0.32, 0, 0, -0.3);
+    for (let i = 0; i < 4; i++) B(p, 0.05, 0.05, 0.02, i % 2 ? 0xc0182a : 0xf0e8d0, -0.2 + i * 0.13, 0.18, HD / 2 + 0.06);
+    [[0.2, -0.3], [0.28, -0.55]].forEach(([x, rz], i) => { B(p, 0.07, 0.42, 0.03, 0xf0e8d0, x, 0.44 - i * 0.03, -0.33, 0, 0, rz); B(p, 0.075, 0.12, 0.032, 0x1a1a1a, x + 0.18 * Math.sin(-rz), 0.62 - i * 0.06, -0.33, 0, 0, rz); });
   },
   // Hot Pants: casquete blanco con plumas rosas; pelo rubio corto.
   casco_plumas: (d, p) => {
@@ -252,8 +263,9 @@ const SOMBRERO = {
   },
   // Magent: cresta negra.
   cresta: (d, p) => {
-    B(p, HW + 0.04, 0.06, HD + 0.04, d.look.pelo, 0, 0.3, 0);
-    for (let i = 0; i < 5; i++) B(p, 0.1, 0.26 - Math.abs(i - 2) * 0.04, 0.14, d.look.pelo, 0, 0.42, 0.26 - i * 0.13, -0.3 + i * 0.15);
+    B(p, 0.16, 0.04, HD + 0.02, d.look.pelo, 0, 0.31, 0);
+    for (let i = 0; i < 6; i++) { const hh = 0.34 - Math.abs(i - 2) * 0.05; B(p, 0.1, hh, 0.12, d.look.pelo, 0, 0.3 + hh / 2, 0.28 - i * 0.12, -0.35 + i * 0.12); }
+    [-1, 1].forEach(s => B(p, 0.05, 0.22, HD * 0.6, d.look.pelo, s * 0.335, 0.12, -0.05)); // patillas rapadas
   },
   // Norisuke: sombrero de paja cónico (kasa) sobre pelo blanco.
   kasa: (d, p) => {
@@ -267,7 +279,35 @@ const SOMBRERO = {
 const PIEZA = {
   esferas_cinturon: (d, t) => { [-0.2, 0.2].forEach(x => S(t, 0.08, 0xc0c8d0, x, 0.04, 0.24)); },
   esferas_acero: (d, t) => { [-0.22, 0.22].forEach(x => S(t, 0.1, 0xc0c8d0, x, 0.06, 0.24)); },
-  latigo: (d, t) => { C(t, 0.025, 0.025, 0.9, 0x3a2412, 0.36, 0.1, 0.16, 0.3, 0, 0, 5); },
+  // Diego: fusta de jockey en la mano derecha (vara negra con lengüeta) y puños de los guantes.
+  latigo: (d, t, J) => {
+    const m = J?.manos[0]; if (!m) { C(t, 0.025, 0.025, 0.9, 0x3a2412, 0.36, 0.1, 0.16, 0.3, 0, 0, 5); return; }
+    const f = piv(m, 0, 0.04, 0.02); f.rotation.x = -2.2;
+    C(f, 0.025, 0.018, 0.9, 0x111111, 0, 0.45, 0, 0, 0, 0, 5); B(f, 0.05, 0.12, 0.1, 0x111111, 0, 0.92, 0.03); B(f, 0.06, 0.12, 0.06, 0x8a1a1a, 0, 0.02, 0);
+    J.manos.forEach(mm => B(mm.parent, 0.28, 0.08, 0.31, 0x1a1a1a, 0, -0.24, 0));
+  },
+  // Johnny: chaparreras de cuero con flecos sobre muslos y cañas.
+  chaparreras: (d, t, J) => {
+    J?.piernas.forEach(c => {
+      const s = c.userData.lado, r = c.userData.rodilla, cu = 0x7a4420;
+      B(c, 0.33, 0.42, 0.35, cu, 0, -0.22, 0); B(r, 0.32, 0.22, 0.34, cu, 0, -0.08, 0);
+      for (let i = 0; i < 4; i++) { B(c, 0.06, 0.06, 0.05, 0xc89a5a, s * 0.18, -0.06 - i * 0.1, 0.12); B(c, 0.06, 0.06, 0.05, 0xc89a5a, s * 0.18, -0.06 - i * 0.1, -0.12); }
+      B(c, 0.04, 0.36, 0.06, 0xd4af37, s * 0.17, -0.22, 0); // costura dorada
+    });
+  },
+  // Johnny: herradura dorada en la vuelta blanca del gorro.
+  herradura: (d, t, J) => {
+    if (!J?.cabeza) return;
+    const g = _geo.get('herr') || (() => { const h = new THREE.TorusGeometry(0.07, 0.025, 4, 10, Math.PI * 1.3); h.rotateZ(-Math.PI * 0.15 + Math.PI); h.userData.compartida = true; _geo.set('herr', h); return h; })();
+    mesh(g, 0xd4af37, J.cabeza, 0, 0.345, HD / 2 + 0.07);
+  },
+  // Gyro: coleta trenzada que cae por la espalda, con lazo dorado.
+  coleta: (d, t, J) => {
+    if (!J?.cabeza) return; const c = d.look.pelo;
+    B(J.cabeza, 0.14, 0.08, 0.1, 0xd4af37, 0, -0.08, -0.37);
+    for (let i = 0; i < 7; i++) B(J.cabeza, 0.13 - i * 0.008, 0.13, 0.12, i % 2 ? mezclaHex(c, 0x000000, 0.15) : c, (i % 2 ? 0.02 : -0.02), -0.18 - i * 0.12, -0.38 - i * 0.015, 0, 0, i % 2 ? 0.5 : -0.5);
+    B(J.cabeza, 0.1, 0.12, 0.1, c, 0, -1.04, -0.49);
+  },
   lazo: (d, t) => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.04, 5, 12), toonMat(0xd8c090)); m.position.set(0.38, 0.1, -0.02); m.rotation.y = Math.PI / 2; t.add(m); },
   panuelo: (d, t) => { B(t, 0.3, 0.12, 0.06, 0xc0182a, 0, TORSO - 0.06, 0.2); mesh(cil(0.0, 0.12, 0.18, 4), 0xc0182a, t, 0, TORSO - 0.2, 0.21, 0, Math.PI / 4, Math.PI); },
   chaleco_flecos: (d, t) => { for (let i = 0; i < 8; i++) B(t, 0.04, 0.12, 0.04, 0xe0c080, (i - 3.5) * 0.085, -0.04, i > 1 && i < 6 ? -0.2 : 0.2); },
@@ -283,8 +323,9 @@ const PIEZA = {
   chorrera: (d, t) => { for (let i = 0; i < 4; i++) B(t, 0.22 - i * 0.03, 0.08, 0.08, 0xffffff, 0, TORSO - 0.06 - i * 0.09, 0.22 + (i % 2) * 0.02, 0.3); B(t, 0.16, 0.08, 0.05, 0xc0182a, 0, TORSO - 0.02, 0.22); },
   hombreras: (d, t) => { [-1, 1].forEach(s => { B(t, 0.34, 0.12, 0.4, d.look.ropa, s * 0.44, TORSO + 0.02, 0); B(t, 0.36, 0.04, 0.42, 0xd4af37, s * 0.44, TORSO - 0.05, 0); for (let i = 0; i < 4; i++) B(t, 0.03, 0.12, 0.03, 0xd4af37, s * (0.3 + i * 0.08), TORSO - 0.12, 0.2); }); },
   bandera_capa: (d, t) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.7), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: tex('bandera', 64, 48, g => { for (let i = 0; i < 7; i++) { g.fillStyle = i % 2 ? '#fff' : '#c0182a'; g.fillRect(0, i * 7, 64, 7); } g.fillStyle = '#1e3a8a'; g.fillRect(0, 0, 28, 28); g.fillStyle = '#fff'; for (let i = 0; i < 6; i++) g.fillRect(4 + (i % 3) * 8, 4 + Math.floor(i / 3) * 10, 3, 3); }) }));
-    m.position.set(0, TORSO / 2 - 0.05, -0.22); m.rotation.x = 0.12; t.add(m);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 1.0), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: tex('bandera', 64, 48, g => { for (let i = 0; i < 7; i++) { g.fillStyle = i % 2 ? '#fff' : '#c0182a'; g.fillRect(0, i * 7, 64, 7); } g.fillStyle = '#1e3a8a'; g.fillRect(0, 0, 28, 28); g.fillStyle = '#fff'; for (let i = 0; i < 6; i++) g.fillRect(4 + (i % 3) * 8, 4 + Math.floor(i / 3) * 10, 3, 3); }) }));
+    m.position.set(0, TORSO / 2 - 0.2, -0.3); m.rotation.x = 0.28; t.add(m);
+    B(t, 0.9, 0.06, 0.08, 0xd4af37, 0, TORSO - 0.02, -0.22); // barra dorada de la capa en los hombros
   },
   botas_altas: () => {}, dientes_oro: () => {}, estrellas_gorro: () => {}, bigote: () => {}, gafas_sol: () => {}, sonrisa: () => {}, barba: () => {},
 };
@@ -302,6 +343,7 @@ export function jineteBloque(d, montado, alto = true) {
     B(rodilla, 0.29, 0.2, 0.31, R.pantalon, 0, -0.08, 0);
     B(rodilla, 0.31, 0.26, 0.33, R.botas, 0, -0.29, 0); B(rodilla, 0.31, 0.08, 0.14, R.botas, 0, -0.38, 0.2);
     if (montado) { cadera.rotation.set(-1.4, 0, s * 0.42); rodilla.rotation.x = 1.45; }
+    cadera.userData.rodilla = rodilla; cadera.userData.lado = s;
     return cadera;
   });
   // Torso (pivota en la cintura) con texturas de ropa delante y detrás
@@ -327,7 +369,8 @@ export function jineteBloque(d, montado, alto = true) {
   if (alto) decal(cabeza, HW * 0.96, CABEZA_H * 0.96, caraTex(d), 'cara' + d.id, 0, -0.02, HD / 2 + 0.005);
   else B(cabeza, 0.4, 0.06, 0.01, 0x1a1010, 0, 0.02, HD / 2 + 0.005);
   SOMBRERO[d.look.sombrero]?.(d, cabeza);
-  for (const a of d.look.accesorios) PIEZA[a]?.(d, pecho);
+  const ext = { piernas, manos, cabeza };
+  for (const a of d.look.accesorios) PIEZA[a]?.(d, pecho, ext);
   // Dorsal en la espalda
   decal(pecho, 0.34, 0.17, tex('dorsal' + d.dorsal, 64, 32, g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 32); g.fillStyle = '#111'; g.font = 'bold 20px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(d.dorsal, 32, 17); }), 'dorsal', 0, 0.32, -0.195, Math.PI);
   fusionar(m); m.traverse(o => { if (o.isMesh) o.castShadow = true; });

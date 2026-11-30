@@ -5,8 +5,8 @@ Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fid
 
 ## Fase 10: ESTILO BLOQUE TIPO ROBLOX (directiva 2026-11-30, PRIORIDAD PRINCIPAL)
 - [x] R1 [opus] Cuerpo base estilo bloque (`src/render/bloque.js`): cajas con hombro/codo/cadera/rodilla compatibles con animarGLB; ropa con texturas de canvas (pecho/espalda), cara dibujada, gorros/pelo por personaje; montado sobre el caballo GLB. Johnny, Gyro, Diego, Valentine revisados en `?galeria`.
-- [ ] R2 [opus] Repasar uno a uno con captura cercana el resto (Mountain Tim, Sandman, Hot Pants, Wekapipo, Magent, Pocoloco, Norisuke): pelo de Sandman menos "bloque negro", trenzas/plumas, colores fieles.
-- [ ] R3 [opus] Detalle extra de los 4 principales: chaparreras y herradura de Johnny, coleta trenzada de Gyro por detrás, látigo/fusta y guantes de Diego, capa-bandera más visible de Valentine.
+- [x] R2 [opus] Repasar uno a uno con captura cercana el resto (Mountain Tim, Sandman, Hot Pants, Wekapipo, Magent, Pocoloco, Norisuke): pelo de Sandman menos "bloque negro", trenzas/plumas, colores fieles. → Sandman con melena en mechones, trenzas con cuentas, cinta con dibujo y 2 plumas; Magent con cresta (sin «ala»); resto revisado sin cambios.
+- [x] R3 [opus] Detalle extra de los 4 principales: chaparreras y herradura de Johnny, coleta trenzada de Gyro por detrás, látigo/fusta y guantes de Diego, capa-bandera más visible de Valentine. → accesorios `chaparreras`, `herradura`, `coleta` (racers.js) y `latigo` en la mano con puños; capa 0.86×1 con barra dorada.
 - [ ] R4 [opus] Figuras de Stand y menú/podio (champion.js) con el mismo estilo bloque; impostor lejano con colores de camisa/sombrero.
 - [x] R5 [opus] Caballos más "de juego" (formas simples, crin en bloques) manteniendo animaciones. → `src/render/caballoBloque.js` (paso/galope 4 tiempos, salto, aturdido, agotado procedurales) + `fusionar()` en bloque.js: 521 → 226 draw calls en la salida.
 

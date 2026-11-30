@@ -30,6 +30,7 @@ import { desafioDe, fechaHoy } from './desafio.js';
 import { JEFES } from './race/jefes.js';
 import { leerPerfil, modsDePerfil, nivelMaestria } from './perfil.js';
 import { estadoNemesis, nemesisDe, sumar as sumarNem } from './race/nemesis.js';
+import { detectarDuelo, resolverDuelo, estadoDuelo } from './race/duelo.js';
 import { colocarEtiquetas, nombreCorto } from './ui/etiquetas.js';
 import { leerRecords, mejorTiempo } from './records.js';
 import { opts, setOpcion } from './options.js';
@@ -237,7 +238,7 @@ const msg = Object.assign(document.createElement('div'), {});
 msg.style.cssText = 'position:fixed;top:30%;left:0;right:0;text-align:center;font:bold 34px sans-serif;color:#fff;text-shadow:0 0 6px #000;z-index:2;pointer-events:none';
 document.body.appendChild(msg);
 let celeb = null, lastCnt = 4, lastStam = 1, metaHecho = false, yaHecho = false;
-let race, hud, fx, hz;
+let race, hud, fx, hz, duelo = estadoDuelo();
 const flash = Object.assign(document.createElement('div'), {});
 flash.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:#b08a50;opacity:0;mix-blend-mode:multiply;z-index:0';
 document.body.appendChild(flash);
@@ -258,7 +259,7 @@ const presCard = document.createElement('div'); presCard.style.cssText = 'positi
 const presLook = new THREE.Vector3(); let presLista = [];
 let pres = 0, presK = -1, slowT = 0, slowHecho = false;
 function start() {
-  avisoP = 0; avisoT0 = -1e9;
+  avisoP = 0; avisoT0 = -1e9; duelo = estadoDuelo(); sfx.musica.intenso = false;
   charla.reset();
   rivals.forEach(x => { x.cdFrase = 0; });
   consejoT = 0; consejoEl.style.opacity = 0;
@@ -386,6 +387,12 @@ function frame() {
   if (player.finished && !metaHecho) { metaHecho = true; guardarFantasma(); sfx.evento('meta'); celeb?.celebrar(true); const mejor = mejorTiempo(leerRecords(), modo, store.get('sbrDif'), camp.etapaActual + 1)?.t; if ((modo === 'campeonato' || modo === 'contrarreloj') && (mejor === undefined || player.time < mejor)) recordT = setTimeout(() => aviso('¡RÉCORD!'), 700); }
   if (player.stamina < 0.2 && lastStam >= 0.2) sfx.evento('cansancio');
   lastStam = player.stamina;
+  if (race.state === 'carrera' && !player.finished && modo !== 'contrarreloj') { // T6: duelo final
+    const dd = detectarDuelo(duelo, dt, player, race.racers.filter(r => r !== player));
+    duelo = dd.estado;
+    if (dd.inicio) { aviso('¡DUELO!', 2); sfx.musica.intenso = true; sfx.beep(880, 0.15, 0.2, 'sawtooth'); }
+  }
+  if (player.finished && duelo.activo) { const rd = resolverDuelo(duelo, player.time, race.racers.filter(r => r !== player)); duelo = rd.estado; sfx.musica.intenso = false; if (rd.gana) { player.spin = Math.min(1, (player.spin || 0) + 0.2); aviso('¡DUELO GANADO! +Spin', 2); } }
   if (race.state === 'carrera' && !player.finished) {
     msg.textContent = rec.update(dt, player, track, input.acel) || '';
     if (resetPulse) { recolocar(player, track); { const sp0 = player.spin; race.stands.add(player, { tipo: 'stun', restante: 1.5 }); player.spin = sp0; } rec.reset(); }

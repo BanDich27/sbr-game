@@ -91,7 +91,7 @@ export class Musica {
     const c = this.sfx.ctx; if (!c || !this.activa) return;
     if (this.sig < c.currentTime) this.sig = c.currentTime; // tras un retraso largo (pestaña en segundo plano) no se programa una ráfaga
     while (this.sig < c.currentTime + 0.1) {
-      this.bpm += (110 + 40 * Math.min(1, this.vel / 30) - this.bpm) * 0.05;
+      this.bpm += (110 + 40 * Math.min(1, this.vel / 30) + (this.intenso ? 20 : 0) - this.bpm) * 0.05;
       this.nota(this.paso, this.sig); this.sig += 60 / this.bpm / 2; this.paso = (this.paso + 1) % 8;
     }
   }
@@ -103,6 +103,7 @@ export class Musica {
       const o = osc('square', 190, 0.12, 0.08); o.frequency.exponentialRampToValueAtTime(90, t + 0.08);
     }
     osc('triangle', grado(PATRON[(p + this.etapa) % 8]), 0.3, 0.22);
+    if (this.intenso) osc('sawtooth', grado(5 + (p % 3)) * 2, 0.06, 0.1); // T6: capa extra en el duelo final
     if (this.progreso > 0.8) osc('square', grado(7 + ((p * 2) % 5)) * 2, 0.05, 0.12);
   }
 }

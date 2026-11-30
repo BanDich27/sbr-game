@@ -48,7 +48,9 @@ export function aiInput(r, race, player, dt = 1 / 60) {
   }
   // Atasco: velocidad casi nula 2 s => vuelve al camino.
   a.atasco = r.speed < 1.5 && race.state === 'carrera' ? a.atasco + dt : 0;
-  a.parado = r.speed < 2 && race.state === 'carrera' ? (a.parado || 0) + dt : 0; if (a.parado > 3 && track.campo) { recolocar(r, track); a.parado = 0; a.sinCampo = 3; } // M2: pegado a una pared > 3 s → vuelve al camino
+  // QA-130: ni terminados, ni eliminados, ni aturdidos cuentan como parados
+  a.parado = r.speed < 2 && race.state === 'carrera' && !r.finished && !r.eliminado && !r.fx.stun ? (a.parado || 0) + dt : 0;
+  if (a.parado > 3 && track.campo) { recolocar(r, track); a.parado = 0; a.sinCampo = 3; } // M2: pegado a una pared > 3 s → vuelve al camino
   if (a.atasco > 2) { a.ruta = 'camino'; a.atasco = 0; a.sinCampo = 4; /* M2: tras un atasco vuelve al camino unos segundos */ a.sinAtajoHasta = r.t + 0.1; } // QA-82: atascada → abandona también el atajo de riesgo
   // QA-68: sin progreso real (rebotes contra obstáculos) durante 3 s => vuelve al camino aunque la velocidad no sea nula
   if (race.state === 'carrera') { if (a.tRef === undefined || r.t - a.tRef > 0.003) { a.tRef = r.t; a.tSin = 0; } else if ((a.tSin += dt) > 3) { a.ruta = 'camino'; a.sinAtajoHasta = r.t + 0.1; a.carrilObj = 0; a.tSin = 0; a.tRef = r.t; } }

@@ -1,0 +1,31 @@
+// S13: prueba de humo en navegador (fuera de `npm test`). Abre la carrera, salta la presentación, acelera 5 s,
+// pulsa E/Q y falla si hay errores de consola o FPS = 0. Uso: npm run e2e  (requiere Chromium de Playwright).
+import { createServer } from 'vite';
+import { chromium } from 'playwright';
+import { existsSync } from 'node:fs';
+import { RACERS } from '../src/data/racers.js';
+
+const server = await createServer({ server: { port: 5179, strictPort: false }, logLevel: 'error' });
+await server.listen();
+const base = server.resolvedUrls.local[0];
+const sistema = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium'].find(p => p && existsSync(p));
+let exe; try { exe = existsSync(chromium.executablePath()) ? undefined : sistema; } catch { exe = sistema; }
+const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const errores = []; let fps = 0;
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  page.on('response', r => { if (r.status() === 404) errores.push('404 ' + r.url()); });
+  page.on('console', m => { if (m.type() === 'error' && !m.text().includes('404')) errores.push(m.text()); });
+  page.on('pageerror', e => errores.push('pageerror: ' + e.message));
+  await page.addInitScript(j => { sessionStorage.setItem('sbrPlayer', j); sessionStorage.setItem('sbrModo', 'campeonato'); }, RACERS[0].id);
+  await page.goto(base + '?sinpres');
+  await page.waitForTimeout(6000); // carga + cuenta atrás
+  await page.keyboard.down('KeyW');
+  await page.keyboard.press('KeyE'); await page.keyboard.press('KeyQ');
+  await page.waitForTimeout(5000);
+  fps = await page.evaluate(() => new Promise(res => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 1000) requestAnimationFrame(f); else res(n); }; requestAnimationFrame(f); }));
+  await page.keyboard.up('KeyW');
+} finally { await browser.close(); await server.close(); }
+if (errores.length) { console.error('FALLO e2e: errores de consola:\n' + errores.join('\n')); process.exit(1); }
+if (!(fps > 0)) { console.error('FALLO e2e: FPS = 0'); process.exit(1); }
+console.log(`OK e2e: sin errores de consola, ${fps} FPS`);

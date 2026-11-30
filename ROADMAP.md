@@ -3,6 +3,13 @@ Cada tarea lleva etiqueta de rol: `[dev]` Sonnet, `[opus]` Director, `[qa]` Haik
 Las tareas hechas de las fases 1-7 están archivadas en `docs/historial-roadmap.md`. Specs en `docs/specs/` (lee `arquitectura.md` primero).
 Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fidelidad visual y modelos CC0 (los assets 3D son siempre `[opus]`).
 
+## Fase 12: PARECIDO REAL CON REFERENCIAS (directiva 2026-11-30) — PRIORIDAD PRINCIPAL, VA ANTES QUE TODO
+Orquestador: lanza al Director YA en la siguiente vuelta y, hasta cerrar esta fase, cada tanda empieza por estas tareas (los bugs y la Fase 11 esperan).
+- [ ] P0 [opus] `npm run referencias`, revisar cada imagen y escribir `docs/specs/fichas-visuales.md` (una ficha por personaje y Stand).
+- [ ] P1 [opus] Stands uno a uno con su referencia: Tusk Acts 1-4, D4C, 20th Century Boy, Ball Breaker, Scary Monsters, Hey Ya!, Cream Starter, Oh! Lonesome Me, Mandom, Catch the Rainbow.
+- [ ] P2 [opus] Johnny, Gyro, Diego y Valentine rehechos con su referencia (p. ej. Johnny: ropa azul claro con estrellas rosas, herradura dorada en el gorro, camiseta morada).
+- [ ] P3 [opus] Resto de corredores y jefes (Ringo, Blackmore) con su referencia.
+
 ## Fase 10: ESTILO BLOQUE TIPO ROBLOX (directiva 2026-11-30, PRIORIDAD PRINCIPAL)
 - [x] R1 [opus] Cuerpo base estilo bloque (`src/render/bloque.js`): cajas con hombro/codo/cadera/rodilla compatibles con animarGLB; ropa con texturas de canvas (pecho/espalda), cara dibujada, gorros/pelo por personaje; montado sobre el caballo GLB. Johnny, Gyro, Diego, Valentine revisados en `?galeria`.
 - [x] R2 [opus] Repasar uno a uno con captura cercana el resto (Mountain Tim, Sandman, Hot Pants, Wekapipo, Magent, Pocoloco, Norisuke): pelo de Sandman menos "bloque negro", trenzas/plumas, colores fieles. → Sandman con melena en mechones, trenzas con cuentas, cinta con dibujo y 2 plumas; Magent con cresta (sin «ala»); resto revisado sin cambios.

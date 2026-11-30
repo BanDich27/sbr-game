@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { DIFICULTADES } from '../data/dificultad.js';
+import { iaDe } from '../data/ia.js';
 const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
 // IA de rivales: sigue la pista con carril propio, ritmo por stats y goma elástica suave.
 export function initAi(r, opts = { dificultad: 'normal', etapa: 0 }) {
@@ -8,7 +9,7 @@ export function initAi(r, opts = { dificultad: 'normal', etapa: 0 }) {
   r.ai = { carril: (Math.random() - 0.5) * 8, carrilObj: 0, dif: lo + Math.random() * (hi - lo) + (opts.etapa || 0) * D.rampaEtapa, giro: 0, nombre: r.def.nombre, D, ruta: Math.random() < 0.4 ? 'atajo' : 'camino', atasco: 0 };
 }
 export function aiInput(r, race, player, dt = 1 / 60) {
-  const track = race.track, a = r.ai;
+  const track = race.track, a = r.ai, P = iaDe(r.def.id); // V3: personalidad
   if (Math.random() < 0.01) a.carrilObj = (Math.random() - 0.5) * 8;
   a.carril += (a.carrilObj - a.carril) * 0.02;
   const t2 = Math.min(1, r.t + 25 / track.length);
@@ -19,6 +20,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     const q = Math.hypot(track.meta.x - r.x, track.meta.z - r.z) < 200 ? track.meta : track.pts[j];
     tx = q.x; tz = q.z;
   }
+  if (P.desvioPartes && race.partes) { const pa = race.partes.find(q => !q.dueño && Math.hypot(q.x - r.x, q.z - r.z) < P.desvioPartes); if (pa) { tx = pa.x; tz = pa.z; } } // Pocoloco va a por las partes
   let d = Math.atan2(tx - r.x, tz - r.z) - r.heading;
   d = Math.atan2(Math.sin(d), Math.cos(d));
   // Evitación: 3 sondas (frente, ±25°) a 12 u contra obstáculos no saltables; gira hacia la sonda libre.
@@ -34,9 +36,10 @@ export function aiInput(r, race, player, dt = 1 / 60) {
   const gap = (r.t - player.t) * track.length;
   const D = a.D || DIFICULTADES.normal;
   if (gap < -150) dif *= 1 + D.goma; else if (gap > 150) dif *= 1 - D.goma;
-  const target = r.maxSpeed(false) * dif;
+  const target = r.maxSpeed(false) * dif * (P.cauto && Math.abs(a.giro) > 0.5 ? 0.93 : 1); // Mountain Tim frena en curvas cerradas
   const ahead = race.racers.some(o => o !== r && o.t > r.t && (o.t - r.t) * track.length < 10);
-  const sprint = r.stamina > 0.6 && (r.stamina >= 0.35 || r.t > 0.9) && (r.t > 0.75 || (ahead && (D !== DIFICULTADES.dificil || Math.abs(a.giro) < 0.2)));
+  let sprint = r.stamina > 0.6 && (r.stamina >= 0.35 || r.t > 0.9) && (r.t > 0.75 || (ahead && (D !== DIFICULTADES.dificil || Math.abs(a.giro) < 0.2)));
+  if (P.sprintInicio === false && r.t < 0.35) sprint = false; if (P.remate && r.t > 0.6 && r.stamina > 0.3) sprint = true; // Sandman: corredor de fondo
   const op = race.stands.aiWants(r);
   // Retardo humano (1-4 s) tras salir del cooldown; el escudo reacciona al instante.
   if (!race.stands.ready(r)) a.espera = undefined; else a.espera ??= 1 + Math.random() * 3;
@@ -48,7 +51,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
   if (r.y === 0 && race.rejilla) {
     const fx = r.x + Math.sin(r.heading) * 6.5, fz = r.z + Math.cos(r.heading) * 6.5;
     if (race.rejilla.cerca(fx, fz, 1.5).some(o => o.bajo)) {
-      if (a.saltoOk === undefined) a.saltoOk = Math.random() >= D.error;
+      if (a.saltoOk === undefined) a.saltoOk = P.salto ? true : Math.random() >= D.error;
     } else a.saltoOk = undefined;
     if (a.saltoOk) { salto = true; a.saltoOk = undefined; }
   }
@@ -59,7 +62,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     } }
   // H1: movimientos 2 y 3 (Q/F): con la espera propia y solo si el slot 0 no se lanza ahora
   let mov = 0; a.movEspera = (a.movEspera ?? 2) - dt;
-  if (!quiere && race.state === 'carrera' && a.movEspera <= 0) for (const sl of (r.spin >= 1 ? [3, 1, 2] : [1, 2])) {
+  if (!quiere && race.state === 'carrera' && a.movEspera <= 0) for (const sl of (r.spin >= 1 && !(P.gastoSpin === false && r.t < 0.7) ? [3, 1, 2] : [1, 2])) {
     if (!race.stands.aiWants(r, sl) || Math.random() > D.standIA * 0.6) continue;
     mov = sl; a.movEspera = 2 + Math.random() * 3;
     const o = ['projectile', 'melee'].includes((sl === 3 ? r.st.def.definitivo : r.st.def.extra[sl - 1]).efecto.tipo) && (race.stands.rivalAhead(r, 80) || race.stands.rivalAhead(r, 400));
@@ -69,7 +72,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
   // H7: combate ligero. Golpea con probabilidad por segundo si hay rival al alcance; bloquea o esquiva proyectiles cercanos.
   let golpe = false, bloqueo = false, dash = null;
   if (race.state === 'carrera') {
-    if (race.stands.enConoMejor(r, 1.2, 5, false) && Math.random() < (D.agresividad ?? 1.5) * dt) golpe = true;
+    if (race.stands.enConoMejor(r, 1.2, 5, false) && Math.random() < (D.agresividad ?? 1.5) * (P.agresividad ?? 1) * dt) golpe = true;
     const amenaza = race.stands.proyectiles.some(p => p.owner !== r && Math.hypot(p.x - r.x, p.z - r.z) < 12 && (r.x - p.x) * p.vx + (r.z - p.z) * p.vz > 0);
     if (amenaza && Math.random() > D.error) bloqueo = true;
     else if (amenaza && Math.random() < 0.5 * (1 - D.error)) dash = Math.random() < 0.5 ? -1 : 1;

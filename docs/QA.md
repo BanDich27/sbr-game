@@ -286,3 +286,5 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build, `npm test` y `npm run e2e` en verde (e2e: sin errores de consola). Revisados `src/race/duelo.js`, `game.js` y `audio.js` del T6, y los commits QA-25..28 (`perfil.js` usa `n.salto` correctamente; `Object.hasOwn` en cuadra).
 - Bugs nuevos en "Bugs (QA)": QA-29 (duelo por distancia euclídea, sin progreso en pista) y QA-30 (música intensa/duelo activo sin limpiar si la carrera acaba sin meta).
 - Limpieza: `Musica` inicializa `intenso = false` en el constructor (antes era implícito).
+
+- (2026-11-30) T7: obstáculos por tipo y trozo de 150 u con frustum culling. Mallas (draw calls máx.): etapa 4: 2 → 60; etapa 7: 2 → 54 (con culling solo se dibujan los trozos visibles, ~6-10). Sin medición de FPS en navegador (pendiente con `?debug`).

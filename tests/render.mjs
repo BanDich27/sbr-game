@@ -219,3 +219,13 @@ console.log('OK: fusión de corredores, StandFx y almacenamiento');
   if (cuenta('activar') !== 2 || cuenta('definitivo') !== 1 || recibidos.length !== 3) fail('eventos de activar/definitivo duplicados o perdidos: ' + recibidos.join(','));
   console.log('OK: activar y definitivo reenviados una vez cada uno');
 }
+// T7: obstáculos por trozos (frustum culling): todos los obstáculos se dibujan y cada trozo tiene esfera envolvente.
+{
+  const { buildObstacles, TROZO } = await import('../src/render/obstaclesFx.js');
+  const obs = []; for (let i = 0; i < 400; i++) obs.push({ tipo: i % 2 ? 'roca' : 'cactus', x: (i * 37) % 900, z: (i * 53) % 900, r: 1 });
+  const g = buildObstacles(obs);
+  if (g.children.reduce((n, im) => n + im.count, 0) !== 400) { console.error('FALLO T7: se pierden obstáculos'); process.exit(1); }
+  if (!(g.children.length > 2) || g.children.some(im => !im.boundingSphere)) { console.error('FALLO T7: trozos/esfera'); process.exit(1); }
+  if (g.children.some(im => im.boundingSphere.radius > TROZO * 1.5)) { console.error('FALLO T7: trozo demasiado grande'); process.exit(1); }
+  console.log('OK: obstáculos por trozos (' + g.children.length + ' mallas)');
+}

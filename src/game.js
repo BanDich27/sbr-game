@@ -392,6 +392,7 @@ function frame() {
     duelo = dd.estado;
     if (dd.inicio) { aviso('¡DUELO!', 2); sfx.musica.intenso = true; sfx.beep(880, 0.15, 0.2, 'sawtooth'); }
   }
+  if (race.state !== 'carrera' && !player.finished && sfx.musica.intenso) { sfx.musica.intenso = false; duelo = { ...duelo, activo: false }; }
   if (player.finished && duelo.activo) { const rd = resolverDuelo(duelo, player.time, race.racers.filter(r => r !== player)); duelo = rd.estado; sfx.musica.intenso = false; if (rd.gana) { player.spin = Math.min(1, (player.spin || 0) + 0.2); aviso('¡DUELO GANADO! +Spin', 2); } }
   if (race.state === 'carrera' && !player.finished) {
     msg.textContent = rec.update(dt, player, track, input.acel) || '';

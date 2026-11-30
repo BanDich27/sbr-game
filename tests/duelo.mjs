@@ -11,4 +11,5 @@ let g = resolverDuelo(e, 100, [{ ...R, finished: true, time: 105 }]); if (!g.gan
 if (resolverDuelo(e, 100, [{ ...R, finished: true, time: 95 }]).gana) fail('pierde si el rival llega antes');
 if (detectarDuelo(g.estado, 5, J, [R]).inicio) fail('máximo 1 por carrera');
 let e2 = estadoDuelo(); for (let i = 0; i < 20; i++) e2 = detectarDuelo(e2, 0.05, J, [{ ...R, x: 30 }]).estado; if (e2.t !== 0) fail('se reinicia al alejarse');
+{ const o = detectarDuelo(estadoDuelo(), 3, { t: 0.9, x: 0, z: 0 }, [{ def: { id: 'a' }, x: 3, z: 0, t: 0.5, finished: false }]); if (o.inicio || o.estado.t !== 0) fail('rival lejos en t no cuenta'); }
 console.log('OK: duelo final');

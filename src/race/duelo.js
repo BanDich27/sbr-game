@@ -4,7 +4,7 @@ export const DUELO = { dist: 12, tramo: 0.88, seg: 2 };
 export function detectarDuelo(e, dt, jugador, rivales) {
   if (e.hecho || e.activo) return { estado: e, inicio: false };
   if (jugador.t < DUELO.tramo) return { estado: { ...e, t: 0 }, inicio: false };
-  const cerca = rivales.find(r => !r.finished && Math.hypot(r.x - jugador.x, r.z - jugador.z) < DUELO.dist);
+  const cerca = rivales.find(r => !r.finished && Math.abs((r.t ?? jugador.t) - jugador.t) < 0.03 && Math.hypot(r.x - jugador.x, r.z - jugador.z) < DUELO.dist);
   if (!cerca) return { estado: { ...e, t: 0 }, inicio: false };
   const t = e.t + dt;
   if (t >= DUELO.seg) return { estado: { ...e, t, activo: true, rival: cerca.def?.id ?? cerca.id }, inicio: true };

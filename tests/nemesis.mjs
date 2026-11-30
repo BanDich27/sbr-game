@@ -12,3 +12,4 @@ if (registrarFinal({ puntos: { b: 6 } }, 'j', [{ id: 'b', finished: true }, { id
 for (const x of [5, 'x', { puntos: [1] }, { puntos: { a: -2, b: 'z' } }]) { const l = estadoNemesis(x, 'j'); if (Object.keys(l.puntos).length) fail('guardado inválido se ignora'); }
 const c = new Campeonato(["a", "b"]); c.nemesis = { puntos: { a: 6 } }; if (JSON.parse(JSON.stringify(c.toJSON())).nemesis.puntos.a !== 6) fail('camp guarda némesis');
 console.log('OK: rival némesis');
+if (registrarFinal({ puntos: { b: 6 } }, 'j', [{ id: 'j', finished: true }, { id: 'b', finished: false }]).venganza) { console.error('FALLO némesis: sin venganza si no termina'); process.exit(1); }

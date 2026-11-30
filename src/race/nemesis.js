@@ -21,6 +21,7 @@ export function registrarFinal(e, jugadorId, resultados) {
   const iJ = resultados.findIndex(r => r.id === jugadorId), nem = nemesisDe(e); let s = e, venganza = false;
   if (iJ < 0 || !resultados[iJ].finished) return { estado: e, venganza };
   resultados.forEach((r, i) => { if (r.id !== jugadorId && i < iJ) s = sumar(s, r.id, 3); });
-  if (nem && resultados.findIndex(r => r.id === nem) > iJ) { venganza = true; s = sumar(s, nem, -4); }
+  const iN = resultados.findIndex(r => r.id === nem);
+  if (nem && iN > iJ && resultados[iN].finished) { venganza = true; s = sumar(s, nem, -4); }
   return { estado: s, venganza };
 }

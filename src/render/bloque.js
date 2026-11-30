@@ -18,7 +18,7 @@ export const piv = (p, x, y, z) => { const g = new THREE.Group(); g.position.set
 const hex = c => '#' + new THREE.Color(c).getHexString();
 const mezclaHex = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex();
 let _star;
-function estrella(p, r, c, x, y, z, ry = 0) {
+export function estrella(p, r, c, x, y, z, ry = 0) {
   if (!_star) { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, rr = i % 2 ? 0.45 : 1; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * rr, Math.cos(a) * rr); } _star = new THREE.ExtrudeGeometry(s, { depth: 0.3, bevelEnabled: false }); _star.userData.compartida = true; }
   const m = mesh(_star, c, p, x, y, z, 0, ry); m.scale.set(r, r, r * 0.25); return m;
 }
@@ -412,7 +412,8 @@ export function jineteBloque(d, montado, alto = true) {
 // cintura y mano). `alto` = altura total aproximada. Las piezas que se añadan después no se fusionan.
 export function humanoideBloque(col, { col2 = col, ojos = 0xffffff, pose = 'reposo', alto = 3, ancho = 1 } = {}) {
   const g = new THREE.Group(), m = piv(g, 0, PIERNA, 0);
-  [-1, 1].forEach(s => { const c = piv(m, s * 0.17 * ancho, 0, 0); B(c, 0.3 * ancho, 0.44, 0.32, col2, 0, -0.22, 0); const r = piv(c, 0, -0.42, 0); B(r, 0.29 * ancho, 0.42, 0.31, col, 0, -0.21, 0); });
+  const muslos = [], rodillas = [], hombros = [], codos = [];
+  [-1, 1].forEach(s => { const c = piv(m, s * 0.17 * ancho, 0, 0); B(c, 0.3 * ancho, 0.44, 0.32, col2, 0, -0.22, 0); const r = piv(c, 0, -0.42, 0); B(r, 0.29 * ancho, 0.42, 0.31, col, 0, -0.21, 0); muslos.push(c); rodillas.push(r); });
   const pecho = piv(m, 0, 0, 0); B(pecho, 0.7 * ancho, TORSO, 0.4, col, 0, TORSO / 2, 0); B(pecho, 0.6 * ancho, 0.16, 0.36, col2, 0, 0.06, 0);
   const manos = [-1, 1].map(s => {
     const h = piv(pecho, s * 0.48 * ancho, TORSO - 0.08, 0); B(h, 0.26 * ancho, 0.38, 0.3, col2, 0, -0.12, 0);
@@ -421,13 +422,14 @@ export function humanoideBloque(col, { col2 = col, ojos = 0xffffff, pose = 'repo
     if (pose === 'cruzados') { h.rotation.set(-0.35, -s * 0.95, 0); c.rotation.x = -1.65; }
     else if (pose === 'guardia') { h.rotation.set(-0.9, -s * 0.3, 0); c.rotation.x = -1.1; }
     else if (pose === 'apunta' && s < 0) { h.rotation.set(-1.45, 0.1, 0); }
+    else if (pose === 'jarras' && s < 0) { h.rotation.set(0, 0, s * 0.75); c.rotation.z = -s * 1.7; } // mano en la cadera (D4C)
     else h.rotation.z = s * 0.12;
-    return mano;
+    hombros.push(h); codos.push(c); return mano;
   });
   const cabeza = piv(pecho, 0, TORSO + 0.38, 0); B(cabeza, HW, CABEZA_H, HD, col, 0, 0, 0);
   [-1, 1].forEach(s => B(cabeza, 0.14, 0.08, 0.02, ojos, s * 0.14, 0.04, HD / 2 + 0.01));
   fusionar(g); g.scale.setScalar(alto / (PIERNA + TORSO + 0.38 + CABEZA_H / 2));
-  g.userData = { cabeza, pecho, manoD: manos[0], manoI: manos[1] };
+  g.userData = { cabeza, pecho, manoD: manos[0], manoI: manos[1], hombros, codos, muslos, rodillas };
   return g;
 }
 

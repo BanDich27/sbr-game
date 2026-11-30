@@ -8,7 +8,7 @@ import { hornearPiezas } from './ciudadBloque.js';
 // montado: piernas abiertas a horcajadas (Diego sobre su caballo); casco: color del casco de jockey de Diego (o null);
 // cuerpo/vientre/oscuro: colores (la figura de Stand usa los del Stand).
 // userData.mixer.update(dt) anima cola, mandíbula y cabeza (misma interfaz que el AnimationMixer del GLB al que sustituye).
-export function raptorBloque({ montado = false, casco = null, cuerpo = 0x3fa04a, vientre = 0x8fdc6a, oscuro = 0x23662c } = {}) {
+export function raptorBloque({ montado = false, casco = null, cuerpo = 0x3fa04a, vientre = 0x8fdc6a, oscuro = 0x23662c, garra = 0xf4f0e0, extra = null } = {}) {
   const g = new THREE.Group(), r = piv(g, 0, 0, 0);
   // tronco: pelvis + pecho algo más alto (postura horizontal con el pecho erguido)
   B(r, 0.62, 0.6, 0.9, cuerpo, 0, 0.12, 0.05, -0.12);
@@ -48,7 +48,7 @@ export function raptorBloque({ montado = false, casco = null, cuerpo = 0x3fa04a,
     B(h, 0.12, 0.3, 0.14, cuerpo, 0, -0.14, 0);
     const c = piv(h, 0, -0.28, 0); c.rotation.x = -1.1;
     B(c, 0.11, 0.26, 0.12, cuerpo, 0, -0.12, 0);
-    for (let i = 0; i < 3; i++) B(c, 0.03, 0.12, 0.03, 0xf4f0e0, (i - 1) * 0.035, -0.3, 0.03);
+    for (let i = 0; i < 3; i++) B(c, 0.03, 0.12, 0.03, garra, (i - 1) * 0.035, -0.3, 0.03);
   }
   // patas: muslo -> espinilla -> metatarso + pie con garra en hoz
   for (const s of [-1, 1]) {
@@ -59,10 +59,10 @@ export function raptorBloque({ montado = false, casco = null, cuerpo = 0x3fa04a,
     B(rod, 0.16, 0.48, 0.18, cuerpo, 0, -0.22, 0);
     const tob = piv(rod, 0, -0.46, 0); tob.rotation.x = montado ? -0.4 : -0.55;
     B(tob, 0.24, 0.07, 0.36, oscuro, 0, -0.03, 0.1);
-    B(tob, 0.05, 0.14, 0.05, 0xf4f0e0, 0, 0.05, 0.12); // garra en hoz
-    for (let i = 0; i < 3; i++) B(tob, 0.05, 0.05, 0.08, 0xf4f0e0, (i - 1) * 0.08, -0.04, 0.3);
+    B(tob, 0.05, 0.14, 0.05, garra, 0, 0.05, 0.12); // garra en hoz
+    for (let i = 0; i < 3; i++) B(tob, 0.05, 0.05, 0.08, garra, (i - 1) * 0.08, -0.04, 0.3);
   }
-  fusionar(g);
+  extra?.(r, cab); fusionar(g); // extra: piezas propias antes de fusionar (corona de Scary Monsters)
   // anim: vaivén de cola, mordisco y cabeceo
   const st = { t: Math.random() * 6 }, c0 = colas.map(c => c.rotation.x);
   g.userData.mixer = { update(dt) {

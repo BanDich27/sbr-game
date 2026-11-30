@@ -1,5 +1,6 @@
 import { MODELOS } from '../render/modelos.js';
 import { fechaHoy } from '../desafio.js';
+import { actualizarRacha, limpiaRacha, PREMIOS_RACHA } from '../racha.js';
 import * as THREE from 'three';
 import { RACERS } from '../data/racers.js';
 import { contratosDelDia, limpiaContratos } from '../contratos.js';
@@ -39,6 +40,10 @@ export function showMenu(onStart, saved, onContinue) {
   const cab = document.createElement('div'); cab.className = 'cab'; el.querySelector('h1').after(cab);
   const pintaCab = () => { const r = rangoDe(perfil.xp); cab.innerHTML = '$' + perfil.dolares.toLocaleString('es') + ' · ' + r.nombre + ' · ' + MAESTRIAS[nivelMaestria(perfil.spinXp || 0)] + '<em><i style="width:' + Math.round(r.progreso * 100) + '%"></i></em>'; };
   pintaCab();
+  { // U6: racha diaria (se cobra al abrir el menú, una vez al día)
+    const rr = actualizarRacha(perfil, fechaHoy());
+    if (rr.nuevo) { perfil = rr.perfil; guardarPerfil(perfil); pintaCab(); const av = document.createElement('div'); av.textContent = '🔥 Racha de ' + rr.dia + ' día' + (rr.dia > 1 ? 's' : '') + ': +$' + rr.premio + (rr.dia === 7 ? ' (¡COFRE!)' : ''); av.style.cssText = 'position:absolute;top:44px;left:50%;transform:translateX(-50%);background:#ffd34a;color:#000;font:bold 18px sans-serif;padding:6px 18px;border-radius:20px;z-index:4;transition:opacity 1s'; el.appendChild(av); setTimeout(() => { av.style.opacity = 0; }, 3500); setTimeout(() => av.remove(), 4600); }
+  }
   if (MODELOS.incompleto) { const av = document.createElement('div'); av.textContent = 'Modelos simplificados'; av.style.cssText = 'position:absolute;top:8px;right:12px;font:12px sans-serif;opacity:.8;color:#f2d43a'; el.appendChild(av); setTimeout(() => av.remove(), 3000); }
   const cv = el.querySelector('canvas'), txt = el.querySelector('.txt'), lista = el.querySelector('.lista');
   const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
@@ -72,6 +77,12 @@ export function showMenu(onStart, saved, onContinue) {
     bl.onclick = () => { // S6: panel de logros
       const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:16px;z-index:5;overflow:auto';
       dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Logros ' + Object.keys(perfil.logros || {}).length + '/' + LOGROS.length + '</h2>' + LOGROS.map(l => { const ok = !!(perfil.logros || {})[l.id]; return '<div style="opacity:' + (ok ? 1 : 0.45) + '">' + (ok ? '🏆 ' : '🔒 ') + '<b>' + l.nombre + '</b> · ' + l.desc + ' · $' + l.premio + '</div>'; }).join('') + '<button class="r cerrar">Cerrar</button>';
+      dlg.querySelector('.cerrar').onclick = () => dlg.remove(); el.appendChild(dlg);
+    };
+    const br = document.createElement('button'); br.className = 'r'; br.textContent = 'Racha'; br.style.marginLeft = '8px'; el.querySelector('#opc').after(br);
+    br.onclick = () => { // U6: panel de los 7 días
+      const dia = limpiaRacha(perfil.racha)?.n || 0, dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:16px;z-index:5';
+      dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Racha diaria</h2><div style="display:flex;gap:8px">' + PREMIOS_RACHA.map((p, i) => '<div style="width:80px;padding:8px;text-align:center;border:3px solid ' + (i + 1 === dia ? '#ffd34a' : '#fff4') + ';background:' + (i + 1 <= dia ? '#ffd34a33' : '#0006') + ';border-radius:8px">Día ' + (i + 1) + '<br><b>' + (i === 6 ? '🎁 ' : '') + '$' + p + '</b></div>').join('') + '</div><small>Entra cada día para no perder la racha.</small><button class="r cerrar">Cerrar</button>';
       dlg.querySelector('.cerrar').onclick = () => dlg.remove(); el.appendChild(dlg);
     };
     const bk = document.createElement('button'); bk.className = 'r'; bk.textContent = 'Contratos'; bk.style.marginLeft = '8px'; el.querySelector('#opc').after(bk);

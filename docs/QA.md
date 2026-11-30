@@ -440,3 +440,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, `npm run build` y `npm test` en verde (exit 0). Sin `//` que tape código ni llaves desbalanceadas en la rama homing; `limpiarFinal` sí se llama al terminar, así que el rider no queda invisible tras resultados ni en repetición.
 - Bugs nuevos: QA-122 (`vuelve` apunta a un eliminado en x=z=1e5), QA-123 (proyectil propio que rebota en su dueño), QA-124 (IA melee empuja contra muro o fuera de pista al perseguir; sin verificar en simulación).
 - Sin cambios de código; QA-110/115/116 revisados en código, no verificados en navegador.
+
+## Revisión QA (2026-11-30, M1a relieve, M1b física, M1c campo de distancias, QA-122/123/124)
+- `npm ci`, `npm run build`, `npm test` y `npm run e2e` en verde (e2e: sin errores de consola, 5 FPS en swiftshader). Etapa 4 sin cambios jugables: `relieveFisico` no está puesto, `track.relieve`/`track.campo` quedan sin definir y `pend`/`suelo` valen 0 en etapas sin relieve.
+- Medido: `crearRelieve` 1.45 s en la etapa 4 (casi todo `cerca`, O(celdas×puntos)); `crearCampoMeta` 72–88 ms. Dijkstra revisado: signo de la pendiente y Float64 correctos.
+- Bugs: QA-125 (carga 1.45 s), QA-126 (acantilado no es muro), QA-127 (spec M1a/M1b sin implementar: lecho de ríos, barro en barrancos, puentes), QA-128 (dash atraviesa muros), QA-129 (`idx` sin usar). Sin verificar en navegador (relieve aún no se dibuja).

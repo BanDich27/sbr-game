@@ -1,4 +1,5 @@
 // Capturas de los efectos de rol (J7: nube de carne, señuelo, fantasma, revelar, pantalla tapada) o de una rampa (PASO=rampa).
+// PASO=url URLS='?galeria&stands&id=d4c ?galeria&id=gyro&cerca' captura cada URL en u0.png, u1.png…
 // Uso: node scripts/captura-rol.mjs  [OUT=dir PASO=rol|rampa JUG=id ETAPA=n]  -> capturas/rol.png, tapado.png, tras.png
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
@@ -10,8 +11,9 @@ const errs = [];
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('pageerror', e => errs.push(e.message)); page.on('console', m => m.type() === 'error' && errs.push(m.text()));
-  await page.addInitScript(([j, e]) => { sessionStorage.setItem('sbrPlayer', j); sessionStorage.setItem('sbrModo', 'campeonato'); if (e) sessionStorage.setItem('sbrEtapa', e); }, [process.env.JUG || 'johnny', process.env.ETAPA || '']);
+  await page.addInitScript(([j, e]) => { sessionStorage.setItem('sbrPlayer', j); sessionStorage.setItem('sbrModo', e ? 'rapida' : 'campeonato'); if (e) sessionStorage.setItem('sbrEtapa', e); }, [process.env.JUG || 'johnny', process.env.ETAPA || '']);
   await page.addInitScript(() => addEventListener('blur', e => e.stopImmediatePropagation(), true));
+  if (PASO === 'url') { for (const [i, u] of (process.env.URLS || '').split(' ').filter(Boolean).entries()) { await page.goto(base + u); await page.waitForTimeout(+process.env.ESPERA || 3500); await page.screenshot({ path: OUT + '/u' + i + '.png' }); } throw 0; }
   await page.goto(base + '?debug&sinpres' + (process.env.Q || ''));
   await page.waitForFunction(() => document.querySelector('#h-cnt')?.textContent.includes('YA'), null, { timeout: 90000 });
   await page.keyboard.down('KeyW'); await page.waitForTimeout(2500);
@@ -30,8 +32,8 @@ try {
     await page.evaluate(() => { window.__sbr.player.tapado = 2; }); await page.waitForTimeout(500);
     await page.screenshot({ path: OUT + '/tapado.png' }); await page.waitForTimeout(2500); await page.screenshot({ path: OUT + '/tras.png' });
   } else {
-    await page.evaluate(() => { const s = window.__sbr, R = s.race(), p = s.player, q = R.rampas?.[0]; if (q) { p.x = q.x - Math.sin(q.h ?? q.heading ?? 0) * 18; p.z = q.z - Math.cos(q.h ?? q.heading ?? 0) * 18; } });
-    await page.waitForTimeout(900); await page.screenshot({ path: OUT + '/rampa.png' });
+    await page.evaluate(() => { const s = window.__sbr, R = s.race(), p = s.player, q = R.rampas?.[0]; if (q) { p.x = q.x - Math.sin(q.heading) * 22; p.z = q.z - Math.cos(q.heading) * 22; p.heading = q.heading; } });
+    await page.waitForTimeout(700); await page.screenshot({ path: OUT + '/rampa.png' }); await page.waitForTimeout(900); await page.screenshot({ path: OUT + '/rampa2.png' });
     await page.waitForTimeout(3000); await page.screenshot({ path: OUT + '/carrera2.png' });
   }
-} finally { console.log(errs.join('\n') || 'sin errores'); await browser.close(); await server.close(); }
+} catch (e) { if (e !== 0) throw e; } finally { console.log(errs.join('\n') || 'sin errores'); await browser.close(); await server.close(); }

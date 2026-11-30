@@ -232,10 +232,14 @@ function heyYa() {
   B(g, 0.5, 0.36, 0.4, MORADO, 0, 0.4, 0); B(g, 0.6, 0.12, 0.46, MORADO, 0, 0.24, 0.02); for (const s of [-1, 1]) B(g, 0.14, 0.22, 0.14, BEIGE, s * 0.12, 0.1, 0.06);
   const h = piv(g, 0, 0.92, 0); h.rotation.z = 0.15;
   B(h, 0.66, 0.5, 0.62, BEIGE, 0, 0.08, 0); B(h, 0.5, 0.2, 0.5, BEIGE, 0, 0.38, -0.02); B(h, 0.4, 0.3, 0.3, BEIGE, 0.04, -0.28, 0.22); // cráneo y morro alargado
-  for (const s of [-1, 1]) { B(h, 0.16, 0.16, 0.04, NEGRO, s * 0.15, 0.12, 0.31); B(h, 0.06, 0.06, 0.04, NEGRO, s * 0.05, -0.1, 0.37); }
+  for (const s of [-1, 1]) { bola(h, 0.085, 0.095, 0.03, NEGRO, s * 0.15, 0.12, 0.31); /* cuencas redondas */ B(h, 0.06, 0.06, 0.04, NEGRO, s * 0.05, -0.1, 0.37); }
   for (let i = 0; i < 5; i++) B(h, 0.05, 0.07, 0.03, 0xf8f0e0, -0.12 + i * 0.065, -0.3, 0.38); B(h, 0.34, 0.04, 0.03, NEGRO, 0.04, -0.36, 0.37);
   for (const [x, y] of [[0.24, -0.06], [0.28, 0.0], [0.2, -0.14]]) B(h, 0.04, 0.04, 0.03, VERDE, x, y, 0.315);
-  for (let i = 0; i < 7; i++) { const a = -1.4 + i * 0.45, r = piv(h, Math.sin(a) * 0.3, 0.3, -Math.cos(a) * 0.28); r.rotation.set(Math.cos(a) * 0.9, 0, Math.sin(a) * 1.0); for (let j = 0; j < 5; j++) B(r, 0.07, 0.1, 0.07, j % 2 ? VERDE_O : VERDE, 0, -0.06 - j * 0.11, 0); }
+  // P6 (ref. hey_ya_1): rastas finas y largas que cuelgan por los lados y la nuca, rayadas verde claro/oscuro, con aro verde en la raíz
+  for (let i = 0; i < 13; i++) { const a = -1.7 + i * (3.4 / 12), r = piv(h, Math.sin(a) * 0.34, 0.22 + (i % 2) * 0.08, -Math.cos(a) * 0.32); r.rotation.set(-Math.cos(a) * 0.3, 0, Math.sin(a) * (0.35 + (i % 3) * 0.12));
+    B(r, 0.1, 0.06, 0.1, VERDE, 0, 0, 0); for (let j = 0; j < 9; j++) B(r, 0.045, 0.085, 0.045, j % 2 ? VERDE_O : VERDE, Math.sin(j * 0.9 + i) * 0.025, -0.08 - j * 0.085, 0); }
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) B(h, 0.03, 0.06, 0.24, VERDE, s * 0.335, 0.26 - k * 0.09, -0.1); // aros laterales
+  for (let i = 0; i < 4; i++) pico(h, 0.025, 0.07, 0xf8f0e0, -0.08 + i * 0.07, -0.25, 0.375, Math.PI); // colmillos de arriba
   B(h, 0.34, 0.06, 0.36, VERDE, 0, 0.5, -0.04);
   fusionar(g); g.userData.offset = [0.5, 0.2, 1.95]; g.scale.setScalar(0.9); return g;
 }

@@ -353,6 +353,16 @@ function start() {
   if (!hud) hud = new Hud(`${stage.nombre} · ${DIFICULTADES[camp.dificultad]?.nombre || 'Normal'}`, start, camp, track);
   hud.fanfare = () => sfx.evento('meta'); hud.onFin = () => { renderer.setAnimationLoop(null); sfx.suspender(true); };
   hud.shown = false; hud.premiado = false; hud.res.style.display = 'none';
+  precalentarStands(); // W6
+}
+// W6: sube a GPU y compila las figuras de Stand del jugador y del némesis (un render con ellas visibles) para que la primera activación no dé tirón.
+function precalentarStands() {
+  try {
+    const fs = [];
+    for (const r of race.racers) { if (r !== player && r.def.id !== nemId) continue; const v = r.st?.def?.visual; if (!v) continue; const f = fx.fig(r.st.id, v, r.st.act || 1); fs.push(f); }
+    if (!fs.length) return; fs.forEach(f => { f.visible = true; f.position.copy(camera.position); });
+    renderer.render(scene, camera); fs.forEach(f => { f.visible = false; });
+  } catch { /* la precarga es opcional */ }
 }
 start();
 

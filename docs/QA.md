@@ -406,3 +406,5 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, `npm run build` y `npm test` en verde (exit 0). `scripts/fuga.mjs` (QA-87) depende de `__sbr.start` (solo con `?debug`, presente) y de `RACERS`, correcto; no se ejecuta en `npm test` ni se ha lanzado en navegador.
 - QA-80 (`frameReplay` oculta jefe/partes/clones) correcto: el bucle normal vuelve a mostrarlos cada frame tras la repetición. QA-12 usa `calc(... / var(--hud-escala,1))` válido, pero solo compensa las posiciones verticales: nuevo bug QA-96 (baja) en "Bugs (QA)".
 - Sin verificar en navegador: QA-12 a escalas 0.8 y 1.4 en modo táctil; no se lanzó `npm run e2e`.
+
+- W6 (Dev): precarga de figuras de Stand (jugador y némesis) con un render previo en start(); sin medición de frame largo porque el navegador headless va por software (3-8 FPS) y no es representativo.

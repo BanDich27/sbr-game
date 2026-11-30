@@ -207,3 +207,16 @@ console.log('OK: combos P3');
   ({ rs, race } = mk(['valentine', 'gyro'])); race.stands.activar(rs[0], 1); if (race.stands.senuelos.length !== 1) f('señuelo');
   console.log('OK: efectos de rol');
 }
+// QA-115: Forma raptor da +30 % de alcance al melee; QA-110: el proyectil reflejado vuelve al dueño original y el Contragolpe lo aturde
+{
+  const f = m => { console.error('FALLO stands QA-115/110:', m); process.exit(1); };
+  let { rs, race } = mk(['diego', 'gyro']); rs[0].x = rs[0].z = 0; rs[0].aim = 0; rs[1].x = 0; rs[1].z = 8.5;
+  race.stands.activar(rs[0]); race.stands.update(0.01); if (rs[1].fx.stun) f('Zarpazo no debería llegar a 8.5 u');
+  ({ rs, race } = mk(['diego', 'gyro'])); rs[0].x = rs[0].z = 0; rs[0].aim = 0; rs[1].x = 0; rs[1].z = 8.5;
+  race.stands.activar(rs[0], 2); race.stands.update(0.01); race.stands.activar(rs[0]); race.stands.update(0.01); if (!rs[1].fx.stun) f('con Forma raptor sí llega (7 × 1.3 = 9.1)');
+  ({ rs, race } = mk(['magent', 'gyro'])); rs[0].x = rs[0].z = 0; rs[1].x = 0; rs[1].z = -30; rs[1].aim = 0;
+  race.stands.activar(rs[0], 2); race.stands.update(0.01); race.stands.activar(rs[1]);
+  for (let i = 0; i < 90; i++) race.stands.update(1 / 60);
+  if (!rs[1].fx.stun && !rs[1].st.efectos.some(e => e.tipo === 'stun')) f('Contragolpe: el dueño del proyectil queda aturdido');
+  console.log('OK: QA-115/110');
+}

@@ -29,6 +29,7 @@ export function generarObstaculos(stage, track, seed = stage.id) {
       if (ok(x, z)) out.push({ tipo, x, z, r: Math.min(r, 1.3), bajo: true });
     }
   }
+  out.decor = stage.decor; // solo visual: tono de las rocas por etapa (obstaclesFx)
   return out;
 }
 const CELDA = 20;

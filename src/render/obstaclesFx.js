@@ -9,6 +9,8 @@ const GEO = {
   carro: [() => new THREE.BoxGeometry(2.4, 1.6, 3.4), 0x7a3a2a, 0.8],
 };
 export const TROZO = 150;
+// Tinte (multiplica el color por vértice) de las rocas grises según la etapa: arenisca roja en el desierto, ocre en la playa, fría en la nieve.
+const TONO_ROCA = { desierto: 0xffa070, playa: 0xffe0b0, invierno: 0xe0ecff };
 export function buildObstacles(obs) {
   const g = new THREE.Group(), por = {};
   // T7: un InstancedMesh por tipo y por trozo de 150 u (cuadrícula), con esfera envolvente para el frustum culling
@@ -19,6 +21,7 @@ export function buildObstacles(obs) {
     const glb = geoObstaculo(tipo), [mk, color, y0] = GEO[tipo], y = glb ? 0 : y0; // GLB CC0 (O10) con base en el suelo, o primitiva
     const im = new THREE.InstancedMesh(glb || mk(), glb ? MATERIAL_MOVIL : toonMat(color), lista.length);
     lista.forEach((o, i) => { e.set(0, (o.x * 13 + o.z * 7) % 6.28, 0); q.setFromEuler(e); m.compose(new THREE.Vector3(o.x, y * o.r, o.z), q, new THREE.Vector3(o.r, o.r, o.r)); im.setMatrixAt(i, m); });
+    const tono = /^roca/.test(tipo) && TONO_ROCA[obs.decor]; if (tono) { const c = new THREE.Color(tono); for (let i = 0; i < lista.length; i++) im.setColorAt(i, c); } // revisión visual: rocas del color del terreno
     im.computeBoundingSphere(); g.add(im);
   }
   return g;

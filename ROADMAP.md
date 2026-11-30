@@ -16,7 +16,7 @@ Orquestador: lanza al Director YA. Ver las dos directivas de DIRECTIVES.md. Va p
 - [ ] M1 [dev] (se cierra al terminar M1a-M1e; spec `docs/specs/mapa-abierto.md`) Etapa de prueba en mapa abierto (sin camino fijo) con meta grande, brújula/distancia en HUD y clasificación por distancia a meta + tests.
   - [x] M1a [dev] `src/race/relieve.js` puro (ruido por decor, colinas, acantilados, barrancos, aplanado junto al camino/salida/meta, embudo, rejilla de 4 u) + `stage.abierto`/`relieve`/`embudo`/`puentes` en la etapa 4 + `tests/relieve.mjs` → mapa-abierto.md §1, §7
   - [x] M1b [dev] Física sobre relieve en `racer.js`: `r.y`, pendiente (velocidad y resistencia), muros de acantilado/embudo, puentes; cámara y modelo a `r.y` + test → §2
-  - [ ] M1c [dev] `src/race/campoMeta.js`: campo de distancias a meta (Dijkstra en rejilla de 8 u con coste por terreno) → `r.restante`/`r.t` en etapas abiertas + test (atajo por colinas da más progreso, muro = ∞) → §3
+  - [x] M1c [dev] `src/race/campoMeta.js`: campo de distancias a meta (Dijkstra en rejilla de 8 u con coste por terreno) → `r.restante`/`r.t` en etapas abiertas + test (atajo por colinas da más progreso, muro = ∞) → §3
   - [ ] M1d [dev] `src/render/terrenoBloque.js`: terreno por trozos con color por vértice escalonado (roca en pendiente), LOD lejano; camino, ríos, decorado, obstáculos, pozos y rampas a la altura del suelo; niebla 520 u → §6
   - [ ] M1e [dev] Embudo final y meta de lado a lado (franja a cuadros, llegada por cruce del plano dentro del ancho) + test → §4
 - [ ] M2 [dev] IA que elige rutas distintas en mapa abierto (evita acantilados, usa puentes) + test.

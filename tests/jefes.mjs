@@ -32,6 +32,7 @@ console.log('OK: jefes');
   if (j.estado !== 'activo' || j.vida !== 8) fail('d4c vida difícil ' + j.vida);
   j.edad = 0; j.update(0.016); if (j.clones.length !== 3) fail('clones ' + j.clones.length);
   const v0 = j.vida; j.clones[0].x = rs[0].x; j.clones[0].z = rs[0].z; j.update(0.016); if (j.vida !== v0 || j.clones.length !== 2) fail('clon sin daño y desaparece al tocarlo');
+  if (!race.stands.events.some(e => e.tipo === 'destello' && e.racer === j)) fail('clon tocado debe emitir destello (QA-19)');
   // intercambio solo dentro del cono de 25 u (c entre 7 y 9: sin recolocar ni cargar)
   j.edad = 7.5; j.avisoSwap = 0.01; rs[0].x = j.x + 10; rs[0].z = j.z; const jx = j.x; j.update(0.05); if (Math.abs(rs[0].x - jx) > 1) fail('no intercambia en el cono');
   j.edad = 7.5; j.avisoSwap = 0.01; rs[0].x = j.x + 100; const x2 = rs[0].x; j.update(0.05); if (rs[0].x !== x2) fail('intercambia fuera del cono');

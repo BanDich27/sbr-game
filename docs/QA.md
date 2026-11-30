@@ -256,3 +256,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build y test en verde (exit 0). Cambios de `retardo` (flag `susp`), `Musica.tick` (umbral 0), guardas de `_anillo` y evento `destello` revisados: sin regresiones en los tests.
 - Bug nuevo: QA-19 (baja). El evento `destello` de QA-7 no tiene consumidor, así que al tocar un clon no hay feedback visual; apuntado en "Bugs (QA)".
 - Sin cambios de código por QA: el fallo es de comportamiento y va a `dev`. Faltan los tests de B1 (hazards, `_anillo`, opciones) que siguen en la tarea B1.
+
+## Revisión QA (2026-11-30, últimos 3 commits: S11, QA-2/16/17, QA-18/19)
+- `npm ci`, build y test en verde (exit 0). Revisados S11 (`escalarDecor`: los grupos del decorado tienen el mismo `n` por objeto, así que el 60 % no deja troncos sin copa), `derivaViento`, `_anillo` con guarda y el evento `destello` con su letrero: sin regresiones.
+- Faltaba la comprobación de `destello` que pedía QA-19 en `tests/jefes.mjs`; añadida (QA-19 sigue [x]). Sin bugs nuevos: no se añaden tareas a "Bugs (QA)".
+- Abiertos sin cambios: QA-12 y QA-13 (baja-media/baja, pendientes de verificar en navegador).

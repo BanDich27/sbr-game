@@ -29,7 +29,7 @@ import { openControles } from './ui/ayuda.js';
 import { desafioDe, fechaHoy } from './desafio.js';
 import { JEFES } from './race/jefes.js';
 import { leerPerfil, modsDePerfil, nivelMaestria } from './perfil.js';
-import { leerRecords } from './records.js';
+import { leerRecords, mejorTiempo } from './records.js';
 import { opts, setOpcion } from './options.js';
 import { openOptions } from './ui/optionsPanel.js';
 import { Hud } from './ui/hud.js';
@@ -373,7 +373,7 @@ function frame() {
   sea.position.y = 0.02 + Math.sin(clock.elapsedTime * 1.5) * 0.05;
   const cnt = race.state === 'cuenta' ? Math.ceil(race.count) : 0;
   if (cnt !== lastCnt) { if (cnt > 0) sfx.evento('cuenta'); else if (!yaHecho) { sfx.evento('ya'); yaHecho = true; } lastCnt = cnt; }
-  if (player.finished && !metaHecho) { metaHecho = true; guardarFantasma(); sfx.evento('meta'); celeb?.celebrar(true); const mejor = leerRecords()?.mejorTiempoEtapa?.[camp.etapaActual + 1]; if (mejor === undefined || player.time < mejor) recordT = setTimeout(() => aviso('¡RÉCORD!'), 700); }
+  if (player.finished && !metaHecho) { metaHecho = true; guardarFantasma(); sfx.evento('meta'); celeb?.celebrar(true); const mejor = mejorTiempo(leerRecords(), modo, store.get('sbrDif'), camp.etapaActual + 1)?.t; if (mejor === undefined || player.time < mejor) recordT = setTimeout(() => aviso('¡RÉCORD!'), 700); }
   if (player.stamina < 0.2 && lastStam >= 0.2) sfx.evento('cansancio');
   lastStam = player.stamina;
   if (race.state === 'carrera' && !player.finished) {

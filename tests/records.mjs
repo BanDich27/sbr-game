@@ -33,3 +33,10 @@ console.log('OK: persistencia de récords');
   const n = actualizarRecords(m, null, 'x', { 5: 100 }, {}).records; if (migrarEtapas(n).mejorTiempoEtapa[5] !== 100) fail('no debe migrar dos veces');
 }
 console.log('OK: migración de etapas');
+{ const { registrarTiempoModo, mejorTiempo } = await import('../src/records.js');
+  let r = registrarTiempoModo(null, 'contrarreloj', 'normal', 1, 100, 'gyro');
+  if (!r.nuevo || mejorTiempo(r.records, 'contrarreloj', 'normal', 1).id !== 'gyro') { console.error('FALLO récord modo'); process.exit(1); }
+  if (mejorTiempo(r.records, 'campeonato', 'normal', 1) !== null) { console.error('FALLO: contrarreloj mezclado con campaña'); process.exit(1); }
+  if (registrarTiempoModo(r.records, 'contrarreloj', 'normal', 1, 120, 'x').nuevo) { console.error('FALLO: récord peor'); process.exit(1); }
+  if (mejorTiempo({ mejorTiempoEtapa: { 2: 90 } }, 'campeonato', 'normal', 2).t !== 90 || mejorTiempo({ mejorTiempoEtapa: { 2: 90 } }, 'campeonato', 'dificil', 2) !== null) { console.error('FALLO migración'); process.exit(1); }
+  console.log('OK: récords por modo|dificultad|etapa'); }

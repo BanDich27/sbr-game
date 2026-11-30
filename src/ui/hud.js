@@ -5,7 +5,7 @@ const txt = (el, v) => { if (el._t !== v) { el._t = v; el.textContent = v; } };
 import { desafioDe, fechaHoy, cumple } from '../desafio.js';
 import { leerPerfil, guardarPerfil, aplicarRecompensa, recompensaEtapa } from '../perfil.js';
 import { comprobarLogros } from '../data/logros.js';
-import { medallaDePuesto, actualizarRecords, leerRecords, guardarRecords } from '../records.js';
+import { medallaDePuesto, registrarTiempoModo, actualizarRecords, leerRecords, guardarRecords } from '../records.js';
 import { showChampion } from './champion.js';
 import { store, save } from '../storage.js';
 import { Minimap } from './minimap.js';
@@ -46,11 +46,11 @@ export class Hud {
     this.next.onclick = () => {
       if (this.modo !== 'campeonato') { // H11: contrarreloj / exploración: guarda el récord y vuelve al menú
         const id0 = store.get('sbrPlayer'), mi0 = this.lastRes.find(r => r.id === id0);
-        if (mi0 && mi0.finished && this.modo === 'contrarreloj') guardarRecords(actualizarRecords(leerRecords(), null, id0, { [camp.etapaActual + 1]: mi0.time }).records);
+        if (mi0 && mi0.finished && this.modo === 'contrarreloj') guardarRecords(registrarTiempoModo(leerRecords(), 'contrarreloj', store.get('sbrDif'), camp.etapaActual + 1, mi0.time, id0).records);
         store.remove('sbrPlayer'); store.remove('sbrCamp'); location.reload(); return;
       }
       const ultima = camp.etapaActual >= 4, id = store.get('sbrPlayer'), tiempos = {}, mi = this.lastRes.find(r => r.id === id);
-      if (mi && mi.finished) tiempos[camp.etapaActual + 1] = mi.time;
+      if (mi && mi.finished) { tiempos[camp.etapaActual + 1] = mi.time; guardarRecords(registrarTiempoModo(leerRecords(), 'campeonato', store.get('sbrDif'), camp.etapaActual + 1, mi.time, id).records); }
       const med = {}; if (mi && mi.finished) { const puesto = 1 + this.lastRes.filter(r => r.finished && r.time < mi.time).length; med[camp.etapaActual + 1] = medallaDePuesto(puesto); }
       if (ultima) {
         camp.registrar(this.lastRes);

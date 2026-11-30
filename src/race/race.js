@@ -1,6 +1,7 @@
 // Orquesta la carrera: cuenta atrás, tiempos, posiciones y fin.
 import { Hazards } from './hazards.js';
 import { controlar } from './eliminatoria.js';
+import { crearRelieve } from './relieve.js';
 import { generarRampas, despega, giroAire, aterrizaje, IMPULSO } from './rampas.js';
 import { crearSprints, actualizarSprints, puntosSprint } from './sprints.js';
 import { Jefe } from './jefes.js';
@@ -24,6 +25,7 @@ export class Race {
     this.partes = construirPartes(track.stage, track); racers.forEach(r => { r.rampa = false; r.truco = null; r.giroVis = 0; r.partes = 0; r.usosE = 0; r.spin = 0; r.spinGanado = 0; });
     this.stands = new StandSystem(this); this.jefe = track.stage.jefe ? new Jefe(this, track.stage.jefe) : null; racers.forEach(r => { r.jefes = 0; });
     this.hazards = new Hazards(this);
+    if (track.stage.abierto && track.stage.relieveFisico && !track.relieve) track.relieve = crearRelieve(track.stage, track); // M1b (se activa con `relieveFisico` cuando el terreno 3D lo dibuje: M1d)
     this.rampas = track.stage.rampas === false ? [] : generarRampas(track.stage, track); // W5
     this.obstaculos = generarObstaculos(track.stage, track);
     this.obstaculos = this.obstaculos.filter(o => !this.rampas.some(q => Math.hypot(o.x - q.x, o.z - q.z) < 9 + o.r)); this.obstaculos.decor = track.stage.decor; this.rejilla = new Rejilla(this.obstaculos); // QA-106: nada sobre las rampas

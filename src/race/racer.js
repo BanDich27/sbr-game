@@ -13,7 +13,7 @@ export class Racer {
     this.def = def;
     this.x = 0; this.z = 0; this.heading = 0; this.speed = 0;
     this.stamina = 1; this.exhausted = false; this.spin = 0; this.spinGanado = 0; this.maestria = 0; this.mods = { vel: 1, resist: 1, salto: 7, manejo: 1, acel: 1, recup: 1, tropiezo: 1, costeSalto: 1, spin: 1, catalejo: 1 }; this.cb = crearCb(); // mejoras del establo (H5)
-    this.hint = 0; this.t = 0; this.restante = 0; this.derrape = false; this.y = 0; this.vy = 0; this.fatiga = 0; this.tropiezo = 0; this.dirMov = 0; this.offTrack = false;
+    this.hint = 0; this.t = 0; this.restante = 0; this.derrape = false; this.y = 0; this.suelo = 0; this.pend = 0; this.vy = 0; this.fatiga = 0; this.tropiezo = 0; this.dirMov = 0; this.offTrack = false;
     this.finished = false; this.time = 0; this.sprinting = false;
     this.terreno = { tipo: 'camino', vel: 1, resist: 1 };
   }
@@ -22,6 +22,7 @@ export class Racer {
     let m = base;
     if (sprinting) m *= 1.35;
     if (this.exhausted) m *= 0.6;
+    if (this.pend) m *= this.pend > 0 ? Math.max(0.55, 1 - 0.9 * this.pend) : Math.min(1.12, 1 - 0.4 * this.pend); // M1b: cuestas
     if (!(this.terreno.tipo === 'campo' && this.def.tecnica?.startsWith('carrera'))) m *= this.terreno.vel;
     if (this.fx) m *= this.fx.speedMult * this.fx.rebufo;
     if (this.cb.bloqueo) m *= 0.85;
@@ -53,8 +54,17 @@ export class Racer {
       let dd = Math.atan2(Math.sin(this.heading - this.dirMov), Math.cos(this.heading - this.dirMov));
       this.dirMov += dd * Math.min(1, (agarre < 1 ? agarre * 4 : 6) * dt);
     }
+    const ox = this.x, oz = this.z;
     this.x += Math.sin(this.dirMov) * this.speed * dt;
     this.z += Math.cos(this.dirMov) * this.speed * dt;
+    const R = track.relieve; // M1b: relieve del mapa abierto (solo si la etapa lo tiene)
+    if (R) {
+      if (R.muro(this.x, this.z)) { // pared: se desliza a lo largo de ella o se frena
+        if (!R.muro(this.x, oz)) this.z = oz; else if (!R.muro(ox, this.z)) this.x = ox; else { this.x = ox; this.z = oz; }
+        this.speed *= 0.5;
+      }
+      this.pend = R.pendiente(this.x, this.z, this.dirMov); this.suelo += (R.altura(this.x, this.z) - this.suelo) * Math.min(1, dt / 0.15);
+    } else { this.pend = 0; this.suelo = 0; }
     if (this.cb.dashT > 0) { // dash lateral (H7)
       this.cb.dashT -= dt;
       if (this.cb.dashDir) { this.x += -Math.cos(this.heading) * 18 * dt * this.cb.dashDir; this.z += Math.sin(this.heading) * 18 * dt * this.cb.dashDir; }
@@ -73,7 +83,7 @@ export class Racer {
     // Fatiga (B4): sube al esprintar y baja al no hacerlo; encarece el sprint y frena la recuperación.
     this.fatiga = Math.min(1, Math.max(0, this.fatiga + (sprint ? 0.05 : -0.03) * dt));
     if (input.acel <= 0) this.stamina += 0.15 * (1 - 0.5 * this.fatiga) * (this.mods.recup ?? 1) * dt;
-    else this.stamina -= (sprint ? 0.25 * (1 + this.fatiga) : 0.03) * k * dt;
+    else this.stamina -= (sprint ? 0.25 * (1 + this.fatiga) : 0.03) * k * (1 + 1.5 * Math.max(0, this.pend || 0)) * dt; // M1b: la cuesta arriba cansa más
     this.stamina = Math.min(1, Math.max(0, this.stamina));
     if (this.stamina < 0.15) this.exhausted = true;
     else if (this.stamina >= 0.3) this.exhausted = false;

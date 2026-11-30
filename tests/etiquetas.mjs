@@ -7,3 +7,7 @@ if (colocarEtiquetas([{ x: 0, y: 0, w: 90, h: 18, dist: 1 }, { x: 500, y: 0, w: 
 if (abrev('Ball Breaker') !== 'Ball' || abrev('Cortito') !== 'Cortito' || abrev('Superlargonombre') !== 'Superla.') fail('abrev ' + abrev('Ball Breaker'));
 if (nombreCorto({ nombre: 'Norisuke Higashikata' }) !== 'Norisuke') fail('nombreCorto');
 console.log('OK: etiquetas sin solape y textos abreviados');
+{ const { STANDS } = await import('../src/data/stands.js'); const { movimientosDe } = await import('../src/data/stands.js').catch(() => ({}));
+  const nombres = Object.values(STANDS).flatMap(s => [s.nombre, ...(s.extra || []).map(m => m.nombre), s.definitivo?.nombre].filter(Boolean));
+  for (const n of nombres) { const a = abrev(n, 9); if (a.length > 10) { console.error('FALLO etiquetas: abreviado largo', n, a); process.exit(1); } }
+  console.log('OK: abreviados de movimientos reales (' + nombres.length + ')'); }

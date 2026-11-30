@@ -186,7 +186,7 @@ let saltoPulse = false;
 const input = { acel: 0, giro: 0, sprint: false, stand: false };
 
 const sfx = new Sfx();
-const dust = new Dust(scene, stage.suelo), dustCampo = new Dust(scene, new THREE.Color(stage.suelo).multiplyScalar(0.85).getHex(), 60), splash = new Dust(scene, 0xcfe8ff, 60, 2.4); splash.pts.material.size = 0.9; // P1: polvo por terreno y salpicaduras
+const dust = new Dust(scene, stage.suelo), dustCampo = new Dust(scene, new THREE.Color(stage.suelo).multiplyScalar(0.85).getHex(), 60), splash = new Dust(scene, 0xcfe8ff, 60, 2.4); // P1: polvo por terreno y salpicaduras
 const polvo = (r) => { if ((opts.reducirDestellos || esBaja()) && Math.random() < 0.5) return; const t = r.terreno?.tipo; if (t === 'agua') { if (r.speed > 4) { splash.emit(r.x, r.z, r.heading, 0.2, 0.8); splash.emit(r.x, r.z, r.heading, 0.2, -0.8); } } else (t === 'campo' ? dustCampo : dust).emit(r.x, r.z, r.heading); };
 let partesMesh = [], jefeMesh = null; const cloneMeshes = [];
 // H11: fantasma del mejor tiempo (contrarreloj): muestreo a 5 Hz en localStorage `sbrFantasma` { [etapa]: { t, p: [[x, z, heading]...] } }
@@ -225,7 +225,7 @@ function flotar(txt, r, color) {
   el.animate([{ opacity: 1, transform: 'translate(-50%,-50%) scale(1.6)' }, { opacity: 1, transform: 'translate(-50%,-90%) scale(1)', offset: 0.3 }, { opacity: 0, transform: 'translate(-50%,-220%) scale(1)' }], { duration: 800, fill: 'forwards' });
 }
 let dustAcc = 0;
-const viento = new Dust(scene, 0xffffff, 30); viento.pts.material.size = 0.5; viento.pts.material.opacity = 0.5; // F3: líneas de rebufo
+const viento = new Dust(scene, 0xffffff, 30, 1.2, { raya: true }); // F3: líneas de rebufo
 // Pausa y opciones
 let paused = false, pausaEl = null;
 const aplicarOpciones = () => {
@@ -475,7 +475,7 @@ function frame() {
   escudo.visible = !!player.cb.bloqueo; if (escudo.visible) { escudo.position.set(player.x + Math.sin(player.heading) * 2.2, player.y + 2.2, player.z + Math.cos(player.heading) * 2.2); escudo.rotation.y = player.heading; }
   if (race.state === 'carrera') avisoProyectil(dt); else alertaEl.style.opacity = 0;
   if (player.draft && player.speed > 5 && !opts.reducirDestellos && Math.random() < 0.5) viento.emit(player.x, player.z, player.heading, 1.2 + Math.random() * 2, (Math.random() - 0.5) * 3.5);
-  viento.update(dt); dust.update(dt); dustCampo.update(dt); splash.update(dt);
+  viento.update(dt, camera.position); dust.update(dt, camera.position); dustCampo.update(dt, camera.position); splash.update(dt, camera.position);
   if (race.hazards.aviso && race.hazards.avisado !== race.hazards.nAvisos) { race.hazards.avisado = race.hazards.nAvisos; { aviso(race.hazards.aviso === 'estampida' ? '¡ESTAMPIDA!' : race.hazards.aviso === 'tren' ? '¡TREN!' : '¡CARRUAJES!'); if (race.hazards.aviso === 'tren') { sfx.beep(520, 0.5, 0.2, 'sawtooth'); sfx.retardo(() => sfx.beep(390, 0.7, 0.2, 'sawtooth'), 450); } } }
   hz?.userData.update?.(race.clock || 0); fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
   hud.update(race, player, dt, camera); if (pres > 0) hud.cnt.textContent = ''; // Q1: sin «4» de cuenta durante la presentación

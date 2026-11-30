@@ -231,3 +231,14 @@ console.log('OK: fusión de corredores, StandFx y almacenamiento');
 }
 // S10: el mapa grande usa el proyector del minimapa (módulo importable sin DOM)
 { const m = await import('../src/ui/mapaGrande.js'); if (typeof m.abrirMapa !== 'function') { console.error('FALLO S10: abrirMapa'); process.exit(1); } console.log('OK: mapa grande exportado'); }
+// V9: polvo en cubitos: InstancedMesh, la vida reduce la escala, sin crear objetos por update, no se dibuja a < 3 u de la cámara
+{
+  const { Dust } = await import('../src/render/dust.js'); const sc = new THREE.Scene(), d = new Dust(sc, 0xffffff, 10), m = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+  if (!d.pts.isInstancedMesh) { console.error('FALLO V9: no es InstancedMesh'); process.exit(1); }
+  d.emit(100, 100, 0); d.update(0.01, { x: 0, z: 0 }); d.pts.getMatrixAt(0, m); m.decompose(v, q, s); const s0 = s.x;
+  for (let i = 0; i < 20; i++) d.update(0.02, { x: 0, z: 0 }); d.pts.getMatrixAt(0, m); m.decompose(v, q, s);
+  if (!(s0 > 0.1 && s0 < 0.4) || !(s.x < s0)) { console.error('FALLO V9: la vida no reduce la escala', s0, s.x); process.exit(1); }
+  d.emit(1, 1, 0); d.update(0.01, { x: 0, z: 0 }); d.pts.getMatrixAt(1, m); m.decompose(v, q, s); if (s.x !== 0) { console.error('FALLO V9: partícula pegada a la cámara'); process.exit(1); }
+  const n0 = sc.children.length; for (let i = 0; i < 50; i++) d.update(0.016, { x: 0, z: 0 }); if (sc.children.length !== n0) { console.error('FALLO V9: update crea objetos'); process.exit(1); }
+  console.log('OK: polvo en cubitos');
+}

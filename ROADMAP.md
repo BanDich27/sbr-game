@@ -25,8 +25,8 @@ Specs: `fase11-vestuario.md` (U1), `fase11-retos.md` (U2/U3), `fase11-eliminator
 
 ## Fase 12: Carreras con historia propia, pulido visible y fuera lo «low poly» (Director 2026-11-30, ordenado por valor)
 Specs: `fase12-juego.md` (V1-V5), `fase12-pulido.md` (V9-V11). Van por delante de los bugs bajos de QA. Los assets (O17-O21) son de Opus; el Desarrollador usa geometría provisional de cajas si los necesita antes.
-- [ ] [dev] V9 Polvo, nieve y salpicaduras en cubitos que se encogen y desvanecen (hoy cuadrados blancos enormes delante de la cámara, visto en captura de las etapas 1 y 6); rebufo en rayas finas → `fase12-pulido.md` §V9
-- [ ] [dev] V10 Botones de habilidad legibles: subetiqueta debajo del círculo y abreviada (hoy «Dobl», «Rotació», «Otro vo» cortadas) + test del abreviado → §V10
+- [x] [dev] V9 Polvo, nieve y salpicaduras en cubitos que se encogen y desvanecen (hoy cuadrados blancos enormes delante de la cámara, visto en captura de las etapas 1 y 6); rebufo en rayas finas → `fase12-pulido.md` §V9
+- [x] [dev] V10 Botones de habilidad legibles: subetiqueta debajo del círculo y abreviada (hoy «Dobl», «Rotació», «Otro vo» cortadas) + test del abreviado → §V10
 - [ ] [dev] V1 Repetición del final: últimos 8 s con 3 cámaras cinemáticas y cámara lenta al cruzar, desde resultados, saltable + `tests/grabacion.mjs` → `fase12-juego.md` §V1
 - [ ] [dev] V3 Personalidades de la IA por corredor (Diego agresivo, Gyro táctico, Sandman de fondo, Hot Pants/Wekapipo saltadores, Pocoloco a por partes, Valentine imperturbable) sin romper el balance de S8 + tests → §V3
 - [ ] [dev] V4 Sprints intermedios (33 % y 66 %): 3/2/1 puntos de campaña y 100 $, aviso y letrero, lista en resultados + `tests/sprints.mjs` → §V4

@@ -299,12 +299,21 @@ const SOMBRERO = {
   bombin: (d, p) => {
     const c = d.look.pelo; B(p, HW + 0.03, 0.06, HD + 0.03, c, 0, 0.29, 0);
     for (let i = 0; i < 3; i++) B(p, 0.02, 0.025, HD + 0.04, 0x8a7a5a, -0.18 + i * 0.18, 0.325, 0); [-1, 1].forEach(s => B(p, 0.03, 0.26, HD * 0.7, c, s * 0.32, 0.12, -0.04));
+    // P8 espalda: nuca rapada con la rejilla de líneas cosidas y el cuello alto naranja levantado detrás de la cabeza
+    B(p, HW + 0.02, 0.5, 0.03, c, 0, 0.06, -HD / 2 - 0.005);
+    for (let i = 0; i < 4; i++) B(p, 0.025, 0.5, 0.02, 0x8a7a5a, -0.24 + i * 0.16, 0.06, -HD / 2 - 0.025);
+    for (let i = 0; i < 3; i++) B(p, HW, 0.025, 0.02, 0x8a7a5a, 0, 0.22 - i * 0.16, -HD / 2 - 0.025);
+    B(p, HW + 0.16, 0.42, 0.08, 0xe06020, 0, -0.34, -0.36, -0.25); [-1, 1].forEach(s => B(p, 0.08, 0.36, 0.3, 0xe06020, s * 0.4, -0.36, -0.22, 0, s * 0.3));
+    B(p, 0.3, 0.5, 0.05, 0x1a1a1a, 0.18, -0.62, -0.44, -0.2, 0, 0.25); // pañuelo negro al viento
   },
   // P3 Magent: sombrero de copa granate ladeado sobre pelo oscuro rizado por los lados (cuello rosa: ROPA.cuello).
   cresta: (d, p) => {
     const c = d.look.pelo, h = 0x5a1a3a, k = piv(p, 0.05, 0.3, 0); k.rotation.z = -0.18;
     [-1, 1].forEach(s => { for (let i = 0; i < 3; i++) B(p, 0.12, 0.12, 0.12, c, s * 0.35, 0.18 - i * 0.12, 0.05 - i * 0.08, 0, 0, i % 2 ? 0.5 : -0.3); });
     B(p, HW + 0.04, 0.08, HD + 0.04, c, 0, 0.29, 0);
+    // P8 espalda: melena rizada oscura por la nuca (cubos girados con brillos magenta, como en la referencia) y no una nuca de piel
+    for (let f = 0; f < 3; f++) for (let i = 0; i < 4 - (f === 2 ? 1 : 0); i++) { const x = -0.24 + i * 0.16 + (f === 2 ? 0.08 : 0);
+      B(p, 0.17, 0.17, 0.14, (i + f) % 3 ? c : 0xa03070, x, 0.2 - f * 0.17, -0.31 - (i % 2) * 0.02, 0.3, 0, (i + f) % 2 ? 0.6 : -0.4); }
     B(k, 0.9, 0.05, 0.84, h, 0, 0.03, 0); B(k, 0.56, 0.48, 0.54, h, 0, 0.3, 0); B(k, 0.58, 0.08, 0.56, 0xa04070, 0, 0.1, 0);
   },
   // P3 Blackmore: capucha morada oscura con ojales dorados; melena beige larga saliendo por delante.
@@ -326,7 +335,8 @@ const SOMBRERO = {
   vaquero_ancho: (d, p) => {
     const o = 0xe0b030, o2 = 0xb08010;
     B(p, HW + 0.1, 0.28, HD + 0.1, o, 0, 0.4, 0); B(p, HW - 0.04, 0.1, HD - 0.04, o, 0, 0.58, 0); B(p, HW + 0.12, 0.07, HD + 0.12, o2, 0, 0.27, 0);
-    B(p, HW + 0.1, 0.6, 0.12, o, 0, 0.08, -0.33); [-1, 1].forEach(s => { B(p, 0.1, 0.5, HD + 0.08, o, s * 0.36, 0.1, -0.02);
+    B(p, HW + 0.1, 0.6, 0.12, o, 0, 0.08, -0.33); for (const x of [-0.2, 0, 0.2]) B(p, 0.06, 0.6, 0.04, o2, x, 0.12, -0.4); B(p, HW + 0.12, 0.06, 0.06, o2, 0, -0.2, -0.4); // P8: relieve en la nuca
+    [-1, 1].forEach(s => { B(p, 0.1, 0.5, HD + 0.08, o, s * 0.36, 0.1, -0.02);
       B(p, 0.07, 0.24, 0.08, o, s * 0.42, -0.2, 0.06); // P4: orejeras en espiral grandes, de frente, colgando a la altura de la mandíbula
       const a = mesh(rizoGeo(), o, p, s * 0.5, -0.36, 0.08, 0, s * 0.35, s * 0.9); a.scale.set(0.13, 0.13, 0.16); const b = mesh(rizoGeo(), 0xd86a28, p, s * 0.5, -0.36, 0.1, 0, s * 0.35, s * 0.9); b.scale.set(0.06, 0.06, 0.1); });
     for (const [x, y, z, rx] of [[-0.18, 0.44, HD / 2 + 0.07, 0], [0.18, 0.44, HD / 2 + 0.07, 0], [0, 0.6, 0.12, -Math.PI / 2], [0, 0.48, -HD / 2 - 0.07, Math.PI]]) { // medallones naranjas con borde

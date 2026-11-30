@@ -1,5 +1,10 @@
 # QA log
 
+## Revisión QA (2026-11-30, W1 cámara, W2 mira, W3 racha)
+- `npm ci`, build y `npm test` en verde (exit 0, 0, 0). W1 (`paramsCamara`, opción Cámara, handlers de Opciones) y W2 (mira) revisados sin fallo; el comentario `//` de Opciones ya no traga los handlers.
+- Fallo real: QA-97 (media) en W3, `tropPrev` queda dentro de un comentario en `game.js` (temblor y racha se reasignan cada frame durante el tropiezo). Baja: QA-98 (R no rompe la racha). Racha: reinicio en `start()` y bonus de fin de etapa una sola vez, sin doble pago.
+- Sin cambios en `src/` ni `src/render/`; no se lanzó a ningún agente. Sin verificar: que la cámara no atraviese los arcos de salida/meta (requiere captura visual).
+
 ## Revisión QA (2026-11-30, QA-47/48/50 y QA-88)
 - `npm ci`, build y `npm test` en verde (exit 0, 0, 0; sin FAIL). Revisados los cambios de `menu.js`, `champion.js`, `characters.js` y `game.js`: sin imports rotos ni errores obvios; `compartida`/`cacheada`/`propio` se marcan donde corresponde y QA-88 resetea `eliminado` antes de `Race`.
 - Bugs [dev]: QA-89 (baja) el podio no libera materiales propios (`collar`) al cerrarse; QA-90 (baja) QA-88 no tiene test pedido en su tarea (`tests/eliminatoria.mjs`).

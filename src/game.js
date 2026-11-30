@@ -6,7 +6,7 @@ import { Track } from './race/track.js';
 import { Racer } from './race/racer.js';
 import { Race } from './race/race.js';
 import { Campeonato } from './race/stageRun.js';
-import { buildDecor, buildChevrones } from './render/decor.js';
+import { buildDecor, buildChevrones, escalarDecor } from './render/decor.js';
 import { StandFx } from './render/standFx.js';
 import { buildHazards } from './render/hazardsFx.js';
 import { derivaViento } from './race/hazards.js';
@@ -67,7 +67,7 @@ scene.add(buildObstacles(generarObstaculos(track.stage, track)));
 const sea = new THREE.Mesh(new THREE.PlaneGeometry(600, 2200), new THREE.MeshLambertMaterial({ color: 0x2f8fd0 }));
 sea.rotation.x = -Math.PI / 2; sea.position.set(-340, 0.02, 700); if (stage.id === 1) scene.add(sea);
 
-scene.add(buildDecor(stage, track));
+const decorG = buildDecor(stage, track); scene.add(decorG);
 const chev = buildChevrones(track); if (chev) scene.add(chev);
 
 // Corredor jugador
@@ -152,7 +152,7 @@ const input = { acel: 0, giro: 0, sprint: false, stand: false };
 
 const sfx = new Sfx();
 const dust = new Dust(scene, stage.suelo), dustCampo = new Dust(scene, new THREE.Color(stage.suelo).multiplyScalar(0.85).getHex(), 60), splash = new Dust(scene, 0xcfe8ff, 60, 2.4); splash.pts.material.size = 0.9; // P1: polvo por terreno y salpicaduras
-const polvo = (r) => { if (opts.reducirDestellos && Math.random() < 0.5) return; const t = r.terreno?.tipo; if (t === 'agua') { if (r.speed > 4) { splash.emit(r.x, r.z, r.heading, 0.2, 0.8); splash.emit(r.x, r.z, r.heading, 0.2, -0.8); } } else (t === 'campo' ? dustCampo : dust).emit(r.x, r.z, r.heading); };
+const polvo = (r) => { if ((opts.reducirDestellos || esBaja()) && Math.random() < 0.5) return; const t = r.terreno?.tipo; if (t === 'agua') { if (r.speed > 4) { splash.emit(r.x, r.z, r.heading, 0.2, 0.8); splash.emit(r.x, r.z, r.heading, 0.2, -0.8); } } else (t === 'campo' ? dustCampo : dust).emit(r.x, r.z, r.heading); };
 let partesMesh = [], jefeMesh = null; const cloneMeshes = [];
 // H11: fantasma del mejor tiempo (contrarreloj): muestreo a 5 Hz en localStorage `sbrFantasma` { [etapa]: { t, p: [[x, z, heading]...] } }
 const leerFantasmas = () => { try { const f = JSON.parse(localStorage.getItem('sbrFantasma')) || {}; if (!f._v) { if (f[5]) { f[7] = f[5]; delete f[5]; } f._v = 2; } return f; } catch { return {}; } }; // S4: la etapa 5 antigua pasa a ser la 7
@@ -194,6 +194,7 @@ const viento = new Dust(scene, 0xffffff, 30); viento.pts.material.size = 0.5; vi
 // Pausa y opciones
 let paused = false, pausaEl = null;
 const aplicarOpciones = () => {
+  escalarDecor(decorG, esBaja());
   renderer.setPixelRatio(esBaja() ? 1 : Math.min(devicePixelRatio || 1, 2));
   renderer.setSize(innerWidth, innerHeight); if (!(stage.id === 2 && player && player.t > 0.12 && player.t < 0.3)) { scene.fog.near = esBaja() ? 40 : 60; scene.fog.far = esBaja() ? 180 : 260; } // en plena tormenta lo gestiona frame
   document.body.classList.toggle('hud-grande', opts.hudGrande); document.body.classList.toggle('daltonico', !!opts.daltonico); document.body.style.setProperty('--hud-escala', (opts.hudEscala ?? 1) * (opts.hudGrande ? 1.3 : 1)); sfx.aplicar();

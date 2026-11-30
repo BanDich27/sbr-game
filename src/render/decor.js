@@ -35,9 +35,14 @@ export function buildDecor(stage, track) {
       else { m.makeScale(c.sc, c.sc, c.sc); m.setPosition(x, d.y * c.sc, z); }
       im.setMatrixAt(i, m);
     }
-    grupo.add(im);
+    im.userData.n = d.n; grupo.add(im);
   }
   return grupo;
+}
+
+// S11: calidad baja dibuja solo el 60 % de las instancias del decorado.
+export function escalarDecor(grupo, baja) {
+  for (const im of grupo.children) if (im.userData.n) im.count = baja ? Math.ceil(im.userData.n * 0.6) : im.userData.n;
 }
 
 // Chevrones en el exterior de las curvas cerradas (cambio de tangente > 25° en 40 u). Función pura de datos + malla.

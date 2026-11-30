@@ -49,3 +49,4 @@ console.log('OK: decoración por etapa');
   console.log('OK: un chevrón por curva');
   console.log('OK: chevrones fuera de pista');
 }
+{ const { escalarDecor } = await import('../src/render/decor.js'); const g = { children: [{ count: 10, userData: { n: 10 } }] }; escalarDecor(g, true); if (g.children[0].count !== 6) { console.error('FALLO decor 60%'); process.exit(1); } escalarDecor(g, false); if (g.children[0].count !== 10) { console.error('FALLO decor restaurar'); process.exit(1); } console.log('OK: decor 60% en calidad baja'); }

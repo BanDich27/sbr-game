@@ -231,7 +231,7 @@ const stHud = document.createElement('style'); stHud.textContent = '#hud{zoom:va
 const DEBUG = location.search.includes('debug');
 const dbg = document.createElement('div'); dbg.style.cssText = 'position:fixed;bottom:4px;left:50%;transform:translateX(-50%);color:#0f0;font:12px monospace;z-index:9;background:#0008;padding:2px 6px';
 if (DEBUG) document.body.appendChild(dbg);
-let fpsN = 0, fpsT = 0, sprintK = 0, bajaAuto = false, fpsMed = 60, calEst = { bajo: 0, hecho: false };
+let fpsN = 0, fpsT = 0, sprintK = 0, bajaAuto = (() => { try { return sessionStorage.getItem('sbrBajaAuto') === '1'; } catch { return false; } })(), fpsMed = 60, calEst = { bajo: 0, hecho: false };
 const esBaja = () => opts.calidad === 'baja' || (opts.calidad === 'auto' && bajaAuto); // P8: 'auto' baja sola si los FPS caen
 const rec = new Recovery();
 const msg = Object.assign(document.createElement('div'), {});
@@ -338,6 +338,7 @@ function frame() {
   consejos(dt);
   actualizarFantasma(dt);
   fovPunch = Math.max(0, fovPunch - dt);
+  let bubVis = 0;
   for (const rv of rivals) {
     const { r, m, imp, bub } = rv;
     if (race.state === 'carrera') { // adelantamientos entre el jugador y el rival
@@ -346,6 +347,7 @@ function frame() {
       rv.delante = d;
     }
     if (bub.userData.t > 0 && (bub.userData.t -= dt) <= 0) bub.visible = false;
+    if (bub.visible && esBaja()) { if (bubVis >= 3) bub.visible = false; else bubVis++; } // T10: máx. 3 bocadillos
     if (bub.visible && Math.hypot(r.x - camera.position.x, r.z - camera.position.z) < 6) bub.visible = false; // pegado a la cámara tapa el HUD
     const lejos = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > (esBaja() ? 40 : 60); // G1b: LOD (impostor de 2 mallas)
     m.visible = !lejos; imp.visible = lejos; imp.position.set(r.x, r.y, r.z); imp.rotation.y = r.heading;
@@ -358,7 +360,8 @@ function frame() {
     const it = [], tg = [], W = innerWidth, H = innerHeight, v = new THREE.Vector3();
     for (const { r, m } of rivals) { const t = m.children[m.children.length - 1]; if (!m.visible || !t.visible) continue; t.position.y = 5; v.set(r.x, r.y + 5, r.z).project(camera); if (v.z > 1) continue; it.push({ x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, w: 90, h: 18, dist: Math.hypot(r.x - camera.position.x, r.z - camera.position.z) }); tg.push(t); }
     const pos = colocarEtiquetas(it), wpp = 2 * Math.tan(camera.fov * Math.PI / 360) / H;
-    pos.forEach((p, i) => { tg[i].visible = !p.oculta; tg[i].position.y = 5 + p.dy * wpp * it[i].dist; });
+    const orden3 = esBaja() ? it.map((_, i) => i).sort((a, b) => it[a].dist - it[b].dist).slice(0, 3) : null; // T10: tope de 3 etiquetas en calidad baja
+    pos.forEach((p, i) => { if (orden3 && !orden3.includes(i) && !tg[i].userData.nem) p.oculta = true; tg[i].visible = !p.oculta; tg[i].position.y = 5 + p.dy * wpp * it[i].dist; });
   }
   rider.position.set(player.x, player.y, player.z); rider.rotation.y = player.heading;
   sprintK += ((player.sprinting ? 1 : 0) - sprintK) * 0.08;
@@ -400,7 +403,7 @@ function frame() {
   } else msg.textContent = '';
   resetPulse = false;
   fpsMed += (1 / Math.max(dt0, 1e-3) - fpsMed) * 0.05; // media móvil de FPS
-  if (opts.calidad === 'auto' && race.state === 'carrera' && pres <= 0 && decidirCalidad(calEst, fpsMed, dt0)) { bajaAuto = true; aplicarOpciones(); aviso('Calidad reducida para ir más fluido'); }
+  if (opts.calidad === 'auto' && race.state === 'carrera' && pres <= 0 && decidirCalidad(calEst, fpsMed, dt0)) { bajaAuto = true; try { sessionStorage.setItem('sbrBajaAuto', '1'); } catch {} aplicarOpciones(); aviso('Calidad reducida para ir más fluido'); }
   if (DEBUG) { fpsN++; fpsT += dt; if (fpsT >= 0.5) { dbg.textContent = `${Math.round(fpsN / fpsT)} FPS · ${renderer.info.render.calls} draw calls · ${renderer.info.render.triangles} tris`; fpsN = 0; fpsT = 0; } }
   sfx.update(player.speed, race.state === 'carrera' && !paused, race.stands.nPlayer, player.t, stage.id);
   dustAcc += dt; if (dustAcc > 0.05) { dustAcc = 0; if (player.speed > 8 || (player.terreno?.tipo === 'agua' && player.speed > 4)) polvo(player); for (const { r } of rivals) if ((r.speed > 8 || (r.terreno?.tipo === 'agua' && r.speed > 4)) && Math.random() < 0.3) polvo(r); }

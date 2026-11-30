@@ -271,3 +271,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build y test en verde (exit 0). Nuevo `tests/ia-superficies.mjs` (en `npm test`): la IA termina las etapas 5 (barro/vados) y 6 (hielo) por camino y atajo en 98-130 s, sin atascarse; pelotón de 11 con IA: 10/11 terminan (el 11.º es el jugador parado en la simulación).
 - Revisados T1 (`colocarEtiquetas` mapea índices bien), QA-20 y T2 (`terrenoEn` con orden camino > vado > agua > barro/hielo): sin bugs nuevos confirmados. Sin verificar en navegador: solape real de etiquetas (sprites de 256×48 px frente a los 90 px supuestos) y z-fighting de las manchas de hielo/barro con la pista (y = 0.03).
 - Limpieza: quitada la función `dirT` sin uso en `tests/terrain.mjs`. "Bugs (QA)" sin entradas nuevas.
+
+## Revisión QA (2026-11-30, T3 contratos diarios y T4 némesis parcial)
+- `npm ci`, build, `npm test` y `npm run e2e` en verde. Guardado de `camp.nemesis` correcto (Campeonato lo copia al cargar y `toJSON` lo guarda; `save.get()` migra conservando el campo) y sin doble premio en `hud.js` (bloque protegido por `premiado`; contratos y logros se suman una sola vez sobre `a.perfil`).
+- Bugs nuevos apuntados en "Bugs (QA)": QA-21 (venganza aplicada aunque el némesis no termine), QA-22 (desempate de `nemesisDe` distinto de lo documentado), QA-23 (cofre con $500 fijo), QA-24 (`perfil.contratos` sin validar en `leerPerfil`).
+- Limpieza: quitada una aserción sin efecto (`&& false`) en `tests/nemesis.mjs`.

@@ -5,8 +5,10 @@ let r = puntosEquipo(ids.map(id => ({ id })));
 if (r[0].bando !== 'joestar' || r[0].puntos !== 1 + 4 + 7) fail('joestar 12 pts ' + JSON.stringify(r));
 if (r.length !== 3 || r.some(x => x.n !== 3)) fail('3 miembros por bando');
 // empate: mismos puntos, gana el mejor puesto individual
-r = puntosEquipo([{ id: 'johnny' }, { id: 'valentine' }, { id: 'sandman' }, { id: 'diego' }, { id: 'gyro' }, { id: 'wekapipo' }, { id: 'mountain_tim' }, { id: 'hot_pants' }, { id: 'pocoloco' }]);
-if (r[0].puntos !== r[1].puntos && false) fail('x'); if (r[0].puntos === r[1].puntos && r[0].mejor > r[1].mejor) fail('desempate por mejor puesto');
+// libres 1+5+9, joestar 2+6+7, presidente 3+4+8: los tres suman 15; gana libres (tiene el 1.º puesto)
+r = puntosEquipo(['sandman', 'johnny', 'valentine', 'diego', 'hot_pants', 'gyro', 'pocoloco', 'wekapipo', 'mountain_tim'].map(id => ({ id })));
+if (r.map(x => x.puntos).join() !== '15,15,15') fail('empate de 15 pts ' + JSON.stringify(r));
+if (r[0].bando !== 'libres' || r[1].bando !== 'joestar' || r[2].bando !== 'presidente') fail('desempate por mejor puesto ' + JSON.stringify(r));
 if (bandoDe('magent') !== null || bandoDe('gyro') !== 'joestar') fail('bandoDe');
 if (new Set(Object.values(BANDOS).flatMap(b => b.miembros)).size !== 9) fail('sin repetidos');
 console.log('OK: bandos y puntos por equipo');

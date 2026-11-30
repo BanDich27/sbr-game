@@ -413,3 +413,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, `npm run build` y `npm test` en verde (exit 0). Álbum: el hook de `frame()` no pisa el perfil (hud.js relee `leerPerfil()` al terminar) y `limpiaAlbum` cubre perfiles viejos sin `album`.
 - Bugs nuevos: QA-99 (el Álbum paga $2000 en Contrarreloj, contra QA-3) y QA-100 (Spin inicial del Álbum en Contrarreloj). W6 `precalentarStands` correcto: figuras ocultas tras el render y error capturado.
 - Sin verificar en navegador: precarga W6 (headless por software); menú «Álbum» solo comprobado por código.
+
+## Revisión QA (2026-11-30, W8 Relevos por equipos y QA-99/100)
+- `npm ci`, `npm run build` y `npm test` en verde (exit 0). `tests/bandos.mjs` tenía una aserción muerta (`&& false`) y un caso de empate que no empataba: ahora hay empate real (15/15/15) con desempate por mejor puesto.
+- Fuego amigo: `enConoMejor` excluye compañeros y cubre melee, pull, swap, golpe de combate e IA; los proyectiles aún golpean a aliados (QA-101). Rivales sin bando son `null`, no `undefined`; el jugador sin bando (Magent/Norisuke) funciona.
+- Pendiente: QA-102 a QA-104 en "Bugs (QA)" (equipo vacío, ringo/blackmore sin bando, rebufo de aliado). Sin verificar en navegador.

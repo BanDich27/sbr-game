@@ -43,7 +43,7 @@ Spec: `docs/specs/fase13.md`. Sale de la revisión con capturas de las etapas 1,
 - [x] [dev] W2 Mira solo al apuntar (E mantenida) o con objetivo en el cono; hoy rodea la cabeza del jugador todo el rato → §W2
 - [x] [dev] W3 Racha de adelantamientos (3 en ≤ 8 s: «¡DOBLE!/¡TRIPLE!/¡IMPARABLE!», Spin y $, se rompe con un golpe) + test puro → §W3
 - [x] [dev] W4 Álbum del Cadáver Santo: 21 partes (3 por etapa) permanentes en el perfil, panel en el menú, +1 % de Spin inicial por etapa completa, título y 2000 $ al completarlo + tests → §W4
-- [ ] [dev] W5 Rampas y saltos con truco «¡GIRO DE ACERO!» (2-3 por etapa, giro 360° en el aire, Spin si aterriza recto) con cajas provisionales; Opus remata el modelo (O23) + tests → §W5
+- [x] [dev] W5 Rampas y saltos con truco «¡GIRO DE ACERO!» (2-3 por etapa, giro 360° en el aire, Spin si aterriza recto) con cajas provisionales; Opus remata el modelo (O23) + tests → §W5
 - [x] [dev] W6 Sin tirones en la primera activación del Stand: precompilar figuras del jugador, némesis y jefes en la carga (`compileAsync`) y medir con `?debug`; anotar en `docs/QA.md` → §W6
 - [ ] [dev] W7 Modo Arena de Stands 1 contra 1 (arena circular, al mejor de 3 asaltos, moveset completo, IA de jefes reutilizada, premio y racha de victorias) + test → §W7
 - [x] [dev] W8 Relevos por equipos (3 bandos de 3 en `src/data/bandos.js`, puntos por suma de puestos, compañeros IA no golpean al jugador y le dan rebufo) + test de `puntosEquipo` → §W8

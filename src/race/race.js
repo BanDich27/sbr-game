@@ -1,6 +1,7 @@
 // Orquesta la carrera: cuenta atrás, tiempos, posiciones y fin.
 import { Hazards } from './hazards.js';
 import { controlar } from './eliminatoria.js';
+import { generarRampas, despega, giroAire, aterrizaje, IMPULSO } from './rampas.js';
 import { crearSprints, actualizarSprints, puntosSprint } from './sprints.js';
 import { Jefe } from './jefes.js';
 import { actualizarCombate, golpear, iniciarDash } from './combate.js';
@@ -23,7 +24,15 @@ export class Race {
     this.partes = construirPartes(track.stage, track); racers.forEach(r => { r.partes = 0; r.usosE = 0; r.spin = 0; r.spinGanado = 0; });
     this.stands = new StandSystem(this); this.jefe = track.stage.jefe ? new Jefe(this, track.stage.jefe) : null; racers.forEach(r => { r.jefes = 0; });
     this.hazards = new Hazards(this);
+    this.rampas = track.stage.rampas === false ? [] : generarRampas(track.stage, track); // W5
     this.obstaculos = generarObstaculos(track.stage, track); this.rejilla = new Rejilla(this.obstaculos);
+  }
+  // W5: rampas de salto con truco. Despega a ≥ 50 km/h; en el aire el giro pulsado hace un 360° («¡GIRO DE ACERO!»): recto = +10 % Spin, a medias = tropiezo corto.
+  procesarRampa(r, input, dt) {
+    if (!this.rampas?.length || this.state !== 'carrera') return;
+    if (r.y <= 0 && r.rampa) { const res = aterrizaje(r.truco); r.rampa = false; r.giroVis = 0; r.truco = null; if (res === 'bueno') { ganarSpin(r, 0.10); this.stands.events.push({ tipo: 'giro', racer: r }); } else if (res === 'torcido') r.tropiezo = Math.max(r.tropiezo || 0, 0.8); return; }
+    if (!r.rampa) { if (despega(this.rampas, r)) { r.vy = (r.mods?.salto ?? 7) * IMPULSO; r.y = 0.001; r.rampa = true; r.truco = { acum: 0, hecho: false }; r.giroVis = 0; this.stands.events.push({ tipo: 'rampa', racer: r }); } return; }
+    r.truco = giroAire(r.truco, input?.giro || 0, dt); r.giroVis = r.truco.acum;
   }
   get label() { return this.state === 'cuenta' ? String(Math.ceil(this.count)) : this.time < 1 ? '¡YA!' : ''; }
   position(r) { return 1 + this.racers.filter(o => o !== r && (o.finished ? (!r.finished || o.time < r.time) : !r.finished && o.t > r.t)).length; }
@@ -59,7 +68,7 @@ export class Race {
     this.racers.forEach((r, i) => {
       if (r.eliminado) { r.speed = 0; return; } // U4
       if (r.finished) { r.update(dt, { acel: 0, giro: 0, sprint: false }, this.track); return; }
-      r.update(dt, inputs[i], this.track);
+      r.update(dt, inputs[i], this.track); this.procesarRampa(r, inputs[i], dt);
       if (r.t >= 0.995 || Math.hypot(r.x - this.track.meta.x, r.z - this.track.meta.z) < this.track.radioMeta) { r.finished = true; r.estimado = false; r.time = this.state === 'carrera' ? this.time : this.time + (this.clock - this.clockFin); }
     });
     this.recogerPartes(); this.collide(); this.colisionObstaculos(dt);

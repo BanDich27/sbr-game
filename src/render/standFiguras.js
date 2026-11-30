@@ -158,20 +158,29 @@ function ballBreaker() {
 
 // ---- 20th Century Boy: casco azul con dos antenas largas y visor turquesa, hombreras enormes azules con remaches, cuerpo granate con correas/estrellas turquesa
 const AZUL20 = 0x4a62c8, GRANATE = 0x8a2040, TURQ = 0x40d0e0;
-function twentieth() {
-  const g = humanoideBloque(GRANATE, { col2: 0x6a1832, pose: 'cruzados', alto: 5.0, ancho: 1.3, ojos: TURQ }), U = g.userData, c = U.cabeza, p = U.pecho;
-  B(c, 0.74, 0.72, 0.68, AZUL20, 0, 0.04, -0.01); B(c, 0.6, 0.24, 0.04, 0x2a3a90, 0, -0.04, 0.35);
+function twentieth() { // P7: casco redondo con capucha granate, ojos ovalados, hombreras-caja enormes con remaches y pose agachada
+  const g = humanoideBloque(GRANATE, { col2: 0x6a1832, pose: 'cruzados', alto: 5.0, ancho: 1.3, ojos: GRANATE }), U = g.userData, c = U.cabeza, p = U.pecho, LILA20 = 0x5c6ee0, REM = 0x1e2870;
+  B(c, 0.8, 0.6, 0.62, GRANATE, 0, -0.06, -0.05); bola(c, 0.4, 0.2, 0.31, GRANATE, 0, 0.22, -0.05); // capucha que enmarca el casco
+  bola(c, 0.36, 0.4, 0.26, AZUL20, 0, 0.08, 0.2); bola(c, 0.38, 0.3, 0.34, AZUL20, 0, 0.24, 0.0); // casco: frente y cúpula
+  B(c, 0.36, 0.16, 0.06, NEGRO, 0, -0.24, 0.3); B(c, 0.16, 0.04, 0.02, 0xd04060, 0, -0.24, 0.335); // cara oscura y boca
   for (const s of [-1, 1]) {
-    B(c, 0.2, 0.14, 0.03, TURQ, s * 0.14, 0.0, 0.37, 0, 0, s * 0.35); estrella(c, 0.07, TURQ, s * 0.2, 0.22, 0.36);
-    const a = piv(c, s * 0.18, 0.38, 0); a.rotation.z = -s * 0.32; B(a, 0.12, 0.9, 0.12, AZUL20, 0, 0.45, 0); pico(a, 0.07, 0.4, AZUL20, 0, 1.1, 0);
-    bola(p, 0.46, 0.42, 0.46, AZUL20, s * 0.74, 0.62, 0); // hombrera
-    for (let f = 0; f < 3; f++) for (let i = 0; i < 4; i++) B(p, 0.05, 0.05, 0.05, TURQ, s * (0.6 + i * 0.1), 0.86 - f * 0.18 - i * 0.03, 0.3 + (f === 1 ? 0.06 : 0) - Math.abs(i - 1.5) * 0.05);
+    const o = bola(c, 0.08, 0.14, 0.04, TURQ, s * 0.13, 0.05, 0.44); o.rotation.z = -s * 0.55; B(c, 0.05, 0.03, 0.02, 0x1a5a70, s * 0.12, 0.04, 0.475);
+    estrella(c, 0.075, TURQ, s * 0.17, 0.3, 0.4);
+    const a = piv(c, s * 0.16, 0.42, 0); a.rotation.z = -s * 0.32; B(a, 0.12, 0.9, 0.12, AZUL20, 0, 0.45, 0); pico(a, 0.07, 0.4, AZUL20, 0, 1.1, 0);
+    // hombrera: caja alta redondeada arriba, más ancha que la cabeza, con filas de remaches en la cara exterior y delante
+    const x = s * 0.92; B(p, 0.62, 0.8, 0.84, LILA20, x, 0.56, 0); bola(p, 0.31, 0.18, 0.42, LILA20, x, 0.96, 0); bola(p, 0.31, 0.14, 0.42, LILA20, x, 0.16, 0);
+    for (let f = 0; f < 6; f++) for (const z of [-0.28, 0, 0.28]) B(p, 0.06, 0.06, 0.06, REM, x + s * 0.31, 0.24 + f * 0.13, z);
+    for (let f = 0; f < 6; f++) for (const dx of [-0.17, 0.17]) B(p, 0.06, 0.06, 0.06, REM, x + dx, 0.24 + f * 0.13, 0.42);
   }
   for (let i = 0; i < 3; i++) { B(p, 0.84, 0.06, 0.03, TURQ, 0, 0.2 + i * 0.18, 0.215, 0, 0, i % 2 ? 0.3 : -0.3); }
   estrella(p, 0.09, TURQ, -0.2, 0.36, 0.22); estrella(p, 0.08, TURQ, 0.25, 0.14, 0.22);
   for (let i = 0; i < 4; i++) B(p, 0.05, 0.05, 0.03, 0x8a7ae0, 0.05, 0.1 + i * 0.1, 0.22); // botones
-  for (const m of U.muslos) estrella(m, 0.09, TURQ, 0, -0.2, 0.17);
+  for (const k of U.codos) for (const y of [-0.08, -0.26]) { B(k, 0.36, 0.06, 0.33, TURQ, 0, y, 0, 0, 0, 0.35); pico(k, 0.035, 0.12, TURQ, 0.2, y + 0.04, 0, 0, 0, -1.2); }
+  for (const m of U.muslos) { estrella(m, 0.1, TURQ, 0, -0.2, 0.17); B(m, 0.33, 0.06, 0.34, TURQ, 0, -0.08, 0, 0, 0, 0.3); }
   for (const r of U.rodillas) { estrella(r, 0.08, TURQ, 0.03, -0.25, 0.165); B(r, 0.3, 0.06, 0.33, TURQ, 0, -0.05, 0); }
+  // pose agachada de la ficha: rodillas abiertas hacia delante, torso inclinado, cadera baja
+  U.muslos.forEach((m, i) => m.rotation.set(-1.15, 0, (i ? 1 : -1) * 0.32)); U.rodillas.forEach(r => { r.rotation.x = 1.85; });
+  p.rotation.x = 0.18; c.rotation.x = -0.1; g.children[0].position.y -= 0.36;
   fusionar(g); U.offset = [0, 0, 0]; return g;
 }
 

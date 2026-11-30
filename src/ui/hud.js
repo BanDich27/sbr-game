@@ -82,9 +82,9 @@ export class Hud {
   // Retícula: roja si hay rival a tiro en el cono de apuntado; rombo y distancia sobre el rival fijado.
   actualizarMira(race, player, camera) {
     const ef = player.st?.def?.efecto, apunta = !!ef && ['projectile', 'pull', 'swap'].includes(ef.tipo) && race.state !== 'resultados';
-    this.mira.style.display = apunta && race.state !== 'cuenta' ? 'block' : 'none';
     let o = null;
     if (apunta) o = race.stands.enConoMejor(player, ef.tipo === 'swap' ? 0.52 : ef.tipo === 'pull' ? 0.7 : 0.35, (ef.alcance || (ef.porAct && player.st.act === 4 ? 400 : 80)) * (player.mods?.catalejo ?? 1), ef.tipo === 'swap');
+    this.mira.style.display = apunta && race.state !== 'cuenta' && (o || player.apuntando) ? 'block' : 'none'; // W2: solo al apuntar (E mantenida) o con objetivo en el cono
     this.mira.classList.toggle('on', !!o);
     if (o && camera) {
       const v = this.pv ||= { x: 0, y: 0, z: 0 }; v.x = o.x; v.y = 4.5; v.z = o.z;

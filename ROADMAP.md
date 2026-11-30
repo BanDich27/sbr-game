@@ -20,8 +20,8 @@ Orquestador: lanza al Director YA en la siguiente vuelta y, hasta cerrar esta fa
 ## Fase 13: Que se vea, que se sienta, que enganche (Director 2026-11-30, ordenado por valor)
 Spec: `docs/specs/fase13.md`. Sale de la revisión con capturas de las etapas 1, 3, 5 y 7. Va por delante de V11 y de los bugs bajos de QA; las tareas [opus] de parecido (directiva) siguen teniendo prioridad para el Director.
 - [x] P7 [opus] Segunda pasada de Stands con referencia: 20th Century Boy (casco redondo con capucha granate, ojos ovalados, hombreras-caja con remaches, pose agachada), Ball Breaker (jorobado, cabeza-vaso hundida, dos platos, rayos cruzados), Mandom (sin esfera: joroba con red y tachuelas, tubos y aguja larga con marcas «60»/«5»), Catch the Rainbow (máscara-calavera redonda, faldones). Revisado con `?galeria&stands&id=X&rot=0.4` al lado de cada referencia.
-- [ ] [dev] W1 Cámara legible a alta velocidad: hoy el jinete mide ~60 px a 100 km/h; objetivo ≥ 110 px a 720p, alejamiento limitado, FOV +6° máx., opción «Cámara: cerca/normal/lejos» + test de `paramsCamara` → §W1
-- [ ] [dev] W2 Mira solo al apuntar (E mantenida) o con objetivo en el cono; hoy rodea la cabeza del jugador todo el rato → §W2
+- [x] [dev] W1 Cámara legible a alta velocidad: hoy el jinete mide ~60 px a 100 km/h; objetivo ≥ 110 px a 720p, alejamiento limitado, FOV +6° máx., opción «Cámara: cerca/normal/lejos» + test de `paramsCamara` → §W1
+- [x] [dev] W2 Mira solo al apuntar (E mantenida) o con objetivo en el cono; hoy rodea la cabeza del jugador todo el rato → §W2
 - [ ] [dev] W3 Racha de adelantamientos (3 en ≤ 8 s: «¡DOBLE!/¡TRIPLE!/¡IMPARABLE!», Spin y $, se rompe con un golpe) + test puro → §W3
 - [ ] [dev] W4 Álbum del Cadáver Santo: 21 partes (3 por etapa) permanentes en el perfil, panel en el menú, +1 % de Spin inicial por etapa completa, título y 2000 $ al completarlo + tests → §W4
 - [ ] [dev] W5 Rampas y saltos con truco «¡GIRO DE ACERO!» (2-3 por etapa, giro 360° en el aire, Spin si aterriza recto) con cajas provisionales; Opus remata el modelo (O23) + tests → §W5

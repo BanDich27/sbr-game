@@ -24,8 +24,8 @@ try {
   await page.keyboard.down('KeyW');
   await page.keyboard.press('KeyE'); await page.keyboard.press('KeyQ');
   await page.waitForTimeout(5000);
-  await page.keyboard.press('Tab'); await page.waitForTimeout(400); 
-  const abierto = await page.evaluate(() => [...document.querySelectorAll('canvas')].some(c => c.style.zIndex === '12'));
+  await page.keyboard.press('Tab');
+  const abierto = await page.waitForFunction(() => [...document.querySelectorAll('canvas')].some(c => c.style.zIndex === '12'), null, { timeout: 8000 }).then(() => true, () => false); // QA-86: espera por condición
   if (!abierto) errores.push('el mapa (Tab) no se abre');
   await page.keyboard.press('Tab'); await page.waitForTimeout(300);
   fps = await page.evaluate(() => new Promise(res => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 1000) requestAnimationFrame(f); else res(n); }; requestAnimationFrame(f); }));
@@ -45,8 +45,9 @@ try {
     if (!res.perfil.pase) errores.push(`[${modo}] pase no se guarda`);
     if (['campeonato', 'eliminatoria', 'semanal'].includes(modo) && !(res.perfil.dolares > 0 && res.perfil.xp > 0)) errores.push(`[${modo}] dólares/XP no se guardan (${res.perfil.dolares}/${res.perfil.xp})`);
   }
-  await page.evaluate(() => window.__sbr.iniciarRepeticion()); await page.waitForTimeout(2500);
-  if (!(await page.evaluate(() => !!window.__sbr.replay()))) errores.push('la repetición no se inicia');
+  await page.evaluate(() => window.__sbr.iniciarRepeticion());
+  if (!(await page.waitForFunction(() => !!window.__sbr.replay(), null, { timeout: 8000 }).then(() => true, () => false))) errores.push('la repetición no se inicia'); // QA-86
+  await page.waitForTimeout(1500);
   await page.keyboard.press('Escape'); await page.waitForTimeout(400);
   if (await page.evaluate(() => !!window.__sbr.replay())) errores.push('Esc no cierra la repetición');
 } finally { await browser.close(); await server.close(); }

@@ -53,14 +53,15 @@ export class Race {
       const vet = TECNICAS.veterano.efecto;
       this.racers.forEach(r => { r.velMax = Math.max(r.velMax || 0, r.speed);
         const vet1 = r.def.tecnica === 'veterano' && this.racers.some(o => o !== r && o.t > r.t && (o.t - r.t) * this.track.length < vet.distancia) ? vet.rebufoMult : 1;
+        r.draftDe = null;
         r.draft = this.racers.some(o => { // rebufo general: pegado (< 8 u) detrás de un rival en cono de 20°
           if (o === r) return false;
           const dx = o.x - r.x, dz = o.z - r.z, d = Math.hypot(dx, dz);
           if (d > 8 || d < 0.5) return false;
           let a = Math.atan2(dx, dz) - r.heading; a = Math.atan2(Math.sin(a), Math.cos(a));
-          return Math.abs(a) < 0.175;
+          if (Math.abs(a) < 0.175) { r.draftDe = o; return true; } return false;
         });
-        const aliado = r.draft && r.bando && this.racers.some(o => o !== r && o.bando === r.bando && o.t > r.t && Math.hypot(o.x - r.x, o.z - r.z) < 8); // W8: +5 % extra con un compañero delante
+        const aliado = r.draft && r.bando && r.draftDe?.bando === r.bando; // W8/QA-104: +5 % extra si quien genera el rebufo es el compañero
         r.fx.rebufo = Math.max(vet1, r.draft && r.speed > 5 ? (aliado ? 1.13 : 1.08) : 1);
       });
       this.stands.update(dt);

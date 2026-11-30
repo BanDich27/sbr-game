@@ -40,7 +40,7 @@ export class Minimap {
     const tr = this.track;
     if ((this.frame++ & 1) === 0) {
       const c = this.ctx; c.clearRect(0, 0, this.S, this.S); c.drawImage(this.bg, 0, 0);
-      for (const r of race.racers) {
+      for (const r of race.racers) { if (r.eliminado) continue;
         if (r === player) continue;
         const p = this.proj(r); c.fillStyle = '#' + (r.def.look.ropa).toString(16).padStart(6, '0');
         c.beginPath(); c.arc(p[0], p[1], 3, 0, 7); c.fill();
@@ -51,7 +51,7 @@ export class Minimap {
     this.tt += dt;
     if (this.tt >= 0.25) {
       this.tt = 0;
-      const orden = [...race.racers].sort((a, b) => b.t - a.t), i = orden.indexOf(player);
+      const orden = race.racers.filter(r => !r.eliminado || r === player).sort((a, b) => b.t - a.t), i = orden.indexOf(player);
       const filas = new Set([0, i - 2, i - 1, i, i + 1].filter(k => k >= 0 && k < orden.length));
       this.tabla.innerHTML = [...filas].sort((a, b) => a - b).map(k => {
         const o = orden[k], d = Math.round((o.t - player.t) * tr.length), nom = o.def.nombre.split(' ')[0];

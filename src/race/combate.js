@@ -6,7 +6,7 @@ export const PARRY = { ventana: 0.2, stun: 0.6, spin: 0.15, probIA: 0.25 };
 // U5: ¿el bloqueo de `o` es un parry? (bloqueo recién iniciado, ventana configurable; la IA Difícil lo logra con probabilidad probIA)
 export function esParry(o, rnd = Math.random) {
   const cb = o.cb; if (!cb?.bloqueo) return false;
-  if (cb.bloqueoT !== undefined && cb.bloqueoT <= PARRY.ventana) return true;
+  if ((cb.bloqueoT ?? 0) <= PARRY.ventana) return true; // QA-46: el primer frame de bloqueo (aún sin bloqueoT) cuenta
   return !!o.ai && o.ai.D?.nombre === 'Difícil' && rnd() < PARRY.probIA;
 }
 export const PODERES = ['ojos', 'brazo', 'corazon'];

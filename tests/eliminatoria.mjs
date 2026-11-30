@@ -32,3 +32,12 @@ console.log('OK: eliminatoria');
   const res = race.results(); if (res.length !== 11) fail('resultados');
   console.log('OK: carrera completa con eliminatoria (' + eliminados + ' eliminados)');
 }
+{ // QA-42/43: un eliminado queda fuera de juego (lejos, t=-1) y no es golpeable
+  const { Race } = await import('../src/race/race.js'); const { Track } = await import('../src/race/track.js'); const { Racer } = await import('../src/race/racer.js');
+  const { STAGES } = await import('../src/data/stages.js'); const { RACERS } = await import('../src/data/racers.js'); const { golpear } = await import('../src/race/combate.js');
+  const rs = [0, 1, 2].map(i => new Racer(RACERS[i])), race = new Race(new Track(STAGES[0]), rs); race.elim = crearEliminatoria(); race.state = 'carrera';
+  rs.forEach(r => { r.x = r.z = 0; r.heading = 0; r.aim = 0; }); rs[0].z = 60; rs[0].finished = true; rs[0].time = 10; rs[1].z = 5; rs[1].heading = Math.PI; rs[2].z = 2;
+  race.update(1 / 60, [{}, {}, {}]);
+  if (!rs[2].eliminado || rs[2].t !== -1) fail('el último queda eliminado y fuera de juego');
+  rs[1].x = rs[1].z = 0; rs[1].heading = 0; rs[1].fx = rs[1].fx || {}; if (golpear(race, rs[1]) === 'golpe') fail('el eliminado no debe ser golpeable');
+}

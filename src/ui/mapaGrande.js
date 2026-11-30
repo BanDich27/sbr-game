@@ -28,7 +28,7 @@ export function abrirMapa(ctx, onCerrar) {
     for (const p of ctx.race().partes || []) if (!p.dueño) { const q = proj(p); g.fillStyle = '#ffd800'; g.font = 'bold 22px sans-serif'; g.fillText('◆', q[0] - 8, q[1] + 8); }
     if (stage.jefe && ctx.race().jefe?.estado !== 'derrotado') { const t = stage.jefeT ?? 0.5; track.pointAt(t, tmp); const q = proj(tmp); g.font = 'bold 24px sans-serif'; g.fillStyle = '#ff4060'; g.fillText('☠', q[0] - 10, q[1] + 8); }
     const pl = ctx.player();
-    for (const r of ctx.race().racers) if (r !== pl) punto(r, 5, '#ff9a4a');
+    for (const r of ctx.race().racers) if (r !== pl && !r.eliminado) punto(r, 5, '#ff9a4a');
     punto(pl, 8, '#40e0ff');
     requestAnimationFrame(dibujar);
   };

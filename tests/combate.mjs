@@ -14,7 +14,7 @@ race.stands.update(0.01); if (!rs[1].fx.stun || rs[1].speed > 16) fail('no aturd
 if (golpear(race, rs[0])) fail('cooldown de golpe');
 ({ rs, race } = mk(['johnny', 'gyro'])); rs[1].z = 10; if (golpear(race, rs[0]) !== 'fallo') fail('golpe lejano');
 // bloqueo: rebota
-({ rs, race } = mk(['johnny', 'gyro'])); rs[1].z = 3; rs[1].cb.bloqueo = true;
+({ rs, race } = mk(['johnny', 'gyro'])); rs[1].z = 3; rs[1].cb.bloqueo = true; rs[1].cb.bloqueoT = 0.5;
 if (golpear(race, rs[0]) !== 'bloqueado') fail('bloqueado'); race.stands.update(0.01); if (!rs[0].fx.stun || rs[1].fx.stun) fail('rebote');
 // dash lateral ~4.5 u a la derecha (vector derecho (-cos h, sin h) con h = 0 → -x)
 ({ rs, race } = mk(['johnny', 'gyro'])); rs[1].z = 500; rs[0].speed = 0;

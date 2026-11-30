@@ -13,7 +13,7 @@ export function generarRampas(stage, track) {
     if (out.length >= n) break;
     if (SPRINT_T.some(s => Math.abs(s - t) < 0.04) || at.some(a => t > a.desde - 0.03 && t < a.hasta + 0.03) || out.some(o => Math.abs(o.t - t) < 0.12)) continue;
     const p = track.pointAt(t), q = track.pointAt(Math.min(1, t + 0.004)), h = Math.atan2(q.x - p.x, q.z - p.z), fx = Math.sin(h), fz = Math.cos(h);
-    const libre = [-1, 0, 1].every(k => terrenoEn(stage, track.rios, p.x + fx * k * R_LARGO / 2, p.z + fz * k * R_LARGO / 2, 999).tipo !== 'agua');
+    const libre = [-1, 0, 1].every(k => [-1, 0, 1].every(w => terrenoEn(stage, track.rios, p.x + fx * k * R_LARGO / 2 + fz * w * R_ANCHO / 2, p.z + fz * k * R_LARGO / 2 - fx * w * R_ANCHO / 2, 999).tipo !== 'agua')); // QA-107: también a lo ancho
     if (libre) out.push({ x: p.x, z: p.z, heading: h, t });
   }
   return out.sort((a, b) => a.t - b.t);

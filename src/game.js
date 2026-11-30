@@ -341,6 +341,7 @@ function start() {
     if (t === 'fallo') { if (r === player) sfx.evento('fallo'); return; }
     if (t === 'esquiva') { if (r === player) aviso('¡ESQUIVA!'); return; }
     if (t === 'santo') { aviso(r === player ? '¡CADÁVER SANTO!' : '¡' + r.def.nombre + ': CADÁVER SANTO!', 2); if (r === player) { sfx.beep(660, 0.3, 0.25, 'sawtooth'); if (!opts.reducirDestellos) shake = 0.3; } return; }
+    if (t === 'rampa' && r === player) { sfx.beep(330, 0.1, 0.15, 'triangle'); return; } // QA-108
     if (t === 'giro') { if (r === player) { aviso('¡GIRO DE ACERO! +10% Spin', 2); sfx.beep(990, 0.12, 0.2, 'triangle'); } else flotar('¡GIRO!', r, '#40e0ff'); return; } // W5
     if (t === 'sprint') { if (r === player) { aviso('¡SPRINT! ' + e.puesto + '.º', 2); sfx.beep(880, 0.12, 0.2, 'triangle'); } return; }
     if (t === 'eliminado') { aviso('¡ELIMINADO: ' + r.def.nombre + '!', 1); return; }

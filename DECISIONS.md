@@ -157,3 +157,6 @@ Medido con `node scripts/fuga.mjs [etapa]` (hook de createBuffer/deleteBuffer; `
 - 2026-11-30 (Director, J0): roles de Stand fijos (distancia, melee, defensivo, apoyo, control) con reglas comprobables por test (apoyo/defensivo sin `projectile` ni `melee`). Se quitan Bandera (D4C), Embestida (20CB) y Raptores (Scary Monsters) por no encajar con su rol. Scary Monsters pasa a girar MEJOR (turnMult 1.15) en forma raptor: la directiva nueva pide «más velocidad y agilidad» y sustituye al coste de giro anterior; su coste es resistencia.
 - 2026-11-30 (Director, M0): mapa abierto con relieve detrás de `stage.abierto` (activación por etapa, etapa 4 de prueba). Progreso por campo de distancias a meta (Dijkstra en rejilla de 8 u) en vez de distancia al camino: los atajos y rutas por terreno cuentan de verdad y la IA navega por el mismo campo, sin rutas trazadas a mano.
 - 2026-11-30 (Director, O23): rampas como geometría horneada única por estilo (`rampaGeo(decor)`), medidas en `RAMPA` para que la colisión de W5 use las mismas.
+
+## 2026-11-30 (Dev) QA-103
+En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corredores con bando + Magent y Norisuke sueltos.

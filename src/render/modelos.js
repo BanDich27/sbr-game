@@ -8,7 +8,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { toonMat } from './toon.js';
 
 const RUTAS = { caballo: 'models/caballos/caballo.glb', hombre: 'models/jinetes/hombre.glb', mujer: 'models/jinetes/mujer.glb', raptor: 'models/stands/raptor.glb', caballero: 'models/stands/caballero.glb',
-  bisonte: 'models/caballos/bisonte.glb', carro: 'models/decorado/carro.glb' };
+  bisonte: 'models/caballos/bisonte.glb', carro: 'models/decorado/carro.glb',
+  ob_cactus: 'models/obstaculos/cactus.glb', ob_roca: 'models/obstaculos/roca.glb', ob_pino: 'models/obstaculos/pino.glb', ob_tronco: 'models/obstaculos/tronco.glb', ob_valla: 'models/obstaculos/valla.glb' };
 export const MODELOS = {};
 let promesa = null;
 
@@ -389,4 +390,37 @@ export function geoMovil(tipo) {
     }
   }
   return (_moviles[tipo] = geo);
+}
+
+// ---- O10: obstáculos con modelos CC0 (Quaternius Ultimate Nature / Medieval Village) horneados a una geometría
+// estática con color por vértice (1 InstancedMesh por tipo, `MATERIAL_MOVIL`). Se normalizan: base en y=0, centrados
+// en XZ y escalados para que su medida `eje` valga `medida` (igual que las primitivas de respaldo, para r = 1).
+// Devuelve null si el modelo no cargó (obstaclesFx usa entonces la primitiva).
+const OBST = {
+  cactus: ['ob_cactus', 'y', 3.2, { Green: 0x3f8f3a, LightOrange: 0xe0a040 }],
+  roca: ['ob_roca', 'xz', 2.2, { Rock: 0x8a8a90 }, 1.5], // [modelo, eje, medida, colores, alto máx. (aplasta en Y)]
+  roca_grande: ['ob_roca', 'xz', 2.3, { Rock: 0x70707a }, 2.1],
+  arbol: ['ob_pino', 'y', 4.6, { Wood: 0x6a4a2a, Green: 0x2f7a3a }],
+  tronco: ['ob_tronco', 'xz', 2.8, { Wood: 0x6a4a2a, Mushroom_Top: 0xb04030, Mushroom_Bottom: 0xe8d8c0 }],
+  valla: ['ob_valla', 'xz', 3.2, { Wood: 0xb88a50 }],
+  carro: ['carro', 'xz', 3.6, { Wood: 0x7a3a2a, DarkWood: 0x4a2a1a, Red: 0x9a2a2a, Beige: 0xd8c8a0, Stone_Dark: 0x3a3a3a }],
+};
+const _obst = {};
+export function geoObstaculo(tipo) {
+  if (tipo in _obst) return _obst[tipo];
+  const d = OBST[tipo], g = d && MODELOS[d[0]];
+  let geo = g ? hornear(g.scene.clone(), d[3], new THREE.Matrix4()) : null;
+  if (geo) {
+    geo.computeBoundingBox();
+    const b = geo.boundingBox, sx = b.max.x - b.min.x, sy = b.max.y - b.min.y, sz = b.max.z - b.min.z;
+    if (d[1] === 'xz' && sz > sx) geo.rotateY(Math.PI / 2); // eje largo sobre X, como el tronco/valla de respaldo
+    geo.computeBoundingBox();
+    const c = new THREE.Vector3(); geo.boundingBox.getCenter(c);
+    geo.translate(-c.x, -geo.boundingBox.min.y, -c.z);
+    const s = d[2] / (d[1] === 'y' ? sy : Math.max(sx, sz));
+    const sy2 = d[4] ? Math.min(s, d[4] / sy) : s; // las rocas del pack son lajas altas: se aplastan
+    geo.scale(s, sy2, s); if (sy2 !== s) geo.computeVertexNormals(); geo.userData.compartida = true;
+    if (tipo === 'arbol') geo = reducirGeo(geo, 0.22); // pino: 2.2k -> ~1k triángulos (hay decenas por etapa); el carro se rompe al reducir
+  }
+  return (_obst[tipo] = geo);
 }

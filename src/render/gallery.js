@@ -4,6 +4,7 @@ import { buildRacer, animateRacer } from './characters.js';
 import { FIGURAS } from './standFx.js';
 import { STANDS } from '../data/stands.js';
 import { geoMovil, MATERIAL_MOVIL } from './modelos.js';
+import { buildObstacles } from './obstaclesFx.js';
 
 export function runGallery() {
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0xbfe3ff);
@@ -18,6 +19,11 @@ export function runGallery() {
     camera.position.set(0, 4, 24); if (solo) { camera.position.set(0, 3, 9); camera.lookAt(0, 2.4, 0); }
     renderer.setAnimationLoop(t => { figs.forEach((f, i) => { f.rotation.y = solo ? 0.5 : t / 1200 + i; f.position.y = Math.sin(t / 300 + i) * 0.2; }); renderer.render(scene, camera); });
     return;
+  }
+  if (location.search.includes('obstaculos')) { // O10: obstáculos CC0 horneados (o primitivas si no cargaron)
+    const tipos = ['cactus', 'roca', 'roca_grande', 'arbol', 'tronco', 'valla', 'carro'];
+    scene.add(buildObstacles(tipos.map((tipo, i) => ({ tipo, x: (i - 3) * 4.2, z: 0, r: 1 }))));
+    renderer.setAnimationLoop(() => renderer.render(scene, camera)); return;
   }
   if (location.search.includes('moviles')) { // O6: bisontes y carruaje horneados (InstancedMesh, 1 draw call por tipo)
     const items = [['bisonte', 3], ['carruaje', 1]].map(([t, n], j) => { const g = geoMovil(t); if (!g) return null; const im = new THREE.InstancedMesh(g, MATERIAL_MOVIL, n), mt = new THREE.Matrix4();

@@ -28,9 +28,26 @@ Specs: `fase8-legibilidad.md` (S1/S2/S12), `fase8-jefe-d4c.md` (S3), `fase8-etap
 - [x] [opus] O8 Figuras de Stand más fieles: Tusk Act 2-3 con piezas propias y Hey Ya! a 1.5× (casi invisible en la galería de Stands); revisar con `npm run captura`. Hecho: Act 2 (pera con cola en espiral, cuerno-gorro, brazos que disparan uñas) y Act 3 (sin piernas, cresta barrida, uña en el dedo que apunta, agujero de gusano detrás); Hey Ya! 0.9 con sonrisa; galería `?galeria&stands&id=tusk2|tusk3`
 - [x] [opus] O9 LOD intermedio del GLB (25-60 u): con GLB la salida dibuja ~133 000 triángulos (frente a 54 000 en procedural); versión reducida de caballo/jinete para rivales medios. Hecho: `conLOD` (modelos.js), malla reducida desde 14 u; salida 133k -> 109k tris (85k si todos reducidos); `?galeria&id=X&reducido`
 
+## Fase 9: Volver cada día, rutas con carácter y pulido (Director 2026-11-30, ordenado por valor)
+Specs: `fase9-superficies.md` (T2), `fase9-misiones.md` (T3), `fase9-nemesis.md` (T4), `fase9-caballos.md` (T5). Las tareas pendientes de la Fase 8 (S5, S7, S9, S10, S11, B1, QA-12, QA-13) siguen vigentes y van DESPUÉS de T1-T3.
+- [ ] [dev] T1 Legibilidad en carrera (visto en captura de la salida, etapa 1): (a) las etiquetas de nombre de los rivales se solapan en la misma línea («Norisuke Higashikat Funny Va Pocolo Wekapipo»): tras proyectarlas a pantalla, si dos rectángulos se cruzan, desplaza la más lejana hacia arriba en pasos de 18 px (máx. 2) u ocúltala; nombres largos → nombre corto (`def.corto` o primera palabra). (b) los textos de los botones de habilidad salen cortados («ble esfe», «ll Break»): usa el mismo abreviado de S12 (≤ 7 letras + «.») o `font-size` adaptable con `text-overflow: ellipsis` dentro del círculo. Función pura de colocación de etiquetas con test en `tests/charla.mjs` o uno nuevo.
+- [ ] [dev] T2 Superficies: barro (×0.8, más resistencia) en el Misisipi, hielo con deslizamiento real en el Lago Michigan y vados en el camino; IA adaptada + tests → `fase9-superficies.md`
+- [ ] [dev] T3 Contratos diarios: 3 misiones por fecha con premio $/XP, progreso en el perfil, panel en el menú y letrero «¡CONTRATO!» en resultados + `tests/contratos.mjs` → `fase9-misiones.md`
+- [ ] [dev] T4 Rival némesis en la campaña: contador puro, icono y etiqueta roja, frases propias, IA más agresiva, «¡VENGANZA!» con bonus y preferencia Diego vs Johnny/Gyro + `tests/nemesis.mjs` → `fase9-nemesis.md`
+- [ ] [dev] T5 Cuadra de caballos: 5 caballos con perfiles (acel/punta/resistencia/salto/giro), compra y elección en el Establo, tope de mods ×1.35, balance comprobado + tests → `fase9-caballos.md` (el pelaje lo pinta Opus en O11)
+- [ ] [dev] T6 Duelo final: en el último 12 % de la etapa, si un rival va a < 12 u del jugador durante 2 s, letrero «¡DUELO!», música más intensa (subir tempo/capa en `Musica`), líneas de velocidad y +20 % de Spin al ganarlo (terminar delante); máximo 1 duelo por carrera, desactivable con `reducirDestellos` (sin líneas). Función pura `detectarDuelo(estado, dt, jugador, rivales, t)` con test.
+- [ ] [dev] T7 Rendimiento de obstáculos (tras O10 hay hasta ~250 000 triángulos de obstáculos por etapa en Nueva York y ~180 000 en Llanuras, en un único `InstancedMesh` por tipo que no se recorta por cámara): en `src/render/obstaclesFx.js` agrupar por tipo Y por trozo de 150 u (un `InstancedMesh` por trozo, con `computeBoundingSphere()` para que funcione el frustum culling) y ocultar trozos a > distancia de niebla. Medir con `?debug` triángulos y draw calls en las etapas 4 y 7 antes/después y anotarlo en `docs/QA.md`. No toques `geoObstaculo` (es de Opus).
+- [ ] [dev] T8 Remate de S7: modo «Carrera de jefes» (Sandman → Blackmore → Ringo → D4C seguidos, cronometrado, sin rivales normales, récord propio `jefes|dificultad`) en el menú de modos + test en `tests/jefes.mjs`
+- [ ] [dev] T9 Remate de S9: remapeo de teclas (E/Q/F/G, salto, sprint) en Opciones con detección de conflictos y guardado en `sbrOpts`; los textos de ayuda y del HUD muestran la tecla elegida + test en `tests/options.mjs`
+- [ ] [dev] T10 Bug de rendimiento latente: etiquetas y bocadillos en calidad baja con tope de 3 (resto de S11) y contador de sessionStorage para no reintentar la calidad alta en cada carrera (pendiente de P8)
+- [x] [opus] O10 Obstáculos con modelos CC0 (Quaternius Ultimate Nature + Medieval Village): cactus, roca (aplastada), pino (reducido a ~1k tris), tronco, valla y carro horneados a geometría con color por vértice (`geoObstaculo` en `modelos.js`, `MATERIAL_MOVIL`), base en el suelo; respaldo con primitivas. Revisión: `?galeria&obstaculos`
+- [ ] [opus] O11 Pelajes de la cuadra (tras T5): `colorPelaje` por capa (`bayo`, `tordo`, `negro`, `alazan`, `moteado` con manchas por vértice) y vista en la galería
+- [ ] [opus] O12 Nueva York con más cara: farolas, barriles y edificios bajos CC0 en el decorado de la ciudad (Quaternius), y versión reducida del carro (hoy 2,6k tris por instancia)
+
 ## Ideas para fases siguientes (Director)
 - [opus] Más clips CC0 del jinete (montar/cabalgar) si aparecen packs compatibles.
-- Rival némesis: el rival que más veces te adelanta en la campaña recibe icono y diálogos propios; ganarle da bonus.
+- Carreras de relevos por equipos (3 corredores por bando, puntos combinados).
+- Pruebas de habilidad en el mapa (anillos de salto, slalom de cactus) con medalla propia.
 - Desafíos semanales con reglas especiales (sin Stand, solo campo a través) generados por fecha.
 
 ## Aparcado (historia: nada de historia hasta nueva orden)

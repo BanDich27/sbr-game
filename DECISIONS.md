@@ -112,3 +112,6 @@
 - (2026-11-30) B1: `openOptions` del menú de inicio no recibe `onChange`: ese menú no tiene `Sfx` y las opciones se aplican al recargar la partida (el establo/pausa sí aplican). QA-7: tocar un clon de D4C emite `destello` (sin texto de golpe).
 
 - (2026-11-30) QA-2: `aviso()` mantiene el descarte de avisos de menor prioridad dentro de 600 ms (no se encolan): evita saturar la pantalla. QA-16: la IA NO espera al tren (lo atraviesa y se aturde; medido: no se atasca). QA-17: el enfriamiento de 1.5 s de móviles se queda por corredor (más simple; el solape bisonte/vagón es raro).
+- (2026-11-30, Director) Fase 9: contratos diarios, némesis, cuadra de caballos, superficies (barro/hielo/vados) y duelo final como siguiente capa de «volver cada día» (directiva Roblox); T1 (etiquetas solapadas y botones cortados) va primero por verse en la captura de salida. Los pendientes de la Fase 8 se mantienen detrás de T1-T3.
+- (2026-11-30, Director) O10: obstáculos con GLB CC0 horneados (1 InstancedMesh por tipo, sin esqueleto). Las rocas del pack son lajas altas: se aplastan en Y (máx. 1.5/2.1 u). El pino se reduce por rejilla (2.2k -> ~1k tris); el carro NO (la reducción lo rompe): 84 carros en Nueva York ≈ 220k tris, se ataca con T7 (trozos con frustum culling) y O12 (carro reducido). Colisiones sin cambios (siguen usando `r`).
+

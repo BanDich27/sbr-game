@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { toonMat } from './toon.js';
+import { geoObstaculo, MATERIAL_MOVIL } from './modelos.js';
 // Un InstancedMesh por tipo de obstáculo; geometrías low-poly compartidas.
 const GEO = {
   roca: [() => new THREE.IcosahedronGeometry(1, 0), 0x8a8a90, 0.7], roca_grande: [() => new THREE.IcosahedronGeometry(1, 1), 0x70707a, 0.8],
@@ -12,7 +13,8 @@ export function buildObstacles(obs) {
   obs.forEach(o => (por[o.tipo] ||= []).push(o));
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   for (const [tipo, lista] of Object.entries(por)) {
-    const [mk, color, y] = GEO[tipo], im = new THREE.InstancedMesh(mk(), toonMat(color), lista.length);
+    const glb = geoObstaculo(tipo), [mk, color, y0] = GEO[tipo], y = glb ? 0 : y0; // GLB CC0 (O10) con base en el suelo, o primitiva
+    const im = new THREE.InstancedMesh(glb || mk(), glb ? MATERIAL_MOVIL : toonMat(color), lista.length);
     lista.forEach((o, i) => { e.set(0, (o.x * 13 + o.z * 7) % 6.28, 0); q.setFromEuler(e); m.compose(new THREE.Vector3(o.x, y * o.r, o.z), q, new THREE.Vector3(o.r, o.r, o.r)); im.setMatrixAt(i, m); });
     g.add(im);
   }

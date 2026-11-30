@@ -1,5 +1,9 @@
 # QA log
 
+- 2026-11-30 (f91acd3, V9 polvo en cubitos + V10 subetiquetas): `npm ci`, build, `npm test` y `npm run e2e` en verde (exit 0, sin errores de consola). Capturas etapas 1 y 6 (`capturas/qa-etapa1.png`, `qa-etapa6.png`): polvo y nieve en cubitos pequeños, sin cuadrados enormes; `Dust` solo se usa en `game.js` y ya no quedan referencias a `.pts.material.size`.
+- Bugs [dev]: QA-65 (media) subetiquetas V10 solapan la barra de vida en táctil (captura 740x360 `capturas/qa-movil1.png`); QA-66 (baja) update de matrices por frame aun sin partículas; QA-67 (baja) rayas de rebufo cercanas a la cámara se ven como franjas.
+- Sin cambios en `src/` ni en `tests/`; `tests/etiquetas.mjs` no cubre la posición de las etiquetas en táctil.
+
 - 2026-11-30 (ccfe237, U2 retos de habilidad): `npm ci`, build, `npm test`, `npm run e2e` y `E2E_MODO=exploracion npm run e2e` en verde (exit 0, sin errores de consola). Premio sin doble cobro (`cobrarReto` solo paga el salto de rango) y meshes creados una vez; `start()` regenera los retos al reintentar, sin efecto en dólares.
 - Bugs [dev] QA-62 (pozos siempre oro con 1 punto), QA-63 (puntos de reto dentro de ríos: etapa 4 pozos, etapas 2 y 6 slalom) y QA-64 (puntos dentro de obstáculos en etapas 1, 2, 3, 6 y 7); `tests/retos.mjs` solo cubre la etapa 1 y no comprueba colisiones.
 - Sin cambios en `src/` ni en tests; el e2e de exploración marca 5 FPS en headless por software (sin error).

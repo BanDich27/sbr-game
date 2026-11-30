@@ -1,5 +1,9 @@
 # QA log
 
+- 2026-11-30 (ccfe237, U2 retos de habilidad): `npm ci`, build, `npm test`, `npm run e2e` y `E2E_MODO=exploracion npm run e2e` en verde (exit 0, sin errores de consola). Premio sin doble cobro (`cobrarReto` solo paga el salto de rango) y meshes creados una vez; `start()` regenera los retos al reintentar, sin efecto en dólares.
+- Bugs [dev] QA-62 (pozos siempre oro con 1 punto), QA-63 (puntos de reto dentro de ríos: etapa 4 pozos, etapas 2 y 6 slalom) y QA-64 (puntos dentro de obstáculos en etapas 1, 2, 3, 6 y 7); `tests/retos.mjs` solo cubre la etapa 1 y no comprueba colisiones.
+- Sin cambios en `src/` ni en tests; el e2e de exploración marca 5 FPS en headless por software (sin error).
+
 - 2026-11-30 (ee6f502 + d8acbfc, U6 racha y U7 poder Santo): `npm ci`, build, test y e2e en verde (exit 0; e2e sin errores de consola). Revisada la racha (cobro una vez por día al abrir el menú, sin doble cobro en el mismo día; fecha futura o inválida no se valida: QA-53; cambio de huso: QA-54).
 - Bug alta [dev] QA-51: la tecla H no activa el Santo con teclado (solo el botón táctil), aunque la ayuda y el remapeo la anuncian. Baja QA-52: `santoT` sin uso.
 - IA y Santo revisados: `race.position` y `r.t` (0..1) existen y se usan bien; `santoUsado` impide un segundo uso por carrera. Sin tests nuevos (el bug alta impediría un test verde de teclado).

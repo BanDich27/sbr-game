@@ -5,6 +5,7 @@ const txt = (el, v) => { if (el._t !== v) { el._t = v; el.textContent = v; } };
 import { desafioDe, fechaHoy, cumple, semanaDe, PREMIO_SEMANAL } from '../desafio.js';
 import { leerPerfil, guardarPerfil, aplicarRecompensa, rangoDe, recompensaEtapa } from '../perfil.js';
 import { comprobarLogros } from '../data/logros.js';
+import { tituloDe } from '../data/titulos.js';
 import { sumarXpPase, mesDe } from '../pase.js';
 import { abrev } from './etiquetas.js';
 import { registrarTramo } from '../race/carreraJefes.js';
@@ -144,8 +145,9 @@ export class Hud {
     }
     if (race.state === 'resultados' && !this.shown) {
       this.shown = true; this.res.style.display = 'block';
+      const tituloJ = tituloDe(leerPerfil(), mesDe(fechaHoy()));
       this.table.innerHTML = race.results().map((r, i, arr) =>
-        `<tr><td>${r.finished ? 1 + arr.filter(o => o.finished && o.time < r.time).length : i + 1}º</td><td>${r.def.nombre}${r.def.id === store.get('sbrPlayer') && r.finished ? ' ' + ({ oro: '🥇', plata: '🥈', bronce: '🥉' }[medallaDePuesto(1 + arr.filter(o => o.finished && o.time < r.time).length)] || '') : ''}</td><td>${r.eliminado ? 'ELIMINADO' : r.finished ? fmt(r.time) : r.estimado ? '≈' + fmt(r.time) : '—'}</td></tr>`).join('');
+        `<tr><td>${r.finished ? 1 + arr.filter(o => o.finished && o.time < r.time).length : i + 1}º</td><td>${r.def.nombre}${r.def.id === store.get('sbrPlayer') && tituloJ ? '<br><small style="color:#ffd34a">«' + tituloJ + '»</small>' : ''}${r.def.id === store.get('sbrPlayer') && r.finished ? ' ' + ({ oro: '🥇', plata: '🥈', bronce: '🥉' }[medallaDePuesto(1 + arr.filter(o => o.finished && o.time < r.time).length)] || '') : ''}</td><td>${r.eliminado ? 'ELIMINADO' : r.finished ? fmt(r.time) : r.estimado ? '≈' + fmt(r.time) : '—'}</td></tr>`).join('');
       const nom = id => race.racers.find(r => r.def.id === id).def.nombre;
       this.lastRes = race.results().map(r => ({ id: r.def.id, finished: (r.finished || !!r.estimado) && !r.eliminado, time: r.time, partes: r.partes || 0, sprintPts: r.sprintPts || 0 }));
       const ult = this.camp.etapaActual >= 4, camp0 = this.modo === 'campeonato', gc = camp0 ? this.camp.vistaPrevia(this.lastRes) : [];

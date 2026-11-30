@@ -1,5 +1,6 @@
 import { MODELOS } from '../render/modelos.js';
 import { fechaHoy, desafioSemanal, diasHastaLunes, PREMIO_SEMANAL } from '../desafio.js';
+import { TITULOS, desbloqueados, elegirTitulo, tituloDe } from '../data/titulos.js';
 import { nivelPase, cobrarPase, limpiaPase, mesDe } from '../pase.js';
 import { NIVELES, XP_ACUM, PREMIOS } from '../data/pase.js';
 import { actualizarRacha, limpiaRacha, PREMIOS_RACHA } from '../racha.js';
@@ -41,7 +42,7 @@ export function showMenu(onStart, saved, onContinue) {
   document.body.appendChild(el);
   let perfil = leerPerfil(); const todos = /[?&]todos\b/.test(location.search);
   const cab = document.createElement('div'); cab.className = 'cab'; el.querySelector('h1').after(cab);
-  const pintaCab = () => { const r = rangoDe(perfil.xp); cab.innerHTML = '$' + perfil.dolares.toLocaleString('es') + ' · ' + r.nombre + ' · ' + MAESTRIAS[nivelMaestria(perfil.spinXp || 0)] + '<em><i style="width:' + Math.round(r.progreso * 100) + '%"></i></em>'; };
+  const pintaCab = () => { const r = rangoDe(perfil.xp), tt = tituloDe(perfil, mesDe(fechaHoy())); cab.innerHTML = '$' + perfil.dolares.toLocaleString('es') + ' · ' + r.nombre + (tt ? ' · «' + tt + '»' : '') + ' · ' + MAESTRIAS[nivelMaestria(perfil.spinXp || 0)] + '<em><i style="width:' + Math.round(r.progreso * 100) + '%"></i></em>'; };
   pintaCab();
   { // U6: racha diaria (se cobra al abrir el menú, una vez al día)
     const rr = actualizarRacha(perfil, fechaHoy());
@@ -129,7 +130,7 @@ export function showMenu(onStart, saved, onContinue) {
         }).join('') + '<h3 style="margin:6px 0 0;color:#ffd34a">Equipo (' + perfil.equipo.puestos.length + '/' + MAX_PUESTOS + ')</h3>' + Object.entries(EQUIPO).map(([id, e]) => {
           const tengo = perfil.equipo.comprados.includes(id), pu = perfil.equipo.puestos.includes(id);
           return '<div style="font-size:15px">' + e.nombre + ' · ' + e.efecto + ' <button class="r" data-e="' + id + '"' + ((!tengo && perfil.dolares < e.precio) || (tengo && !pu && perfil.equipo.puestos.length >= MAX_PUESTOS) ? ' disabled' : '') + '>' + (!tengo ? 'Comprar $' + e.precio : pu ? 'Quitar' : 'Equipar') + '</button></div>';
-        }).join('') + '<h3 style="margin:6px 0 0;color:#ffd34a">Cuadra</h3><div id="vista-cab" style="width:240px;height:130px"></div>' + Object.values(CABALLOS).map(h => {
+        }).join('') + '<h3 style="margin:6px 0 0;color:#ffd34a">Título</h3><select id="sel-tit" style="padding:4px;font-size:15px">' + desbloqueados(perfil, mesDe(fechaHoy())).map(id => '<option value="' + id + '"' + (perfil.titulo === id ? ' selected' : '') + '>' + TITULOS.find(t => t.id === id).texto + '</option>').join('') + '</select>' + '<h3 style="margin:6px 0 0;color:#ffd34a">Cuadra</h3><div id="vista-cab" style="width:240px;height:130px"></div>' + Object.values(CABALLOS).map(h => {
           const tengo = perfil.cuadra.comprados.includes(h.id), pu = perfil.cuadra.puesto === h.id, m = h.mods, bar = v => { const n = Math.max(0, Math.min(5, Math.round(3 + ((v || 1) - 1) * 15))); return '<b style="display:inline-block;width:40px;height:7px;background:#fff3;vertical-align:middle"><i style="display:block;height:100%;width:' + n * 20 + '%;background:#ffd34a"></i></b>'; };
           const ok = tengo || (perfil.dolares >= h.precio && rangoDe(perfil.xp).nivel >= h.rango);
           return '<div style="font-size:14px"><span data-v="' + h.id + '" style="cursor:pointer;text-decoration:underline">' + (pu ? '⭐ ' : '') + h.nombre + '</span> · Vel ' + bar(m.vel) + ' Ace ' + bar(m.acel) + ' Res ' + bar(m.resist) + ' Sal ' + bar(m.salto) + ' Gir ' + bar(m.giro) + ' <button class="r" data-h="' + h.id + '"' + (pu || !ok ? ' disabled' : '') + '>' + (pu ? 'Elegido' : tengo ? 'Elegir' : 'Comprar $' + h.precio + (h.rango ? ' (rango ' + h.rango + ')' : '')) + '</button></div>';
@@ -139,6 +140,7 @@ export function showMenu(onStart, saved, onContinue) {
           const bloq = tr === 'dorado' && !tengo && rangoDe(perfil.xp).nivel < RANGO_DORADO, ok = tengo || (!bloq && perfil.dolares >= PRECIOS[tr]);
           return '<div style="font-size:14px">' + cu(v.camisa) + cu(v.pantalon) + ' ' + NOMBRE_TRAJE[tr] + (bloq ? ' 🔒 rango ' + RANGO_DORADO : '') + ' <button class="r" data-t="' + tr + '"' + (pu || !ok ? ' disabled' : '') + '>' + (pu ? 'Puesto' : tengo ? 'Poner' : 'Comprar $' + PRECIOS[tr]) + '</button></div>';
         }).join('') + '<button class="r cerrar">Cerrar</button>';
+        { const st = dlg.querySelector('#sel-tit'); if (st) st.onchange = () => { const r = elegirTitulo(perfil, st.value, mesDe(fechaHoy())); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); } }; }
         mostrarCaballo(dlg, vistaId || perfil.cuadra.puesto);
         dlg.querySelectorAll('span[data-v]').forEach(sp => { sp.onclick = () => { vistaId = sp.dataset.v; mostrarCaballo(dlg, vistaId); }; });
         dlg.querySelectorAll('button[data-t]').forEach(b => { b.onclick = () => { const tr = b.dataset.t, tengo = tr === 'clasico' || perfil.vestuario.comprados.includes(sel.id + ':' + tr), r = tengo ? ponerTraje(perfil, sel.id, tr) : comprarTraje(perfil, sel.id, tr); if (r.ok) { perfil = r.perfil; if (!tengo) { const q = ponerTraje(perfil, sel.id, tr); if (q.ok) perfil = q.perfil; } guardarPerfil(perfil); pintaCab(); pick(sel); pinta(); } }; });

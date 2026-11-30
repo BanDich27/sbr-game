@@ -87,3 +87,14 @@ console.log('OK: equipamiento P5');
   console.log('OK: vestuario QA (perfil heredado, dorado con rango)');
 }
 { const { leerPerfil } = await import('../src/perfil.js'); globalThis.localStorage = { getItem: () => JSON.stringify({ retos: { '1|anillos': 'oro', 'x|y': 'oro', '2|slalom': 'platino' } }) }; const l = leerPerfil(); delete globalThis.localStorage; if (Object.keys(l.retos).join() !== '1|anillos') { console.error('FALLO retos perfil'); process.exit(1); } }
+// V7: títulos
+{
+  const { desbloqueados, elegirTitulo, tituloDe, TITULOS } = await import('../src/data/titulos.js'); const { PERFIL_VACIO: V } = await import('../src/perfil.js');
+  const f = m => { console.error('FALLO títulos:', m); process.exit(1); }, M = '2026-12';
+  if (desbloqueados(V, M).join() !== 'novato') f('solo «novato» al empezar');
+  if (elegirTitulo(V, 'leyenda', M).ok || elegirTitulo(V, 'constructor', M).ok) f('no se elige uno bloqueado/inexistente');
+  const p = { ...V, xp: 5000, logros: { jefe: '2026-12-01' } }; if (!desbloqueados(p, M).includes('leyenda') || !desbloqueados(p, M).includes('cazajefes')) f('rango y logro desbloquean');
+  const e = elegirTitulo(p, 'cazajefes', M); if (!e.ok || tituloDe(e.perfil, M) !== 'Cazador de Stands') f('elegir y mostrar'); if (tituloDe({ ...V, titulo: 'leyenda' }, M) !== null) f('título bloqueado no se muestra');
+  const ids = TITULOS.map(t => t.id); if (new Set(ids).size !== ids.length) f('ids únicos');
+  console.log('OK: títulos');
+}

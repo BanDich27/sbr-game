@@ -1,0 +1,46 @@
+// M1a: relieve puro del mapa abierto (sin Three en la API; usa Track para el marco del camino). Spec: docs/specs/mapa-abierto.md §1.
+// crearRelieve(stage, track) → { altura(x,z), pendiente(x,z,ang), muro(x,z), reg } con rejilla cacheada de CELDA u.
+export const CELDA = 4;
+const AMP = { playa: 2, desierto: 6, montana: 22, llanura: 5, pantano: 0.6, invierno: 14, ciudad: 0 };
+const hash = (i, j, s) => { let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(s, 2147483647)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const suave = t => t * t * (3 - 2 * t);
+function ruido(x, z, celda, s) { // ruido de valor 2D bilineal suavizado, 0..1
+  const fx = x / celda, fz = z / celda, i = Math.floor(fx), j = Math.floor(fz), u = suave(fx - i), v = suave(fz - j);
+  return (hash(i, j, s) * (1 - u) + hash(i + 1, j, s) * u) * (1 - v) + (hash(i, j + 1, s) * (1 - u) + hash(i + 1, j + 1, s) * u) * v;
+}
+export function crearRelieve(stage, track) {
+  const L = track.limites, W = Math.ceil((L.xMax - L.xMin) / CELDA) + 1, H = Math.ceil((L.zMax - L.zMin) / CELDA) + 1;
+  const alt = new Float32Array(W * H), mur = new Uint8Array(W * H), cfg = stage.relieve || {}, amp = AMP[stage.decor] ?? 3, s = stage.id || 1;
+  const pts = track.pts, N = pts.length - 1, ancho = track.ancho, tmp = { x: 0, z: 0 }, tan = { x: 0, z: 0 };
+  // Marco del camino: (t, lado, off) → mundo.
+  const marco = (t, lado, off) => { const p = track.pointAt(Math.min(1, Math.max(0, t))), q = track.pointAt(Math.min(1, t + 0.002)), l = Math.hypot(q.x - p.x, q.z - p.z) || 1; return { x: p.x - (q.z - p.z) / l * lado * off, z: p.z + (q.x - p.x) / l * lado * off }; };
+  const colinas = (cfg.colinas || []).map(c => ({ ...marco(c.t, c.lado, c.off), r: c.r, h: c.h }));
+  const acantilados = (cfg.acantilados || []).map(a => ({ a: marco(a.t0, a.lado, a.off), b: marco(a.t1, a.lado, a.off), alto: a.alto }));
+  const barrancos = (cfg.barrancos || []).map(b => { const c = marco(b.t, b.lado, b.off), q = marco(Math.min(1, b.t + 0.01), b.lado, b.off), l = Math.hypot(q.x - c.x, q.z - c.z) || 1; return { ...c, dx: (q.x - c.x) / l, dz: (q.z - c.z) / l, largo: b.largo, ancho: b.ancho, hondo: b.hondo }; });
+  const emb = stage.embudo || null, p0 = pts[0], pm = track.meta;
+  const distSegmento = (x, z, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2)); return Math.hypot(x - a.x - dx * u, z - a.z - dz * u); };
+  const cerca = (x, z) => { let bd = Infinity, bi = 0; for (let i = 0; i < N; i += 1) { const d = Math.hypot(x - pts[i].x, z - pts[i].z); if (d < bd) { bd = d; bi = i; } } return { d: bd, t: track.acum[bi] / track.acum[N] }; };
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const x = L.xMin + i * CELDA, z = L.zMin + j * CELDA;
+    let h = amp * (0.65 * ruido(x, z, 120, s) + 0.35 * ruido(x, z, 40, s + 7) - 0.5) * 2;
+    if (stage.decor === 'desierto') h = Math.max(h, Math.round(h / 3) * 3); // mesetas escalonadas
+    for (const c of colinas) { const d2 = (x - c.x) ** 2 + (z - c.z) ** 2; if (d2 < 9 * c.r * c.r) h += c.h * Math.exp(-d2 / (c.r * c.r)); }
+    let muro = false;
+    for (const a of acantilados) { const dl = distSegmento(x, z, a.a, a.b); if (dl < 40) { const dx = a.b.x - a.a.x, dz = a.b.z - a.a.z, lado = (x - a.a.x) * -dz + (z - a.a.z) * dx > 0 ? 1 : 0; if (dl < 40) h += a.alto * suave(Math.max(0, Math.min(1, (lado ? 3 - dl / 2 : dl / 2 - 3) / 6 + 0.5))) * (distSegmento(x, z, a.a, a.b) < 80 ? 1 : 0); } }
+    for (const b of barrancos) { const rx = x - b.x, rz = z - b.z, u = rx * b.dx + rz * b.dz, v = Math.abs(-rx * b.dz + rz * b.dx); if (Math.abs(u) < b.largo / 2 && v < b.ancho / 2) h -= b.hondo * (1 - (v / (b.ancho / 2)) ** 2); }
+    const { d, t } = cerca(x, z);
+    const w = suave(Math.max(0, Math.min(1, (d - (ancho / 2 + 4)) / 24))); // aplanado junto al camino
+    h *= w;
+    if (Math.hypot(x - p0.x, z - p0.z) < 40 || Math.hypot(x - pm.x, z - pm.z) < 50) h = 0; // salida y meta a altura 0
+    if (emb && t >= emb.desde && d > emb.ancho / 2) { h += Math.min(30, (d - emb.ancho / 2) * 0.8); muro = true; } // embudo: paredes
+    alt[j * W + i] = h; mur[j * W + i] = muro ? 1 : 0;
+  }
+  // Acantilados/paredes: celdas con pendiente > 1 (45°) son muro.
+  for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i, g = Math.max(Math.abs(alt[k + 1] - alt[k - 1]), Math.abs(alt[k + W] - alt[k - W])) / (2 * CELDA); if (g > 1) mur[k] = 1; }
+  const celda = (x, z) => { const fx = (x - L.xMin) / CELDA, fz = (z - L.zMin) / CELDA; return { i: Math.floor(fx), j: Math.floor(fz), u: fx - Math.floor(fx), v: fz - Math.floor(fz) }; };
+  const altura = (x, z) => { const c = celda(x, z); if (c.i < 0 || c.j < 0 || c.i >= W - 1 || c.j >= H - 1) return 0; const k = c.j * W + c.i; return (alt[k] * (1 - c.u) + alt[k + 1] * c.u) * (1 - c.v) + (alt[k + W] * (1 - c.u) + alt[k + W + 1] * c.u) * c.v; };
+  const muroEn = (x, z) => { const c = celda(x, z); if (c.i < 0 || c.j < 0 || c.i >= W || c.j >= H) return false; return mur[c.j * W + c.i] === 1; };
+  // pendiente en la dirección de marcha `ang` (0 = +Z): Δh/Δd (+ = cuesta arriba).
+  const pendiente = (x, z, ang) => { const sx = Math.sin(ang) * 2, sz = Math.cos(ang) * 2; return (altura(x + sx, z + sz) - altura(x - sx, z - sz)) / 4; };
+  return { altura, pendiente, muro: muroEn, W, H, ancho: W * CELDA };
+}

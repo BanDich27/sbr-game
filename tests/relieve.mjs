@@ -1,0 +1,24 @@
+const { crearRelieve, CELDA } = await import('../src/race/relieve.js');
+const { STAGES } = await import('../src/data/stages.js'); const { Track } = await import('../src/race/track.js');
+const fail = m => { console.error('FALLO relieve:', m); process.exit(1); };
+const st = STAGES.find(s => s.abierto); if (!st || st.id !== 4) fail('etapa 4 con abierto');
+const tr = new Track(st); const t0 = Date.now(); const R = crearRelieve(st, tr); const ms = Date.now() - t0;
+if (ms > 8000) fail('crear el relieve tarda ' + ms + ' ms');
+const p0 = tr.pts[0], pm = tr.meta;
+if (Math.abs(R.altura(p0.x, p0.z)) > 1e-6 || Math.abs(R.altura(pm.x, pm.z)) > 1e-6) fail('salida y meta a altura 0');
+// el camino queda aplanado y transitable
+let maxCam = 0; for (let t = 0.05; t < 0.95; t += 0.01) { const p = tr.pointAt(t); maxCam = Math.max(maxCam, Math.abs(R.altura(p.x, p.z))); if (R.muro(p.x, p.z)) fail('muro sobre el camino en t=' + t.toFixed(2)); }
+if (maxCam > 3) fail('el camino no está aplanado: ' + maxCam);
+// colinas: la primera colina (t 0.15, lado 1, off 90) es más alta que el llano
+const q = tr.pointAt(0.15), q2 = tr.pointAt(0.152), l = Math.hypot(q2.x - q.x, q2.z - q.z), cx = q.x - (q2.z - q.z) / l * 90, cz = q.z + (q2.x - q.x) / l * 90;
+if (!(R.altura(cx, cz) > 8)) fail('colina 1: ' + R.altura(cx, cz));
+// embudo: en t=0.95 a 60 u del camino hay pared (muro), en el camino no
+const e = tr.pointAt(0.95), e2 = tr.pointAt(0.952), le = Math.hypot(e2.x - e.x, e2.z - e.z), ex = e.x - (e2.z - e.z) / le * 60, ez = e.z + (e2.x - e.x) / le * 60;
+if (!R.muro(ex, ez)) fail('embudo: pared a 60 u'); if (R.muro(e.x, e.z)) fail('embudo: camino libre');
+// pendiente: signo coherente (subir hacia una colina da pendiente positiva)
+const a = R.altura(cx, cz); let ok = false; for (let ang = 0; ang < 6.28; ang += 0.5) if (R.pendiente(cx - Math.sin(ang) * 30, cz - Math.cos(ang) * 30, ang) > 0.02) ok = true; if (!ok) fail('pendiente positiva hacia la cima');
+// fuera de la rejilla: altura 0, sin muro
+if (R.altura(1e6, 1e6) !== 0 || R.muro(1e6, 1e6)) fail('fuera de rejilla');
+// el resto de etapas no cambian
+if (STAGES.filter(s => s.abierto).length !== 1) fail('solo la etapa 4 es abierta');
+console.log('OK: relieve (' + ms + ' ms, celda ' + CELDA + ' u)');

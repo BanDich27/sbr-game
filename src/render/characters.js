@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { toonMesh, toonMat } from './toon.js';
 import { marcha, fasePatas, frecuencia, BOB } from './anim.js';
 import { jineteBloque, PIERNA } from './bloque.js';
+import { caballoBloque, animarCaballoBloque } from './caballoBloque.js';
 import { caballoGLB, animarCaballoGLB, jineteGLB, zancada, girar, POSES, raptorGLB, anclar, conLOD, ESC_JINETE, CADERA, ESC_CABALLO } from './modelos.js';
 
 const M = (geo, color, x = 0, y = 0, z = 0, outline = true) => { const m = toonMesh(geo, color, outline); m.position.set(x, y, z); return m; };
@@ -294,8 +295,7 @@ const RIENDAS = new THREE.LineBasicMaterial({ color: 0x3a2412 });
 
 // Directiva 2026-11-30: jinete estilo bloque (bloque.js) sobre el caballo GLB. Misma interfaz de partes que buildRacerGLB.
 function buildRacerBloque(d, alto) {
-  const hz = d.caballo ? caballoGLB(d.caballo) : null; if (d.caballo && !hz) return null;
-  if (!alto && hz) conLOD(hz.children[0], 5.7, 60);
+  const hz = d.caballo ? caballoBloque(d.caballo) : null; // R5: caballo de bloques (el GLB queda como respaldo de buildRacerGLB)
   const J = jineteBloque(d, !!d.caballo, alto);
   const g = new THREE.Group(), parts = { glb: true, bloque: true };
   const rider = new THREE.Group(); parts.rider = rider;
@@ -420,9 +420,10 @@ function animarGLB(g, p, ph, v, dt, giro, vmax, est, k) {
   const P = POSES[A.pose], f = A.pk;
   A.cab += (giro * 0.35 - A.cab) * Math.min(1, dt * 6);
   if (p.horse) {
-    animarCaballoGLB(p.horse, rel, dt, est);
+    const bl = p.horse.userData.bl;
+    if (bl) animarCaballoBloque(p.horse, rel, dt, est); else animarCaballoGLB(p.horse, rel, dt, est);
     const bob = est?.aire ? 0.25 : rel > 0.5 ? 0.12 : rel > 0.04 ? 0.05 : 0;
-    p.rider.position.y = p.riderY + Math.abs(Math.sin(ph)) * bob;
+    p.rider.position.y = p.riderY + (bl ? bl.cuerpo.position.y : Math.abs(Math.sin(ph)) * bob);
     A.lean += (0.35 * Math.min(1, Math.max(0, (rel - 0.8) / 0.4)) - A.lean) * Math.min(1, dt * 6);
     A.side += (-giro * 0.25 - A.side) * Math.min(1, dt * 6);
     const pose = est?.pose ? { brazo: [-0.15, 0.05], esfera: [0.05, 0.2], felina: [0.3, 0] }[est.pose] || [0.15, 0] : [0, 0];

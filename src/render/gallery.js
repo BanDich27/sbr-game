@@ -5,6 +5,7 @@ import { FIGURAS } from './standFx.js';
 import { STANDS } from '../data/stands.js';
 import { geoMovil, MATERIAL_MOVIL } from './modelos.js';
 import { buildObstacles } from './obstaclesFx.js';
+import { caballoBloque, animarCaballoBloque, PELAJES, conPelaje } from './caballoBloque.js';
 
 export function runGallery() {
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0xbfe3ff);
@@ -29,6 +30,11 @@ export function runGallery() {
     const items = [['bisonte', 3], ['carruaje', 1]].map(([t, n], j) => { const g = geoMovil(t); if (!g) return null; const im = new THREE.InstancedMesh(g, MATERIAL_MOVIL, n), mt = new THREE.Matrix4();
       for (let i = 0; i < n; i++) im.setMatrixAt(i, mt.makeRotationY(0.9).setPosition((j ? 5 : -6) + i * 3.5 - (n - 1) * 1.75, 0, -i * 2)); scene.add(im); return im; });
     renderer.setAnimationLoop(() => renderer.render(scene, camera)); console.log('moviles', items.map(Boolean)); return;
+  }
+  if (location.search.includes('pelajes')) { // O11: capas de la cuadra (caballo de bloques sin jinete)
+    const capas = Object.keys(PELAJES), hs = capas.map((c, i) => { const h = caballoBloque(conPelaje({ color: 0x8a5a2a, crin: 0x222222 }, c)); h.position.x = (i - (capas.length - 1) / 2) * 3; h.rotation.y = 1.2; scene.add(h); return h; });
+    camera.position.set(0, 3, 13); camera.lookAt(0, 1, 0);
+    let t0 = 0; renderer.setAnimationLoop(t => { const dt = Math.min(0.05, (t - t0) / 1000); t0 = t; hs.forEach(h => animarCaballoBloque(h, 0, dt, null)); renderer.render(scene, camera); }); return;
   }
   const q = new URLSearchParams(location.search), rot = q.get('rot'), vel = q.get('vel'); // ?rot=1.57 fija el giro; ?vel=0 en reposo; ?pose=brazo fuerza la pose de Stand
   const solo = q.get('id'), lista = RACERS.filter(d => !solo || d.id === solo);

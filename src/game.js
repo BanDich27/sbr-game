@@ -29,6 +29,8 @@ import { openControles } from './ui/ayuda.js';
 import { desafioDe, fechaHoy } from './desafio.js';
 import { JEFES } from './race/jefes.js';
 import { leerPerfil, modsDePerfil, nivelMaestria } from './perfil.js';
+import { CABALLOS } from './data/caballos.js';
+import { PELAJES, conPelaje } from './render/caballoBloque.js';
 import { estadoNemesis, nemesisDe, sumar as sumarNem } from './race/nemesis.js';
 import { detectarDuelo, resolverDuelo, estadoDuelo } from './race/duelo.js';
 import { colocarEtiquetas, nombreCorto } from './ui/etiquetas.js';
@@ -81,7 +83,8 @@ const chev = buildChevrones(track); if (chev) scene.add(chev);
 // Corredor jugador
 const def = getRacer(chosen);
 const player = new Racer(def); const perfil = leerPerfil(); player.mods = modsDePerfil(perfil); player.maestria = nivelMaestria(perfil.spinXp || 0);
-const rider = buildRacer(def, { detalle: 'alto' }); scene.add(rider);
+const capa = CABALLOS[perfil.cuadra?.puesto]?.pelaje; // O11: el caballo de la cuadra se ve con su capa
+const rider = buildRacer(def.caballo && PELAJES[capa] ? { ...def, caballo: conPelaje(def.caballo, capa) } : def, { detalle: 'alto' }); scene.add(rider);
 let phase = 0;
 // Rivales
 const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || (desafio && desafio.rivales.includes(r.id)))).map(d => { const r = new Racer(d); initAi(r, { dificultad: camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(nombreCorto(d), d.id === nemId ? '#ff4040' : '#fff', d.id === nemId)); if (d.id === nemId) r.ai.dif *= 1.05; const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });

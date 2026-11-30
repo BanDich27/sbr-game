@@ -8,7 +8,7 @@ Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fid
 - [ ] R2 [opus] Repasar uno a uno con captura cercana el resto (Mountain Tim, Sandman, Hot Pants, Wekapipo, Magent, Pocoloco, Norisuke): pelo de Sandman menos "bloque negro", trenzas/plumas, colores fieles.
 - [ ] R3 [opus] Detalle extra de los 4 principales: chaparreras y herradura de Johnny, coleta trenzada de Gyro por detrás, látigo/fusta y guantes de Diego, capa-bandera más visible de Valentine.
 - [ ] R4 [opus] Figuras de Stand y menú/podio (champion.js) con el mismo estilo bloque; impostor lejano con colores de camisa/sombrero.
-- [ ] R5 [opus] Caballos más "de juego" (formas simples, crin en bloques) manteniendo animaciones.
+- [x] R5 [opus] Caballos más "de juego" (formas simples, crin en bloques) manteniendo animaciones. → `src/render/caballoBloque.js` (paso/galope 4 tiempos, salto, aturdido, agotado procedurales) + `fusionar()` en bloque.js: 521 → 226 draw calls en la salida.
 
 ## Fase 8: Clímax, variedad y legibilidad (Director 2026-11-29, ordenado por valor)
 Specs: `fase8-legibilidad.md` (S1/S2/S12), `fase8-jefe-d4c.md` (S3), `fase8-etapas-eventos.md` (S4/S5), `fase8-logros-modos.md` (S6/S7), `fase8-accesibilidad.md` (S9).
@@ -48,7 +48,7 @@ Specs: `fase9-superficies.md` (T2), `fase9-misiones.md` (T3), `fase9-nemesis.md`
 - [x] [dev] T9 Remate de S9: remapeo de teclas (E/Q/F/G, salto, sprint) en Opciones con detección de conflictos y guardado en `sbrOpts`; los textos de ayuda y del HUD muestran la tecla elegida + test en `tests/options.mjs`
 - [x] [dev] T10 Bug de rendimiento latente: etiquetas y bocadillos en calidad baja con tope de 3 (resto de S11) y contador de sessionStorage para no reintentar la calidad alta en cada carrera (pendiente de P8)
 - [x] [opus] O10 Obstáculos con modelos CC0 (Quaternius Ultimate Nature + Medieval Village): cactus, roca (aplastada), pino (reducido a ~1k tris), tronco, valla y carro horneados a geometría con color por vértice (`geoObstaculo` en `modelos.js`, `MATERIAL_MOVIL`), base en el suelo; respaldo con primitivas. Revisión: `?galeria&obstaculos`
-- [ ] [opus] O11 Pelajes de la cuadra (tras T5): `colorPelaje` por capa (`bayo`, `tordo`, `negro`, `alazan`, `moteado` con manchas por vértice) y vista en la galería
+- [x] [opus] O11 Pelajes de la cuadra (tras T5): `colorPelaje` por capa (`bayo`, `tordo`, `negro`, `alazan`, `moteado` con manchas por vértice) y vista en la galería → `PELAJES`/`conPelaje` en caballoBloque.js (texturas pixeladas), `?galeria&pelajes`, el jugador ve la capa del caballo puesto en la cuadra.
 - [ ] [opus] O12 Nueva York con más cara: farolas, barriles y edificios bajos CC0 en el decorado de la ciudad (Quaternius), y versión reducida del carro (hoy 2,6k tris por instancia)
 
 ## Ideas para fases siguientes (Director)

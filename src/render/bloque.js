@@ -3,17 +3,18 @@
 // Sistema local: mira a +Z, derecha del personaje = -X, origen en las caderas.
 import * as THREE from 'three';
 import { toonMat } from './toon.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 // ---- utilidades -------------------------------------------------------------------------------
 const _geo = new Map();
-const caja = (w, h, d) => { const k = `${w}|${h}|${d}`; let g = _geo.get(k); if (!g) { g = new THREE.BoxGeometry(w, h, d); g.userData.compartida = true; _geo.set(k, g); } return g; };
+export const caja = (w, h, d) => { const k = `${w}|${h}|${d}`; let g = _geo.get(k); if (!g) { g = new THREE.BoxGeometry(w, h, d); g.userData.compartida = true; _geo.set(k, g); } return g; };
 const cil = (r1, r2, h, s = 12) => { const k = `c${r1}|${r2}|${h}|${s}`; let g = _geo.get(k); if (!g) { g = new THREE.CylinderGeometry(r1, r2, h, s); g.userData.compartida = true; _geo.set(k, g); } return g; };
 const esf = r => { const k = 'e' + r; let g = _geo.get(k); if (!g) { g = new THREE.IcosahedronGeometry(r, 1); g.userData.compartida = true; _geo.set(k, g); } return g; };
-const mesh = (geo, mat, p, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, typeof mat === 'number' ? toonMat(mat) : mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); p.add(m); return m; };
-const B = (p, w, h, d, c, x, y, z, rx, ry, rz) => mesh(caja(w, h, d), c, p, x, y, z, rx, ry, rz);
-const C = (p, r1, r2, h, c, x, y, z, rx, ry, rz, s) => mesh(cil(r1, r2, h, s), c, p, x, y, z, rx, ry, rz);
-const S = (p, r, c, x, y, z) => mesh(esf(r), c, p, x, y, z);
-const piv = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
+export const mesh = (geo, mat, p, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, typeof mat === 'number' ? toonMat(mat) : mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); p.add(m); return m; };
+export const B = (p, w, h, d, c, x, y, z, rx, ry, rz) => mesh(caja(w, h, d), c, p, x, y, z, rx, ry, rz);
+export const C = (p, r1, r2, h, c, x, y, z, rx, ry, rz, s) => mesh(cil(r1, r2, h, s), c, p, x, y, z, rx, ry, rz);
+export const S = (p, r, c, x, y, z) => mesh(esf(r), c, p, x, y, z);
+export const piv = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
 const hex = c => '#' + new THREE.Color(c).getHexString();
 let _star;
 function estrella(p, r, c, x, y, z, ry = 0) {
@@ -22,7 +23,7 @@ function estrella(p, r, c, x, y, z, ry = 0) {
 }
 // Texturas de canvas cacheadas (por clave): se comparten entre corredores y no se liberan.
 const _tex = new Map();
-function tex(clave, w, h, dibuja) {
+export function tex(clave, w, h, dibuja) {
   let t = _tex.get(clave);
   if (!t) {
     const c = document.createElement('canvas'); c.width = w; c.height = h; dibuja(c.getContext('2d'), w, h);
@@ -31,9 +32,34 @@ function tex(clave, w, h, dibuja) {
   return t;
 }
 const _matTex = new Map();
-const matTex = (clave, t) => { let m = _matTex.get(clave); if (!m) { m = new THREE.MeshToonMaterial({ map: t, gradientMap: toonMat(0).gradientMap }); _matTex.set(clave, m); } return m; };
+export const matTex = (clave, t) => { let m = _matTex.get(clave); if (!m) { m = new THREE.MeshToonMaterial({ map: t, gradientMap: toonMat(0).gradientMap }); _matTex.set(clave, m); } return m; };
 const decal = (p, w, h, t, clave, x, y, z, ry = 0) => mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true }), p, x, y, z, 0, ry);
 function dibEstrella(g, cx, cy, r, color) { g.fillStyle = color; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; g[i ? 'lineTo' : 'moveTo'](cx + Math.sin(a) * rr, cy - Math.cos(a) * rr); } g.closePath(); g.fill(); }
+
+// R5: fusiona las piezas de color liso que cuelgan de un mismo pivote en UNA malla con color por vértice
+// (un draw call por pivote en vez de uno por caja). Las piezas con textura o con hijos se dejan aparte.
+let _mvc;
+export function fusionar(root) {
+  const nodos = []; root.traverse(o => nodos.push(o));
+  for (const n of nodos) {
+    const hijos = n.children.filter(c => c.isMesh && !c.children.length && c.material?.isMeshToonMaterial && !c.material.map && !c.material.vertexColors);
+    if (hijos.length < 2) continue;
+    const gs = hijos.map(c => {
+      c.updateMatrix();
+      const g = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone();
+      for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+      g.clearGroups(); g.applyMatrix4(c.matrix);
+      const col = c.material.color, a = new Float32Array(g.attributes.position.count * 3);
+      for (let i = 0; i < a.length; i += 3) { a[i] = col.r; a[i + 1] = col.g; a[i + 2] = col.b; }
+      g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g;
+    });
+    const mg = mergeGeometries(gs); gs.forEach(g => g.dispose()); if (!mg) continue;
+    hijos.forEach(c => n.remove(c));
+    const m = new THREE.Mesh(mg, _mvc ||= new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonMat(0).gradientMap }));
+    m.castShadow = true; n.add(m);
+  }
+  return root;
+}
 
 // ---- medidas del cuerpo base ------------------------------------------------------------------
 export const PIERNA = 0.84, TORSO = 0.78, CABEZA_H = 0.6;
@@ -304,7 +330,7 @@ export function jineteBloque(d, montado, alto = true) {
   for (const a of d.look.accesorios) PIEZA[a]?.(d, pecho);
   // Dorsal en la espalda
   decal(pecho, 0.34, 0.17, tex('dorsal' + d.dorsal, 64, 32, g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 32); g.fillStyle = '#111'; g.font = 'bold 20px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(d.dorsal, 32, 17); }), 'dorsal', 0, 0.32, -0.195, Math.PI);
-  m.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  fusionar(m); m.traverse(o => { if (o.isMesh) o.castShadow = true; });
   const rig = { UpperArmR: prep(brazos.R.hombro), LowerArmR: prep(brazos.R.codo), UpperArmL: prep(brazos.L.hombro), LowerArmL: prep(brazos.L.codo), Chest: prep(pecho), Head: prep(cuello) };
   // piernas para correr a pie: misma interfaz que zancada() (hueso, q0, pq)
   return { modelo: m, rig, manos, cabeza, piernas: piernas.map(prep) };

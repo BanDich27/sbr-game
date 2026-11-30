@@ -276,3 +276,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build, `npm test` y `npm run e2e` en verde. Guardado de `camp.nemesis` correcto (Campeonato lo copia al cargar y `toJSON` lo guarda; `save.get()` migra conservando el campo) y sin doble premio en `hud.js` (bloque protegido por `premiado`; contratos y logros se suman una sola vez sobre `a.perfil`).
 - Bugs nuevos apuntados en "Bugs (QA)": QA-21 (venganza aplicada aunque el némesis no termine), QA-22 (desempate de `nemesisDe` distinto de lo documentado), QA-23 (cofre con $500 fijo), QA-24 (`perfil.contratos` sin validar en `leerPerfil`).
 - Limpieza: quitada una aserción sin efecto (`&& false`) en `tests/nemesis.mjs`.
+
+## Revisión QA (2026-11-30, T5 cuadra de caballos)
+- `npm ci`, build y test en verde (exit 0). Movido el `import` de `caballos.js` al principio de `src/perfil.js` (limpieza).
+- Balance por caballo (node, etapa 1, 6 carreras pareadas, jugador con mods del caballo): Árabe es el mejor; Mustang y Percherón son más lentos que el propio, también con mejoras al máximo. Appaloosa empata con el propio al máximo (su bonus de salto queda recortado por el tope).
+- Bugs nuevos en "Bugs (QA)": QA-25 (suelo de resistencia rompe el tope ×1.35), QA-26 (Mustang dominado, balance), QA-27 (claves heredadas en `limpiaCuadra`), QA-28 (tope de salto recorta al Appaloosa).

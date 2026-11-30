@@ -1,9 +1,9 @@
 import { EQUIPO, MAX_PUESTOS } from './data/equipo.js';
+import { CABALLOS, TOPE_MOD } from './data/caballos.js';
 // Perfil del jugador (H4/H5/H6): dólares, XP, mejoras de caballo y desbloqueos. Lógica pura + localStorage con try/catch.
 export const PERFIL_VACIO = { v: 1, dolares: 0, xp: 0, spinXp: 0, mejoras: { velocidad: 0, resistencia: 0, salto: 0, manejo: 0 }, desbloqueados: [], desafios: {}, logros: {}, contratos: null, cuadra: { comprados: ['propio'], puesto: 'propio' }, equipo: { comprados: [], puestos: [] } };
 export const RANGOS = [[0, 'Novato'], [300, 'Jinete'], [800, 'Veterano'], [1600, 'As del galope'], [3000, 'Campeón'], [5000, 'Leyenda']];
 export const MEJORAS = { velocidad: 'Velocidad', resistencia: 'Resistencia', salto: 'Salto', manejo: 'Manejo' };
-import { CABALLOS, TOPE_MOD } from './data/caballos.js';
 export const MAX_MEJORA = 5;
 export const BLOQUEO = { diego: { rango: 1, precio: 1500 }, valentine: { rango: 3, precio: 4000 } };
 const copia = () => ({ ...PERFIL_VACIO, mejoras: { ...PERFIL_VACIO.mejoras }, desbloqueados: [], desafios: {}, logros: {}, cuadra: { comprados: ['propio'], puesto: 'propio' }, equipo: { comprados: [], puestos: [] } });

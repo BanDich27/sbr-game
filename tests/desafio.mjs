@@ -11,3 +11,17 @@ if (!cumple({ id: 'partes3' }, { puesto: 9, finished: true, partes: 3 }) || cump
 if (!(fechaHoy() > 20240101)) fail('fecha');
 const p = aplicarRecompensa(PERFIL_VACIO, { dolares: 1, xp: 1 }).perfil; p.desafios['20261129'] = true; if (PERFIL_VACIO.desafios['20261129']) fail('muta desafios');
 console.log('OK: desafío diario');
+// U3: desafío semanal
+{
+  const { desafioSemanal, semanaDe, REGLAS, diasHastaLunes } = await import('../src/desafio.js'); const { Race } = await import('../src/race/race.js'); const { Track } = await import('../src/race/track.js'); const { Racer } = await import('../src/race/racer.js');
+  const { STAGES } = await import('../src/data/stages.js'); const { getRacer } = await import('../src/data/racers.js');
+  const f = m => { console.error('FALLO semanal:', m); process.exit(1); };
+  if (JSON.stringify(desafioSemanal(20261130, 'johnny')) !== JSON.stringify(desafioSemanal(20261130, 'johnny'))) f('misma fecha → mismo desafío');
+  const a = semanaDe(20261130), b = semanaDe(20261204), c = semanaDe(20261206), d = semanaDe(20261207);
+  if (a !== b || b !== c || d !== a + 1) f('semanas ISO (lunes a domingo): ' + [a, b, c, d]);
+  const reglas = new Set(); for (let w = 0; w < 10; w++) reglas.add(desafioSemanal(20260105 + w * 7, 'johnny').regla.id); if (reglas.size !== REGLAS.length) f('10 semanas cubren las 5 reglas');
+  if (diasHastaLunes(20261130) !== 7 || diasHastaLunes(20261206) !== 1) f('días hasta el lunes ' + diasHastaLunes(20261130) + ' ' + diasHastaLunes(20261206));
+  const rs = [new Racer(getRacer('johnny')), new Racer(getRacer('gyro'))], race = new Race(new Track(STAGES[0]), rs); race.state = 'carrera';
+  if (!race.stands.activar(rs[0])) f('sin regla: E funciona'); rs[0].st.cd = 0; race.reglas = { id: 'sinStand' }; if (race.stands.activar(rs[0])) f('sinStand impide activar');
+  console.log('OK: desafío semanal');
+}

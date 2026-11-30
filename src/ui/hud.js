@@ -2,7 +2,7 @@ import { opts, nombreTecla } from '../options.js';
 // P9: escribe estilo/texto solo si cambia (evita reflows por frame)
 const est = (el, k, v) => { const c = (el._c ||= {}); if (c[k] !== v) { c[k] = v; el.style[k] = v; } };
 const txt = (el, v) => { if (el._t !== v) { el._t = v; el.textContent = v; } };
-import { desafioDe, fechaHoy, cumple } from '../desafio.js';
+import { desafioDe, fechaHoy, cumple, semanaDe, PREMIO_SEMANAL } from '../desafio.js';
 import { leerPerfil, guardarPerfil, aplicarRecompensa, rangoDe, recompensaEtapa } from '../perfil.js';
 import { comprobarLogros } from '../data/logros.js';
 import { abrev } from './etiquetas.js';
@@ -174,9 +174,15 @@ export class Hud {
             extraTxt = '<br>' + (ok ? '¡DESAFÍO CUMPLIDO!' : 'Desafío fallido') + ' · ' + d.condicion.texto; this.desafioOk = ok;
           }
           if (this.modo === 'eliminatoria') rec = { dolares: Math.round(rec.dolares * 1.5), xp: Math.round(rec.xp * 1.5) }; // U4: gana como una victoria ×1.5
+          if (this.modo === 'semanal') { // U3: premio una vez por semana si se termina en el podio
+            const sem = semanaDe(fechaHoy()), ya = leerPerfil().semanal === sem, ok = puesto <= 3;
+            if (ok && !ya) { rec = { dolares: rec.dolares + PREMIO_SEMANAL.dolares, xp: rec.xp + PREMIO_SEMANAL.xp }; this.semanalOk = sem; extraTxt += '<br>¡DESAFÍO SEMANAL CUMPLIDO! +$' + PREMIO_SEMANAL.dolares; }
+            else extraTxt += '<br>' + (ya ? 'Premio semanal ya cobrado' : 'Desafío semanal: termina en el podio');
+          }
           if (this.modo === 'contrarreloj') rec = { dolares: 0, xp: 0 }; // sin premio: solo récord y fantasma
           else if (this.modo === 'exploracion' || this.modo === 'jefes') { const d = 150 * (pl.partes || 0) + 300 * (pl.jefes || 0); rec = { dolares: d, xp: Math.round(d / 5) }; }
           const a = aplicarRecompensa(leerPerfil(), rec, pl.spinGanado || 0);
+          if (this.modo === 'semanal' && this.semanalOk !== undefined) a.perfil.semanal = this.semanalOk;
           if (this.modo === 'desafio' && this.desafioOk) { a.perfil.desafios[fechaHoy()] = true; }
           const lg = this.modo === 'contrarreloj' ? { perfil: a.perfil, nuevos: [] } : comprobarLogros(a.perfil, { puesto, finished: true, velMax: (pl.velMax || 0) * 3.6, aciertos: pl.aciertos || 0, mejorCombo: pl.mejorCombo || 0, partes: pl.partes || 0, jefes: pl.jefes || 0, modo: this.modo, dificultad: store.get('sbrDif') || 'normal' }, fechaHoy());
           a.perfil = lg.perfil; // T3: contratos diarios (no progresan en Contrarreloj)

@@ -26,7 +26,7 @@ import { generarObstaculos } from './race/obstacles.js';
 import { Recovery, recolocar } from './race/recovery.js';
 import { ganarSpin } from './stands/standSystem.js';
 import { openControles } from './ui/ayuda.js';
-import { desafioDe, fechaHoy } from './desafio.js';
+import { desafioDe, desafioSemanal, fechaHoy } from './desafio.js';
 import { JEFES } from './race/jefes.js';
 import { leerPerfil, modsDePerfil, nivelMaestria } from './perfil.js';
 import { CABALLOS } from './data/caballos.js';
@@ -55,8 +55,9 @@ const modo = store.get('sbrModo') || 'campeonato'; // H11: 'campeonato' | 'contr
 if (modo === 'campeonato') camp.nemesis = estadoNemesis(camp.nemesis, chosen); // T4
 const nemId = modo === 'campeonato' ? nemesisDe(camp.nemesis) : null;
 const desafio = modo === 'desafio' ? desafioDe(fechaHoy(), chosen) : null; // H13
+const semanal = modo === 'semanal' ? desafioSemanal(fechaHoy(), chosen) : null; // U3
 if (modo === 'jefes') camp.etapaActual = ORDEN_JEFES[estadoJefes((() => { try { return JSON.parse(store.get('sbrJefes')); } catch { return null; } })()).i % ORDEN_JEFES.length]; // T8
-else if (modo !== 'campeonato') camp.etapaActual = desafio ? desafio.etapa : Math.min(STAGES.length - 1, Math.max(0, +store.get('sbrEtapa') || 0));
+else if (modo !== 'campeonato') camp.etapaActual = semanal ? semanal.etapa : desafio ? desafio.etapa : Math.min(STAGES.length - 1, Math.max(0, +store.get('sbrEtapa') || 0));
 const stage = STAGES[Math.min(camp.etapaActual, STAGES.length - 1)];
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(stage.cielo);
@@ -85,13 +86,13 @@ const chev = buildChevrones(track); if (chev) scene.add(chev);
 
 // Corredor jugador
 const def = getRacer(chosen);
-const player = new Racer(def); const perfil = leerPerfil(); player.mods = modsDePerfil(perfil); player.maestria = nivelMaestria(perfil.spinXp || 0);
+const player = new Racer(def); const perfil = leerPerfil(); player.mods = modsDePerfil(perfil); player.maestria = nivelMaestria(perfil.spinXp || 0); if (semanal?.regla.id === 'dobleSpin') player.mods.spin = (player.mods.spin ?? 1) * 2; // U3
 const capa = CABALLOS[perfil.cuadra?.puesto]?.pelaje; // O11: el caballo de la cuadra se ve con su capa
 const traje = varianteDe(def.id, perfil.vestuario?.puesto?.[def.id]); // U1: traje elegido
 const rider = buildRacer({ ...def, ...(def.caballo && PELAJES[capa] ? { caballo: conPelaje(def.caballo, capa) } : {}), ...(traje ? { variante: traje } : {}) }, { detalle: 'alto' }); scene.add(rider);
 let phase = 0;
 // Rivales
-const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || modo === 'eliminatoria' || (desafio && desafio.rivales.includes(r.id)))).map(d => { const r = new Racer(d); initAi(r, { dificultad: camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(nombreCorto(d), d.id === nemId ? '#ff4040' : '#fff', d.id === nemId)); if (d.id === nemId) r.ai.dif *= 1.05; const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
+const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || modo === 'eliminatoria' || (desafio && desafio.rivales.includes(r.id)) || (semanal && semanal.rivales.includes(r.id)))).map(d => { const r = new Racer(d); initAi(r, { dificultad: semanal?.regla.id === 'rivalesFuria' ? 'dificil' : camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(nombreCorto(d), d.id === nemId ? '#ff4040' : '#fff', d.id === nemId)); if (d.id === nemId) r.ai.dif *= 1.05; const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
 // F2: avisos grandes y temblor de cámara
 const avisoEl = document.createElement('div'); document.body.appendChild(avisoEl);
 avisoEl.style.cssText = 'position:fixed;top:22%;left:0;right:0;text-align:center;font:900 40px sans-serif;color:#ffe070;-webkit-text-stroke:2px #000;text-shadow:0 0 10px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s';
@@ -213,7 +214,7 @@ let paused = false, pausaEl = null;
 const aplicarOpciones = () => {
   escalarDecor(decorG, esBaja());
   renderer.setPixelRatio(esBaja() ? 1 : Math.min(devicePixelRatio || 1, 2));
-  renderer.setSize(innerWidth, innerHeight); if (!(stage.id === 2 && player && player.t > 0.12 && player.t < 0.3)) { scene.fog.near = esBaja() ? 40 : 60; scene.fog.far = esBaja() ? 180 : 260; } // en plena tormenta lo gestiona frame
+  renderer.setSize(innerWidth, innerHeight); if (!(stage.id === 2 && player && player.t > 0.12 && player.t < 0.3) && semanal?.regla.id !== 'nocturna') { scene.fog.near = esBaja() ? 40 : 60; scene.fog.far = esBaja() ? 180 : 260; } // en plena tormenta lo gestiona frame
   document.body.classList.toggle('hud-grande', opts.hudGrande); document.body.classList.toggle('daltonico', !!opts.daltonico); document.body.style.setProperty('--hud-escala', (opts.hudEscala ?? 1) * (opts.hudGrande ? 1.3 : 1)); sfx.aplicar();
 };
 function pausar(v) {
@@ -290,7 +291,7 @@ function start() {
   sfx.reset(); rec.reset(); lastCnt = 4; lastStam = 1; metaHecho = false; yaHecho = false;
   if (fx) fx.dispose();
   if (hz) { scene.remove(hz); hz.traverse(c => { if (!c.geometry?.userData.compartida) c.geometry?.dispose(); if (c.material !== MATERIAL_MOVIL) c.material?.dispose(); }); }
-  race = new Race(track, [player, ...rivals.map(x => x.r)]); race.finAlJefe = modo === 'jefes'; race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
+  race = new Race(track, [player, ...rivals.map(x => x.r)]); race.finAlJefe = modo === 'jefes'; race.reglas = semanal?.regla || null; track.reglas = race.reglas; if (race.reglas?.id === 'nocturna') { scene.fog.near = 12; scene.fog.far = 70; } race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
   race.dificultad = camp.dificultad; prepararFantasma(); presLista = elegirPresentados(race.racers, player, camp.puntos);
   if (jefeMesh) { scene.remove(jefeMesh); jefeMesh.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); jefeMesh = null; }

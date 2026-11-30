@@ -86,6 +86,7 @@ export class Racer {
     track.rios ||= construirRios(track.stage, track);
     track.superficies ||= construirSuperficies(track.stage, track);
     this.terreno = terrenoEn(track.stage, track.rios, this.x, this.z, n.dist, track.superficies);
+    if (track.reglas?.id === 'campoTraves' && this.terreno.tipo === 'camino') this.terreno = { tipo: 'barro', vel: 0.8, resist: 1.3 }; // U3
     this.offTrack = this.terreno.tipo !== 'camino';
   }
 }

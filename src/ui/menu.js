@@ -1,5 +1,5 @@
 import { MODELOS } from '../render/modelos.js';
-import { fechaHoy } from '../desafio.js';
+import { fechaHoy, desafioSemanal, diasHastaLunes, PREMIO_SEMANAL } from '../desafio.js';
 import { actualizarRacha, limpiaRacha, PREMIOS_RACHA } from '../racha.js';
 import * as THREE from 'three';
 import { RACERS } from '../data/racers.js';
@@ -142,7 +142,11 @@ export function showMenu(onStart, saved, onContinue) {
   // H11: modos extra
   let modo = 'campeonato', etapaSel = 0; const mEl = document.createElement('div'); mEl.style.cssText = 'margin-top:10px'; difEl.before(mEl);
   const eEl = document.createElement('select'); eEl.style.cssText = 'margin:6px 4px;padding:4px;display:none'; STAGES.forEach((st, i) => eEl.add(new Option(st.nombre, i))); eEl.onchange = () => { etapaSel = +eEl.value; }; mEl.after(eEl);
-  [['campeonato', 'Campeonato'], ['contrarreloj', 'Contrarreloj'], ['exploracion', 'Exploración'], ['desafio', 'Desafío diario'], ['jefes', 'Carrera de jefes'], ['eliminatoria', 'Eliminatoria']].forEach(([k, n]) => { const b = document.createElement('button'); b.className = 'r' + (k === modo ? ' sel' : ''); b.style.margin = '0 4px'; b.textContent = n; b.onclick = () => { modo = k; [...mEl.children].forEach(c => c.classList.toggle('sel', c === b)); eEl.style.display = k === 'campeonato' || k === 'desafio' || k === 'jefes' ? 'none' : 'inline-block'; }; mEl.appendChild(b); });
+  [['campeonato', 'Campeonato'], ['contrarreloj', 'Contrarreloj'], ['exploracion', 'Exploración'], ['desafio', 'Desafío diario'], ['jefes', 'Carrera de jefes'], ['eliminatoria', 'Eliminatoria'], ['semanal', 'Desafío semanal']].forEach(([k, n]) => { const b = document.createElement('button'); b.className = 'r' + (k === modo ? ' sel' : ''); b.style.margin = '0 4px'; b.textContent = n; b.onclick = () => { modo = k; [...mEl.children].forEach(c => c.classList.toggle('sel', c === b)); eEl.style.display = k === 'campeonato' || k === 'desafio' || k === 'jefes' || k === 'semanal' ? 'none' : 'inline-block'; }; mEl.appendChild(b); });
+  { // U3: tarjeta del desafío semanal (regla en grande y cuenta atrás hasta el lunes)
+    const card = document.createElement('div'); card.style.cssText = 'margin:6px 4px;padding:6px 10px;border:2px solid #ffd34a;border-radius:8px;background:#0007;font-size:14px;display:none'; mEl.after(card);
+    mEl.addEventListener('click', () => { if (modo !== 'semanal') { card.style.display = 'none'; return; } const d = desafioSemanal(fechaHoy(), sel.id), dl = diasHastaLunes(fechaHoy()); card.style.display = 'block'; card.innerHTML = '<b style="font-size:18px;color:#ffd34a">' + d.regla.nombre + '</b><br>' + d.regla.texto + '<br>' + STAGES[d.etapa].nombre + ' · Podio = $' + PREMIO_SEMANAL.dolares + ' + ' + PREMIO_SEMANAL.xp + ' XP · cambia en ' + dl + ' día' + (dl > 1 ? 's' : ''); });
+  }
   const arrancar = () => { renderer.setAnimationLoop(null); renderer.dispose(); el.remove(); onStart(sel.id, dif, modo, modo === 'campeonato' ? 0 : etapaSel); };
   el.querySelector('#go').onclick = () => {
     if (!saved || !onContinue) return arrancar();

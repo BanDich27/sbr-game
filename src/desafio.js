@@ -23,3 +23,20 @@ export function cumple(cond, st) {
   if (cond.id === 'partes3') return st.partes >= 3;
   return st.puesto === 1;
 }
+
+// U3: desafío semanal con regla especial. Semilla = índice de semana (días desde el lunes 1970-01-05 / 7), sin servidor.
+export const REGLAS = [
+  { id: 'sinStand', nombre: 'Sin Stand', texto: 'E/Q/F/G desactivados: solo el caballo' },
+  { id: 'campoTraves', nombre: 'Campo a través', texto: 'El camino es barro (×0.8)' },
+  { id: 'dobleSpin', nombre: 'Doble Spin', texto: 'Spin ×2 y habilidades con la mitad de enfriamiento' },
+  { id: 'nocturna', nombre: 'Nocturna', texto: 'Niebla cerrada: casi no se ve nada' },
+  { id: 'rivalesFuria', nombre: 'Rivales furiosos', texto: 'IA Difícil y agresiva' },
+];
+export const PREMIO_SEMANAL = { dolares: 1500, xp: 300 };
+export const semanaDe = fecha => Math.floor((Date.UTC(Math.floor(fecha / 10000), Math.floor(fecha / 100) % 100 - 1, fecha % 100) / 86400000 - 4) / 7);
+export const diasHastaLunes = fecha => 7 - ((Math.floor(Date.UTC(Math.floor(fecha / 10000), Math.floor(fecha / 100) % 100 - 1, fecha % 100) / 86400000) - 4) % 7);
+export function desafioSemanal(fecha, jugadorId) {
+  const sem = semanaDe(fecha), rnd = mulberry(sem * 31 + 7), otros = RACERS.filter(r => r.id !== jugadorId).map(r => r.id);
+  for (let i = otros.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [otros[i], otros[j]] = [otros[j], otros[i]]; }
+  return { semana: sem, etapa: Math.floor(rnd() * STAGES.length), regla: REGLAS[((sem % 5) + 5) % 5], rivales: otros.slice(0, 5) };
+}

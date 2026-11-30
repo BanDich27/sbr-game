@@ -1,4 +1,5 @@
 // S10: mapa de la etapa a pantalla completa (Tab). Reutiliza `proyector` del minimapa.
+import * as THREE from 'three';
 import { proyector } from './minimap.js';
 // ctx: { track, race, player, stage } (getters en vivo). Devuelve { cerrar } y se redibuja cada frame hasta cerrarse.
 export function abrirMapa(ctx, onCerrar) {
@@ -21,7 +22,7 @@ export function abrirMapa(ctx, onCerrar) {
     b.fillStyle = '#fff'; b.font = '16px sans-serif'; b.fillText('Tab / clic / Esc para cerrar · ◆ partes · ☠ jefe · ● rivales', 24, 66);
   }
   document.body.appendChild(cv);
-  const tmp = { x: 0, z: 0 };
+  const tmp = new THREE.Vector3();
   const dibujar = () => {
     if (!vivo) return;
     g.clearRect(0, 0, W, H); g.drawImage(bg, 0, 0);

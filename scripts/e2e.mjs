@@ -1,5 +1,5 @@
 // S13: prueba de humo en navegador (fuera de `npm test`). Abre la carrera, salta la presentación, acelera 5 s,
-// pulsa E/Q y falla si hay errores de consola o FPS = 0. Uso: npm run e2e  (requiere Chromium de Playwright).
+// (E2E_MODO=jefes|semanal|eliminatoria… prueba otros modos) pulsa E/Q y falla si hay errores de consola o FPS = 0. Uso: npm run e2e  (requiere Chromium de Playwright).
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
@@ -17,7 +17,7 @@ try {
   page.on('response', r => { if (r.status() === 404) errores.push('404 ' + r.url()); });
   page.on('console', m => { if (m.type() === 'error' && !m.text().includes('404')) errores.push(m.text()); });
   page.on('pageerror', e => errores.push('pageerror: ' + e.message));
-  await page.addInitScript(j => { sessionStorage.setItem('sbrPlayer', j); sessionStorage.setItem('sbrModo', 'campeonato'); }, RACERS[0].id);
+  await page.addInitScript(([j, m]) => { sessionStorage.setItem('sbrPlayer', j); sessionStorage.setItem('sbrModo', m); }, [RACERS[0].id, process.env.E2E_MODO || 'campeonato']);
   await page.addInitScript(() => addEventListener('blur', e => e.stopImmediatePropagation(), true)); // en headless la ventana pierde el foco y el juego se pausaría
   await page.goto(base + '?sinpres');
   await page.waitForFunction(() => document.querySelector('#h-cnt')?.textContent.includes('YA'), null, { timeout: 90000 }); // carga + cuenta atrás (lenta con WebGL por software)

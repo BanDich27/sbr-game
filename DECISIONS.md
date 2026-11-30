@@ -144,3 +144,7 @@
 - Herramienta nueva `scripts/captura-urls.mjs` para capturar URLs sueltas de la galería (sin dependencias nuevas).
 - P2 (4 principales): manda la referencia sobre tareas antiguas: se quitan las chaparreras de Johnny (R3), la coleta y el verde de Gyro, el blanco/rojo de Diego y la casaca azul con hombreras/chorrera/bandera de Valentine. `look.ropa/acento/pelo` actualizados (afectan a minimapa, vestuario alternativo e impostor).
 - P3: se conservan las claves de `sombrero` (vaquero, pluma, casco_plumas, bombin, cresta, vaquero_ancho, kasa…) con el diseño nuevo dentro para no tocar el respaldo de Node ni los datos; fuera accesorios que la referencia no tiene (bigote y pañuelo de Tim, galones y bombín de Wekapipo, gafas y cresta de Magent, kasa y haori de Norisuke, chaleco de reloj de Ringo). ROPA admite `cuello` (cuello alto de color).
+
+## 2026-11-30 (Dev) QA-54 y QA-38
+- QA-54: la racha/desafío diario usa la fecha local; se acepta que un viaje de zona horaria permita un cobro extra puntual (recompensa pequeña, sin competitivo online). Más simple que un día UTC.
+- QA-38: con el mapa abierto en campaña la carrera sigue y el input actúa a propósito (el mapa es una vista rápida, no una pausa); no se bloquea.

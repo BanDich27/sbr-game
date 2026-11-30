@@ -5,7 +5,14 @@ La IA las lee ANTES que el ROADMAP, las ejecuta primero, las traduce a tareas en
 y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP, gana la orden.
 
 ## Pendientes
-(ninguna)
+- (2026-11-30) ESTILO DE LOS MODELOS: FUERA PROPORCIONES REALISTAS, ESTILO JUEGO TIPO ROBLOX Y QUE SE PAREZCAN DE VERDAD. **PRIORIDAD PRINCIPAL AHORA**, por delante de todo (incluida la directiva de modelos CC0 de abajo, que se ajusta a esta).
+  **Problema:** el estilo actual de los modelos es feísimo y los personajes no se parecen en nada a los originales. Las proporciones realistas no gustan nada.
+  **Qué se quiere:**
+  - Estilo de videojuego con **formas simples y proporciones de juego** (bloques/cápsulas limpias, cabeza algo más grande, extremidades sencillas), tipo **Roblox** o similar. Nada de anatomía realista ni del estilo "alto y estilizado Araki" de la directiva de fidelidad (queda anulado en lo que choque).
+  - **Que se parezcan DE VERDAD** a cada personaje. El parecido sale de lo que más se reconoce: **gorros/sombreros, pelo, ropa y accesorios**. Eso es lo más importante y donde hay que poner el detalle y los colores fieles (gorro con estrellas de Johnny, sombrero GO!GO! y coleta de Gyro, casco con "D" de Diego, rizos y chorrera de Valentine, sombrero de vaquero de Mountain Tim, etc.).
+  - El cuerpo base puede ser simple y común a todos; la identidad va en la cabeza (peinado + gorro), la ropa (colores, piezas, estampados) y los accesorios.
+  - Si un modelo CC0 base tiene proporciones realistas, se cambia por uno estilo bloque/juego o se usa un cuerpo base simple por código; lo que importa es el resultado.
+  **Cómo:** lo lleva el Director (Opus), tareas `[opus]`. Primero un cuerpo base estilo juego, luego personaje a personaje empezando por Johnny, Gyro, Diego y Valentine, después el resto y los caballos. Revisión visual obligatoria en `?galeria` comparando con la referencia antes de cada commit. Decisiones en `DECISIONS.md`.
 
 ## Hechas
 - (2026-11-29) MODELOS 3D CC0 EN VEZ DE GEOMETRÍA A MANO, Y LOS ASSETS LOS HACE OPUS. Prioridad MÁXIMA, por delante de todo lo demás. Los personajes, caballos y Stands hechos con primitivas por código se ven mal. Esta orden anula la regla "todo modelado por código" de la directiva de fidelidad visual.

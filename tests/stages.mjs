@@ -17,3 +17,12 @@ for (const st of STAGES) {
   console.log('etapa', st.id, race.time.toFixed(1), 's');
 }
 console.log(`OK: ${STAGES.length} etapas`);
+// V6: clima determinista
+{ const { llueve, gris } = await import('../src/data/clima.js'); const { STAGES } = await import('../src/data/stages.js'); const { Track } = await import('../src/race/track.js'); const { Racer } = await import('../src/race/racer.js'); const { getRacer } = await import('../src/data/racers.js');
+  const f = m => { console.error('FALLO clima:', m); process.exit(1); };
+  if (!llueve(STAGES[4], 20261201) || !llueve(STAGES[4], 20261202)) f('Misisipi siempre llueve'); if (llueve(STAGES[0], 20261202) || llueve(STAGES[6], 20261202)) f('otras etapas secas');
+  if (llueve(STAGES[2], 20261201) === llueve(STAGES[2], 20261202) || llueve(STAGES[2], 20261202) !== llueve(STAGES[2], 20261202)) f('Llanuras: días alternos y determinista');
+  if (gris(0xffffff, 0) !== 0xffffff || gris(0xffffff, 1) !== 0x828282) f('gris');
+  const tr = new Track(STAGES[0]), seco = new Racer(getRacer('johnny')), mojado = new Racer(getRacer('johnny')); seco.x = mojado.x = tr.pts[5].x; seco.z = mojado.z = tr.pts[5].z; tr.clima = null; seco.update(1 / 60, { acel: 1, giro: 0, sprint: false }, tr); tr.clima = { lluvia: true }; mojado.update(1 / 60, { acel: 1, giro: 0, sprint: false }, tr);
+  if (seco.terreno.vel !== 1 || mojado.terreno.vel !== 0.9 || mojado.terreno.tipo !== 'camino') f('lluvia: camino ×0.9 (' + mojado.terreno.vel + ')');
+  console.log('OK: clima'); }

@@ -19,7 +19,7 @@ Orquestador: lanza al Director YA. Ver las dos directivas de DIRECTIVES.md. Va p
   - [x] M1c [dev] `src/race/campoMeta.js`: campo de distancias a meta (Dijkstra en rejilla de 8 u con coste por terreno) → `r.restante`/`r.t` en etapas abiertas + test (atajo por colinas da más progreso, muro = ∞) → §3
   - [ ] M1d [dev] `src/render/terrenoBloque.js`: terreno por trozos con color por vértice escalonado (roca en pendiente), LOD lejano; camino, ríos, decorado, obstáculos, pozos y rampas a la altura del suelo; niebla 520 u → §6
   - [x] M1e [dev] (lógica de llegada; falta dibujar la franja a cuadros de lado a lado: render) Embudo final y meta de lado a lado (franja a cuadros, llegada por cruce del plano dentro del ancho) + test → §4
-- [ ] M2 [dev] IA que elige rutas distintas en mapa abierto (evita acantilados, usa puentes) + test.
+- [x] M2 [dev] IA que elige rutas distintas en mapa abierto (evita acantilados, usa puentes) + test.
 - [ ] M3 [opus] Pasar el resto de etapas a mapa abierto con su relieve propio y revisión visual con capturas.
 
 ## Fase 12: PARECIDO REAL CON REFERENCIAS (directiva 2026-11-30) — PRIORIDAD PRINCIPAL, VA ANTES QUE TODO

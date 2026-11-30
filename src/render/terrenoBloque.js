@@ -1,0 +1,91 @@
+// M1d: terreno 3D del mapa abierto por trozos (spec docs/specs/mapa-abierto.md §6). Altura de `track.relieve`
+// (rejilla de 4 u: los vértices cercanos caen justo en sus nodos, así lo que se ve coincide con la física).
+// Estilo bloque: cada celda de un solo tono (4 tonos escalonados, sin degradado), roca en pendiente, tierra en hondonadas.
+// LOD por trozo (THREE.LOD): 4 u de paso cerca, 20 u lejos; faldón vertical en el borde para tapar grietas entre niveles.
+import * as THREE from 'three';
+import { CELDA } from '../race/relieve.js';
+import { materialSuelo } from './escenarioBloque.js';
+
+export const TROZO = 200, LOD_LEJOS = 300;
+const TONOS = [0.86, 0.94, 1.02, 1.1];
+const ROCA = { desierto: 0xa86a44, invierno: 0x9aa4ae, montana: 0x80848c }, TIERRA = 0x8a6a40, NIEVE = 0xf2f6fa;
+const hash = (i, j) => { let h = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function ruido(x, z, c) { const fx = x / c, fz = z / c, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
+  return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; }
+
+// Color de una celda como factor sobre el color base del suelo (la textura pixelada ya lleva `stage.suelo`).
+function colorCelda(stage, base, x, z, h, pend, out) {
+  let objetivo = null;
+  if (pend > 0.7) objetivo = ROCA[stage.decor] ?? 0x8a8070;
+  else if ((stage.decor === 'montana' || stage.decor === 'invierno') && h > 12) objetivo = NIEVE;
+  else if (h < -2) objetivo = TIERRA;
+  const k = TONOS[Math.min(3, Math.floor((0.7 * ruido(x, z, 36) + 0.3 * hash(Math.floor(x / 8), Math.floor(z / 8))) * 4))];
+  if (objetivo === null) return out.setRGB(k, k, k);
+  const c = new THREE.Color(objetivo);
+  return out.setRGB(k * c.r / Math.max(0.03, base.r), k * c.g / Math.max(0.03, base.g), k * c.b / Math.max(0.03, base.b));
+}
+
+// Malla de un trozo con paso `paso` (non-indexed: cada celda lleva su color y su normal plana).
+function geoTrozo(stage, base, R, x0, z0, paso, cx, cz) {
+  const n = Math.round(TROZO / paso), pos = [], col = [], uv = [], c = new THREE.Color();
+  const H = (x, z) => R.altura(x, z);
+  const quad = (ax, az, bx, bz, ha, hb, hc, hd, color) => { // a(x0,z0) b(x1,z0) c(x1,z1) d(x0,z1)
+    const v = [[ax, ha, az], [ax, hd, bz], [bx, hb, az], [bx, hb, az], [ax, hd, bz], [bx, hc, bz]];
+    for (const [x, y, z] of v) { pos.push(x - cx, y, z - cz); col.push(color.r, color.g, color.b); uv.push(x / 8, z / 8); }
+  };
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const ax = x0 + i * paso, az = z0 + j * paso, bx = ax + paso, bz = az + paso;
+    const ha = H(ax, az), hb = H(bx, az), hc = H(bx, bz), hd = H(ax, bz);
+    const pend = Math.max(Math.abs(ha - hc), Math.abs(hb - hd)) / (paso * 1.414), hm = (ha + hb + hc + hd) / 4;
+    colorCelda(stage, base, ax + paso / 2, az + paso / 2, hm, paso > CELDA ? pend * 1.3 : pend, c);
+    quad(ax, az, bx, bz, ha, hb, hc, hd, c);
+  }
+  // Faldón: borde bajado 6 u (las dos caras) para que no se vea el cielo entre trozos de distinto nivel.
+  c.setRGB(0.7, 0.7, 0.7);
+  const faldon = (x1, z1, x2, z2) => { const h1 = H(x1, z1), h2 = H(x2, z2);
+    const v = [[x1, h1, z1], [x2, h2, z2], [x1, h1 - 6, z1], [x2, h2, z2], [x2, h2 - 6, z2], [x1, h1 - 6, z1]];
+    for (const t of [v, [v[0], v[2], v[1], v[3], v[5], v[4]]]) for (const [x, y, z] of t) { pos.push(x - cx, y, z - cz); col.push(c.r, c.g, c.b); uv.push(x / 8, z / 8); } };
+  for (let i = 0; i < n; i++) { const a = x0 + i * paso, b = a + paso; faldon(a, z0, b, z0); faldon(a, z0 + TROZO, b, z0 + TROZO); }
+  for (let j = 0; j < n; j++) { const a = z0 + j * paso, b = a + paso; faldon(x0, a, x0, b); faldon(x0 + TROZO, a, x0 + TROZO, b); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals(); g.computeBoundingSphere(); return g;
+}
+
+export function buildTerreno(stage, track, R) {
+  const grupo = new THREE.Group(), L = track.limites, base = new THREE.Color(stage.suelo);
+  const mat = materialSuelo(stage, 8); mat.vertexColors = true; mat.needsUpdate = true; // textura con repetición 1 por UV (uv = mundo / 8)
+  const nx = Math.ceil((L.xMax - L.xMin) / TROZO), nz = Math.ceil((L.zMax - L.zMin) / TROZO);
+  for (let b = 0; b < nz; b++) for (let a = 0; a < nx; a++) {
+    const x0 = L.xMin + a * TROZO, z0 = L.zMin + b * TROZO, cx = x0 + TROZO / 2, cz = z0 + TROZO / 2;
+    const lod = new THREE.LOD(); lod.position.set(cx, 0, cz);
+    lod.addLevel(new THREE.Mesh(geoTrozo(stage, base, R, x0, z0, CELDA, cx, cz), mat), 0);
+    lod.addLevel(new THREE.Mesh(geoTrozo(stage, base, R, x0, z0, CELDA * 5, cx, cz), mat), LOD_LEJOS);
+    grupo.add(lod);
+  }
+  grupo.userData.trozos = nx * nz;
+  return grupo;
+}
+
+// Coloca a la altura del suelo lo que se construyó sobre y = 0 (hijos directos de `grupo`, en coordenadas de mundo).
+// InstancedMesh: cada instancia sube; mallas planas (alto < 0.5: cinta, ríos, pozos): se pliegan vértice a vértice; resto: se trasladan.
+const _m = new THREE.Matrix4(), _v = new THREE.Vector3(), _inv = new THREE.Matrix4();
+export function asentar(grupo, R, dy = 0.1) {
+  grupo.updateMatrixWorld(true);
+  for (const o of grupo.children) {
+    if (o.isInstancedMesh) {
+      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, _m); _v.setFromMatrixPosition(_m); _m.elements[13] += R.altura(_v.x, _v.z); o.setMatrixAt(i, _m); }
+      o.instanceMatrix.needsUpdate = true; o.computeBoundingSphere(); continue;
+    }
+    if (o.isMesh && o.geometry) {
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const bb = o.geometry.boundingBox, plano = (o.rotation.x !== 0 ? bb.max.z - bb.min.z : bb.max.y - bb.min.y) < 0.5;
+      if (plano) { // pliega la malla al relieve
+        const p = o.geometry.attributes.position, mw = o.matrixWorld; _inv.copy(mw).invert();
+        for (let i = 0; i < p.count; i++) { _v.fromBufferAttribute(p, i).applyMatrix4(mw); _v.y += R.altura(_v.x, _v.z) + dy; _v.applyMatrix4(_inv); p.setXYZ(i, _v.x, _v.y, _v.z); }
+        p.needsUpdate = true; o.geometry.computeBoundingSphere(); o.geometry.computeBoundingBox(); continue;
+      }
+    }
+    o.getWorldPosition(_v); o.position.y += R.altura(_v.x, _v.z);
+  }
+}

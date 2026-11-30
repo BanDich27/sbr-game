@@ -3,6 +3,7 @@ import { DIFICULTADES } from '../data/dificultad.js';
 import { tomaAtajo } from './atajos.js';
 import { construirSuperficies } from './terrain.js';
 import { iaDe } from '../data/ia.js';
+import { recolocar } from './recovery.js';
 const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
 // IA de rivales: sigue la pista con carril propio, ritmo por stats y goma elástica suave.
 export function initAi(r, opts = { dificultad: 'normal', etapa: 0 }) {
@@ -12,6 +13,7 @@ export function initAi(r, opts = { dificultad: 'normal', etapa: 0 }) {
 }
 export function aiInput(r, race, player, dt = 1 / 60) {
   const track = race.track, a = r.ai, P = iaDe(r.def.id), D0 = a.D || DIFICULTADES.normal; // V3: personalidad
+  a.sesgo ??= (Math.random() - 0.5) * 8; // M2: preferencia personal de ruta en el mapa abierto
   if (Math.random() < 0.01) a.carrilObj = (Math.random() - 0.5) * 8;
   a.carril += (a.carrilObj - a.carril) * 0.02;
   const t2 = Math.min(1, r.t + 25 / track.length);
@@ -25,6 +27,12 @@ export function aiInput(r, race, player, dt = 1 / 60) {
   { // V5: atajos de riesgo (cuerda que corta una curva, con barro): decisión por atajo según dificultad
     track.atajos ||= (track.superficies ? [] : (construirSuperficies(track.stage, track), track.atajos)); const at = track.atajos.findIndex(q => r.t > q.desde - 0.01 && r.t < q.hasta);
     if (at >= 0) { a.tomar ||= {}; if (a.tomar[at] === undefined) a.tomar[at] = tomaAtajo(D0 === DIFICULTADES.dificil ? 'dificil' : D0 === DIFICULTADES.facil ? 'facil' : 'normal', r.stamina, Math.random()); if (a.tomar[at] && !(a.sinAtajoHasta > r.t)) { tx = track.atajos[at].b.x; tz = track.atajos[at].b.z; } }
+  }
+  if (a.sinCampo > 0) a.sinCampo -= dt;
+  if (track.campo && a.ruta !== 'atajo' && !(a.sinCampo > 0)) { // M2: mapa abierto: sigue el campo de distancias (mejor de 9 direcciones a 30 u; las paredes cuentan como ∞)
+    const R = track.relieve, C = track.campo; let mejor = null, mc = Infinity;
+    for (let k = -4; k <= 4; k++) { const ang = r.heading + k * 0.35, px = r.x + Math.sin(ang) * 30, pz = r.z + Math.cos(ang) * 30; if (R?.muro(px, pz) || R?.muro(r.x + Math.sin(ang) * 15, r.z + Math.cos(ang) * 15)) continue; const c = C.restante(px, pz) + Math.abs(k) * 4 + (a.sesgo || 0) * k; if (c < mc) { mc = c; mejor = [px, pz]; } }
+    if (mejor) { tx = mejor[0]; tz = mejor[1]; }
   }
   if (P.desvioPartes && race.partes) { const pa = race.partes.find(q => !q.dueño && Math.hypot(q.x - r.x, q.z - r.z) < P.desvioPartes); if (pa) { tx = pa.x; tz = pa.z; } } // Pocoloco va a por las partes
   if (r.st?.def?.rol === 'melee' && race.state === 'carrera' && r.st.cd <= 0 && !r.fx.stun) { // J3b: el melee se pega al rival más cercano (< 30 u) cuando tiene el golpe listo
@@ -40,7 +48,8 @@ export function aiInput(r, race, player, dt = 1 / 60) {
   }
   // Atasco: velocidad casi nula 2 s => vuelve al camino.
   a.atasco = r.speed < 1.5 && race.state === 'carrera' ? a.atasco + dt : 0;
-  if (a.atasco > 2) { a.ruta = 'camino'; a.atasco = 0; a.sinAtajoHasta = r.t + 0.1; } // QA-82: atascada → abandona también el atajo de riesgo
+  a.parado = r.speed < 2 && race.state === 'carrera' ? (a.parado || 0) + dt : 0; if (a.parado > 3 && track.campo) { recolocar(r, track); a.parado = 0; a.sinCampo = 3; } // M2: pegado a una pared > 3 s → vuelve al camino
+  if (a.atasco > 2) { a.ruta = 'camino'; a.atasco = 0; a.sinCampo = 4; /* M2: tras un atasco vuelve al camino unos segundos */ a.sinAtajoHasta = r.t + 0.1; } // QA-82: atascada → abandona también el atajo de riesgo
   // QA-68: sin progreso real (rebotes contra obstáculos) durante 3 s => vuelve al camino aunque la velocidad no sea nula
   if (race.state === 'carrera') { if (a.tRef === undefined || r.t - a.tRef > 0.003) { a.tRef = r.t; a.tSin = 0; } else if ((a.tSin += dt) > 3) { a.ruta = 'camino'; a.sinAtajoHasta = r.t + 0.1; a.carrilObj = 0; a.tSin = 0; a.tRef = r.t; } }
   a.giro += (Math.max(-1, Math.min(1, d * 3)) - a.giro) * 0.3;

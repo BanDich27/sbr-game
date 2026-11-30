@@ -59,7 +59,7 @@ export class Racer {
     this.z += Math.cos(this.dirMov) * this.speed * dt;
     const R = track.relieve; // M1b: relieve del mapa abierto (solo si la etapa lo tiene)
     if (R) {
-      if (R.muro(this.x, this.z)) { // pared: se desliza a lo largo de ella o se frena
+      if (R.muro(this.x, this.z) && !R.muro(ox, oz)) { // pared: se desliza a lo largo de ella o se frena (si ya está dentro de una, puede salir)
         if (!R.muro(this.x, oz)) this.z = oz; else if (!R.muro(ox, this.z)) this.x = ox; else { this.x = ox; this.z = oz; }
         this.speed *= 0.5;
       }

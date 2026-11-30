@@ -428,3 +428,5 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, `npm run build` y `npm test` en verde (exit 0). QA-101 (fuego amigo, homing), QA-102 (bandos vacíos) y QA-103 (ringo/blackmore excluidos de Relevos) revisados en código: correctos.
 - Bugs W5: QA-105 (estado de rampa/truco/giroVis no se resetea al reiniciar: Spin gratis o giro en la cuenta atrás), QA-106 (rampas sobre tronco/valla bajos en etapas 3 y 7), QA-107 (agua solo comprobada en el eje), QA-108 (sin feedback al despegar). Sin bug en meshes (geometría memoizada, se quitan al reiniciar) ni en rampas sobre meta/salida.
 - Pendiente: QA-103 no tiene entrada en `DECISIONS.md` (lo pide su tarea). Sin verificar en navegador.
+
+- J5 (Dev): equilibrio por rol con 8 carreras seeded (etapa 1): melee 3, distancia 3, apoyo 1, control 1, defensivo 0 (sin victorias, con 8 carreras no es concluyente). Pendiente QA-118: subir a 40 carreras en un script aparte (no en npm test, por tiempo).

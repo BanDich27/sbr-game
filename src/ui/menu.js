@@ -13,7 +13,7 @@ import { openOptions } from './optionsPanel.js';
 import { openControles } from './ayuda.js';
 import { STAGES } from '../data/stages.js';
 import { DIFICULTADES } from '../data/dificultad.js';
-import { STANDS } from '../data/stands.js';
+import { STANDS, TECNICAS, ROLES } from '../data/stands.js';
 import { buildRacer, animateRacer } from '../render/characters.js';
 import { EQUIPO, MAX_PUESTOS } from '../data/equipo.js';
 import { LOGROS } from '../data/logros.js';
@@ -67,7 +67,7 @@ export function showMenu(onStart, saved, onContinue) {
   const pick = d => {
     sel = d; refrescaSemanal(); if (model) { scene.remove(model); disposeModel(model); } const vr = varianteDe(d.id, perfil.vestuario?.puesto?.[d.id]); model = buildRacer(vr ? { ...d, variante: vr } : d, { detalle: 'alto' }); scene.add(model);
     const st = d.stand ? STANDS[d.stand] : null, bar = v => `<i style="width:${Math.round(v * 100)}px"></i>`;
-    txt.innerHTML = `<h2 style="margin:8px 0 2px">${d.nombre}</h2><div>${st ? 'Stand: ' + st.nombre : 'Técnica: ' + String(d.tecnica).replace(/_/g, ' ')}</div>
+    txt.innerHTML = `<h2 style="margin:8px 0 2px">${d.nombre}</h2><div>${st ? 'Stand: ' + st.nombre : 'Técnica: ' + String(d.tecnica).replace(/_/g, ' ')}</div>${(st || TECNICAS[d.tecnica])?.rol ? '<div><span style="display:inline-block;width:18px;height:18px;border-radius:50%;text-align:center;font:bold 12px/18px sans-serif;background:' + ROLES[(st || TECNICAS[d.tecnica]).rol].color + '">' + ROLES[(st || TECNICAS[d.tecnica]).rol].icono + '</span> Rol: ' + ROLES[(st || TECNICAS[d.tecnica]).rol].nombre + '</div>' : ''}
 <div class="st">Velocidad ${bar(d.stats.velocidad)}</div><div class="st">Resistencia ${bar(d.stats.resistencia)}</div><div class="st">Manejo ${bar(d.stats.manejo)}</div>`;
     lista.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.id === d.id));
     refrescaBloqueo();

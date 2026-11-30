@@ -1,3 +1,4 @@
+import { ROLES } from '../data/stands.js';
 import { puntosEquipo, BANDOS, bandoDe } from '../data/bandos.js';
 import { premioRacha, NOMBRES as NOMBRES_RACHA } from '../race/rachaAdelantos.js';
 import { opts, nombreTecla } from '../options.js';
@@ -113,6 +114,8 @@ export class Hud {
     this.cnt.textContent = race.label;
     const st = player.st, ab = st?.def;
     this.ico.style.display = ab && ab.tipo === 'activo' ? 'block' : 'none';
+    if (!this.rolEl) { const d = document.createElement('div'); d.id = 'h-rol'; d.style.cssText = 'position:absolute;bottom:96px;left:12px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;text-align:center;font:bold 13px/18px sans-serif;color:#fff;text-shadow:0 0 2px #000'; this.el.appendChild(d); this.rolEl = d; } // J5: icono de rol
+    const rl = ab?.rol && ab.tipo === 'activo' ? ROLES[ab.rol] : null; this.rolEl.style.display = rl ? 'block' : 'none'; if (rl && this.rolEl.title !== rl.nombre) { this.rolEl.title = rl.nombre; this.rolEl.textContent = rl.icono; this.rolEl.style.background = rl.color; }
     this.ico.style.borderColor = ab?.efecto?.opciones && race.stands.pulsoHeyYa(race.clock || 0).verde ? '#3f3' : '#fff'; // Hey Ya!: verde = momento óptimo
     if (ab) {
       const col = ab.visual ? '#' + ab.visual.color.toString(16).padStart(6, '0') : '#888';

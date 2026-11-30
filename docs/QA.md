@@ -1,5 +1,9 @@
 # QA log
 
+- 2026-11-30 (ee6f502 + d8acbfc, U6 racha y U7 poder Santo): `npm ci`, build, test y e2e en verde (exit 0; e2e sin errores de consola). Revisada la racha (cobro una vez por día al abrir el menú, sin doble cobro en el mismo día; fecha futura o inválida no se valida: QA-53; cambio de huso: QA-54).
+- Bug alta [dev] QA-51: la tecla H no activa el Santo con teclado (solo el botón táctil), aunque la ayuda y el remapeo la anuncian. Baja QA-52: `santoT` sin uso.
+- IA y Santo revisados: `race.position` y `r.t` (0..1) existen y se usan bien; `santoUsado` impide un segundo uso por carrera. Sin tests nuevos (el bug alta impediría un test verde de teclado).
+
 - 2026-11-29 (5b19b5a + 1038e7a, S5 parcial tren y viento, HUD): `npm ci`, build y test en verde (exit 0, 0, 0). Revisado el tren: el aviso y la estampida no se pisan (zonas [0.25,0.3] y [0.45,0.65]), la IA atraviesa el tren y se aturde sin atascarse, y `start()` recrea `Hazards` y los vagones.
 - Bug media latente [dev] QA-14: si `tren` es el primer evento de una etapa, los vagones no se mueven ni caducan (medido). Baja [dev] QA-15 (hueco 1 u, no 4 u), QA-16 (IA no espera el tren, según spec), QA-17 (cooldown compartido), QA-18 (viento sin test). Corregido `&&` por `||` en la comprobación del aviso de `tests/hazards.mjs`.
 - Viento: solo actúa sin `reducirDestellos` (correcto, no desorienta). MAX (32) y el InstancedMesh de vagones (8) no desbordan: máximo 6 vagones vivos.

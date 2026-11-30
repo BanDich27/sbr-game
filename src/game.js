@@ -33,7 +33,7 @@ import { estadoNemesis, nemesisDe, sumar as sumarNem } from './race/nemesis.js';
 import { detectarDuelo, resolverDuelo, estadoDuelo } from './race/duelo.js';
 import { colocarEtiquetas, nombreCorto } from './ui/etiquetas.js';
 import { leerRecords, mejorTiempo } from './records.js';
-import { opts, setOpcion } from './options.js';
+import { opts, setOpcion, canonTecla } from './options.js';
 import { openOptions } from './ui/optionsPanel.js';
 import { Hud } from './ui/hud.js';
 import { initAi, aiInput } from './race/ai.js';
@@ -118,8 +118,9 @@ const keys = {};
 let standPulse = false, resetPulse = false, movPulse = 0, golpePulse = false, dashPulse = null;
 const apuntable = () => ['projectile', 'pull', 'swap'].includes(player.st?.def?.efecto?.tipo) && race?.state === 'carrera';
 let tApunta = 0;
-addEventListener('keyup', e => { if (e.code === 'KeyE' && player.apuntando) { player.apuntando = false; player.carga = Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8)); if (race?.state === 'carrera' && race.stands.ready(player, 0)) standPulse = true; } });
-addEventListener('keydown', e => { if (race?.state === 'carrera' && !paused && !e.repeat) { if (e.code === 'KeyV') golpePulse = true; if (e.code === 'KeyX') dashPulse = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0); } if (['KeyQ', 'KeyF', 'KeyG'].includes(e.code) && !e.repeat && race?.state === 'carrera') movPulse = { KeyQ: 1, KeyF: 2, KeyG: 3 }[e.code]; if (e.code === 'KeyE' && !e.repeat) { if (apuntable()) { player.apuntando = true; tApunta = 0; } else standPulse = true; } if (e.code === 'KeyR' && !e.repeat) resetPulse = true; if (e.code === 'Space' && !e.repeat && race?.state === 'carrera' && document.activeElement?.tagName !== 'BUTTON') { saltoPulse = true; e.preventDefault(); } keys[e.code] = true; });
+const cc = e => canonTecla(e.code, opts.teclas) ?? ''; // T9: tecla canónica según el remapeo
+addEventListener('keyup', e => { if (cc(e) === 'KeyE' && player.apuntando) { player.apuntando = false; player.carga = Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8)); if (race?.state === 'carrera' && race.stands.ready(player, 0)) standPulse = true; } });
+addEventListener('keydown', e => { if (race?.state === 'carrera' && !paused && !e.repeat) { if (cc(e) === 'KeyV') golpePulse = true; if (cc(e) === 'KeyX') dashPulse = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0); } if (['KeyQ', 'KeyF', 'KeyG'].includes(cc(e)) && !e.repeat && race?.state === 'carrera') movPulse = { KeyQ: 1, KeyF: 2, KeyG: 3 }[cc(e)]; if (cc(e) === 'KeyE' && !e.repeat) { if (apuntable()) { player.apuntando = true; tApunta = 0; } else standPulse = true; } if (cc(e) === 'KeyR' && !e.repeat) resetPulse = true; if (cc(e) === 'Space' && !e.repeat && race?.state === 'carrera' && document.activeElement?.tagName !== 'BUTTON') { saltoPulse = true; e.preventDefault(); } keys[cc(e)] = true; });
 // C6: aviso de proyectil entrante (borde de pantalla en el lado de procedencia + sonido corto)
 const alertaEl = document.createElement('div'); document.body.appendChild(alertaEl);
 alertaEl.style.cssText = 'position:fixed;top:0;bottom:0;width:18%;pointer-events:none;z-index:1;opacity:0;transition:opacity .15s';
@@ -140,14 +141,14 @@ const ritmoEl = document.createElement('div'); document.body.appendChild(ritmoEl
 ritmoEl.style.cssText = 'position:fixed;bottom:22%;left:0;right:0;text-align:center;font:bold 22px sans-serif;color:#7CFC8A;text-shadow:0 0 6px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .2s';
 let ritmoT = 0;
 addEventListener('keydown', e => {
-  if ((e.code !== 'ShiftLeft' && e.code !== 'ShiftRight') || e.repeat || paused || !race || race.state !== 'carrera' || player.speed < 6 || player.exhausted) return;
+  if ((cc(e) !== 'ShiftLeft' && cc(e) !== 'ShiftRight') || e.repeat || paused || !race || race.state !== 'carrera' || player.speed < 6 || player.exhausted) return;
   const rate = 6 + player.speed * 0.5, f = ((phase % Math.PI) + Math.PI) % Math.PI, d = Math.min(f, Math.PI - f) / rate; // segundos hasta la pisada
   const ok = d <= 0.15;
   if (ok) { ganarSpin(player, 0.06); player.speed += 1.2; player.stamina = Math.min(1, player.stamina + 0.04); ritmoEl.textContent = '¡RITMO!'; ritmoEl.style.color = '#7CFC8A'; }
   else { ganarSpin(player, -0.02); player.stamina = Math.max(0, player.stamina - 0.03); ritmoEl.textContent = 'Fuera de ritmo'; ritmoEl.style.color = '#ff9a7a'; }
   ritmoEl.style.opacity = 1; clearTimeout(ritmoT); ritmoT = setTimeout(() => { ritmoEl.style.opacity = 0; }, 500);
 });
-addEventListener('keyup', e => (keys[e.code] = false));
+addEventListener('keyup', e => (keys[cc(e)] = false));
 setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; }, () => { saltoPulse = true; }, n => { movPulse = n; }, () => { golpePulse = true; }, () => { dashPulse = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); });
 const clearKeys = () => { for (const k in keys) keys[k] = false; };
 addEventListener('blur', clearKeys);

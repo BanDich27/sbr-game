@@ -1,4 +1,4 @@
-import { opts } from '../options.js';
+import { opts, nombreTecla } from '../options.js';
 // P9: escribe estilo/texto solo si cambia (evita reflows por frame)
 const est = (el, k, v) => { const c = (el._c ||= {}); if (c[k] !== v) { c[k] = v; el.style[k] = v; } };
 const txt = (el, v) => { if (el._t !== v) { el._t = v; el.textContent = v; } };
@@ -101,7 +101,7 @@ export class Hud {
     this.ico.style.borderColor = ab?.efecto?.opciones && race.stands.pulsoHeyYa(race.clock || 0).verde ? '#3f3' : '#fff'; // Hey Ya!: verde = momento óptimo
     if (ab) {
       const col = ab.visual ? '#' + ab.visual.color.toString(16).padStart(6, '0') : '#888';
-      this.ico.style.background = col; txt(this.ico.firstChild, 'E·' + abrev(ab.nombre, 5));
+      this.ico.style.background = col; txt(this.ico.firstChild, nombreTecla(opts.teclas?.stand || 'KeyE') + '·' + abrev(ab.nombre, 5));
       this.ico.lastChild.style.height = `${Math.min(100, st.cd / (ab.cooldown || 1) * 100)}%`;
     }
     { // H8: poderes de las partes del Cadáver que tiene el jugador
@@ -121,7 +121,7 @@ export class Hud {
       est(d, 'display', mv ? 'block' : 'none'); if (!mv) return;
       const cd = sl === 3 ? 1 - Math.min(1, player.spin || 0) : st.cds[sl], antes = d.dataset.cd > 0; d.dataset.cd = cd; est(d, 'borderColor', sl === 3 ? '#ffd700' : '#fff');
       est(d, 'background', ab.visual ? '#' + ab.visual.color.toString(16).padStart(6, '0') : '#888');
-      txt(d.children[0], ['', 'Q', 'F', 'G'][sl]); est(d.children[1], 'height', sl === 3 ? `${Math.round(cd * 100)}%` : `${Math.round(Math.min(100, cd / (mv.cooldown || 1) * 100))}%`); txt(d.children[2], abrev(mv.nombre));
+      txt(d.children[0], ['', nombreTecla(opts.teclas?.mov2 || 'KeyQ'), nombreTecla(opts.teclas?.mov3 || 'KeyF'), nombreTecla(opts.teclas?.ult || 'KeyG')][sl]); est(d.children[1], 'height', sl === 3 ? `${Math.round(cd * 100)}%` : `${Math.round(Math.min(100, cd / (mv.cooldown || 1) * 100))}%`); txt(d.children[2], abrev(mv.nombre));
       est(d, 'transform', antes && cd <= 0 ? 'scale(1.15)' : 'scale(1)');
     });
     { // H9: letrero gigante con zoom-in y color del Stand

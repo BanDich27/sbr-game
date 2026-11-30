@@ -1,15 +1,35 @@
 // Opciones del jugador (localStorage 'sbrOpts'). Valores por defecto si falta o está corrupto.
-export const DEFECTO = { volumen: 0.7, silencio: false, calidad: 'auto', reducirDestellos: false, hudGrande: false, musica: 0.5, consejos: true, daltonico: false, hudEscala: 1 };
+export const DEFECTO = { volumen: 0.7, silencio: false, calidad: 'auto', reducirDestellos: false, hudGrande: false, musica: 0.5, consejos: true, daltonico: false, hudEscala: 1, teclas: { stand: 'KeyE', mov2: 'KeyQ', mov3: 'KeyF', ult: 'KeyG', salto: 'Space', sprint: 'ShiftLeft' } };
+// T9: remapeo. Acciones → código de tecla por defecto.
+export const TECLAS = { stand: 'KeyE', mov2: 'KeyQ', mov3: 'KeyF', ult: 'KeyG', salto: 'Space', sprint: 'ShiftLeft' };
+export const ACCIONES = { stand: 'Stand / habilidad 1', mov2: 'Movimiento 2', mov3: 'Movimiento 3', ult: 'Definitivo', salto: 'Saltar', sprint: 'Esprintar' };
+// Válidas: cadenas de código, sin repetidos y sin pisar teclas fijas del juego; si no, valores por defecto.
+const RESERVADAS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyP', 'Escape', 'KeyM', 'KeyR', 'KeyV', 'KeyX', 'KeyC', 'Tab'];
+export function limpiaTeclas(t) {
+  const r = { ...TECLAS }; if (!t || typeof t !== 'object' || Array.isArray(t)) return r;
+  const usadas = new Set();
+  for (const k of Object.keys(TECLAS)) { const v = t[k]; if (typeof v === 'string' && /^[A-Za-z0-9]{1,16}$/.test(v) && !RESERVADAS.includes(v)) r[k] = v; }
+  for (const k of Object.keys(TECLAS)) { if (usadas.has(r[k])) return { ...TECLAS }; usadas.add(r[k]); }
+  return r;
+}
+// Código físico → código canónico del juego (el de la acción a la que está asignado). null = tecla liberada por un remapeo.
+export function canonTecla(code, teclas) {
+  const t = teclas || TECLAS;
+  for (const k of Object.keys(TECLAS)) if (t[k] === code) return TECLAS[k];
+  for (const k of Object.keys(TECLAS)) if (TECLAS[k] === code) return null;
+  return code;
+}
+export const nombreTecla = c => String(c).replace(/^Key/, '').replace(/^Digit/, '').replace('ShiftLeft', 'Shift').replace('Space', 'Espacio');
 export function leerOpciones(storage = globalThis.localStorage) {
   try {
     const o = JSON.parse(storage.getItem('sbrOpts'));
-    if (!o || typeof o !== 'object') return { ...DEFECTO };
+    if (!o || typeof o !== 'object') return { ...DEFECTO, teclas: { ...TECLAS } };
     return {
       volumen: typeof o.volumen === 'number' ? Math.min(1, Math.max(0, o.volumen)) : DEFECTO.volumen,
       silencio: !!o.silencio, calidad: o.calidad === 'baja' ? 'baja' : o.calidad === 'alta' ? 'alta' : 'auto',
       reducirDestellos: !!o.reducirDestellos, hudGrande: !!o.hudGrande, consejos: o.consejos !== false, daltonico: !!o.daltonico, hudEscala: typeof o.hudEscala === 'number' ? Math.min(1.4, Math.max(0.8, o.hudEscala)) : 1, musica: typeof o.musica === 'number' ? Math.min(1, Math.max(0, o.musica)) : DEFECTO.musica,
-    };
-  } catch { return { ...DEFECTO }; }
+    teclas: limpiaTeclas(o.teclas) };
+  } catch { return { ...DEFECTO, teclas: { ...TECLAS } }; }
 }
 export function guardarOpciones(o, storage = globalThis.localStorage) { try { storage.setItem('sbrOpts', JSON.stringify(o)); } catch {} }
 export const opts = leerOpciones();

@@ -3,6 +3,17 @@ Cada tarea lleva etiqueta de rol: `[dev]` Sonnet, `[opus]` Director, `[qa]` Haik
 Las tareas hechas de las fases 1-7 están archivadas en `docs/historial-roadmap.md`. Specs en `docs/specs/` (lee `arquitectura.md` primero).
 Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fidelidad visual y modelos CC0 (los assets 3D son siempre `[opus]`).
 
+## Fase 14: PODERES CON SENTIDO + MAPA ABIERTO (directivas 2026-11-30) — PRIORIDAD PRINCIPAL
+Orquestador: lanza al Director YA. Ver las dos directivas de DIRECTIVES.md. Va por delante de Fase 13 y de los bugs bajos.
+- [ ] J0 [opus] Spec `docs/specs/roles-stands.md`: rol de cada Stand (distancia, melee, defensivo, apoyo, control), 2 habilidades + definitiva coherentes, cómo los usa la IA, icono de rol en el HUD. Desglosar en tareas [dev].
+- [ ] J1 [dev] Melee de verdad: golpe a corto alcance con cono, empuje, parón, sonido y sacudida de cámara; Scary Monsters y Oh! Lonesome Me pasan a melee + tests.
+- [ ] J2 [dev] Defensivo y apoyo sin disparos: 20th Century Boy bloquea y devuelve, Cream Starter cura/sella/trampa, Hey Ya! revela atajos y da suerte + tests.
+- [ ] J3 [dev] IA por rol (el defensivo se protege, el melee se pega, el de distancia apunta de lejos, el de apoyo se cura) + test.
+- [ ] M0 [opus] Spec `docs/specs/mapa-abierto.md`: terreno libre y ancho, colinas/acantilados/puentes/ríos, varias rutas con riesgo-premio, embudo final, meta gigante de lado a lado, posición por distancia a meta, rendimiento. Desglosar en tareas.
+- [ ] M1 [dev]/[opus] Etapa de prueba en mapa abierto (sin camino fijo) con meta grande, brújula/distancia en HUD y clasificación por distancia a meta + tests.
+- [ ] M2 [dev] IA que elige rutas distintas en mapa abierto (evita acantilados, usa puentes) + test.
+- [ ] M3 [opus] Pasar el resto de etapas a mapa abierto con su relieve propio y revisión visual con capturas.
+
 ## Fase 12: PARECIDO REAL CON REFERENCIAS (directiva 2026-11-30) — PRIORIDAD PRINCIPAL, VA ANTES QUE TODO
 Orquestador: lanza al Director YA en la siguiente vuelta y, hasta cerrar esta fase, cada tanda empieza por estas tareas (los bugs y la Fase 11 esperan).
 - [x] P0 [opus] `npm run referencias`, revisar cada imagen y escribir `docs/specs/fichas-visuales.md` (una ficha por personaje y Stand). Hecho: fichas con paletas y "pieza clave" de cada uno; también sirven si en la nube no se pueden bajar las imágenes.

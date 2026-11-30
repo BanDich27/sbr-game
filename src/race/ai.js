@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { DIFICULTADES } from '../data/dificultad.js';
-import { construirAtajos, tomaAtajo } from './atajos.js';
+import { tomaAtajo } from './atajos.js';
+import { construirSuperficies } from './terrain.js';
 import { iaDe } from '../data/ia.js';
 const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
 // IA de rivales: sigue la pista con carril propio, ritmo por stats y goma elástica suave.
@@ -22,7 +23,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     tx = q.x; tz = q.z;
   }
   { // V5: atajos de riesgo (cuerda que corta una curva, con barro): decisión por atajo según dificultad
-    track.atajos ||= construirAtajos(track); const at = track.atajos.findIndex(q => r.t > q.desde - 0.01 && r.t < q.hasta);
+    track.atajos ||= (track.superficies ? [] : (construirSuperficies(track.stage, track), track.atajos)); const at = track.atajos.findIndex(q => r.t > q.desde - 0.01 && r.t < q.hasta);
     if (at >= 0) { a.tomar ||= {}; if (a.tomar[at] === undefined) a.tomar[at] = tomaAtajo(D0 === DIFICULTADES.dificil ? 'dificil' : D0 === DIFICULTADES.facil ? 'facil' : 'normal', r.stamina, Math.random()); if (a.tomar[at] && !(a.sinAtajoHasta > r.t)) { tx = track.atajos[at].b.x; tz = track.atajos[at].b.z; } }
   }
   if (P.desvioPartes && race.partes) { const pa = race.partes.find(q => !q.dueño && Math.hypot(q.x - r.x, q.z - r.z) < P.desvioPartes); if (pa) { tx = pa.x; tz = pa.z; } } // Pocoloco va a por las partes

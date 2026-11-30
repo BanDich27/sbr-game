@@ -3,6 +3,7 @@ import { construirAtajos, manchasAtajo } from './atajos.js';
 const CAMPO = { playa: { vel: 0.85, resist: 1.1 }, desierto: { vel: 0.8, resist: 1.3 }, montana: { vel: 0.75, resist: 1.4 }, llanura: { vel: 0.9, resist: 1.0 }, ciudad: { vel: 0.8, resist: 1.0 }, pantano: { vel: 0.8, resist: 1.1 }, invierno: { vel: 0.8, resist: 1.2 } };
 const CAMINO = { tipo: 'camino', vel: 1, resist: 1 };
 const BARRO = { tipo: 'barro', vel: 0.8, resist: 1.3 }, HIELO = { tipo: 'hielo', vel: 1.05, resist: 0.9, agarre: 0.35 }, VADO = { tipo: 'vado', vel: 0.75, resist: 1.2 };
+const BARRO_ATAJO = { tipo: 'barro', vel: 0.92, resist: 1.15 }; // QA-83: barro ligero en los atajos
 const AGUA = { tipo: 'agua', vel: 0.55, resist: 1.6 };
 // Ríos: stage.rios = [{ t, largo, ancho }] -> segmento perpendicular al camino en la fracción t, ±largo.
 export function construirRios(stage, track) {
@@ -18,8 +19,18 @@ function distSeg(x, z, s) {
 }
 // T2: manchas de barro/hielo. stage.superficies = [{ tipo, t, lado, off, r }] -> [{ tipo, x, z, r }] (deterministas).
 export function construirSuperficies(stage, track) {
-  const base = construirSuperficiesBase(stage, track); track.atajos ||= construirAtajos(track); // V5: el barro de los atajos entra como superficie
+  const base = construirSuperficiesBase(stage, track); track.atajos ||= construirAtajos(track, 2, 0.06, at => atajoValido(stage, track, at)); // V5: el barro de los atajos entra como superficie
   return [...base, ...track.atajos.flatMap(manchasAtajo)];
+}
+// QA-84: una cuerda es válida si no cruza agua y se mantiene a ≤ 35 u del camino
+export function atajoValido(stage, track, at) {
+  track.rios ||= construirRios(stage, track);
+  for (let i = 1; i < 10; i++) {
+    const x = at.a.x + (at.b.x - at.a.x) * i / 10, z = at.a.z + (at.b.z - at.a.z) * i / 10; let d = Infinity;
+    for (let k = 0; k < track.pts.length; k += 2) d = Math.min(d, Math.hypot(track.pts[k].x - x, track.pts[k].z - z));
+    if (d > 35 || terrenoEn(stage, track.rios, x, z, 999).tipo === 'agua') return false;
+  }
+  return true;
 }
 function construirSuperficiesBase(stage, track) {
   return (stage.superficies || []).map(sf => {
@@ -30,7 +41,7 @@ function construirSuperficiesBase(stage, track) {
 export function terrenoEn(stage, rios, x, z, dist, superficies = []) {
   if (dist <= stage.ancho / 2) { for (const s of rios) if (s.vado && distSeg(x, z, s) <= s.ancho / 2) return VADO; return CAMINO; }
   for (const s of rios) if (distSeg(x, z, s) <= s.ancho / 2) return AGUA;
-  for (const f of superficies) if (Math.hypot(x - f.x, z - f.z) <= f.r) return f.tipo === 'hielo' ? HIELO : BARRO;
+  for (const f of superficies) if (Math.hypot(x - f.x, z - f.z) <= f.r) return f.tipo === 'hielo' ? HIELO : f.atajo ? BARRO_ATAJO : BARRO;
   return { tipo: 'campo', ...(stage.terreno.campo || CAMPO[stage.decor] || CAMPO.llanura) };
 }
 // Pozos/oasis (F1): 2 por etapa, a 45-70 u del camino, deterministas. Pasar a < 8 u/s dentro del radio recarga resistencia.

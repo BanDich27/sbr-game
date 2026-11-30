@@ -26,5 +26,6 @@ console.log('OK: opciones de accesibilidad');
   if (limpiaTeclas({ stand: 'KeyW' }).stand !== 'KeyE' || limpiaTeclas({ stand: 5 }).stand !== 'KeyE' || limpiaTeclas('x').stand !== 'KeyE') f('inválidas/reservadas → defecto');
   const t = { ...TECLAS, stand: 'KeyZ' };
   if (canonTecla('KeyZ', t) !== 'KeyE' || canonTecla('KeyE', t) !== null || canonTecla('KeyW', t) !== 'KeyW') f('canon');
+  { const t2 = { ...TECLAS, sprint: 'KeyJ' }; if (canonTecla('KeyJ', t2) !== 'ShiftLeft' || canonTecla('ShiftLeft', t2) !== null) f('sprint remapeado: Shift libre y J = sprint'); }
   console.log('OK: remapeo de teclas');
 }

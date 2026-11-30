@@ -288,3 +288,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - Limpieza: `Musica` inicializa `intenso = false` en el constructor (antes era implícito).
 
 - (2026-11-30) T7: obstáculos por tipo y trozo de 150 u con frustum culling. Mallas (draw calls máx.): etapa 4: 2 → 60; etapa 7: 2 → 54 (con culling solo se dibujan los trozos visibles, ~6-10). Sin medición de FPS en navegador (pendiente con `?debug`).
+
+## Revisión QA (2026-11-30, T7 obstáculos por trozos, T9 remapeo, T10 tope de bocadillos)
+- `npm ci`, build, `npm test` y `npm run e2e` en verde (exit 0; e2e sin errores de consola). Añadido caso en `tests/options.mjs`: con sprint remapeado, Shift queda libre y la nueva tecla da sprint.
+- Bugs nuevos en "Bugs (QA)": QA-31 (media: R/E/salto pulsados en pausa se ejecutan al reanudar) y QA-32 (baja: sprint atascado si se remapea con la tecla pulsada); QA-33 (Escape en Opciones desde pausa reanuda la carrera).
+- T10: el tope de bocadillos no filtra por cámara ni por distancia (QA-34) y no tiene tests; `sbrBajaAuto` no se revierte en la sesión (QA-35). T7 sin incidencias (72 mallas en el test, sin pérdida de obstáculos).

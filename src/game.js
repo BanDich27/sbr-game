@@ -134,6 +134,7 @@ function bocadillo() {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true })); s.scale.set(6, 1.3, 1); s.position.y = 6.4; s.renderOrder = 11; s.visible = false; s.userData = { c, tex, t: 0 }; return s;
 }
 // P12: frases de Stand al activar (definitivo o movimiento 1), máx. 1 cada 8 s por corredor y solo a < 40 u de la cámara
+const FRASES_NEM = ['¡Esta vez no te escapas!', 'Te estaba esperando…', '¡Tú otra vez!', 'Voy a ganarte, Joestar.']; // T4/V8: frases del némesis
 const FRASES_STAND = { johnny: ['¡Tusk!', '¡Rotación dorada!'], gyro: ['¡Nyo-ho-ho!', '¡Bola de acero!'], diego: ['¡Scary Monsters!', '¡Gaaah!'], valentine: ['Dojyaaan', '¡D4C!'], default: ['¡Ahora!', '¡Toma esto!'] };
 function fraseStand(r, slot) {
   const rv = rivals.find(x => x.r === r); if (!rv || (slot !== 0 && slot !== 3) || (rv.cdFrase || 0) > race.time || Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 40) return;
@@ -377,7 +378,7 @@ const estadoAnim = r => ({ pose: r.st?.poseT > 0 ? (r.def.look.pose || 'generica
 const back = new THREE.Vector3(), target = new THREE.Vector3();
 // V1: repetición del final (últimos 8 s, 3 cámaras, cámara lenta al cruzar). Esc / clic / botón «Saltar» la terminan.
 const _m = {};
-const repBtn = Object.assign(document.createElement('button'), { textContent: '▶ Repetición' }); repBtn.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:30;display:none;font:bold 16px sans-serif;padding:8px 16px;cursor:pointer'; document.body.appendChild(repBtn);
+const repBtn = Object.assign(document.createElement('button'), { textContent: '▶ Repetición' }); repBtn.style.cssText = 'position:fixed;left:12px;top:56px;z-index:30;display:none;font:bold 16px sans-serif;padding:8px 16px;cursor:pointer'; document.body.appendChild(repBtn);
 const repBanner = document.createElement('div'); repBanner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:30;display:none;background:#000a;color:#fff;font:bold 22px sans-serif;text-align:center;padding:6px;cursor:pointer'; repBanner.textContent = '● REPETICIÓN · clic o Esc para saltar'; document.body.appendChild(repBanner);
 function finRepeticion() { if (!replay) return; replay = null; repBanner.style.display = 'none'; hud.el.style.display = ''; pb.style.display = 'flex'; document.body.style.cursor = ''; }
 function iniciarRepeticion() { if (!grab || grab.len < 20 || replay) return; const [t0, t1] = rango(grab); replay = { t: Math.max(t0, t1 - 8), t0, t1, e: 0 }; hud.el.style.display = 'none'; repBanner.style.display = 'block'; repBtn.style.display = 'none'; consejoEl.style.opacity = 0; pb.style.display = 'none'; }
@@ -422,7 +423,7 @@ function frame() {
     if (r.eliminado) { m.visible = imp.visible = false; bub.visible = false; continue; } // U4
     if (race.state === 'carrera') { // adelantamientos entre el jugador y el rival
       const d = r.t > player.t; rv.cd -= dt;
-      if (rv.delante !== null && d !== rv.delante && rv.cd <= 0 && Math.hypot(r.x - player.x, r.z - player.z) < 25) { rv.cd = 8; if (race.time >= 5 && Math.hypot(r.x - camera.position.x, r.z - camera.position.z) >= 6 && charla.pedir(r.def.id, 1, race.time)) decir(rv, r.def.id); if (d && rv.delante === false && modo === 'campeonato') camp.nemesis = sumarNem(camp.nemesis, r.def.id, 1); if (!d && rv.delante === true) player.adelantamientos = (player.adelantamientos || 0) + 1; if (!d && race.time >= 5 && now2() - lastAviso > 2) { aviso('¡ADELANTAMIENTO!', 0); lastAviso = now2(); } }
+      if (rv.delante !== null && d !== rv.delante && rv.cd <= 0 && Math.hypot(r.x - player.x, r.z - player.z) < 25) { rv.cd = 8; if (race.time >= 5 && Math.hypot(r.x - camera.position.x, r.z - camera.position.z) >= 6 && charla.pedir(r.def.id, 1, race.time)) decir(rv, r.def.id, r.def.id === nemId ? FRASES_NEM : undefined); if (d && rv.delante === false && modo === 'campeonato') camp.nemesis = sumarNem(camp.nemesis, r.def.id, 1); if (!d && rv.delante === true) player.adelantamientos = (player.adelantamientos || 0) + 1; if (!d && race.time >= 5 && now2() - lastAviso > 2) { aviso('¡ADELANTAMIENTO!', 0); lastAviso = now2(); } }
       rv.delante = d;
     }
     if (bub.userData.t > 0 && (bub.userData.t -= dt) <= 0) bub.visible = false;

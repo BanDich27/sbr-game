@@ -281,3 +281,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build y test en verde (exit 0). Movido el `import` de `caballos.js` al principio de `src/perfil.js` (limpieza).
 - Balance por caballo (node, etapa 1, 6 carreras pareadas, jugador con mods del caballo): Árabe es el mejor; Mustang y Percherón son más lentos que el propio, también con mejoras al máximo. Appaloosa empata con el propio al máximo (su bonus de salto queda recortado por el tope).
 - Bugs nuevos en "Bugs (QA)": QA-25 (suelo de resistencia rompe el tope ×1.35), QA-26 (Mustang dominado, balance), QA-27 (claves heredadas en `limpiaCuadra`), QA-28 (tope de salto recorta al Appaloosa).
+
+## Revisión QA (2026-11-30, T6 duelo final y QA-25..28)
+- `npm ci`, build, `npm test` y `npm run e2e` en verde (e2e: sin errores de consola). Revisados `src/race/duelo.js`, `game.js` y `audio.js` del T6, y los commits QA-25..28 (`perfil.js` usa `n.salto` correctamente; `Object.hasOwn` en cuadra).
+- Bugs nuevos en "Bugs (QA)": QA-29 (duelo por distancia euclídea, sin progreso en pista) y QA-30 (música intensa/duelo activo sin limpiar si la carrera acaba sin meta).
+- Limpieza: `Musica` inicializa `intenso = false` en el constructor (antes era implícito).

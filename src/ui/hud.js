@@ -50,7 +50,7 @@ export class Hud {
     this.next.onclick = () => {
       if (this.modo !== 'campeonato') { // H11: contrarreloj / exploración: guarda el récord y vuelve al menú
         const id0 = store.get('sbrPlayer'), mi0 = this.lastRes.find(r => r.id === id0);
-        if (mi0 && mi0.finished && this.modo === 'contrarreloj') guardarRecords(registrarTiempoModo(leerRecords(), 'contrarreloj', store.get('sbrDif'), camp.etapaActual + 1, mi0.time, id0).records);
+        if (mi0 && mi0.finished && (this.modo === 'contrarreloj' || this.modo === 'eliminatoria')) guardarRecords(registrarTiempoModo(leerRecords(), this.modo, store.get('sbrDif'), camp.etapaActual + 1, mi0.time, id0).records);
         if (this.modo === 'jefes') { // T8: encadena los 4 jefes; al final guarda el récord `jefes|dificultad|0`
           let st; try { st = JSON.parse(store.get('sbrJefes')); } catch { st = null; }
           if (mi0 && mi0.finished && this.jefeHecho) { // QA-41: sin derrotar al jefe el tramo no cuenta (la carrera de jefes se da por fallida y vuelve al menú)
@@ -144,9 +144,9 @@ export class Hud {
     if (race.state === 'resultados' && !this.shown) {
       this.shown = true; this.res.style.display = 'block';
       this.table.innerHTML = race.results().map((r, i, arr) =>
-        `<tr><td>${r.finished ? 1 + arr.filter(o => o.finished && o.time < r.time).length : i + 1}º</td><td>${r.def.nombre}${r.def.id === store.get('sbrPlayer') && r.finished ? ' ' + ({ oro: '🥇', plata: '🥈', bronce: '🥉' }[medallaDePuesto(1 + arr.filter(o => o.finished && o.time < r.time).length)] || '') : ''}</td><td>${r.finished ? fmt(r.time) : r.estimado ? '≈' + fmt(r.time) : '—'}</td></tr>`).join('');
+        `<tr><td>${r.finished ? 1 + arr.filter(o => o.finished && o.time < r.time).length : i + 1}º</td><td>${r.def.nombre}${r.def.id === store.get('sbrPlayer') && r.finished ? ' ' + ({ oro: '🥇', plata: '🥈', bronce: '🥉' }[medallaDePuesto(1 + arr.filter(o => o.finished && o.time < r.time).length)] || '') : ''}</td><td>${r.eliminado ? 'ELIMINADO' : r.finished ? fmt(r.time) : r.estimado ? '≈' + fmt(r.time) : '—'}</td></tr>`).join('');
       const nom = id => race.racers.find(r => r.def.id === id).def.nombre;
-      this.lastRes = race.results().map(r => ({ id: r.def.id, finished: r.finished || !!r.estimado, time: r.time, partes: r.partes || 0 }));
+      this.lastRes = race.results().map(r => ({ id: r.def.id, finished: (r.finished || !!r.estimado) && !r.eliminado, time: r.time, partes: r.partes || 0 }));
       const ult = this.camp.etapaActual >= 4, camp0 = this.modo === 'campeonato', gc = camp0 ? this.camp.vistaPrevia(this.lastRes) : [];
       if (camp0) this.gc.innerHTML = `<h2>${ult ? 'Ganador del Steel Ball Run: ' + nom(gc[0].id) : 'Clasificación general'}</h2><table>` +
         gc.map((g, i) => `<tr><td>${i + 1}º</td><td>${nom(g.id)}</td><td>${g.puntos} pts</td><td>${fmt(g.tiempoTotal)}</td></tr>`).join('') + '</table>';
@@ -173,6 +173,7 @@ export class Hud {
             else rec = { dolares: Math.round(rec.dolares / 2), xp: Math.round(rec.xp / 2) };
             extraTxt = '<br>' + (ok ? '¡DESAFÍO CUMPLIDO!' : 'Desafío fallido') + ' · ' + d.condicion.texto; this.desafioOk = ok;
           }
+          if (this.modo === 'eliminatoria') rec = { dolares: Math.round(rec.dolares * 1.5), xp: Math.round(rec.xp * 1.5) }; // U4: gana como una victoria ×1.5
           if (this.modo === 'contrarreloj') rec = { dolares: 0, xp: 0 }; // sin premio: solo récord y fantasma
           else if (this.modo === 'exploracion' || this.modo === 'jefes') { const d = 150 * (pl.partes || 0) + 300 * (pl.jefes || 0); rec = { dolares: d, xp: Math.round(d / 5) }; }
           const a = aplicarRecompensa(leerPerfil(), rec, pl.spinGanado || 0);
@@ -186,7 +187,7 @@ export class Hud {
             + '<br><small style="font:14px sans-serif;color:#fff">Vel. máx ' + Math.round((pl.velMax || 0) * 3.6) + ' km/h · Aciertos ' + (pl.aciertos || 0) + ' · Partes ' + (pl.partes || 0) + ' · Mejor combo x' + (pl.mejorCombo || 0) + '</small>';
           if (opts.reducirDestellos) prem.innerHTML = fin(rec.dolares, rec.xp) + resto; // P4: cuenta animada (se salta con clic o con reducirDestellos)
           else { const t0 = performance.now(); let hecho = false; const paso = () => { if (hecho) return; const k = Math.min(1, (performance.now() - t0) / 1200); prem.innerHTML = fin(Math.round(rec.dolares * k), Math.round(rec.xp * k)) + (k >= 1 ? resto : ''); if (k < 1) requestAnimationFrame(paso); }; paso(); prem.onclick = () => { hecho = true; prem.innerHTML = fin(rec.dolares, rec.xp) + resto; }; }
-        } else if (!(mi && mi.finished)) prem.textContent = '';
+        } else if (!(mi && mi.finished)) { const pe = race.racers.find(r => r.def.id === id); prem.textContent = pe?.eliminado ? 'ELIMINADO – puesto ' + (1 + this.lastRes.findIndex(r => r.id === id)) : ''; }
       }
     }
   }

@@ -1,5 +1,6 @@
 // Orquesta la carrera: cuenta atrás, tiempos, posiciones y fin.
 import { Hazards } from './hazards.js';
+import { controlar } from './eliminatoria.js';
 import { Jefe } from './jefes.js';
 import { actualizarCombate, golpear, iniciarDash } from './combate.js';
 import { StandSystem, ganarSpin } from '../stands/standSystem.js';
@@ -54,13 +55,15 @@ export class Race {
       this.racers.forEach((r, i) => { if (inputs[i]?.stand && !r.finished) this.stands.activar(r); if (inputs[i]?.mov && !r.finished) this.stands.activar(r, inputs[i].mov); });
     }
     this.racers.forEach((r, i) => {
+      if (r.eliminado) { r.speed = 0; return; } // U4
       if (r.finished) { r.update(dt, { acel: 0, giro: 0, sprint: false }, this.track); return; }
       r.update(dt, inputs[i], this.track);
       if (r.t >= 0.995 || Math.hypot(r.x - this.track.meta.x, r.z - this.track.meta.z) < this.track.radioMeta) { r.finished = true; r.estimado = false; r.time = this.state === 'carrera' ? this.time : this.time + (this.clock - this.clockFin); }
     });
     this.recogerPartes(); this.collide(); this.colisionObstaculos(dt);
+    if (this.elim && this.state === 'carrera') for (const r of controlar(this.elim, this.racers)) { r.estimado = true; r.time = 1e5 + 100 - this.elim.orden.length * 10; this.stands.events.push({ tipo: 'eliminado', racer: r }); } // U4
     if (this.finAlJefe && this.jefe?.estado === 'derrotado' && !this.racers[0].finished && this.state === 'carrera') { const p0 = this.racers[0]; p0.finished = true; p0.estimado = false; p0.time = this.time; } // T8: Carrera de jefes termina al derrotar al jefe
-    if (this.racers[0].finished) { if (this.state === 'carrera') { this.state = 'resultados'; this.clockFin = this.clock; this.racers.forEach(r => { if (!r.finished) { r.estimado = true; r.time = estimarTiempo(this.time, r, this.track.length); } }); } }
+    if (this.racers[0].finished || this.racers[0].eliminado) { if (this.state === 'carrera') { this.state = 'resultados'; this.clockFin = this.clock; this.racers.forEach(r => { if (!r.finished && !r.eliminado) { r.estimado = true; r.time = estimarTiempo(this.time, r, this.track.length); } }); } }
   }
   // F5: el primero que pasa cerca recoge la parte: +0.3 resistencia y +2 pts de clasificación general al final.
   recogerPartes() {

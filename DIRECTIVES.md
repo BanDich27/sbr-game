@@ -5,7 +5,10 @@ La IA las lee ANTES que el ROADMAP, las ejecuta primero, las traduce a tareas en
 y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP, gana la orden.
 
 ## Pendientes
-(ninguna)
+- (2026-11-30) REVISIÓN VISUAL CONSTANTE DE TODO + FUERA EL ASPECTO "LOW POLY" DE LEJOS. Objetivo permanente: no se da por hecha nunca, se aplica en cada tanda.
+  **1. Revisar y mejorar los visuales siempre.** En cada tanda el Director (Opus) saca capturas (`npm run captura`: galería, Stands y carrera, varias etapas y momentos) y busca lo que se ve mal o pobre: personajes, caballos, Stands, terreno, decorado, cielo, iluminación, efectos, HUD y menús. Corrige lo peor primero y crea tareas `[opus]` para lo que no le dé tiempo. Siempre en el estilo de juego tipo Roblox de la directiva anterior (formas simples, que se parezcan de verdad).
+  **2. Nada de modelos "cutres" a distancia.** Cuando los corredores, caballos y objetos están lejos se ven deformados, con mallas reducidas o cajas de impostor que quedan feas. Hay que quitar ese aspecto: que de lejos se vean igual de bien que de cerca (mismas formas y colores, sin deformaciones ni saltos bruscos al cambiar de nivel de detalle). Si hace falta ahorrar rendimiento, que sea sin que se note: instancias, fusionar geometrías, menos animación lejos, sombras solo cerca o niveles de detalle que mantengan la silueta, el sombrero y los colores.
+  **Criterio:** comparar capturas de cerca y de lejos antes de cada commit visual; los FPS no deben empeorar de forma notable. Decisiones en `DECISIONS.md`.
 
 ## Hechas
 - (2026-11-30) ESTILO DE LOS MODELOS: FUERA PROPORCIONES REALISTAS, ESTILO JUEGO TIPO ROBLOX Y QUE SE PAREZCAN DE VERDAD. **PRIORIDAD PRINCIPAL AHORA**, por delante de todo (incluida la directiva de modelos CC0 de abajo, que se ajusta a esta).

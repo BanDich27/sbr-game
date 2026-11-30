@@ -36,6 +36,7 @@ import { detectarDuelo, resolverDuelo, estadoDuelo } from './race/duelo.js';
 import { colocarEtiquetas, nombreCorto, topeVisibles } from './ui/etiquetas.js';
 import { leerRecords, mejorTiempo } from './records.js';
 import { actualizarRacha, rachaInicial, premioRacha, NOMBRES as NOMBRES_RACHA, SPIN_ADELANTO } from './race/rachaAdelantos.js';
+import { bandoDe } from './data/bandos.js';
 import { opts, setOpcion, canonTecla, paramsCamara } from './options.js';
 import { activarSanto } from './race/combate.js';
 import { varianteDe } from './data/vestuario.js';
@@ -95,7 +96,8 @@ const chev = buildChevrones(track); if (chev) scene.add(chev);
 
 // Corredor jugador
 const def = getRacer(chosen);
-const player = new Racer(def); const perfil = leerPerfil(); player.mods = modsDePerfil(perfil); player.maestria = nivelMaestria(perfil.spinXp || 0); if (semanal?.regla.id === 'dobleSpin') player.mods.spin = (player.mods.spin ?? 1) * 2; // U3
+const player = new Racer(def); if (modo === 'relevos') player.bando = bandoDe(def.id); // W8
+const perfil = leerPerfil(); player.mods = modsDePerfil(perfil); player.maestria = nivelMaestria(perfil.spinXp || 0); if (semanal?.regla.id === 'dobleSpin') player.mods.spin = (player.mods.spin ?? 1) * 2; // U3
 const capa = CABALLOS[perfil.cuadra?.puesto]?.pelaje; // O11: el caballo de la cuadra se ve con su capa
 // V4: puertas de los sprints (O18: puerta de bloques, render/escenarioBloque.js)
 SPRINT_T.forEach(T => { const p = track.pointAt(T), q = track.pointAt(Math.min(1, T + 0.002)), g = puertaSprint(stage.ancho); g.position.set(p.x, 0, p.z); g.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); scene.add(g); });
@@ -120,7 +122,7 @@ const traje = varianteDe(def.id, perfil.vestuario?.puesto?.[def.id]); // U1: tra
 const rider = buildRacer({ ...def, ...(def.caballo && PELAJES[capa] ? { caballo: conPelaje(def.caballo, capa) } : {}), ...(traje ? { variante: traje } : {}) }, { detalle: 'alto' }); scene.add(rider);
 let phase = 0;
 // Rivales
-const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || modo === 'eliminatoria' || (desafio && desafio.rivales.includes(r.id)) || (semanal && semanal.rivales.includes(r.id)))).map(d => { const r = new Racer(d); initAi(r, { dificultad: semanal?.regla.id === 'rivalesFuria' ? 'dificil' : camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(nombreCorto(d), d.id === nemId ? '#ff4040' : '#fff', d.id === nemId)); if (d.id === nemId) r.ai.dif *= 1.05; const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
+const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || modo === 'eliminatoria' || modo === 'relevos' || (desafio && desafio.rivales.includes(r.id)) || (semanal && semanal.rivales.includes(r.id)))).map(d => { const r = new Racer(d); if (modo === 'relevos') r.bando = bandoDe(d.id); initAi(r, { dificultad: semanal?.regla.id === 'rivalesFuria' ? 'dificil' : camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(nombreCorto(d), d.id === nemId ? '#ff4040' : '#fff', d.id === nemId)); if (d.id === nemId) r.ai.dif *= 1.05; const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
 // F2: avisos grandes y temblor de cámara
 const avisoEl = document.createElement('div'); document.body.appendChild(avisoEl);
 avisoEl.style.cssText = 'position:fixed;top:22%;left:0;right:0;text-align:center;font:900 40px sans-serif;color:#ffe070;-webkit-text-stroke:2px #000;text-shadow:0 0 10px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s';

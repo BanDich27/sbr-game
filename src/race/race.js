@@ -47,7 +47,8 @@ export class Race {
           let a = Math.atan2(dx, dz) - r.heading; a = Math.atan2(Math.sin(a), Math.cos(a));
           return Math.abs(a) < 0.175;
         });
-        r.fx.rebufo = Math.max(vet1, r.draft && r.speed > 5 ? 1.08 : 1);
+        const aliado = r.draft && r.bando && this.racers.some(o => o !== r && o.bando === r.bando && o.t > r.t && Math.hypot(o.x - r.x, o.z - r.z) < 8); // W8: +5 % extra con un compañero delante
+        r.fx.rebufo = Math.max(vet1, r.draft && r.speed > 5 ? (aliado ? 1.13 : 1.08) : 1);
       });
       this.stands.update(dt);
       actualizarCombate(this, dt); this.jefe?.update(dt);

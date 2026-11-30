@@ -49,7 +49,7 @@ export class StandSystem {
   enConoMejor(r, angulo, alcance, soloDelante) {
     let best = null, ba = Infinity;
     for (const o of this.race.racers) {
-      if (o === r || o.finished || (soloDelante && o.t <= r.t) || !enCono(r, o, angulo, alcance)) continue;
+      if (o === r || o.finished || (r.bando && o.bando === r.bando) || (soloDelante && o.t <= r.t) || !enCono(r, o, angulo, alcance)) continue;
       let a = Math.atan2(o.x - r.x, o.z - r.z) - (r.aim ?? r.heading); a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
       if (a < ba) { ba = a; best = o; }
     }

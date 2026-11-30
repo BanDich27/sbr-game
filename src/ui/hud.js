@@ -1,3 +1,4 @@
+import { puntosEquipo, BANDOS, bandoDe } from '../data/bandos.js';
 import { premioRacha, NOMBRES as NOMBRES_RACHA } from '../race/rachaAdelantos.js';
 import { opts, nombreTecla } from '../options.js';
 // P9: escribe estilo/texto solo si cambia (evita reflows por frame)
@@ -155,6 +156,10 @@ export class Hud {
       const ult = this.camp.etapaActual >= 4, camp0 = this.modo === 'campeonato', gc = camp0 ? this.camp.vistaPrevia(this.lastRes) : [];
       if (camp0) this.gc.innerHTML = `<h2>${ult ? 'Ganador del Steel Ball Run: ' + nom(gc[0].id) : 'Clasificación general'}</h2><table>` +
         gc.map((g, i) => `<tr><td>${i + 1}º</td><td>${nom(g.id)}</td><td>${g.puntos} pts</td><td>${fmt(g.tiempoTotal)}</td></tr>`).join('') + '</table>';
+      if (this.modo === 'relevos') { // W8: clasificación por equipos
+        const eq = puntosEquipo(this.lastRes.slice().sort((x, y) => (y.finished - x.finished) || (x.time - y.time)));
+        this.gc.innerHTML = '<h2>Equipos (menos puntos = mejor)</h2><table>' + eq.map((e, i) => `<tr><td>${i + 1}º</td><td style="color:${BANDOS[e.bando].color}">${BANDOS[e.bando].nombre}${bandoDe(store.get('sbrPlayer') || '') === e.bando ? ' ★' : ''}</td><td>${e.puntos} pts</td></tr>`).join('') + '</table>';
+      }
       this.next.textContent = this.modo !== 'campeonato' ? 'Volver al menú' : ult ? 'Terminar' : 'Siguiente etapa';
       if (!camp0) this.gc.innerHTML = '';
       { // H4: recompensa en dólares y XP (una vez por carrera; solo si el jugador terminó)

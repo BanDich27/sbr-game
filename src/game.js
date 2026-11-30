@@ -457,7 +457,7 @@ function frame() {
   camera.position.lerp(target.copy(rider.position).add(back), 1 - Math.pow(1 - pc.seguir, dt * 60)); // W1: sin lag a alta velocidad
   camera.fov += (pc.fov - (fovPunch > 0 ? 6 : 0) - camera.fov) * 0.08; camera.updateProjectionMatrix();
   if (player.sprinting && !opts.reducirDestellos) camera.position.y += (Math.random() - 0.5) * 0.1;
-  if ((player.tropiezo || 0) > 0.5 && tropPrev <= 0.5) { racha = actualizarRacha(racha, "golpe", race.time).estado; if (!opts.reducirDestellos) shake = 0.4; } // W3: tropiezo rompe la racha tropPrev = player.tropiezo || 0;
+  if ((player.tropiezo || 0) > 0.5 && tropPrev <= 0.5) { racha = actualizarRacha(racha, "golpe", race.time).estado; if (!opts.reducirDestellos) shake = 0.4; } tropPrev = player.tropiezo || 0; // W3: tropiezo rompe la racha
   shake = opts.reducirDestellos ? 0 : Math.max(0, shake - dt); const sj = shake * 2.5;
   camera.lookAt(player.x + (Math.random() - 0.5) * sj, 2.5 + (Math.random() - 0.5) * sj, player.z + (Math.random() - 0.5) * sj);
   if (pres > 0) { // S2: 4 tarjetas de 0.8 s (3 rivales + jugador), cámara con lerp; cualquier tecla salta
@@ -491,7 +491,8 @@ function frame() {
   if (player.finished && duelo.activo) { const rd = resolverDuelo(duelo, player.time, race.racers.filter(r => r !== player && !r.eliminado)); duelo = rd.estado; sfx.musica.intenso = false; if (rd.gana) { player.spin = Math.min(1, (player.spin || 0) + 0.2); aviso('¡DUELO GANADO! +Spin', 2); } }
   if (race.state === 'carrera' && !player.finished) {
     msg.textContent = rec.update(dt, player, track, input.acel) || '';
-    if (resetPulse) { recolocar(player, track); { const sp0 = player.spin; race.stands.add(player, { tipo: 'stun', restante: 1.5 }); player.spin = sp0; } rec.reset(); }
+    if (resetPulse) { recolocar(player, track); racha = actualizarRacha(racha, "golpe", race.time).estado; // QA-98: respawn rompe la racha
+      { const sp0 = player.spin; race.stands.add(player, { tipo: 'stun', restante: 1.5 }); player.spin = sp0; } rec.reset(); }
   } else msg.textContent = '';
   resetPulse = false;
   fpsMed += (1 / Math.max(dt0, 1e-3) - fpsMed) * 0.05; // media móvil de FPS

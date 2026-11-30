@@ -303,8 +303,7 @@ const SOMBRERO = {
     B(p, HW + 0.02, 0.5, 0.03, c, 0, 0.06, -HD / 2 - 0.005);
     for (let i = 0; i < 4; i++) B(p, 0.025, 0.5, 0.02, 0x8a7a5a, -0.24 + i * 0.16, 0.06, -HD / 2 - 0.025);
     for (let i = 0; i < 3; i++) B(p, HW, 0.025, 0.02, 0x8a7a5a, 0, 0.22 - i * 0.16, -HD / 2 - 0.025);
-    B(p, HW + 0.16, 0.42, 0.08, 0xe06020, 0, -0.34, -0.36, -0.25); [-1, 1].forEach(s => B(p, 0.08, 0.36, 0.3, 0xe06020, s * 0.4, -0.36, -0.22, 0, s * 0.3));
-    B(p, 0.3, 0.5, 0.05, 0x1a1a1a, 0.18, -0.62, -0.44, -0.2, 0, 0.25); // pañuelo negro al viento
+    B(p, HW + 0.1, 0.3, 0.07, 0xe06020, 0, -0.26, -0.34, -0.25); B(p, HW + 0.12, 0.05, 0.08, 0xb04010, 0, -0.12, -0.38, -0.25); // cuello alto
   },
   // P3 Magent: sombrero de copa granate ladeado sobre pelo oscuro rizado por los lados (cuello rosa: ROPA.cuello).
   cresta: (d, p) => {
@@ -313,7 +312,7 @@ const SOMBRERO = {
     B(p, HW + 0.04, 0.08, HD + 0.04, c, 0, 0.29, 0);
     // P8 espalda: melena rizada oscura por la nuca (cubos girados con brillos magenta, como en la referencia) y no una nuca de piel
     for (let f = 0; f < 3; f++) for (let i = 0; i < 4 - (f === 2 ? 1 : 0); i++) { const x = -0.24 + i * 0.16 + (f === 2 ? 0.08 : 0);
-      B(p, 0.17, 0.17, 0.14, (i + f) % 3 ? c : 0xa03070, x, 0.2 - f * 0.17, -0.31 - (i % 2) * 0.02, 0.3, 0, (i + f) % 2 ? 0.6 : -0.4); }
+      B(p, 0.17, 0.17, 0.14, (i + 2 * f) % 4 ? c : 0x7a2454, x, 0.2 - f * 0.17, -0.31 - (i % 2) * 0.02, 0.3, 0, (i + f) % 2 ? 0.6 : -0.4); }
     B(k, 0.9, 0.05, 0.84, h, 0, 0.03, 0); B(k, 0.56, 0.48, 0.54, h, 0, 0.3, 0); B(k, 0.58, 0.08, 0.56, 0xa04070, 0, 0.1, 0);
   },
   // P3 Blackmore: capucha morada oscura con ojales dorados; melena beige larga saliendo por delante.

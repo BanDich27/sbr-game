@@ -1,5 +1,10 @@
 # QA log
 
+## Revisión QA (2026-11-30, V5 atajos, QA-82 a QA-86)
+- HEAD 5e6bc7b en exportación limpia: build y `npm test` en verde; e2e pasa 2 de 2 (campeonato, 8 FPS). Las fallas del e2e vistas antes venían del árbol de trabajo con cambios sin commit y son intermitentes (QA-86).
+- Coste OK: `terrenoEn` con 39 manchas × 11 corredores ≈ 0.013 ms por frame. Manchas de atajo: 38–50 por etapa (más de las ~30 esperadas), dentro del camino quedan ocultas bajo la cinta (y=0.05).
+- Bugs: QA-82 (media) la IA atascada en un atajo no vuelve al camino; QA-83 (media) el atajo no da ventaja de tiempo (fácil/normal/difícil +0.3 a +1.8 s de media); QA-84 (media) cuerdas hasta 57 u fuera del camino con obstáculos y ríos; QA-85 (baja) z-fighting barro/río; QA-86 (baja) e2e intermitente.
+
 ## Revisión QA (2026-11-30, V1 repetición, fix camp en resultados)
 - `npm ci`, build y `npm test` en verde; e2e en los 5 modos (campeonato, jefes, eliminatoria, semanal, exploracion) sin errores de consola. Ahora el e2e comprueba resultados visibles, «+$» y `sbrPerfil` con contratos y pase (dólares/XP en campeonato, eliminatoria y semanal).
 - Sin referencias no definidas en el bloque de resultados de `hud.js` ni en el código V1 de `game.js` (`camp` sin `this.` solo aparece en el constructor, donde es parámetro). Repetición verificada en código: 3 cámaras, Esc y clic la cierran.

@@ -36,6 +36,7 @@ import { detectarDuelo, resolverDuelo, estadoDuelo } from './race/duelo.js';
 import { colocarEtiquetas, nombreCorto } from './ui/etiquetas.js';
 import { leerRecords, mejorTiempo } from './records.js';
 import { opts, setOpcion, canonTecla } from './options.js';
+import { activarSanto } from './race/combate.js';
 import { varianteDe } from './data/vestuario.js';
 import { crearEliminatoria, CONTROLES } from './race/eliminatoria.js';
 import { ORDEN as ORDEN_JEFES, estadoJefes } from './race/carreraJefes.js';
@@ -125,7 +126,7 @@ function nameTag(txt, col = '#fff', nem = false) {
 }
 
 const keys = {};
-let standPulse = false, resetPulse = false, movPulse = 0, golpePulse = false, dashPulse = null;
+let santoPulse = false, standPulse = false, resetPulse = false, movPulse = 0, golpePulse = false, dashPulse = null;
 const apuntable = () => ['projectile', 'pull', 'swap'].includes(player.st?.def?.efecto?.tipo) && race?.state === 'carrera';
 let tApunta = 0;
 const cc = e => canonTecla(e.code, opts.teclas) ?? ''; // T9: tecla canónica según el remapeo
@@ -159,7 +160,7 @@ addEventListener('keydown', e => {
   ritmoEl.style.opacity = 1; clearTimeout(ritmoT); ritmoT = setTimeout(() => { ritmoEl.style.opacity = 0; }, 500);
 });
 addEventListener('keyup', e => { keys[cc(e)] = false; keys[e.code] = false; }); // QA-32: libera también la tecla física
-setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; }, () => { saltoPulse = true; }, n => { movPulse = n; }, () => { golpePulse = true; }, () => { dashPulse = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); });
+setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; }, () => { saltoPulse = true; }, n => { movPulse = n; }, () => { golpePulse = true; }, () => { dashPulse = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); }, () => { santoPulse = true; });
 const clearKeys = () => { for (const k in keys) keys[k] = false; };
 addEventListener('blur', clearKeys);
 document.addEventListener('visibilitychange', clearKeys);
@@ -308,6 +309,7 @@ function start() {
     if (t === 'combo') { if (r === player) { aviso('¡COMBO x' + e.n + '!'); sfx.beep(520 + 120 * e.n, 0.1, 0.15, 'triangle'); } return; }
     if (t === 'fallo') { if (r === player) sfx.evento('fallo'); return; }
     if (t === 'esquiva') { if (r === player) aviso('¡ESQUIVA!'); return; }
+    if (t === 'santo') { aviso(r === player ? '¡CADÁVER SANTO!' : '¡' + r.def.nombre + ': CADÁVER SANTO!', 2); if (r === player) { sfx.beep(660, 0.3, 0.25, 'sawtooth'); if (!opts.reducirDestellos) shake = 0.3; } return; }
     if (t === 'eliminado') { aviso('¡ELIMINADO: ' + r.def.nombre + '!', 1); return; }
     if (t === 'parry') { flotar('¡PARRY!', r, '#40e0ff'); if (r === player) { aviso('¡PARRY!', 1); if (!opts.reducirDestellos) shake = 0.2; sfx.evento('bloqueado'); } return; }
     if (t === 'golpe' || t === 'bloqueado' || t === 'robo') { // H7/H8: feedback de combate
@@ -346,7 +348,7 @@ const estadoAnim = r => ({ pose: r.st?.poseT > 0 ? (r.def.look.pose || 'generica
 const back = new THREE.Vector3(), target = new THREE.Vector3();
 function frame() {
   const dt0 = Math.min(clock.getDelta(), 0.05), dt = dt0 * (slowT > 0 ? 0.3 : 1); if (slowT > 0) slowT -= dt0; // P6: cámara lenta en finales ajustados
-  if (paused) { standPulse = resetPulse = saltoPulse = golpePulse = false; movPulse = 0; dashPulse = null; renderer.render(scene, camera); return; } // QA-31: sin pulsos en cola durante la pausa
+  if (paused) { santoPulse = false; standPulse = resetPulse = saltoPulse = golpePulse = false; movPulse = 0; dashPulse = null; renderer.render(scene, camera); return; } // QA-31: sin pulsos en cola durante la pausa
   input.acel = keys.KeyW || keys.ArrowUp ? 1 : keys.KeyS || keys.ArrowDown ? -1 : 0;
   input.giro = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
   input.salto = saltoPulse; saltoPulse = false;
@@ -414,6 +416,7 @@ function frame() {
   if (player.finished && !metaHecho) { metaHecho = true; guardarFantasma(); sfx.evento('meta'); celeb?.celebrar(true); const mejor = mejorTiempo(leerRecords(), modo, store.get('sbrDif'), camp.etapaActual + 1)?.t; if ((modo === 'campeonato' || modo === 'contrarreloj') && (mejor === undefined || player.time < mejor)) recordT = setTimeout(() => aviso('¡RÉCORD!'), 700); }
   if (player.stamina < 0.2 && lastStam >= 0.2) sfx.evento('cansancio');
   lastStam = player.stamina;
+  if (santoPulse) { santoPulse = false; if (race.state === 'carrera' && !paused) activarSanto(race, player); }
   if (race.elim && race.state === 'carrera') { // U4: «Vivos N/total» y aviso de peligro
     const vivos = race.racers.filter(x => !x.eliminado), lider = Math.max(...vivos.map(x => (x.finished ? 1 : x.t))), sig = CONTROLES[race.elim.siguiente];
     vivosEl.textContent = 'Vivos ' + vivos.length + '/' + race.racers.length;

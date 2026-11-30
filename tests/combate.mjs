@@ -47,3 +47,15 @@ console.log('OK: combate ligero y robo de partes');
   if (esParry({ cb: { bloqueo: true, bloqueoT: 5 }, ai: { D: { nombre: 'Normal' } } }, () => 0)) fail('IA normal sin parry');
   console.log('OK: parry');
 }
+// U7: poder Santo
+{
+  const { santoListo, activarSanto, SANTO } = await import('../src/race/combate.js');
+  ({ rs, race } = mk(['johnny', 'gyro'])); race.partes = ['ojos', 'brazo'].map(p => ({ dueño: rs[0], poder: p }));
+  if (santoListo(race, rs[0]) || activarSanto(race, rs[0])) fail('santo con 2 partes');
+  race.partes.push({ dueño: rs[0], poder: 'corazon' });
+  if (!santoListo(race, rs[0]) || !activarSanto(race, rs[0])) fail('santo con 3 partes distintas');
+  if (activarSanto(race, rs[0])) fail('un solo uso'); if (race.partes.filter(p => p.dueño === rs[0]).length !== 3) fail('las partes se conservan');
+  rs[1].z = 3; if (golpear(race, rs[1]) === 'golpe') fail('invulnerable a golpes'); race.stands.update(0.01); if (rs[0].fx.stun) fail('sin stun en santo');
+  ({ rs, race } = mk(['johnny', 'gyro'])); race.partes = ['ojos', 'ojos', 'brazo'].map(p => ({ dueño: rs[0], poder: p })); if (santoListo(race, rs[0])) fail('3 partes iguales no valen');
+  console.log('OK: poder Santo');
+}

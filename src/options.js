@@ -4,7 +4,7 @@ export const DEFECTO = { volumen: 0.7, silencio: false, calidad: 'auto', reducir
 export const TECLAS = { stand: 'KeyE', mov2: 'KeyQ', mov3: 'KeyF', ult: 'KeyG', salto: 'Space', sprint: 'ShiftLeft' };
 export const ACCIONES = { stand: 'Stand / habilidad 1', mov2: 'Movimiento 2', mov3: 'Movimiento 3', ult: 'Definitivo', salto: 'Saltar', sprint: 'Esprintar' };
 // Válidas: cadenas de código, sin repetidos y sin pisar teclas fijas del juego; si no, valores por defecto.
-const RESERVADAS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyP', 'Escape', 'KeyM', 'KeyR', 'KeyV', 'KeyX', 'KeyC', 'Tab'];
+const RESERVADAS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyP', 'Escape', 'KeyM', 'KeyR', 'KeyH', 'KeyV', 'KeyX', 'KeyC', 'Tab'];
 export function limpiaTeclas(t) {
   const r = { ...TECLAS }; if (!t || typeof t !== 'object' || Array.isArray(t)) return r;
   const usadas = new Set();

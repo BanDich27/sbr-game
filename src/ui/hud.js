@@ -53,7 +53,7 @@ export class Hud {
         if (mi0 && mi0.finished && this.modo === 'contrarreloj') guardarRecords(registrarTiempoModo(leerRecords(), 'contrarreloj', store.get('sbrDif'), camp.etapaActual + 1, mi0.time, id0).records);
         if (this.modo === 'jefes') { // T8: encadena los 4 jefes; al final guarda el récord `jefes|dificultad|0`
           let st; try { st = JSON.parse(store.get('sbrJefes')); } catch { st = null; }
-          if (mi0 && mi0.finished) {
+          if (mi0 && mi0.finished && this.jefeHecho) { // QA-41: sin derrotar al jefe el tramo no cuenta (la carrera de jefes se da por fallida y vuelve al menú)
             const r = registrarTramo(st, mi0.time);
             if (!r.terminado) { store.set('sbrJefes', JSON.stringify(r.estado)); location.reload(); return; }
             guardarRecords(registrarTiempoModo(leerRecords(), 'jefes', store.get('sbrDif'), 0, r.total, id0).records);
@@ -157,7 +157,7 @@ export class Hud {
         let prem = this.el.querySelector('#h-prem');
         if (!prem) { prem = document.createElement('div'); prem.id = 'h-prem'; prem.style.cssText = 'font:900 26px sans-serif;color:#ffd34a;text-shadow:0 0 8px #000;margin:10px 0;text-align:center'; this.gc.parentNode.insertBefore(prem, this.gc); }
         if (mi && mi.finished && pl && !this.premiado) {
-          this.premiado = true;
+          this.premiado = true; this.jefeHecho = race.jefe?.estado === 'derrotado'; // QA-41
           const puesto = 1 + this.lastRes.filter(r => r.finished && r.time < mi.time).length;
           let rec = recompensaEtapa({ puesto, partes: pl.partes || 0, jefes: pl.jefes || 0, medalla: medallaDePuesto(puesto) });
           let extraTxt = '';

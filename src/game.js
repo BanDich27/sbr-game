@@ -38,6 +38,7 @@ import { leerRecords, mejorTiempo } from './records.js';
 import { opts, setOpcion, canonTecla } from './options.js';
 import { activarSanto } from './race/combate.js';
 import { varianteDe } from './data/vestuario.js';
+import { crearRetos, actualizarReto, cobrarReto, TIPOS } from './race/retos.js';
 import { crearEliminatoria, CONTROLES } from './race/eliminatoria.js';
 import { ORDEN as ORDEN_JEFES, estadoJefes } from './race/carreraJefes.js';
 import { abrirMapa } from './ui/mapaGrande.js';
@@ -88,6 +89,22 @@ const chev = buildChevrones(track); if (chev) scene.add(chev);
 const def = getRacer(chosen);
 const player = new Racer(def); const perfil = leerPerfil(); player.mods = modsDePerfil(perfil); player.maestria = nivelMaestria(perfil.spinXp || 0); if (semanal?.regla.id === 'dobleSpin') player.mods.spin = (player.mods.spin ?? 1) * 2; // U3
 const capa = CABALLOS[perfil.cuadra?.puesto]?.pelaje; // O11: el caballo de la cuadra se ve con su capa
+// U2: retos de habilidad (solo Exploración): meshes sencillos (esferas = aros, postes = banderines)
+let retos = modo === 'exploracion' ? crearRetos(stage, track) : [];
+const retoMeshes = retos.map(r => r.puntos.map(p => { const m = r.tipo === 'pozos' ? null : r.tipo === 'anillos' ? new THREE.Mesh(new THREE.TorusGeometry(3, 0.35, 8, 20), new THREE.MeshBasicMaterial({ color: 0xffffff })) : new THREE.Mesh(new THREE.BoxGeometry(0.4, 4, 0.4), new THREE.MeshBasicMaterial({ color: 0xffffff })); if (m) { m.position.set(p.x, r.tipo === 'anillos' ? 3.2 : 2, p.z); scene.add(m); } return m; }));
+const retoEl = document.createElement('div'); retoEl.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:6;font:bold 18px sans-serif;color:#ffd800;text-shadow:0 0 6px #000;pointer-events:none'; document.body.appendChild(retoEl);
+function frameRetos(dt) {
+  let activo = null;
+  retos.forEach((r, k) => {
+    const antes = r.estado; actualizarReto(r, player, dt);
+    if (r.estado === 'activo') activo = r;
+    if (antes !== r.estado && (r.estado === 'hecho' || r.estado === 'fallado')) {
+      if (r.estado === 'hecho') { const c = cobrarReto(leerPerfil(), r); if (c.premio) guardarPerfil(c.perfil); aviso('¡' + r.medalla.toUpperCase() + '! ' + TIPOS[r.tipo].nombre + (c.premio ? ' +$' + c.premio : ''), 2); } else aviso('Reto fallado: ' + TIPOS[r.tipo].nombre, 1);
+    }
+    retoMeshes[k].forEach((m, i) => { if (m) m.material.color.setHex(r.estado === 'activo' ? (i === r.i ? 0xffd800 : i < r.i ? 0x808080 : 0xffffff) : r.estado === 'hecho' ? 0x40e060 : r.estado === 'fallado' ? 0x804040 : 0xffffff); });
+  });
+  retoEl.textContent = activo ? 'RETO: ' + TIPOS[activo.tipo].nombre + ' ' + activo.i + '/' + activo.puntos.length + ' · ' + Math.max(0, activo.limite - activo.t).toFixed(1) + ' s' : '';
+}
 const traje = varianteDe(def.id, perfil.vestuario?.puesto?.[def.id]); // U1: traje elegido
 const rider = buildRacer({ ...def, ...(def.caballo && PELAJES[capa] ? { caballo: conPelaje(def.caballo, capa) } : {}), ...(traje ? { variante: traje } : {}) }, { detalle: 'alto' }); scene.add(rider);
 let phase = 0;
@@ -282,7 +299,7 @@ const presCard = document.createElement('div'); presCard.style.cssText = 'positi
 const presLook = new THREE.Vector3(); let presLista = [];
 let pres = 0, presK = -1, slowT = 0, slowHecho = false;
 function start() {
-  avisoP = 0; avisoT0 = -1e9; duelo = estadoDuelo(); sfx.musica.intenso = false;
+  avisoP = 0; avisoT0 = -1e9; duelo = estadoDuelo(); sfx.musica.intenso = false; if (retos.length) { retos = crearRetos(stage, track); }
   charla.reset();
   rivals.forEach(x => { x.cdFrase = 0; });
   consejoT = 0; consejoEl.style.opacity = 0;
@@ -417,6 +434,7 @@ function frame() {
   if (player.finished && !metaHecho) { metaHecho = true; guardarFantasma(); sfx.evento('meta'); celeb?.celebrar(true); const mejor = mejorTiempo(leerRecords(), modo, store.get('sbrDif'), camp.etapaActual + 1)?.t; if ((modo === 'campeonato' || modo === 'contrarreloj') && (mejor === undefined || player.time < mejor)) recordT = setTimeout(() => aviso('¡RÉCORD!'), 700); }
   if (player.stamina < 0.2 && lastStam >= 0.2) sfx.evento('cansancio');
   lastStam = player.stamina;
+  if (retos.length && race.state === 'carrera') frameRetos(dt);
   if (santoPulse) { santoPulse = false; if (race.state === 'carrera' && !paused) activarSanto(race, player); }
   if (race.elim && race.state === 'carrera') { // U4: «Vivos N/total» y aviso de peligro
     const vivos = race.racers.filter(x => !x.eliminado), lider = Math.max(...vivos.map(x => (x.finished ? 1 : x.t))), sig = CONTROLES[race.elim.siguiente];

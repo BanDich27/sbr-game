@@ -86,3 +86,4 @@ console.log('OK: equipamiento P5');
   if (V.vestuario.comprados.length) f('PERFIL_VACIO mutado');
   console.log('OK: vestuario QA (perfil heredado, dorado con rango)');
 }
+{ const { leerPerfil } = await import('../src/perfil.js'); globalThis.localStorage = { getItem: () => JSON.stringify({ retos: { '1|anillos': 'oro', 'x|y': 'oro', '2|slalom': 'platino' } }) }; const l = leerPerfil(); delete globalThis.localStorage; if (Object.keys(l.retos).join() !== '1|anillos') { console.error('FALLO retos perfil'); process.exit(1); } }

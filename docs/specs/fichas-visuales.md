@@ -115,4 +115,4 @@ Orden de importancia dentro de cada ficha: 1) silueta y cabeza (gorro/pelo), 2) 
 - No es figura humanoide clara: **reloj** con agujas doradas y **tubos/tentáculos rosas** que salen de la espalda/brazo de Ringo. Representar como reloj grande con tubos.
 
 ### Catch the Rainbow (`catch_the_rainbow`)
-- Figura **blanca con lunares grises**, máscara blanca con **bandas de colores** (arcoíris) en la boca, flequillo/cresta en espiral arriba; acompaña la lluvia (gotas suspendidas).
+- (Corregido mirando la referencia en P1) **Capucha y gabardina morado oscuro** `#2e2860` con **ojales dorados**, **máscara-calavera blanca** con **franjas arcoíris** en la boca, **rizo rubio** en espiral saliendo de la capucha, mangas grises, **pantalón blanco con lunares marrones**; gotas de lluvia suspendidas alrededor.

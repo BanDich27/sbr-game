@@ -18,7 +18,7 @@ export const STANDS = {
   scary_monsters: {
     nombre: 'Scary Monsters', usuario: 'diego', tipo: 'activo', cooldown: 14,
     efecto: { tipo: 'speedMult', speedMult: 1.35, duracion: 5, sinGastoResistencia: true, turnMult: 0.7, coste: 0.1 },
-    visual: { color: 0x3fa04a, aura: 0xb0ff80, forma: 'dinosaurio' },
+    visual: { color: 0x3a98b8, aura: 0xa0f0ff, forma: 'dinosaurio' },
   },
   oh_lonesome_me: {
     nombre: 'Oh! Lonesome Me', usuario: 'mountain_tim', tipo: 'activo', cooldown: 12,
@@ -28,18 +28,18 @@ export const STANDS = {
   cream_starter: {
     nombre: 'Cream Starter', usuario: 'hot_pants', tipo: 'activo', cooldown: 15,
     efecto: { tipo: 'staminaRestore', cantidad: 0.5 },
-    visual: { color: 0xfff4e0, aura: 0xffc0e0, forma: 'spray_carne' },
+    visual: { color: 0xd8b038, aura: 0xffc0e0, forma: 'spray_carne' },
   },
   hey_ya: {
     nombre: 'Hey Ya!', usuario: 'pocoloco', tipo: 'activo', cooldown: 10,
     // Suerte: aleatorio con sesgo positivo. Pasivo: +probabilidad de bonificaciones.
     efecto: { tipo: 'speedMult', opciones: [1.15, 1.3, 1.6], pesos: [0.5, 0.35, 0.15], duracion: 3 },
-    visual: { color: 0x40c060, aura: 0xfff080, forma: 'animador_pequeno' },
+    visual: { color: 0xa8d040, aura: 0xfff080, forma: 'animador_pequeno' },
   },
   twentieth_century_boy: {
     nombre: '20th Century Boy', usuario: 'magent', tipo: 'activo', cooldown: 12,
     efecto: { tipo: 'invuln', duracion: 1.5, speedMult: 0, coste: 0.05 },
-    visual: { color: 0x707a90, aura: 0x20d0d0, forma: 'armadura' },
+    visual: { color: 0x4a62c8, aura: 0x20d0d0, forma: 'armadura' },
   },
   d4c: {
     // Habilidad de corredor (directiva 2026-11-29): "salto entre mundos". Intercambia posición
@@ -47,12 +47,12 @@ export const STANDS = {
     // su velocidad; Valentine queda invuln durante 'invuln' s. El rival intercambiado: stun 0.5 s.
     nombre: 'D4C', usuario: 'valentine', tipo: 'activo', cooldown: 16,
     efecto: { tipo: 'swap', alcance: 30, invuln: 1.0, stunRival: 0.5 },
-    visual: { color: 0x4a7ad0, aura: 0xe0f0ff, forma: 'conejo_humanoide' },
+    visual: { color: 0x9cd6ee, aura: 0xe0f0ff, forma: 'conejo_humanoide' },
   },
   mandom: {
     nombre: 'Mandom', usuario: 'ringo', tipo: 'peligro',
     efecto: { tipo: 'rewind', segundos: 6 },
-    visual: { color: 0x606060, aura: 0xc0c0ff, forma: 'reloj' },
+    visual: { color: 0xc0607a, aura: 0xc0c0ff, forma: 'reloj' },
   },
   catch_the_rainbow: {
     nombre: 'Catch the Rainbow', usuario: 'blackmore', tipo: 'peligro',

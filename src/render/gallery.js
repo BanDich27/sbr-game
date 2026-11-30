@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RACERS } from '../data/racers.js';
 import { buildRacer, animateRacer, impostor } from './characters.js';
 import { FIGURAS } from './standFx.js';
+import { fantasma } from './standFiguras.js';
 import { STANDS } from '../data/stands.js';
 import { geoMovil, MATERIAL_MOVIL } from './modelos.js';
 import { buildObstacles } from './obstaclesFx.js';
@@ -19,8 +20,8 @@ export function runGallery() {
   scene.add(new THREE.HemisphereLight(0xffffff, 0x886644, 1.2));
   const sun = new THREE.DirectionalLight(0xffffff, 1.3); sun.position.set(10, 20, 10); scene.add(sun);
   if (location.search.includes('stands')) {
-    const solo = new URLSearchParams(location.search).get('id'), ids = [...Object.keys(FIGURAS), 'tusk2', 'tusk3', 'tusk4'].filter(k => !solo || k === solo), figs = ids.map((id, i) => { const f = /^tusk\d$/.test(id) ? FIGURAS.tusk(STANDS.tusk.visual, +id[4]) : FIGURAS[id](STANDS[id].visual); f.position.x = (i - (ids.length - 1) / 2) * 3.2; scene.add(f); return f; });
-    camera.position.set(0, 4, 24); if (solo) { camera.position.set(0, 3, 9); camera.lookAt(0, 2.4, 0); }
+    const solo = new URLSearchParams(location.search).get('id'), ids = [...Object.keys(FIGURAS), 'tusk2', 'tusk3', 'tusk4'].filter(k => !solo || k === solo), figs = ids.map((id, i) => { const f = /^tusk\d$/.test(id) ? FIGURAS.tusk(STANDS.tusk.visual, +id[4]) : FIGURAS[id](STANDS[id].visual); if (location.search.includes('fantasma')) fantasma(f, STANDS[/^tusk/.test(id) ? 'tusk' : id].visual.aura); f.position.x = (i - (ids.length - 1) / 2) * 3.2; scene.add(f); return f; });
+    camera.position.set(0, 4, 24); if (solo && figs[0]) { const bb = new THREE.Box3().setFromObject(figs[0]), h = Math.max(bb.max.y - bb.min.y, (bb.max.x - bb.min.x) * 0.6, 1), cy = (bb.max.y + bb.min.y) / 2; camera.position.set(0, cy + h * 0.15, h * 1.5 + 1.2); camera.lookAt(0, cy, 0); } // P1: encuadre ajustado a cada Stand
     renderer.setAnimationLoop(t => { figs.forEach((f, i) => { f.rotation.y = solo ? 0.5 : t / 1200 + i; f.position.y = Math.sin(t / 300 + i) * 0.2; }); renderer.render(scene, camera); });
     return;
   }

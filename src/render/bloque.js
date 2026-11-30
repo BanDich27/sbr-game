@@ -422,7 +422,7 @@ export function humanoideBloque(col, { col2 = col, ojos = 0xffffff, pose = 'repo
     if (pose === 'cruzados') { h.rotation.set(-0.35, -s * 0.95, 0); c.rotation.x = -1.65; }
     else if (pose === 'guardia') { h.rotation.set(-0.9, -s * 0.3, 0); c.rotation.x = -1.1; }
     else if (pose === 'apunta' && s < 0) { h.rotation.set(-1.45, 0.1, 0); }
-    else if (pose === 'jarras' && s < 0) { h.rotation.set(0, 0, s * 0.75); c.rotation.z = -s * 1.7; } // mano en la cadera (D4C)
+    else if (pose === 'jarras' && s < 0) { h.rotation.set(0.15, 0, s * 0.55); c.rotation.z = -s * 1.55; } // mano en la cadera (D4C)
     else h.rotation.z = s * 0.12;
     hombros.push(h); codos.push(c); return mano;
   });

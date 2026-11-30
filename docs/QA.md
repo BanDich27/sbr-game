@@ -435,3 +435,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, `npm run build` y `npm test` en verde (exit 0). Sin cambios de código: los commits de QA-109/111–114/117 revisados y correctos; sin `//` que tape código ni `rolEl` duplicado (guardado con `if (!this.rolEl)`), `limpiarFinal` no rompe resultados.
 - Bugs nuevos: QA-119 (icono #h-rol solapa #h-st2 en escritorio y no tiene override táctil), QA-120 (regresión: `limpiar` ya no quita lentitudes ajenas), QA-121 (guarda preventiva en menú para `ROLES`).
 - Sin verificar en navegador (solo código, build y tests). QA-118 sigue abierto; QA-110/115/116 siguen abiertos sin cambios.
+
+## Revisión QA (2026-11-30, J7b fantasma, QA-110/115 reflejo y Forma raptor, J3b/QA-116 IA melee)
+- `npm ci`, `npm run build` y `npm test` en verde (exit 0). Sin `//` que tape código ni llaves desbalanceadas en la rama homing; `limpiarFinal` sí se llama al terminar, así que el rider no queda invisible tras resultados ni en repetición.
+- Bugs nuevos: QA-122 (`vuelve` apunta a un eliminado en x=z=1e5), QA-123 (proyectil propio que rebota en su dueño), QA-124 (IA melee empuja contra muro o fuera de pista al perseguir; sin verificar en simulación).
+- Sin cambios de código; QA-110/115/116 revisados en código, no verificados en navegador.

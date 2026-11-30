@@ -351,3 +351,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build, `npm test` y `npm run e2e` en verde (e2e sin errores de consola, 7 FPS). Contrarreloj no suma XP al pase (correcto); cambio de mes y `perfil.pase` no validado: correctos.
 - Fallo real QA-71 (media): repetir un traje del pase (niveles 10/15/20) ya comprado da $0 y se pierde el premio. Balance QA-73: nivel 20 = 7500 XP/mes, probablemente inalcanzable (estimación).
 - Quitado un `if` vacío en `tests/pase.mjs`; tareas nuevas QA-71..74 en "Bugs (QA)".
+
+## Revisión QA (2026-11-30, V6 lluvia, V7 títulos, build/test/e2e)
+- `npm ci`, build, `npm test` y `npm run e2e` (default y `E2E_MODO=exploracion`) en verde (e2e sin errores de consola, 5 y 8 FPS). Sin imports circulares (`perfil.js` no importa `titulos.js`); contrarreloj sin lluvia y `reiniciar` sin residuos relevantes.
+- Fallo real QA-75 (media): la lluvia cae en Montañas Rocosas (`id 3`) y no en Llanuras (`id 4`); los ids de etapa son 1-based y el test de `tests/stages.mjs` lo ha dado por bueno. Verificado con capturas.
+- Bugs QA-76..79 (selector de título sin «Sin título», títulos de pase caducados por mes, lluvia casi invisible, emisión por frame). Capturas en `/tmp/claude-0/-home-user-sbr-game/4490bee9-b76d-5355-a49d-12496fc9e717/scratchpad/`.

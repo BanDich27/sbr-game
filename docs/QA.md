@@ -303,3 +303,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build, `npm test` y `npm run e2e` en verde (exit 0; e2e sin errores de consola). Sin cambios de código en esta revisión.
 - Revisado: ORDEN de etapas con jefe (1, 2, 3, 6), encadenado en `sbrJefes` sin bucle de recarga, récord `jefes|dif|0` (clave correcta), recompensas por tramo (`pl.jefes`) y menú (sin rivales en este modo). Sandman no afecta: el jefe siempre está en su etapa.
 - Fallo real: la meta cuenta como fin de tramo aunque el jefe no esté derrotado (QA-41, media): se puede completar la carrera de jefes sin combatir.
+
+## Revisión QA (2026-11-30, QA-41, U5 parry, U4 Eliminatoria)
+- `npm ci`, build, `npm test` y `npm run e2e` en verde (e2e sin errores de consola, 6 FPS). Sin cambios de código en esta revisión.
+- Fallo real U4: los rivales eliminados siguen atacando, siendo objetivo y empujando a los vivos; el minimapa y la tabla de puestos los cuentan (QA-42 alta, QA-43 y QA-44 media, QA-45 baja). U5 parry: ventana de `bloqueoT` con un frame de desfase (QA-46 baja, por lectura).
+- QA-41 revisado: sin regresiones; la meta de jefes exige jefe derrotado. Recompensas y récord de Eliminatoria correctos para el jugador eliminado (sin premio, texto ELIMINADO).

@@ -129,7 +129,7 @@ const PIEZAS = {
   cruces_rosas: (d, g) => { [[-0.15, 0.2], [0.15, 0.2], [0, -0.05]].forEach(([x, y]) => { g.add(M(new THREE.BoxGeometry(0.16, 0.04, 0.03), 0xffffff, x, y, 0.33, false), M(new THREE.BoxGeometry(0.04, 0.16, 0.03), 0xffffff, x, y, 0.33, false)); }); },
   galones: (d, g) => { [-1, 1].forEach(sd => { for (let i = 0; i < 2; i++) g.add(M(new THREE.BoxGeometry(0.22, 0.03, 0.12), 0xd4af37, sd * 0.5, 0.36 - i * 0.07, 0.02, false)); }); g.add(M(new THREE.BoxGeometry(0.1, 0.5, 0.04), 0xd4af37, 0, 0.1, 0.32, false)); },
   pelo_largo: (d, g) => { g.add(M(cyl(0.3, 0.2, 0.9), d.look.pelo, 0, 0.5, -0.3)); },
-  collar: (d, g) => { const t = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.05, 6, 12), new THREE.MeshToonMaterial({ color: d.look.acento })); t.position.y = 0.5; t.rotation.x = Math.PI / 2; g.add(t); },
+  collar: (d, g) => { const t = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.05, 6, 12), Object.assign(new THREE.MeshToonMaterial({ color: d.look.acento }), { userData: { propio: true } })); t.position.y = 0.5; t.rotation.x = Math.PI / 2; g.add(t); },
   spray: (d, g) => { g.add(M(cyl(0.07, 0.07, 0.3), 0xffffff, 0.45, -0.1, 0.35)); },
   bigote: (d, g) => { g.add(M(new THREE.BoxGeometry(0.34, 0.06, 0.05), 0x111111, 0, 0.75, 0.38, false)); },
   gafas_sol: (d, g) => { g.add(M(new THREE.BoxGeometry(0.5, 0.1, 0.05), d.look.acento, 0, 0.95, 0.38, false)); },

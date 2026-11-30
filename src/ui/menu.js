@@ -33,7 +33,7 @@ const css = `#menu{position:fixed;inset:0;background:linear-gradient(#1a2a5a,#c0
 #menu #go{margin-top:10px;font:bold 22px sans-serif;padding:10px 30px;cursor:pointer;background:#c0182a;color:#fff;border:3px solid #fff;border-radius:8px}`;
 
 function disposeModel(m) {
-  m.traverse(o => { if (o.geometry && !o.isSkinnedMesh && !o.geometry.userData?.compartida) o.geometry.dispose(); const mat = o.material; if (mat && mat.map) { if (!mat.map.userData?.cacheada) mat.map.dispose?.(); mat.dispose?.(); } });
+  m.traverse(o => { if (o.geometry && !o.isSkinnedMesh && !o.geometry.userData?.compartida) o.geometry.dispose(); const mat = o.material; if (mat && mat.map) { if (!mat.map.userData?.cacheada) mat.map.dispose?.(); mat.dispose?.(); } else if (mat?.userData?.propio) mat.dispose(); });
 }
 // Menú principal: elige corredor y llama a onStart(id). Devuelve función para destruirlo.
 export function showMenu(onStart, saved, onContinue) {
@@ -64,7 +64,7 @@ export function showMenu(onStart, saved, onContinue) {
     if (go.disabled) { const b = BLOQUEO[sel.id], u = document.createElement('button'); u.id = 'unlock'; u.className = 'r'; u.textContent = 'Desbloquear $' + b.precio; u.disabled = perfil.dolares < b.precio; u.onclick = () => { const r = comprarPersonaje(perfil, sel.id); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); lista.querySelectorAll('button.r').forEach(x => { if (x.dataset.id === sel.id) x.textContent = x.textContent.replace('🔒 ', ''); }); refrescaBloqueo(); } }; go.after(u); }
   };
   const pick = d => {
-    sel = d; if (model) { scene.remove(model); disposeModel(model); } model = buildRacer(varianteDe(d.id, perfil.vestuario?.puesto?.[d.id]) ? { ...d, variante: varianteDe(d.id, perfil.vestuario.puesto[d.id]) } : d, { detalle: 'alto' }); scene.add(model);
+    sel = d; if (model) { scene.remove(model); disposeModel(model); } const vr = varianteDe(d.id, perfil.vestuario?.puesto?.[d.id]); model = buildRacer(vr ? { ...d, variante: vr } : d, { detalle: 'alto' }); scene.add(model);
     const st = d.stand ? STANDS[d.stand] : null, bar = v => `<i style="width:${Math.round(v * 100)}px"></i>`;
     txt.innerHTML = `<h2 style="margin:8px 0 2px">${d.nombre}</h2><div>${st ? 'Stand: ' + st.nombre : 'Técnica: ' + String(d.tecnica).replace(/_/g, ' ')}</div>
 <div class="st">Velocidad ${bar(d.stats.velocidad)}</div><div class="st">Resistencia ${bar(d.stats.resistencia)}</div><div class="st">Manejo ${bar(d.stats.manejo)}</div>`;

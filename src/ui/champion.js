@@ -23,10 +23,10 @@ export function showChampion(camp, playerId, nuevos, { onNuevo, onMenu, fanfare 
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a2a5a);
   const cam = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x886644, 1.3)); const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(5, 10, 8); scene.add(sun);
-  const modelos = [];
+  const modelos = [], perfilP = leerPerfil();
   [[1, 1.4, 0xc0c0c8, -4], [0, 2, 0xd4af37, 0], [2, 1, 0xcd7f32, 4]].forEach(([k, h, col, x]) => {
     const b = new THREE.Mesh(new THREE.BoxGeometry(3, h, 3), toonMat(col)); b.position.set(x, h / 2, 0); addOutline(b, 0.03); scene.add(b);
-    const dj = getRacer(gc[k].id), vj = gc[k].id === playerId ? varianteDe(playerId, leerPerfil().vestuario?.puesto?.[playerId]) : undefined; const m = buildRacer(vj ? { ...dj, variante: vj } : dj, { detalle: 'alto' }); m.position.set(x, h, 0); m.scale.setScalar(0.9); scene.add(m); modelos.push(m);
+    const dj = getRacer(gc[k].id), vj = gc[k].id === playerId ? varianteDe(playerId, perfilP.vestuario?.puesto?.[playerId]) : undefined; const m = buildRacer(vj ? { ...dj, variante: vj } : dj, { detalle: 'alto' }); m.position.set(x, h, 0); m.scale.setScalar(0.9); scene.add(m); modelos.push(m);
   });
   // Confeti: pool fijo de partículas que caen y se reciclan
   const N = 300, pos3 = new Float32Array(N * 3), col = new Float32Array(N * 3), vel = new Float32Array(N), c = new THREE.Color();
@@ -43,7 +43,7 @@ export function showChampion(camp, playerId, nuevos, { onNuevo, onMenu, fanfare 
   });
   const cerrar = () => {
     renderer.setAnimationLoop(null);
-    scene.traverse(o => { o.geometry?.dispose(); if (o.material?.map) o.material.map.dispose(); });
+    scene.traverse(o => { if (!o.geometry?.userData?.compartida) o.geometry?.dispose(); if (o.material?.map && !o.material.map.userData?.cacheada) o.material.map.dispose(); });
     renderer.dispose(); el.remove();
   };
   ui.querySelector('.n').onclick = () => { cerrar(); onNuevo(); }; ui.querySelector('.m').onclick = () => { cerrar(); onMenu(); };

@@ -24,10 +24,10 @@ Specs: `fase11-vestuario.md` (U1), `fase11-retos.md` (U2/U3), `fase11-eliminator
 - [x] [dev] U10 (sin sombras en el juego: nada que desactivar; falta medir draw calls y texturas tras reintentos) Rendimiento tras el estilo bloque: medir con `?debug` en las etapas 1, 4 y 7 (draw calls, tris, FPS) y anotarlo en `docs/QA.md`; desactivar `castShadow` de los rivales a > 25 u (y del decorado si lo tuviera) y comprobar que las texturas de canvas cacheadas no se duplican al reintentar la carrera (contar `renderer.info.memory.textures` tras 3 reintentos: no debe crecer).
 
 ## Fase 10b: remates del estilo bloque (Opus)
-- [ ] [opus] O13 Raptor de Scary Monsters en bloques (figura de Stand y transformación de Diego): hoy es el GLB Quaternius, el único humanoide/criatura que no sigue el estilo; mantener la interfaz de `raptorGLB`.
-- [ ] [opus] O14 Bisonte de bloques para la estampida (sustituye `bisonte.glb`, horneado con `hornearPiezas` de `ciudadBloque.js`) y retirar el GLB.
-- [ ] [opus] O15 Figuras no humanoides de Stand (Tusk Act 1-3, Oh! Lonesome Me, Cream Starter, Hey Ya!) y Stand del jefe D4C a cubos con aristas limpias, a juego con `humanoideBloque`.
-- [ ] [opus] O16 Limpieza: borrar el código de respaldo GLB que ya no se usa (`caballoGLB`, `jineteGLB`, `figuraGLB`, `GLB` de standFiguras, `buildRacerGLB`, `conLOD`) y ajustar `tests/qa.mjs`; el respaldo de Node pasa a ser el de bloques sin texturas.
+- [x] [opus] O13 Raptor de Scary Monsters en bloques (figura de Stand y transformación de Diego) → `raptorBloque`/`raptorJinete` (`src/render/criaturasBloque.js`): cola en 3 pivotes, mandíbula y cabeceo animados por `userData.mixer.update`, casco de jockey con «D» en bloques; montado más pequeño y atrás. GLB retirado.
+- [x] [opus] O14 Bisonte de bloques para la estampida → `bisonteGeo` (horneado, joroba/melena oscuras, cuernos claros, patas al galope, pezuñas en y=0); GLB retirado.
+- [x] [opus] O15 Figuras no humanoides de Stand en cubos (Tusk Act 1-3 con anillos/portal cuadrados, Oh! Lonesome Me troceado con cuerda y sombrero, Cream Starter lata+mano+chorro de cubos, Hey Ya! con pompones) y sin respaldos procedurales de D4C/Ball Breaker/20th Century Boy.
+- [x] [opus] O16 Limpieza: borrados `caballoGLB`, `animarCaballoGLB`, `jineteGLB`, `raptorGLB`, `figuraGLB`, `estaticoGLB`, `conLOD`, pelaje GLB, `buildRacerGLB` y `PIEZAS_GLB` (−~350 líneas); `tests/qa.mjs` comprueba raptor/bisonte de bloques. El respaldo de Node sigue siendo el procedural (ver DECISIONS).
 
 ## Fase 8: Clímax, variedad y legibilidad (Director 2026-11-29, ordenado por valor)
 Specs: `fase8-legibilidad.md` (S1/S2/S12), `fase8-jefe-d4c.md` (S3), `fase8-etapas-eventos.md` (S4/S5), `fase8-logros-modos.md` (S6/S7), `fase8-accesibilidad.md` (S9).

@@ -76,7 +76,7 @@ export function raptorBloque({ montado = false, casco = null, cuerpo = 0x3fa04a,
 // Raptor para el modelo del corredor (Diego transformado). Origen = el de `rider` (0,4 sobre las caderas del jinete).
 export function raptorJinete(montado, casco) {
   const g = raptorBloque({ montado, casco });
-  g.position.set(0, montado ? -0.42 : -0.18, montado ? 0.05 : 0); g.scale.setScalar(montado ? 0.85 : 0.9);
+  g.position.set(0, montado ? -0.32 : -0.18, montado ? -0.3 : 0); g.scale.setScalar(montado ? 0.68 : 0.9); // montado: más pequeño y atrás, sin tapar la cabeza del caballo
   g.visible = false; return g;
 }
 
@@ -86,7 +86,7 @@ const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 let _bisonte = null;
 export function bisonteGeo() {
   if (_bisonte) return _bisonte;
-  const pelo = 0x5a3a22, melena = 0x3a2414, hocico = 0x2a1a10, casco = 0x1a1410, cuerno = 0xd8ccb0;
+  const pelo = 0x7a5030, melena = 0x4a2c18, hocico = 0x2a1a10, casco = 0x1a1410, cuerno = 0xd8ccb0;
   const P = [
     [box(1.05, 1.0, 1.5), pelo, 0, 1.2, -0.55],               // cuartos traseros
     [box(1.3, 1.45, 1.2), melena, 0, 1.4, 0.55],              // joroba y pecho lanudo
@@ -108,5 +108,5 @@ export function bisonteGeo() {
     P.push([box(0.3, L, 0.32), hz > 0 ? melena : pelo, x, hy - cy, hz + cx, -a]);
     P.push([box(0.32, 0.16, 0.34), casco, x, hy - 2 * cy - 0.04, hz + 2 * cx, -a]);
   }
-  _bisonte = hornearPiezas(P); _bisonte.computeVertexNormals(); return _bisonte;
+  _bisonte = hornearPiezas(P); _bisonte.computeBoundingBox(); _bisonte.translate(0, -_bisonte.boundingBox.min.y, 0); return _bisonte; // pezuñas en y=0
 }

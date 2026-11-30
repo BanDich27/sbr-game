@@ -23,6 +23,25 @@ Specs: `fase11-vestuario.md` (U1), `fase11-retos.md` (U2/U3), `fase11-eliminator
 - [~] [dev] U9 (hecho: barra de rango y adelantamientos; «Revancha» ya existe como «Repetir») Resultados más jugosos (restos de P4): barra de rango animada con el XP ganado (y letrero si sube de rango), número de adelantamientos (contar en `Race` cuando el jugador pasa de posición p a p-1 con un rival a < 15 u) y botón «Revancha» que repite la etapa con los mismos rivales en Contrarreloj/Exploración.
 - [x] [dev] U10 (sin sombras en el juego: nada que desactivar; falta medir draw calls y texturas tras reintentos) Rendimiento tras el estilo bloque: medir con `?debug` en las etapas 1, 4 y 7 (draw calls, tris, FPS) y anotarlo en `docs/QA.md`; desactivar `castShadow` de los rivales a > 25 u (y del decorado si lo tuviera) y comprobar que las texturas de canvas cacheadas no se duplican al reintentar la carrera (contar `renderer.info.memory.textures` tras 3 reintentos: no debe crecer).
 
+## Fase 12: Carreras con historia propia, pulido visible y fuera lo «low poly» (Director 2026-11-30, ordenado por valor)
+Specs: `fase12-juego.md` (V1-V5), `fase12-pulido.md` (V9-V11). Van por delante de los bugs bajos de QA. Los assets (O17-O21) son de Opus; el Desarrollador usa geometría provisional de cajas si los necesita antes.
+- [ ] [dev] V9 Polvo, nieve y salpicaduras en cubitos que se encogen y desvanecen (hoy cuadrados blancos enormes delante de la cámara, visto en captura de las etapas 1 y 6); rebufo en rayas finas → `fase12-pulido.md` §V9
+- [ ] [dev] V10 Botones de habilidad legibles: subetiqueta debajo del círculo y abreviada (hoy «Dobl», «Rotació», «Otro vo» cortadas) + test del abreviado → §V10
+- [ ] [dev] V1 Repetición del final: últimos 8 s con 3 cámaras cinemáticas y cámara lenta al cruzar, desde resultados, saltable + `tests/grabacion.mjs` → `fase12-juego.md` §V1
+- [ ] [dev] V3 Personalidades de la IA por corredor (Diego agresivo, Gyro táctico, Sandman de fondo, Hot Pants/Wekapipo saltadores, Pocoloco a por partes, Valentine imperturbable) sin romper el balance de S8 + tests → §V3
+- [ ] [dev] V4 Sprints intermedios (33 % y 66 %): 3/2/1 puntos de campaña y 100 $, aviso y letrero, lista en resultados + `tests/sprints.mjs` → §V4
+- [ ] [dev] V2 Pase de la carrera mensual: 20 niveles por XP con dólares, trajes, títulos y traje de pase; panel en el menú + `tests/pase.mjs` → §V2
+- [ ] [dev] V5 Atajos de riesgo (1-2 por etapa, más cortos pero con barro/agua/salto), en minimapa y mapa grande; IA por dificultad + `tests/atajos.mjs` → §V5
+- [ ] [dev] V7 Títulos: el jugador elige un título desbloqueado (por logros, rango y pase, p. ej. «Jinete de acero», «Campeón de Nueva York», «Rey del parry») que se muestra bajo su nombre en la etiqueta, la parrilla y los resultados; guardado en el perfil, selector en el Establo, test de desbloqueo en `tests/perfil.mjs`.
+- [ ] [dev] V8 Remates pendientes en un lote: frases propias del némesis y destacado en la presentación (resto de T4); récords con id de caballo (resto de T5); tabla de récords con pestañas por modo en el menú y fantasma de contrarreloj con el modelo de bloques del corredor que marcó el récord (resto de S7).
+- [ ] [dev] V6 Clima: lluvia en el Misisipi y a veces en las Llanuras (semilla de la etapa): rayas de lluvia en cubitos finos (reutiliza V9), cielo y niebla más grises y el camino de tierra se vuelve barro (×0.9) mientras llueve; respeta `reducirDestellos` y calidad baja; test de la elección determinista en `tests/stages.mjs`.
+- [ ] [dev] V11 Impostores de rivales lejanos instanciados (2 draw calls en total) sin salto visual, tras O20 → §V11
+- [ ] [opus] O17 Jefes en bloques: hoy `crearJefeMesh` (game.js) es un cilindro con esfera. Blackmore (impermeable y sombrero de ala, paraguas), Ringo (sombrero, chaleco, reloj de bolsillo), Sandman y Valentine-D4C sobre `jineteBloque`/`humanoideBloque`, con la barra de vida encima; función en `src/render/` que use el Desarrollador.
+- [ ] [opus] O18 Arco de salida y puerta de sprint de bloques: hoy la salida es una barra azul lisa igual en todas las etapas. Arco de madera/hierro con pancarta «STEEL BALL RUN», banderas, público de bloques a los lados y variante por etapa; puerta de sprint más pequeña para V4.
+- [ ] [opus] O19 Decorado de bloques: árboles (pino, pino nevado, palmera, árbol de hoja), rocas y montañas lejanas siguen siendo conos/poliedros low-poly que chocan con el estilo; rehacerlos en bloques horneados (InstancedMesh) y pasar también los obstáculos GLB que quedan (cactus, roca, pino, tronco, valla) a bloques, retirando los últimos GLB.
+- [ ] [opus] O20 Cerca/lejos (directiva de revisión visual): capturas de un mismo rival a 10, 30, 60 y 120 u; que el impostor conserve silueta de gorro/sombrero, pelo y colores sin salto al cambiar; ajustar umbrales y documentar en DECISIONS.
+- [ ] [opus] O21 Suelo con carácter: textura pixelada sutil por etapa (hierba con matas, arena con ondas, nieve, adoquín en Nueva York) y bordes del camino menos rectos; sin coste notable de FPS.
+
 ## Fase 10b: remates del estilo bloque (Opus)
 - [x] [opus] O13 Raptor de Scary Monsters en bloques (figura de Stand y transformación de Diego) → `raptorBloque`/`raptorJinete` (`src/render/criaturasBloque.js`): cola en 3 pivotes, mandíbula y cabeceo animados por `userData.mixer.update`, casco de jockey con «D» en bloques; montado más pequeño y atrás. GLB retirado.
 - [x] [opus] O14 Bisonte de bloques para la estampida → `bisonteGeo` (horneado, joroba/melena oscuras, cuernos claros, patas al galope, pezuñas en y=0); GLB retirado.
@@ -73,8 +92,8 @@ Specs: `fase9-superficies.md` (T2), `fase9-misiones.md` (T3), `fase9-nemesis.md`
 ## Ideas para fases siguientes (Director)
 - [opus] Más clips CC0 del jinete (montar/cabalgar) si aparecen packs compatibles.
 - Carreras de relevos por equipos (3 corredores por bando, puntos combinados).
-- Pruebas de habilidad en el mapa (anillos de salto, slalom de cactus) con medalla propia.
-- Desafíos semanales con reglas especiales (sin Stand, solo campo a través) generados por fecha.
+- Combate de Stands en arena (1 contra 1 sin carrera) como modo extra.
+- Colección de partes del Cadáver con bonus permanentes pequeños (álbum).
 
 ## Aparcado (historia: nada de historia hasta nueva orden)
 - Eventos entre etapas (diálogos, decisiones)

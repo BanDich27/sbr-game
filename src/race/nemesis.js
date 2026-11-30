@@ -9,7 +9,7 @@ export function estadoNemesis(e, jugadorId) {
   return { puntos: jugadorId === 'johnny' || jugadorId === 'gyro' ? { diego: 3 } : {} };
 }
 export const sumar = (e, id, n) => ({ puntos: { ...e.puntos, [id]: Math.max(0, (e.puntos[id] || 0) + n) } });
-// Rival con más puntos (≥ UMBRAL). Empate: gana el que primero alcanzó esa puntuación (orden de inserción).
+// Rival con más puntos (≥ UMBRAL). Empate: gana el primero en el orden de las claves del objeto (aprox. de «el que primero llegó», QA-22).
 export function nemesisDe(e) {
   let mejor = null, p = UMBRAL - 1;
   for (const [id, v] of Object.entries(e?.puntos || {})) if (v > p) { mejor = id; p = v; }

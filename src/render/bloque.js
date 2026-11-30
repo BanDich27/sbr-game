@@ -102,6 +102,14 @@ const ROPA = {
   norisuke: { camisa: 0x204070, mangas: 0x204070, pantalon: 0x30303a, botas: 0x2a2018,
     frente: g => { g.fillStyle = '#f0f0f0'; g.beginPath(); g.moveTo(14, 0); g.lineTo(36, 40); g.lineTo(42, 40); g.lineTo(22, 0); g.fill(); g.beginPath(); g.moveTo(50, 0); g.lineTo(28, 40); g.lineTo(22, 40); g.lineTo(42, 0); g.fill(); g.fillStyle = '#9a9aa8'; g.fillRect(0, 44, 64, 10); },
     espalda: g => { g.fillStyle = '#f0f0f0'; g.beginPath(); g.arc(32, 24, 10, 0, 7); g.fill(); g.fillStyle = '#204070'; g.beginPath(); g.arc(32, 24, 5, 0, 7); g.fill(); g.fillStyle = '#9a9aa8'; g.fillRect(0, 44, 64, 10); } },
+  // O17: jefes que no corren. Blackmore: impermeable largo azul pizarra cruzado con botones y cinturón.
+  blackmore: { camisa: 0x34465e, mangas: 0x34465e, pantalon: 0x2a3446, botas: 0x111111,
+    frente: g => { g.fillStyle = '#26344a'; g.beginPath(); g.moveTo(14, 0); g.lineTo(32, 26); g.lineTo(50, 0); g.fill(); g.fillStyle = '#e8e8f0'; g.beginPath(); g.moveTo(24, 0); g.lineTo(32, 12); g.lineTo(40, 0); g.fill(); g.fillStyle = '#c0c8d0'; for (let i = 0; i < 3; i++) { g.fillRect(22, 30 + i * 9, 4, 4); g.fillRect(38, 30 + i * 9, 4, 4); } g.fillStyle = '#1a1a22'; g.fillRect(0, 50, 64, 7); g.fillStyle = '#c0c8d0'; g.fillRect(28, 50, 8, 7); },
+    espalda: g => { g.fillStyle = '#26344a'; g.fillRect(0, 0, 64, 14); g.fillStyle = '#1a1a22'; g.fillRect(0, 50, 64, 7); } },
+  // Ringo: camisa clara con chaleco marrón, cadena de reloj dorada.
+  ringo: { camisa: 0xe8e0d0, mangas: 0xe8e0d0, pantalon: 0x3a3a48, botas: 0x4a2a14,
+    frente: g => { g.fillStyle = '#6a3a1e'; g.fillRect(0, 0, 24, 64); g.fillRect(40, 0, 24, 64); g.fillStyle = '#2a1a10'; g.fillRect(26, 0, 12, 10); g.fillStyle = '#d4af37'; for (let i = 0; i < 4; i++) g.fillRect(19, 18 + i * 10, 3, 3); g.strokeStyle = '#d4af37'; g.lineWidth = 2; g.beginPath(); g.moveTo(20, 36); g.quadraticCurveTo(32, 46, 46, 40); g.stroke(); g.fillStyle = '#1a1a1a'; g.fillRect(0, 56, 64, 8); },
+    espalda: g => { g.fillStyle = '#6a3a1e'; g.fillRect(0, 0, 64, 56); g.fillStyle = '#1a1a1a'; g.fillRect(0, 56, 64, 8); } },
 };
 // U1 (vestuario): `d.variante` = { camisa?, mangas?, pantalon?, botas? } (colores) sustituye esos colores de la ropa base;
 // el dibujo del pecho/espalda se conserva. Las texturas se cachean por color de camisa.
@@ -126,6 +134,8 @@ const CARA = {
   magent: { ojos: 'gafas', cejas: 'dura', boca: 'mueca' },
   pocoloco: { ojos: 'feliz', cejas: 'suave', boca: 'risa' },
   norisuke: { ojos: 'cerrado', cejas: 'blanca', boca: 'barba' },
+  blackmore: { ojos: 'frio', cejas: 'dura', boca: 'mueca' },
+  ringo: { ojos: 'frio', cejas: 'recta', boca: 'seria' },
 };
 function caraTex(d) {
   const f = CARA[d.id] || { ojos: 'grande', cejas: 'suave', boca: 'seria' };
@@ -269,6 +279,20 @@ const SOMBRERO = {
     for (let i = 0; i < 6; i++) { const hh = 0.34 - Math.abs(i - 2) * 0.05; B(p, 0.1, hh, 0.12, d.look.pelo, 0, 0.3 + hh / 2, 0.28 - i * 0.12, -0.35 + i * 0.12); }
     [-1, 1].forEach(s => B(p, 0.05, 0.22, HD * 0.6, d.look.pelo, s * 0.335, 0.12, -0.05)); // patillas rapadas
   },
+  // O17 Blackmore: sombrero de ala ancha caída azul pizarra sobre melena oscura hasta los hombros.
+  ala_blackmore: (d, p) => {
+    const c = 0x26344a;
+    pelo(p, d.look.pelo, { flequillo: false, largo: 0.18, lados: 0.4 });
+    C(p, 0.78, 0.78, 0.05, c, 0, 0.3, 0, 0, 0, 0, 14); [-1, 1].forEach(s => B(p, 0.06, 0.16, 0.9, c, s * 0.74, 0.22, 0));
+    B(p, 0.6, 0.32, 0.58, c, 0, 0.47, 0); B(p, 0.62, 0.08, 0.6, 0x111118, 0, 0.36, 0);
+  },
+  // O17 Ringo: sombrero de copa baja con cinta dorada, melena morena y perilla.
+  ringo: (d, p) => {
+    const c = 0x2a1a10;
+    pelo(p, d.look.pelo, { flequillo: false, largo: 0.22, lados: 0.45 });
+    B(p, 0.98, 0.05, 0.9, c, 0, 0.31, 0); B(p, 0.56, 0.34, 0.54, c, 0, 0.49, 0); B(p, 0.58, 0.07, 0.56, 0xd4af37, 0, 0.36, 0);
+    B(p, 0.12, 0.12, 0.04, d.look.pelo, 0, -0.27, HD / 2 + 0.02);
+  },
   // Norisuke: sombrero de paja cónico (kasa) sobre pelo blanco.
   kasa: (d, p) => {
     pelo(p, d.look.pelo, { flequillo: false });
@@ -322,6 +346,8 @@ const PIEZA = {
   traje_magent: (d, t) => { B(t, 0.18, 0.14, 0.04, d.look.acento, 0, TORSO - 0.05, 0.2); },
   chaleco_pocoloco: () => {},
   haori: (d, t) => { B(t, 0.7, 0.3, 0.4, d.look.ropa, 0, 0.02, 0); },
+  gabardina: (d, t) => { const c = ropaDe(d).camisa; B(t, 0.72, 0.78, 0.42, c, 0, -0.36, 0); B(t, 0.06, 0.78, 0.02, 0x1a1a22, 0, -0.36, 0.215); },
+  chaleco_reloj: (d, t) => { C(t, 0.07, 0.07, 0.03, 0xd4af37, 0.2, 0.3, 0.2, Math.PI / 2, 0, 0, 10); },
   chorrera: (d, t) => { for (let i = 0; i < 4; i++) B(t, 0.22 - i * 0.03, 0.08, 0.08, 0xffffff, 0, TORSO - 0.06 - i * 0.09, 0.22 + (i % 2) * 0.02, 0.3); B(t, 0.16, 0.08, 0.05, 0xc0182a, 0, TORSO - 0.02, 0.22); },
   hombreras: (d, t) => { [-1, 1].forEach(s => { B(t, 0.34, 0.12, 0.4, d.look.ropa, s * 0.44, TORSO + 0.02, 0); B(t, 0.36, 0.04, 0.42, 0xd4af37, s * 0.44, TORSO - 0.05, 0); for (let i = 0; i < 4; i++) B(t, 0.03, 0.12, 0.03, 0xd4af37, s * (0.3 + i * 0.08), TORSO - 0.12, 0.2); }); },
   bandera_capa: (d, t) => {

@@ -5,6 +5,9 @@ import { FIGURAS } from './standFx.js';
 import { STANDS } from '../data/stands.js';
 import { geoMovil, MATERIAL_MOVIL } from './modelos.js';
 import { buildObstacles } from './obstaclesFx.js';
+import { jefeBloque } from './jefesBloque.js';
+import * as ESC from './escenarioBloque.js';
+import { STAGES } from '../data/stages.js';
 import { caballoBloque, animarCaballoBloque, PELAJES, conPelaje } from './caballoBloque.js';
 
 export function runGallery() {
@@ -20,6 +23,21 @@ export function runGallery() {
     camera.position.set(0, 4, 24); if (solo) { camera.position.set(0, 3, 9); camera.lookAt(0, 2.4, 0); }
     renderer.setAnimationLoop(t => { figs.forEach((f, i) => { f.rotation.y = solo ? 0.5 : t / 1200 + i; f.position.y = Math.sin(t / 300 + i) * 0.2; }); renderer.render(scene, camera); });
     return;
+  }
+  if (location.search.includes('jefes')) { // O17: jefes de bloques
+    const js = ['blackmore', 'ringo', 'sandman', 'd4c'].map((id, i) => { const g = jefeBloque(id); g.position.x = (i - 1.5) * 5; g.rotation.y = 0.3; scene.add(g); return g; });
+    camera.position.set(0, 4.5, 17); camera.lookAt(0, 3, 0);
+    renderer.setAnimationLoop(t => { js.forEach(g => g.userData.anim(t / 1000)); renderer.render(scene, camera); }); return;
+  }
+  if (location.search.includes('escenario')) { // O18/O19: arco de salida, puerta de sprint, decorado y obstáculos de bloques (?escenario=N etapa)
+    const st = STAGES[+(new URLSearchParams(location.search).get('escenario') || 1) - 1] || STAGES[0], mv = new THREE.MeshLambertMaterial({ vertexColors: true });
+    scene.add(new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: st.suelo })));
+    const a = ESC.arcoSalida(st, st.ancho || 14); a.position.z = -6; scene.add(a); const sp = ESC.puertaSprint(st.ancho || 14); sp.position.set(0, 0, -40); scene.add(sp);
+    const geos = [ESC.pinoGeo(), ESC.pinoGeo(0x1f5a3a, 0x4a3220, true), ESC.palmeraGeo(), ESC.cactusGeo(), ESC.cipresGeo(), ESC.rocaGeo(), ESC.rocaGeo(0xdfe8ee, true), ESC.mesaGeo(), ESC.graneroGeo(), ESC.molinoGeo(), ESC.hierbaGeo(), ESC.juncoGeo(), ...['cactus', 'roca', 'roca_grande', 'arbol', 'tronco', 'valla'].map(ESC.obstaculoGeo)];
+    geos.forEach((g, i) => { const m = new THREE.Mesh(g, mv); m.position.set(i < 12 ? (i - 5.5) * 7 : (i - 14.5) * 4, 0, i < 12 ? -20 : 4); m.scale.setScalar(i === 7 ? 0.5 : 1); scene.add(m); });
+    const mo = new THREE.Mesh(ESC.montanaGeo(), mv); mo.position.set(30, 0, -120); scene.add(mo);
+    camera.position.set(0, 9, 26); camera.lookAt(0, 3, -14);
+    renderer.setAnimationLoop(() => renderer.render(scene, camera)); return;
   }
   if (location.search.includes('obstaculos')) { // O10: obstáculos CC0 horneados (o primitivas si no cargaron)
     const tipos = ['cactus', 'roca', 'roca_grande', 'arbol', 'tronco', 'valla', 'carro'];

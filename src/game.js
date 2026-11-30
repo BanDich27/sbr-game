@@ -50,6 +50,8 @@ import { Hud } from './ui/hud.js';
 import { initAi, aiInput } from './race/ai.js';
 import { RACERS } from './data/racers.js';
 import { buildRacer, animateRacer, impostor } from './render/characters.js';
+import { jefeBloque } from './render/jefesBloque.js';
+import { puertaSprint } from './render/escenarioBloque.js';
 import { store } from './storage.js';
 
 const chosen = store.get('sbrPlayer');
@@ -94,10 +96,8 @@ const chev = buildChevrones(track); if (chev) scene.add(chev);
 const def = getRacer(chosen);
 const player = new Racer(def); const perfil = leerPerfil(); player.mods = modsDePerfil(perfil); player.maestria = nivelMaestria(perfil.spinXp || 0); if (semanal?.regla.id === 'dobleSpin') player.mods.spin = (player.mods.spin ?? 1) * 2; // U3
 const capa = CABALLOS[perfil.cuadra?.puesto]?.pelaje; // O11: el caballo de la cuadra se ve con su capa
-// V4: puertas de los sprints (cajas sencillas; el arte definitivo es la tarea O18)
-SPRINT_T.forEach(T => { const p = track.pointAt(T), q = track.pointAt(Math.min(1, T + 0.002)), l = Math.hypot(q.x - p.x, q.z - p.z) || 1, nx = -(q.z - p.z) / l, nz = (q.x - p.x) / l, a = Math.atan2(q.x - p.x, q.z - p.z), w = stage.ancho / 2 + 2;
-  const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: 0xffd800 }), poste = x => { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 7, 1), mat); m.position.set(x, 3.5, 0); g.add(m); }; poste(-w); poste(w);
-  const barra = new THREE.Mesh(new THREE.BoxGeometry(w * 2 + 1, 1.2, 1), new THREE.MeshBasicMaterial({ color: 0xe02030 })); barra.position.y = 7; g.add(barra); g.position.set(p.x, 0, p.z); g.rotation.y = a; scene.add(g); });
+// V4: puertas de los sprints (O18: puerta de bloques, render/escenarioBloque.js)
+SPRINT_T.forEach(T => { const p = track.pointAt(T), q = track.pointAt(Math.min(1, T + 0.002)), g = puertaSprint(stage.ancho); g.position.set(p.x, 0, p.z); g.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); scene.add(g); });
 let avisoSprint = [false, false];
 // U2: retos de habilidad (solo Exploración): meshes sencillos (esferas = aros, postes = banderines)
 let retos = modo === 'exploracion' ? crearRetos(stage, track) : [];
@@ -217,14 +217,7 @@ function guardarFantasma() {
   if (modo !== 'contrarreloj' || !player.finished) return; const todos = leerFantasmas(), e = camp.etapaActual + 1;
   if (!todos[e] || player.time < todos[e].t) { todos[e] = { t: player.time, p: fantRec }; try { localStorage.setItem('sbrFantasma', JSON.stringify(todos)); } catch {} }
 }
-function crearJefeMesh(j) { // figura toon sencilla: cuerpo, cabeza, sombrero y barra de vida de 3 segmentos
-  const g = new THREE.Group(), c = j.def.color, m = (geo, col, x, y, z) => { const o = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: col })); o.position.set(x, y, z); g.add(o); return o; };
-  m(new THREE.CylinderGeometry(0.9, 1.1, 3, 8), c, 0, 1.5, 0); m(new THREE.SphereGeometry(0.6, 10, 8), 0xf3c9a0, 0, 3.4, 0);
-  m(new THREE.CylinderGeometry(1.1, 1.1, 0.12, 12), 0x222222, 0, 3.9, 0); m(new THREE.CylinderGeometry(0.5, 0.5, 0.6, 10), 0x222222, 0, 4.2, 0);
-  if (j.id === 'ringo') m(new THREE.CylinderGeometry(1.2, 1.2, 0.3, 16), 0xdddddd, 0, 6.4, 0);
-  g.userData.vida = [0, 1, 2].map(i => m(new THREE.BoxGeometry(0.9, 0.35, 0.2), 0xff3030, (i - 1) * 1.05, 5.4, 0));
-  scene.add(g); return g;
-}
+function crearJefeMesh(j) { const g = jefeBloque(j.id); scene.add(g); return g; } // O17: jefes de bloques (render/jefesBloque.js)
 const escudo = new THREE.Mesh(new THREE.CircleGeometry(1.8, 20), new THREE.MeshBasicMaterial({ color: 0x4aa8ff, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); escudo.visible = false; scene.add(escudo); // H7: bloqueo
 // H9: textos flotantes proyectados sobre el objetivo (pool de 6 divs)
 const flotEls = []; let ultHit = 0, flotI = 0, hitStop = 0, fovPunch = 0; const vFlot = new THREE.Vector3();
@@ -322,7 +315,7 @@ function start() {
   race = new Race(track, [player, ...rivals.map(x => x.r)]); race.finAlJefe = modo === 'jefes'; grab = crearGrabador(race.racers.length); finRepeticion(); track.clima = lluvia ? { lluvia: true } : null; race.reglas = semanal?.regla || null; track.reglas = race.reglas; if (race.reglas?.id === 'nocturna') { scene.fog.near = 12; scene.fog.far = 70; } race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
   race.dificultad = camp.dificultad; prepararFantasma(); presLista = elegirPresentados(race.racers, player, camp.puntos);
-  if (jefeMesh) { scene.remove(jefeMesh); jefeMesh.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); jefeMesh = null; }
+  if (jefeMesh) { scene.remove(jefeMesh); jefeMesh.userData.liberar(); jefeMesh = null; }
   hz = buildHazards(race.hazards); if (hz) scene.add(hz);
   fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
     if (t === 'activar') { fraseStand(r, e.slot); return; }
@@ -506,7 +499,7 @@ function frame() {
     if (stage.id === 2 && dentro && race.state === 'carrera' && !opts.reducirDestellos) player.heading += derivaViento(dt, true, opts.reducirDestellos); // S5: viento lateral de la tormenta (se contrarresta girando)
     if (stage.id === 2) { scene.fog.color.lerp(dentro ? tormentaCol : cieloCol, k); if (dentro && !tormentaAviso) { tormentaAviso = true; aviso('¡TORMENTA DE ARENA!'); } if (!dentro && player.t < 0.1) tormentaAviso = false; if (scene.background?.isColor) scene.background.copy(scene.fog.color); }
   }
-  { const j = race.jefe; if (jefeMesh && j) { jefeMesh.visible = j.estado === 'activo' || j.estado === 'espera'; jefeMesh.position.set(j.x, 0, j.z); jefeMesh.rotation.y = Math.atan2(player.x - j.x, player.z - j.z); jefeMesh.userData.vida.forEach((b, i) => { b.visible = i < Math.ceil(3 * j.vida / (j.vidaMax || j.def.vida)); }); if (j.estado === 'espera' && !jefeMesh.userData.mostrado) { /* aparece al activarse */ } } }
+  { const j = race.jefe; if (jefeMesh && j) { jefeMesh.visible = j.estado === 'activo' || j.estado === 'espera'; jefeMesh.position.set(j.x, 0, j.z); jefeMesh.rotation.y = Math.atan2(player.x - j.x, player.z - j.z); jefeMesh.userData.anim(performance.now() / 1000); jefeMesh.userData.vida.forEach((b, i) => { b.visible = i < Math.ceil(3 * j.vida / (j.vidaMax || j.def.vida)); }); if (j.estado === 'espera' && !jefeMesh.userData.mostrado) { /* aparece al activarse */ } } }
   { const j = race.jefe; if (j?.clones) { // S3: clones translúcidos de D4C (pool de 3)
     for (let q = 0; q < 3; q++) { let m = cloneMeshes[q]; if (!m) { m = cloneMeshes[q] = new THREE.Group(); const mt = new THREE.MeshBasicMaterial({ color: 0x4a6ad0, transparent: true, opacity: 0.45, depthWrite: false }); const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 3, 8), mt), c2 = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 6), mt); c1.position.y = 1.5; c2.position.y = 3.4; m.add(c1, c2); m.visible = false; scene.add(m); } const k = j.clones[q]; m.visible = !!k && j.estado === 'activo' && race.state === 'carrera'; if (k) { m.position.set(k.x, 0, k.z); m.rotation.y = Math.atan2(player.x - k.x, player.z - k.z); } } } }
   escudo.visible = !!player.cb.bloqueo; if (escudo.visible) { escudo.position.set(player.x + Math.sin(player.heading) * 2.2, player.y + 2.2, player.z + Math.cos(player.heading) * 2.2); escudo.rotation.y = player.heading; }

@@ -13,9 +13,10 @@ https://github.com/trebeljahr/quaternius-showcase (`public/glb/`, licencias por 
 | ~~`public/models/caballos/bisonte.glb`~~ (retirado 2026-11-30, O14: bisonte de bloques por código) | `animals_pack/Bull.glb` | Ultimate Animated Animal Pack | https://quaternius.com/packs/ultimateanimatedanimals.html | CC0-1.0 |
 | ~~`public/models/stands/raptor.glb`~~ (retirado 2026-11-30, O13: raptor de bloques por código) | `Velociraptor.glb` | Animated Dinosaur Pack | https://quaternius.com/packs/animateddinosaur.html | CC0-1.0 |
 | ~~`public/models/decorado/carro.glb`~~ (retirado 2026-11-30, estilo bloque) | `medieval_village_pack/Cart.glb` | Medieval Village Pack | https://quaternius.com/packs/medievalvillage.html | CC0-1.0 |
-| `public/models/obstaculos/cactus.glb` | `nature_pack/Cactus_1.glb` | Ultimate Nature Pack | https://quaternius.com/packs/ultimatenature.html | CC0-1.0 |
-| `public/models/obstaculos/roca.glb` | `nature_pack/Rock_1.glb` | Ultimate Nature Pack | https://quaternius.com/packs/ultimatenature.html | CC0-1.0 |
-| `public/models/obstaculos/pino.glb` | `nature_pack/PineTree_1.glb` | Ultimate Nature Pack | https://quaternius.com/packs/ultimatenature.html | CC0-1.0 |
-| `public/models/obstaculos/tronco.glb` | `nature_pack/WoodLog.glb` | Ultimate Nature Pack | https://quaternius.com/packs/ultimatenature.html | CC0-1.0 |
-| `public/models/obstaculos/valla.glb` | `medieval_village_pack/Fence.glb` | Medieval Village Pack | https://quaternius.com/packs/medievalvillage.html | CC0-1.0 |
+| ~~`public/models/obstaculos/cactus.glb`~~ (retirado 2026-11-30, O19: obstáculo de bloques por código) | `nature_pack/Cactus_1.glb` | Ultimate Nature Pack | https://quaternius.com/packs/ultimatenature.html | CC0-1.0 |
+| ~~`public/models/obstaculos/roca.glb`~~ (retirado 2026-11-30, O19: obstáculo de bloques por código) | `nature_pack/Rock_1.glb` | Ultimate Nature Pack | https://quaternius.com/packs/ultimatenature.html | CC0-1.0 |
+| ~~`public/models/obstaculos/pino.glb`~~ (retirado 2026-11-30, O19: obstáculo de bloques por código) | `nature_pack/PineTree_1.glb` | Ultimate Nature Pack | https://quaternius.com/packs/ultimatenature.html | CC0-1.0 |
+| ~~`public/models/obstaculos/tronco.glb`~~ (retirado 2026-11-30, O19: obstáculo de bloques por código) | `nature_pack/WoodLog.glb` | Ultimate Nature Pack | https://quaternius.com/packs/ultimatenature.html | CC0-1.0 |
+| ~~`public/models/obstaculos/valla.glb`~~ (retirado 2026-11-30, O19: obstáculo de bloques por código) | `medieval_village_pack/Fence.glb` | Medieval Village Pack | https://quaternius.com/packs/medievalvillage.html | CC0-1.0 |
+Ya no se usa ninguno: desde O19 todo el arte 3D (jinetes, caballos, Stands, jefes, arcos, decorado y obstáculos) es de bloques generados por código (`src/render/*Bloque.js`, `escenarioBloque.js`).
 Recoloreados en tiempo de ejecución con la paleta de cada personaje; accesorios (sombreros, piezas) generados por código.

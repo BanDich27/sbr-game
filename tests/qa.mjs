@@ -74,14 +74,14 @@ console.log(`OK: impostor LOD (${RACERS.length} corredores), bocadillos F7 (${cl
   const { raptorBloque, raptorJinete } = await import('../src/render/criaturasBloque.js');
   const M = await precargarModelos(100);
   if (!M || typeof M !== 'object') fail('precargarModelos no devuelve objeto');
-  if (geoObstaculo('cactus') !== null) fail('geoObstaculo sin modelo debe ser null');
+  const gc = geoObstaculo('cactus'); if (!gc?.attributes?.color) fail('obstáculo cactus de bloques sin color por vértice (O19)');
   const bis = geoMovil('bisonte'); if (!bis?.attributes?.color) fail('bisonte de bloques sin color por vértice');
   bis.computeBoundingBox(); const bb = bis.boundingBox;
   if (bb.min.y < -0.05 || bb.max.z - bb.min.z < 2.8 || bb.max.z - bb.min.z > 4) fail('bisonte: base o largo fuera de medida');
   const rj = raptorJinete(true, 0x1a1a6a); if (rj.visible || typeof rj.userData.mixer?.update !== 'function') fail('raptor del jinete: debe empezar oculto y tener mixer');
   rj.userData.mixer.update(0.1);
   let n = 0; raptorBloque().traverse(o => { if (o.isMesh) n++; }); if (n === 0 || n > 40) fail('raptor de bloques: mallas ' + n + ' (fusionado esperado)');
-  console.log('OK: modelos sin GLB (obstáculos null, raptor y bisonte de bloques)');
+  console.log('OK: modelos sin GLB (obstáculos, raptor y bisonte de bloques)');
 }
 { // S4: migración de partidas guardadas antiguas
   const mem = {}; globalThis.localStorage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; }, removeItem: k => delete mem[k] };

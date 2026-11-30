@@ -1,0 +1,173 @@
+// O18/O19: escenario en estilo bloque (directiva 2026-11-30). Todo por código, horneado en geometrías con color por vértice
+// (1 draw call por tipo con InstancedMesh). Origen en el suelo (y = 0), mira a +Z. Funciona sin DOM salvo las pancartas.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { tex } from './bloque.js';
+
+// ---- horneado ---------------------------------------------------------------------------------
+// Pieza: [w, h, d, color, x, y, z, ry = 0, rx = 0, rz = 0] (y = centro) o { g: geometría, c, p: [x,y,z], r: [rx,ry,rz] }.
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _c = new THREE.Color();
+export function hornear(piezas) {
+  const gs = piezas.map(pz => {
+    let g, c, x, y, z, rx = 0, ry = 0, rz = 0;
+    if (Array.isArray(pz)) { const [w, h, d] = pz; [, , , c, x, y, z, ry = 0, rx = 0, rz = 0] = pz; g = new THREE.BoxGeometry(w, h, d); }
+    else { g = pz.g.clone(); c = pz.c; [x, y, z] = pz.p; [rx, ry, rz] = pz.r || [0, 0, 0]; }
+    g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+    g.applyMatrix4(_m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s));
+    _c.setHex(c); const a = new Float32Array(g.attributes.position.count * 3);
+    for (let i = 0; i < a.length; i += 3) { a[i] = _c.r; a[i + 1] = _c.g; a[i + 2] = _c.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g;
+  });
+  const out = mergeGeometries(gs); gs.forEach(g => g.dispose()); out.userData.compartida = true; return out;
+}
+const cache = new Map();
+const memo = (k, f) => { let g = cache.get(k); if (!g) { g = f(); cache.set(k, g); } return g; };
+const R45 = Math.PI / 4;
+
+// ---- O19: decorado ----------------------------------------------------------------------------
+// Pino de pisos de bloques (alto ~7). `nieve`: losas blancas encima de cada piso.
+export const pinoGeo = (hoja = 0x1f6a3a, tronco = 0x5a3a20, nieve = false) => memo(`pino${hoja}${nieve}`, () => {
+  const p = [[0.7, 2.4, 0.7, tronco, 0, 1.2, 0]], pisos = [[4.4, 1.6, 2.3], [3.4, 1.5, 3.7], [2.4, 1.4, 5.0], [1.3, 1.2, 6.1]];
+  pisos.forEach(([w, h, y], i) => { p.push([w, h, w, i % 2 ? mezcla(hoja, 0x000000, 0.12) : hoja, 0, y, 0, i % 2 ? R45 : 0]); if (nieve) p.push([w * 0.82, 0.22, w * 0.82, 0xf2f6fa, 0, y + h / 2 + 0.08, 0, i % 2 ? R45 : 0]); });
+  return hornear(p);
+});
+// Palmera: tronco en tramos que se curvan, 6 hojas largas caídas y cocos.
+export const palmeraGeo = () => memo('palmera', () => {
+  const p = []; let x = 0;
+  for (let i = 0; i < 6; i++) { x += i * 0.07; p.push([0.55 - i * 0.03, 1.0, 0.55 - i * 0.03, i % 2 ? 0x7a5230 : 0x8a6238, x, 0.5 + i * 0.95, 0]); }
+  const top = 6.1; p.push([0.8, 0.5, 0.8, 0x2e9a4a, x, top, 0]);
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; p.push({ g: new THREE.BoxGeometry(0.7, 0.14, 3.0).translate(0, 0, 1.5), c: i % 2 ? 0x2e9a4a : 0x3ab858, p: [x, top + 0.1, 0], r: [0.5, a, 0] }); }
+  [[0.3, 0], [-0.25, 0.2], [0, -0.3]].forEach(([dx, dz]) => p.push([0.32, 0.32, 0.32, 0x5a3a1a, x + dx, top - 0.35, dz]));
+  return hornear(p);
+});
+// Saguaro: tallo con dos brazos en L.
+export const cactusGeo = (alto = 6) => memo('cactus' + alto, () => {
+  const v = 0x3a8a3a, v2 = 0x2f7a32, k = alto / 6;
+  return hornear([[0.9, 6 * k, 0.9, v, 0, 3 * k, 0], [0.5, 0.3, 0.5, v2, 0, 6 * k + 0.15, 0],
+    [1.2, 0.6, 0.6, v2, 0.85, 2.4 * k, 0], [0.6, 2.2 * k, 0.6, v, 1.2, 2.4 * k + 1.1 * k, 0],
+    [1.0, 0.6, 0.6, v2, -0.75, 3.4 * k, 0], [0.6, 1.6 * k, 0.6, v, -1.05, 3.4 * k + 0.8 * k, 0],
+    ...[0.2, -0.2].flatMap(dz => [[0.1, 0.1, 0.1, 0xe8e0a0, 0.46, 4 * k, dz], [0.1, 0.1, 0.1, 0xe8e0a0, -0.46, 1.6 * k, dz]])]);
+});
+// Roca: tres bloques girados (dos tonos); `nieve` añade una losa blanca.
+export const rocaGeo = (col = 0x8a8070, nieve = false) => memo(`roca${col}${nieve}`, () => {
+  const c2 = mezcla(col, 0x000000, 0.18), p = [[1.8, 1.0, 1.5, col, 0, 0.5, 0, 0.3], [1.1, 0.8, 1.1, c2, 0.7, 0.4, 0.5, 0.9], [1.0, 1.3, 1.0, col, -0.5, 0.65, -0.3, R45, 0.1]];
+  if (nieve) p.push([1.5, 0.18, 1.3, 0xf2f6fa, 0, 1.08, 0, 0.3], [0.85, 0.18, 0.85, 0xf2f6fa, -0.5, 1.38, -0.3, R45]);
+  return hornear(p);
+});
+// Mesa del desierto: estratos de dos tonos con escalones (12 x 10 x 12).
+export const mesaGeo = () => memo('mesa', () => hornear([[12, 3, 12, 0xb04a2a, 0, 1.5, 0], [11.4, 2.6, 11.4, 0xc8683a, 0, 4.3, 0], [10.8, 2.4, 10.8, 0xa8442a, 0, 6.8, 0], [9.6, 2.2, 9.6, 0xd07a48, 0.4, 9.1, -0.3]]));
+// Montaña escalonada (alto ~50, base ~50). Con `nieve` los dos últimos pisos llevan nieve.
+export const montanaGeo = (col = 0x8a8f98, nieve = true) => memo(`mont${col}${nieve}`, () => {
+  const p = [];
+  [[50, 12], [40, 11], [30, 10], [20, 9], [11, 8]].reduce((y, [w, h], i) => { p.push([w, h, w * 0.9, i % 2 ? mezcla(col, 0x000000, 0.1) : col, (i % 2) * 1.5, y + h / 2, 0, i * 0.35]); if (nieve && i >= 3) p.push([w * 0.9, 0.8, w * 0.8, 0xf2f6fa, (i % 2) * 1.5, y + h + 0.3, 0, i * 0.35]); return y + h; }, 0);
+  return hornear(p);
+});
+// Mata de hierba: tres hojas de bloque en abanico.
+export const hierbaGeo = (col = 0xb0c050) => memo('hierba' + col, () => hornear([-1, 0, 1].map(i => ({ g: new THREE.BoxGeometry(0.18, 1.4, 0.1).translate(0, 0.7, 0), c: i ? col : mezcla(col, 0xffffff, 0.15), p: [i * 0.12, 0, 0], r: [0, i * 0.8, i * 0.3] }))));
+// Granero rojo con tejado a dos aguas, puerta y remates blancos (8 x ~6.5 x 6).
+export const graneroGeo = () => memo('granero', () => hornear([[8, 4, 6, 0xa03a2a, 0, 2, 0], [8.4, 0.3, 3.6, 0x6a3a2a, 0, 4.9, 1.45, 0, 0.6], [8.4, 0.3, 3.6, 0x6a3a2a, 0, 4.9, -1.45, 0, -0.6],
+  [2.4, 2.8, 0.1, 0x7a2a1a, 0, 1.4, 3.02], [2.6, 0.2, 0.12, 0xf0f0f0, 0, 2.9, 3.04], [0.2, 2.8, 0.12, 0xf0f0f0, 0, 1.4, 3.04, 0, 0, 0.7], [0.2, 2.8, 0.12, 0xf0f0f0, 0, 1.4, 3.04, 0, 0, -0.7], [8.1, 0.2, 6.1, 0xf0f0f0, 0, 4, 0]]));
+// Molino de viento: torre de celosía en bloques y rueda de aspas (alto ~13).
+export const molinoGeo = () => memo('molino', () => {
+  const p = [[1.4, 11, 1.4, 0xd8d8d8, 0, 5.5, 0], [2.4, 0.4, 2.4, 0xb0b0b0, 0, 0.2, 0], [0.8, 0.8, 1.6, 0xb04030, 0, 11.4, 0.2]];
+  for (let i = 0; i < 8; i++) p.push({ g: new THREE.BoxGeometry(0.5, 2.6, 0.08).translate(0, 1.6, 0), c: i % 2 ? 0xe8e8e8 : 0xc04030, p: [0, 11.4, 1.1], r: [0, 0, i * R45] });
+  p.push([2.4, 0.5, 0.1, 0xc04030, 0, 11.4, -1.2]);
+  return hornear(p);
+});
+// Ciprés del pantano: base ensanchada, copa de bloques y musgo colgando.
+export const cipresGeo = () => memo('cipres', () => {
+  const t = 0x5a4a30, h = 0x3a6a3a, mus = 0x8a9a7a, p = [[1.6, 1.2, 1.6, t, 0, 0.6, 0, R45], [0.9, 8, 0.9, t, 0, 4.6, 0]];
+  [[6, 1.8, 8.6], [4.6, 1.6, 10.2], [2.8, 1.4, 11.6]].forEach(([w, hh, y], i) => p.push([w, hh, w * 0.9, i % 2 ? 0x2f5a30 : h, 0, y, 0, i * 0.4]));
+  [[-2.4, 0.6], [2.2, -0.8], [0.5, 2.3], [-1, -2.2]].forEach(([x, z], i) => p.push([0.25, 1.6 + (i % 2) * 0.8, 0.25, mus, x, 7.2 - (i % 2) * 0.4, z]));
+  return hornear(p);
+});
+// Junco: tallo con penacho marrón.
+export const juncoGeo = () => memo('junco', () => hornear([[0.1, 2.2, 0.1, 0x7a9a40, 0, 1.1, 0], [0.1, 1.8, 0.1, 0x6a8a38, 0.2, 0.9, 0.1, 0, 0, -0.2], [0.18, 0.5, 0.18, 0x6a4a2a, 0, 2.3, 0]]));
+
+// ---- O19: obstáculos (misma medida que las primitivas/GLB anteriores para r = 1, base en y = 0) ----------
+export function obstaculoGeo(tipo) {
+  switch (tipo) {
+    case 'cactus': return memo('ob_cactus', () => { const v = 0x3f8f3a, v2 = 0x2f7a32; return hornear([[0.8, 3.2, 0.8, v, 0, 1.6, 0], [0.4, 0.2, 0.4, v2, 0, 3.3, 0], [0.9, 0.45, 0.45, v2, 0.6, 1.3, 0], [0.45, 1.2, 0.45, v, 0.9, 1.9, 0], [0.8, 0.45, 0.45, v2, -0.55, 1.8, 0], [0.45, 0.9, 0.45, v, -0.8, 2.25, 0], [0.12, 0.12, 0.12, 0xf0a040, 0, 3.45, 0]]); });
+    case 'roca': return memo('ob_roca', () => hornear([[2.0, 1.1, 1.6, 0x8a8a90, 0, 0.55, 0, 0.3], [1.1, 0.9, 1.0, 0x74747c, 0.6, 0.85, 0.2, 0.8], [0.9, 0.6, 0.9, 0x9a9aa0, -0.6, 0.3, 0.6, 0.2]]));
+    case 'roca_grande': return memo('ob_rocag', () => hornear([[2.3, 1.4, 2.0, 0x70707a, 0, 0.7, 0, 0.2], [1.6, 1.0, 1.5, 0x5e5e68, 0.2, 1.6, -0.1, 0.9], [0.9, 0.7, 0.9, 0x80808a, -0.8, 0.35, 0.8, 0.4]]));
+    case 'arbol': return memo('ob_arbol', () => { const g = pinoGeo(0x2f7a3a, 0x6a4a2a).clone(); g.scale(0.65, 0.65, 0.65); g.userData.compartida = true; return g; });
+    case 'tronco': return memo('ob_tronco', () => hornear([[2.8, 0.7, 0.7, 0x6a4a2a, 0, 0.35, 0], [0.06, 0.6, 0.6, 0xd8b080, 1.42, 0.35, 0], [0.06, 0.6, 0.6, 0xd8b080, -1.42, 0.35, 0], [0.5, 0.3, 0.3, 0x5a3a20, 0.6, 0.85, 0, 0, 0, 0.5], [0.3, 0.15, 0.3, 0xb04030, -0.7, 0.78, 0.15]]));
+    case 'valla': return memo('ob_valla', () => hornear([[0.25, 1.1, 0.25, 0x8a6030, -1.45, 0.55, 0], [0.25, 1.1, 0.25, 0x8a6030, 1.45, 0.55, 0], [0.25, 1.1, 0.25, 0x8a6030, 0, 0.55, 0], [3.2, 0.22, 0.12, 0xb88a50, 0, 0.8, 0.1], [3.2, 0.22, 0.12, 0xb88a50, 0, 0.4, 0.1]]));
+  }
+  return null;
+}
+
+// ---- O18: arco de salida / meta y puerta de sprint --------------------------------------------
+// Variante por etapa: material de los postes, color de las banderas y remates (nieve, ladrillo…).
+const ESTILO = {
+  playa: { poste: 0x8a6238, banda: 0x3a3a40, base: 0xd8c8a0, bandera: [0x2b7bd4, 0xf2d43a] },
+  desierto: { poste: 0xc8683a, banda: 0x6a3a20, base: 0xa8442a, bandera: [0xe0a040, 0xc0182a] },
+  montana: { poste: 0x6a4a2a, banda: 0x3a3a40, base: 0x8a8f98, bandera: [0x2e7d4f, 0xf2d43a] },
+  llanura: { poste: 0xa03a2a, banda: 0xf0f0f0, base: 0x7a5a3a, bandera: [0xf2d43a, 0x2b7bd4] },
+  pantano: { poste: 0x5a4a30, banda: 0x2f5a30, base: 0x4a3a2a, bandera: [0x3aa0a0, 0xf0e8d0] },
+  invierno: { poste: 0x5a3a20, banda: 0x3a3a40, base: 0x9aa8b8, bandera: [0x2b7bd4, 0xf0f0f0], nieve: true },
+  ciudad: { poste: 0x3a3a44, banda: 0xd4af37, base: 0x9a4a32, bandera: [0xc0182a, 0x1e3a8a] },
+};
+const mezcla = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex();
+const MAT_VC = new THREE.MeshLambertMaterial({ vertexColors: true });
+const ROPA_PUB = [0xc0182a, 0x2b7bd4, 0xf2d43a, 0x2e7d4f, 0xd86aa8, 0xf08a20, 0x6a2a8a, 0xf0f0f0, 0x5a3418];
+const PIEL = [0xf3c9a0, 0xe8b98c, 0x9a5a34, 0xf5d6b8, 0xc08a60];
+// Público de bloques en dos filas a lo largo de Z (junto a la pista); `s` = lado (la 2.ª fila, más alta, se aleja).
+function publico(p, n, x0, z0, rnd, s) {
+  for (let i = 0; i < n; i++) {
+    const fila = i % 2, z = z0 + (Math.floor(i / 2) - (n / 2 - 1) / 2) * 0.9 + fila * 0.45, x = x0 + s * fila * 1.0, y = fila * 0.5;
+    const ropa = ROPA_PUB[Math.floor(rnd() * ROPA_PUB.length)], piel = PIEL[Math.floor(rnd() * PIEL.length)], brazo = rnd() < 0.4;
+    p.push([0.5, 0.8, 0.3, mezcla(ropa, 0x000000, 0.5), x, y + 0.4, z], [0.6, 0.7, 0.35, ropa, x, y + 1.15, z], [0.45, 0.45, 0.42, piel, x, y + 1.75, z]);
+    if (rnd() < 0.6) p.push([0.62, 0.08, 0.6, rnd() < 0.5 ? 0x5a3418 : 0x1a1a1a, x, y + 2.0, z], [0.38, 0.22, 0.38, rnd() < 0.5 ? 0x5a3418 : 0x1a1a1a, x, y + 2.13, z]);
+    if (brazo) p.push([0.18, 0.6, 0.18, ropa, x + 0.38, y + 1.8, z, 0, 0, 0.3]);
+  }
+  p.push([1.2, 0.5, n * 0.45 + 1, 0x7a5a3a, x0 + s, 0.25, z0]); // grada
+}
+// Pancarta (plano con textura de canvas; en Node, caja lisa).
+function pancarta(g, texto, ancho, alto, fondo, y, z = 0.32) {
+  const usaTex = typeof document !== 'undefined';
+  const mat = usaTex ? new THREE.MeshBasicMaterial({ map: tex('pancarta' + texto + fondo, 256, 48, (c, w, h) => {
+    c.fillStyle = '#' + new THREE.Color(fondo).getHexString(); c.fillRect(0, 0, w, h); c.fillStyle = '#f2d43a'; c.fillRect(0, 0, w, 4); c.fillRect(0, h - 4, w, 4);
+    c.fillStyle = '#fff'; c.font = 'bold 30px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(texto, w / 2, h / 2 + 1);
+  }) }) : new THREE.MeshBasicMaterial({ color: fondo });
+  for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(ancho, alto), mat); m.position.set(0, y, z * s); if (s < 0) m.rotation.y = Math.PI; g.add(m); }
+}
+// Arco de salida (o de meta con `meta`): dos torres de madera/hierro sobre zócalo, travesaño con pancarta, banderas y
+// público a los lados. `ancho` = ancho de la pista. Devuelve un Group (2 mallas horneadas + 2 planos de pancarta).
+export function arcoSalida(stage, ancho, { meta = false } = {}) {
+  const E = ESTILO[stage.decor] || ESTILO.llanura, hw = ancho / 2 + 1.2, H = 8, p = [];
+  let seed = 11 + (stage.id || 0) + (meta ? 50 : 0); const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const s of [-1, 1]) {
+    const x = s * hw;
+    p.push([2.0, 1.2, 2.0, E.base, x, 0.6, 0], [1.2, H, 1.2, E.poste, x, H / 2 + 1, 0]);
+    for (const y of [2.4, 5, 7.6]) p.push([1.32, 0.3, 1.32, E.banda, x, y, 0]);
+    p.push([1.6, 0.5, 1.6, E.banda, x, H + 1.2, 0], [0.16, 3.2, 0.16, 0x3a3a40, x, H + 3, 0]); // remate y mástil
+    p.push([1.6, 1.0, 0.08, E.bandera[0], x + s * 0.88, H + 4.0, 0], [0.8, 1.0, 0.09, E.bandera[1], x + s * 0.48, H + 4.0, 0]);
+    p.push([0.3, 2.2, 0.3, E.banda, x - s * 0.9, H - 0.4, 0, 0, 0, s * 0.8]); // tornapuntas
+    if (E.nieve) p.push([1.7, 0.25, 1.7, 0xf2f6fa, x, H + 1.55, 0], [2.1, 0.2, 2.1, 0xf2f6fa, x, 1.3, 0]);
+  }
+  p.push([hw * 2 + 1.6, 0.5, 0.9, E.poste, 0, H + 0.2, 0], [hw * 2 + 1.6, 0.3, 1.0, E.banda, 0, H - 0.2, 0], [hw * 2 - 1, 0.25, 0.25, E.banda, 0, H - 2.4, 0]);
+  if (E.nieve) p.push([hw * 2 + 1.4, 0.2, 0.9, 0xf2f6fa, 0, H + 0.55, 0]);
+  // banderines triangulares colgando bajo la pancarta
+  for (let i = 0; i < Math.floor(hw * 2 / 1.1); i++) p.push({ g: new THREE.ConeGeometry(0.3, 0.6, 3), c: i % 2 ? E.bandera[0] : E.bandera[1], p: [-hw + 0.8 + i * 1.1, H - 2.85, 0], r: [Math.PI, 0, 0] });
+  if (!meta) p.push(...[...Array(Math.ceil(ancho / 1.2))].map((_, i) => [1.2, 0.04, 0.6, i % 2 ? 0xf0f0f0 : 0x1a1a1a, -ancho / 2 + 0.6 + i * 1.2, 0.08, 0])); // línea de salida
+  const g = new THREE.Group(), arco = new THREE.Mesh(hornear(p), MAT_VC); arco.castShadow = true; g.add(arco);
+  const pub = []; for (const s of [-1, 1]) publico(pub, 16, s * (hw + 4), -7, rnd, s);
+  const pm = new THREE.Mesh(hornear(pub), MAT_VC); g.add(pm);
+  pancarta(g, meta ? '¡META!' : 'STEEL BALL RUN', hw * 2 - 1, 1.9, meta ? 0xc0182a : 0x1e3a8a, H - 1.25, 0.46);
+  return g;
+}
+// Puerta de sprint: más pequeña, postes de rayas amarillas y rojas, pancarta «SPRINT» y banderas a cuadros.
+export function puertaSprint(ancho) {
+  const hw = ancho / 2 + 1, H = 6, p = [];
+  for (const s of [-1, 1]) {
+    const x = s * hw; p.push([1.2, 0.5, 1.2, 0x5a5a60, x, 0.25, 0]);
+    for (let i = 0; i < 6; i++) p.push([0.7, 1.0, 0.7, i % 2 ? 0xe02030 : 0xffd800, x, 1 + i, 0]);
+    p.push([0.14, 2, 0.14, 0x3a3a40, x, H + 1.5, 0]);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) p.push([0.3, 0.3, 0.06, (i + j) % 2 ? 0x111111 : 0xffffff, x + s * (0.22 + i * 0.3), H + 2.2 - j * 0.3, 0]);
+  }
+  p.push([hw * 2 + 0.8, 0.4, 0.6, 0xffd800, 0, H + 0.2, 0], [hw * 2 + 0.8, 0.2, 0.62, 0xe02030, 0, H - 0.1, 0]);
+  const g = new THREE.Group(), m = new THREE.Mesh(hornear(p), MAT_VC); m.castShadow = true; g.add(m);
+  pancarta(g, 'SPRINT', Math.min(10, hw * 2 - 2), 1.3, 0xe02030, H - 1.0, 0.36);
+  return g;
+}

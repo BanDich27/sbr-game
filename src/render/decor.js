@@ -1,18 +1,20 @@
 import * as THREE from 'three';
 import { construirSuperficies } from '../race/terrain.js';
 import { edificioGeo, farolaGeo, barrilGeo } from './ciudadBloque.js';
+import { pinoGeo, palmeraGeo, cactusGeo, rocaGeo, mesaGeo, montanaGeo, hierbaGeo, graneroGeo, molinoGeo, cipresGeo, juncoGeo } from './escenarioBloque.js';
 // Decoración procedural por etapa: InstancedMesh, semilla fija, a > ancho/2 + 4 u de la pista (<= ~300 instancias).
 const lam = c => new THREE.MeshLambertMaterial({ color: c });
 let lamVC;
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, s = 6) => new THREE.CylinderGeometry(a, b, h, s), cone = (r, h, s = 6) => new THREE.ConeGeometry(r, h, s);
 // Cada tipo: lista de {geo, color, n, y (centro), sc:[min,max], dist:[min,max] extra, sxz?}
 const TIPOS = {
-  playa: [{ geo: cyl(0.3, 0.45, 5), color: 0x7a5230, n: 90, y: 2.5, g: 'palma' }, { geo: cone(2.6, 0.7), color: 0x2e9a4a, n: 90, y: 5.2, g: 'palma' }, { geo: new THREE.DodecahedronGeometry(1.2), color: 0x8a8070, n: 70, y: 0.5, sc: [0.5, 1.5] }],
-  desierto: [{ geo: cyl(0.5, 0.6, 6), color: 0x3a8a3a, n: 70, y: 3, g: 'cactus' }, { geo: cyl(0.3, 0.3, 2.5), color: 0x3a8a3a, n: 70, y: 4, g: 'cactus', dx: 0.9 }, { geo: box(12, 10, 12), color: 0xb04a2a, n: 40, y: 5, sc: [0.8, 2], dist: [20, 80] }, { geo: new THREE.DodecahedronGeometry(1.2), color: 0xa06a40, n: 60, y: 0.5, sc: [0.5, 1.5] }],
-  montana: [{ geo: cyl(0.3, 0.4, 3), color: 0x5a3a20, n: 100, y: 1.5, g: 'pino' }, { geo: cone(2.2, 6, 7), color: 0x1f6a3a, n: 100, y: 5.5, g: 'pino' }, { geo: cone(25, 50, 5), color: 0x8a8f98, n: 14, y: 25, sc: [0.8, 1.6], dist: [60, 160] }, { geo: new THREE.DodecahedronGeometry(1.2), color: 0x777777, n: 60, y: 0.5, sc: [0.5, 1.8] }],
-  llanura: [{ geo: cone(0.4, 1.6, 4), color: 0xb0c050, n: 120, y: 0.8, sc: [0.8, 1.6] }, { geo: box(8, 4, 6), color: 0xa03a2a, n: 10, y: 2, dist: [25, 70], g: 'granja' }, { geo: box(8.5, 1.5, 6.5), color: 0x6a3a2a, n: 10, y: 4.5, dist: [25, 70], g: 'granja' }, { geo: cyl(0.4, 0.8, 12), color: 0xe8e8e8, n: 8, y: 6, dist: [30, 90], g: 'molino' }, { geo: box(0.3, 9, 1.5), color: 0xdddddd, n: 8, y: 12, dist: [30, 90], g: 'molino' }],
-  pantano: [{ geo: cyl(0.5, 0.8, 8), color: 0x5a4a30, n: 90, y: 4, g: 'ciprés' }, { geo: cone(3.2, 5, 7), color: 0x3a6a3a, n: 90, y: 9, g: 'ciprés' }, { geo: cone(0.3, 2.2, 4), color: 0x7a9a40, n: 140, y: 1.1, sc: [0.8, 1.8] }, { geo: box(10, 0.6, 3), color: 0x6a4a2a, n: 8, y: 0.4, dist: [8, 20] }],
-  invierno: [{ geo: cyl(0.3, 0.4, 3), color: 0x4a3220, n: 100, y: 1.5, g: 'pino' }, { geo: cone(2.4, 6, 7), color: 0xe8f0f4, n: 100, y: 5.5, g: 'pino' }, { geo: new THREE.DodecahedronGeometry(1.4), color: 0xdfe8ee, n: 60, y: 0.8, sc: [0.8, 1.8] }, { geo: cone(16, 26, 5), color: 0xcfd8e0, n: 10, y: 13, sc: [0.8, 1.4], dist: [60, 140] }],
+  // O19: árboles, rocas, montañas y granjas de bloques horneados (color por vértice, 1 draw call por tipo)
+  playa: [{ geo: () => palmeraGeo(), vc: true, n: 90, y: 0, sc: [0.8, 1.3] }, { geo: () => rocaGeo(0x8a8070), vc: true, n: 70, y: 0, sc: [0.5, 1.4] }],
+  desierto: [{ geo: () => cactusGeo(), vc: true, n: 70, y: 0, sc: [0.7, 1.2] }, { geo: () => mesaGeo(), vc: true, n: 40, y: 0, sc: [0.8, 2], dist: [20, 80] }, { geo: () => rocaGeo(0xa06a40), vc: true, n: 60, y: 0, sc: [0.5, 1.4] }],
+  montana: [{ geo: () => pinoGeo(), vc: true, n: 100, y: 0, sc: [0.8, 1.3] }, { geo: () => montanaGeo(0x8a8f98, true), vc: true, n: 14, y: 0, sc: [0.8, 1.6], dist: [60, 160] }, { geo: () => rocaGeo(0x777777), vc: true, n: 60, y: 0, sc: [0.5, 1.6] }],
+  llanura: [{ geo: () => hierbaGeo(), vc: true, n: 120, y: 0, sc: [0.8, 1.6] }, { geo: () => graneroGeo(), vc: true, n: 10, y: 0, sc: [0.9, 1.1], dist: [25, 70] }, { geo: () => molinoGeo(), vc: true, n: 8, y: 0, sc: [0.9, 1.1], dist: [30, 90] }],
+  pantano: [{ geo: () => cipresGeo(), vc: true, n: 90, y: 0, sc: [0.8, 1.3] }, { geo: () => juncoGeo(), vc: true, n: 140, y: 0, sc: [0.7, 1.4] }, { geo: box(10, 0.6, 3), color: 0x6a4a2a, n: 8, y: 0.4, dist: [8, 20] }],
+  invierno: [{ geo: () => pinoGeo(0x1f5a3a, 0x4a3220, true), vc: true, n: 100, y: 0, sc: [0.8, 1.3] }, { geo: () => rocaGeo(0x9aa4ae, true), vc: true, n: 60, y: 0, sc: [0.6, 1.6] }, { geo: () => montanaGeo(0xcfd8e0, true), vc: true, n: 10, y: 0, sc: [0.5, 0.8], dist: [60, 140] }],
   // O12: rascacielos grises al fondo + brownstones de ladrillo, farolas de gas y barriles junto al camino (color por vértice)
   ciudad: [{ geo: box(10, 1, 10), color: 0x8a8a96, n: 60, y: 0.5, g: 'edif', alt: [16, 40], dist: [24, 70] },
     { geo: () => edificioGeo(0x9a4a32), vc: true, n: 40, y: 0, sc: [0.8, 1.1], dist: [6, 16] }, { geo: () => edificioGeo(0x7a5a4a), vc: true, n: 30, y: 0, sc: [0.8, 1.2], dist: [7, 20] },

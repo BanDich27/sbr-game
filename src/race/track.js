@@ -1,3 +1,4 @@
+import { arcoSalida } from '../render/escenarioBloque.js';
 import * as THREE from 'three';
 import { buildMeta } from '../render/meta.js';
 import { construirRios, construirPozos } from './terrain.js';
@@ -85,18 +86,11 @@ export class Track {
     }
     g.add(poles);
 
-    // Arcos de salida y meta
+    // Arcos de salida y meta (O18: arcos de bloques por etapa, render/escenarioBloque.js)
     for (const t of [0.003, 0.997]) {
       this.pointAt(t, q); this.tangentAt(t, tan);
-      const arch = new THREE.Group();
-      const mat = new THREE.MeshLambertMaterial({ color: t < 0.5 ? 0x2b7bd4 : 0xc0182a });
-      for (const s of [-1, 1]) {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.8, 7, 0.8), mat);
-        post.position.set(s * (hw + 0.5), 3.5, 0); arch.add(post);
-      }
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(this.ancho + 2, 1.2, 0.8), mat);
-      bar.position.y = 7; arch.add(bar);
-      arch.position.copy(q); arch.rotation.y = Math.atan2(tan.x, tan.z);
+      const arch = arcoSalida(this.stage, this.ancho, { meta: t > 0.5 });
+      arch.position.copy(q); arch.position.y = 0; arch.rotation.y = Math.atan2(tan.x, tan.z);
       g.add(arch);
     }
     // Borde natural del mundo: mar (playa/ciudad) o acantilados (resto)

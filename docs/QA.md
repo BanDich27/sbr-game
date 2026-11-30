@@ -293,3 +293,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build, `npm test` y `npm run e2e` en verde (exit 0; e2e sin errores de consola). Añadido caso en `tests/options.mjs`: con sprint remapeado, Shift queda libre y la nueva tecla da sprint.
 - Bugs nuevos en "Bugs (QA)": QA-31 (media: R/E/salto pulsados en pausa se ejecutan al reanudar) y QA-32 (baja: sprint atascado si se remapea con la tecla pulsada); QA-33 (Escape en Opciones desde pausa reanuda la carrera).
 - T10: el tope de bocadillos no filtra por cámara ni por distancia (QA-34) y no tiene tests; `sbrBajaAuto` no se revierte en la sesión (QA-35). T7 sin incidencias (72 mallas en el test, sin pérdida de obstáculos).
+
+## Revisión QA (2026-11-30, S10 mapa grande y QA-31/32)
+- `npm ci`, build, `npm test` y `npm run e2e` en verde (exit 0; e2e sin errores de consola, 8 FPS). QA-31/32 revisados: pulsos limpios en pausa y keyup libera la tecla física, sin regresiones visibles.
+- S10 (`src/ui/mapaGrande.js`, listener Tab/Esc en `game.js`): Esc/clic/Tab cierran bien y la campaña no pausa. Fallo real: P con el mapa abierto fuera de campaña reanuda la carrera y el audio debajo (QA-36, media).
+- Bugs nuevos en "Bugs (QA)": QA-36 (P reanuda bajo el mapa), QA-37 (blur con mapa abierto: sin pausa visible, reanuda al cerrar), QA-38 (input activo bajo el mapa en campaña, diseño), QA-39 (sin acceso táctil al mapa), QA-40 (canvas sin DPR ni resize).

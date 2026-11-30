@@ -108,6 +108,12 @@ export class Hud {
     this.metaT.textContent = `Meta: ${Math.round(Math.hypot(mx, mz))} m`;
     this.t.textContent = fmt(race.time);
     this.pos.textContent = `${race.position(player)}º / ${race.racers.length}`;
+    if (this.modo === 'relevos') { // W8b: clasificación por equipos en vivo (3 chips arriba al centro)
+      if (!this.eqEl) { const d = document.createElement('div'); d.style.cssText = 'position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:8px;font:bold 14px sans-serif;text-shadow:0 0 3px #000'; this.el.appendChild(d); this.eqEl = d; }
+      const orden = race.racers.slice().sort((x, y) => (y.finished - x.finished) || (x.finished ? x.time - y.time : y.t - x.t)), eq = puntosEquipo(orden.map(r => ({ id: r.def.id })));
+      const mio = bandoDe(player.def.id), txt = eq.map(e => `<span style="padding:2px 8px;border-radius:10px;background:#0008;border:2px solid ${BANDOS[e.bando].color};${e.bando === mio ? 'color:#fff' : 'color:#ccc'}">${BANDOS[e.bando].nombre} ${e.puntos}</span>`).join('');
+      if (this.eqTxt !== txt) { this.eqTxt = txt; this.eqEl.innerHTML = txt; }
+    }
     this.vel.textContent = `${Math.round(Math.max(0, player.speed) * 3.6)} km/h`;
     this.bar.style.width = `${player.stamina * 100}%`;
     this.bar.style.background = opts.daltonico ? (player.exhausted ? 'repeating-linear-gradient(45deg,#8a2be2,#8a2be2 6px,#2b1450 6px,#2b1450 12px)' : player.sprinting ? '#ff9a00' : '#1e88e5') : player.exhausted ? '#c33' : player.sprinting ? '#fc3' : '#3c3'; // S9: azul / naranja / morado rayado

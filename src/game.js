@@ -376,7 +376,7 @@ const repBtn = Object.assign(document.createElement('button'), { textContent: '�
 const repBanner = document.createElement('div'); repBanner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:30;display:none;background:#000a;color:#fff;font:bold 22px sans-serif;text-align:center;padding:6px;cursor:pointer'; repBanner.textContent = '● REPETICIÓN · clic o Esc para saltar'; document.body.appendChild(repBanner);
 function finRepeticion() { if (!replay) return; replay = null; repBanner.style.display = 'none'; hud.el.style.display = ''; pb.style.display = 'flex'; document.body.style.cursor = ''; }
 function iniciarRepeticion() { if (!grab || grab.len < 20 || replay) return; const [t0, t1] = rango(grab); replay = { t: Math.max(t0, t1 - 8), t0, t1, e: 0 }; hud.el.style.display = 'none'; repBanner.style.display = 'block'; repBtn.style.display = 'none'; consejoEl.style.opacity = 0; pb.style.display = 'none'; }
-if (DEBUG) window.__sbr = { race: () => race, player, track, iniciarRepeticion, replay: () => replay }; // solo con ?debug (pruebas e2e)
+if (DEBUG) window.__sbr = { race: () => race, player, track, iniciarRepeticion, start: () => start(), replay: () => replay }; // solo con ?debug (pruebas e2e)
 repBtn.onclick = iniciarRepeticion; repBanner.onclick = finRepeticion;
 addEventListener('keydown', e => { if (replay && e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); finRepeticion(); } }, true);
 function frameReplay(dt0) {

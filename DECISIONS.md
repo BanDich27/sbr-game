@@ -148,3 +148,6 @@
 ## 2026-11-30 (Dev) QA-54 y QA-38
 - QA-54: la racha/desafío diario usa la fecha local; se acepta que un viaje de zona horaria permita un cobro extra puntual (recompensa pequeña, sin competitivo online). Más simple que un día UTC.
 - QA-38: con el mapa abierto en campaña la carrera sigue y el input actúa a propósito (el mapa es una vista rápida, no una pausa); no se bloquea.
+
+## 2026-11-30 (Dev) QA-87 fuga al reiniciar
+Medido con `node scripts/fuga.mjs [etapa]` (hook de createBuffer/deleteBuffer; `TRAZA=1` imprime pilas, aunque solo salen de three.js). Etapa 1: +2 buffers vivos por reinicio (430→442 tras 6). `fx`, `hz`, `partesMesh`, fantasma y jefe ya se liberan en `start()`; el resto es ~2 buffers por reinicio (≈ KB), irrelevante en sesiones reales (un reinicio manual cada varios minutos). Se acepta; el script queda para vigilar que no crezca más. Se expone `__sbr.start` solo con `?debug`.

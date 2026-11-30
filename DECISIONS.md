@@ -110,3 +110,5 @@
 - (2026-11-29) S5 parcial: tren de vapor (etapa 4, zona 0.25-0.3, aviso 3 s con silbato, 6 vagones a 30 u/s, aturde 2 s) y viento lateral 0.15 rad/s en la tormenta de arena (sin reducirDestellos). Abrevaderos: ya cubiertos por los pozos/oasis; la IA no espera al tren.
 
 - (2026-11-30) B1: `openOptions` del menú de inicio no recibe `onChange`: ese menú no tiene `Sfx` y las opciones se aplican al recargar la partida (el establo/pausa sí aplican). QA-7: tocar un clon de D4C emite `destello` (sin texto de golpe).
+
+- (2026-11-30) QA-2: `aviso()` mantiene el descarte de avisos de menor prioridad dentro de 600 ms (no se encolan): evita saturar la pantalla. QA-16: la IA NO espera al tren (lo atraviesa y se aturde; medido: no se atasca). QA-17: el enfriamiento de 1.5 s de móviles se queda por corredor (más simple; el solape bisonte/vagón es raro).

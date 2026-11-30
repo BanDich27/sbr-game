@@ -135,7 +135,7 @@ function pancarta(g, texto, ancho, alto, fondo, y, z = 0.32) {
 // Arco de salida (o de meta con `meta`): dos torres de madera/hierro sobre zócalo, travesaño con pancarta, banderas y
 // público a los lados. `ancho` = ancho de la pista. Devuelve un Group (2 mallas horneadas + 2 planos de pancarta).
 export function arcoSalida(stage, ancho, { meta = false } = {}) {
-  const E = ESTILO[stage.decor] || ESTILO.llanura, hw = ancho / 2 + 1.2, H = 8, p = [];
+  const E = ESTILO[stage.decor] || ESTILO.llanura, hw = ancho / 2 + 3.5, H = 8, p = [];
   let seed = 11 + (stage.id || 0) + (meta ? 50 : 0); const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (const s of [-1, 1]) {
     const x = s * hw;

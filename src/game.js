@@ -269,7 +269,7 @@ addEventListener('keydown', e => {
 addEventListener('blur', () => { cerrarMapa(); pausar(true); }); // QA-37
 document.addEventListener('visibilitychange', () => { if (document.hidden) { cerrarMapa(); pausar(true); } });
 const pb = Object.assign(document.createElement('div'), { textContent: 'II' });
-pb.style.cssText = 'position:fixed;top:140px;right:12px;z-index:6;width:40px;height:40px;border-radius:50%;border:2px solid #fff;color:#fff;background:#0007;font:bold 16px sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none';
+pb.style.cssText = 'position:fixed;top:178px;right:12px;z-index:6;width:40px;height:40px;border-radius:50%;border:2px solid #fff;color:#fff;background:#0007;font:bold 16px sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none';
 pb.onclick = () => pausar(true); document.body.appendChild(pb);
 const stHud = document.createElement('style'); stHud.textContent = '#hud{zoom:var(--hud-escala,1)}body.daltonico #h-mira{border-color:#ff0 !important;box-shadow:0 0 0 2px #000}body.daltonico #h-mira.on{border-color:#fff !important;box-shadow:0 0 0 3px #000,0 0 0 5px #ff0}'; document.head.appendChild(stHud);
 const DEBUG = location.search.includes('debug');
@@ -336,7 +336,7 @@ function start() {
     if (t === 'sprint') { if (r === player) { aviso('¡SPRINT! ' + e.puesto + '.º', 2); sfx.beep(880, 0.12, 0.2, 'triangle'); } return; }
     if (t === 'eliminado') { aviso('¡ELIMINADO: ' + r.def.nombre + '!', 1); return; }
     if (t === 'parry') { flotar('¡PARRY!', r, '#40e0ff'); if (r === player) { aviso('¡PARRY!', 1); if (!opts.reducirDestellos) shake = 0.2; sfx.evento('bloqueado'); } return; }
-    if (t === 'golpe' || t === 'bloqueado' || t === 'robo') { // H7/H8: feedback de combate
+    if ((t === 'golpe' || t === 'bloqueado' || t === 'robo') && !(t === 'golpe' && race.time < 1.5)) { // H7/H8: feedback de combate (V15: sin ¡PUM! sobre el ¡YA!)
       flotar(t === 'robo' ? '¡PARTE ROBADA!' : t === 'golpe' ? '¡PUM!' : '¡BLOQUEADO!', r, t === 'robo' ? '#ffd34a' : '#fff');
       if (t === 'golpe' && r === player && !opts.reducirDestellos) shake = 0.15;
       if (t === 'robo' && (r === player || e?.victima === player)) aviso(r === player ? '¡PARTE ROBADA!' : '¡TE HAN ROBADO UNA PARTE!');
@@ -437,8 +437,8 @@ function frame() {
     const it = [], tg = [], W = innerWidth, H = innerHeight, v = new THREE.Vector3();
     for (const { r, m } of rivals) { const t = m.children[m.children.length - 1]; if (!m.visible || !t.visible) continue; t.position.y = 5; v.set(r.x, r.y + 5, r.z).project(camera); if (v.z > 1) continue; it.push({ x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, w: 90, h: 18, dist: Math.hypot(r.x - camera.position.x, r.z - camera.position.z) }); tg.push(t); }
     const pos = colocarEtiquetas(it), wpp = 2 * Math.tan(camera.fov * Math.PI / 360) / H;
-    const orden3 = esBaja() ? it.map((_, i) => i).sort((a, b) => it[a].dist - it[b].dist).slice(0, 3) : null; // T10: tope de 3 etiquetas en calidad baja
-    pos.forEach((p, i) => { if (orden3 && !orden3.includes(i) && !tg[i].userData.nem) p.oculta = true; tg[i].visible = !p.oculta; tg[i].position.y = 5 + p.dy * wpp * it[i].dist; });
+    const salida = race.state === 'cuenta' || race.time < 2, orden3 = it.map((_, i) => i).sort((a, b) => it[a].dist - it[b].dist).slice(0, salida || esBaja() ? 3 : 5); // T10/V13: tope de etiquetas (3 en baja o en la salida)
+    pos.forEach((p, i) => { if (salida && !tg[i].userData.nem) p.oculta = true; else if (!orden3.includes(i) && !tg[i].userData.nem) p.oculta = true; tg[i].visible = !p.oculta; tg[i].position.y = 5 + p.dy * wpp * it[i].dist; });
   }
   rider.position.set(player.x, player.y, player.z); rider.rotation.y = player.heading;
   sprintK += ((player.sprinting ? 1 : 0) - sprintK) * 0.08;

@@ -261,3 +261,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build y test en verde (exit 0). Revisados S11 (`escalarDecor`: los grupos del decorado tienen el mismo `n` por objeto, así que el 60 % no deja troncos sin copa), `derivaViento`, `_anillo` con guarda y el evento `destello` con su letrero: sin regresiones.
 - Faltaba la comprobación de `destello` que pedía QA-19 en `tests/jefes.mjs`; añadida (QA-19 sigue [x]). Sin bugs nuevos: no se añaden tareas a "Bugs (QA)".
 - Abiertos sin cambios: QA-12 y QA-13 (baja-media/baja, pendientes de verificar en navegador).
+
+## Revisión QA (2026-11-30, S13 e2e y S7 récords por modo)
+- `npm ci`, build y test en verde (exit 0). `npm run e2e` en verde (OK, 8 FPS, sin errores de consola).
+- Revisado S7: `registrarTiempoModo` no pierde entradas en `hud.js` (cada escritura relee `leerRecords()`); `actualizarRecords` conserva `mejorTiempoModo`.
+- Bug nuevo: QA-20 (baja). En `exploracion` y `desafio` el «¡RÉCORD!» aparece siempre al terminar, porque esos modos no guardan récords; apuntado en "Bugs (QA)".

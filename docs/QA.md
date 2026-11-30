@@ -445,3 +445,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, `npm run build`, `npm test` y `npm run e2e` en verde (e2e: sin errores de consola, 5 FPS en swiftshader). Etapa 4 sin cambios jugables: `relieveFisico` no está puesto, `track.relieve`/`track.campo` quedan sin definir y `pend`/`suelo` valen 0 en etapas sin relieve.
 - Medido: `crearRelieve` 1.45 s en la etapa 4 (casi todo `cerca`, O(celdas×puntos)); `crearCampoMeta` 72–88 ms. Dijkstra revisado: signo de la pendiente y Float64 correctos.
 - Bugs: QA-125 (carga 1.45 s), QA-126 (acantilado no es muro), QA-127 (spec M1a/M1b sin implementar: lecho de ríos, barro en barrancos, puentes), QA-128 (dash atraviesa muros), QA-129 (`idx` sin usar). Sin verificar en navegador (relieve aún no se dibuja).
+
+## Revisión QA (2026-11-30, QA-125..129 relieve/racer, M1e cruzaMeta, M2 IA por campo)
+- `npm ci`, `npm run build`, `npm test` y `npm run e2e` en verde (e2e: sin errores de consola). Sin `stage.relieveFisico` en HEAD: `track.campo`/`track.relieve` quedan sin definir, `cruzaMeta` y la recolocación no se ejecutan en etapas normales. Ojo: el árbol de trabajo tiene `relieveFisico: true` en la etapa 4 sin commitear (WIP, no revisado aquí).
+- Revisado: `cruzaMeta` correcto con su guarda (`track.campo ? … : …`); `//` sin código tapado en ai.js (los `/* */` van bien); QA-129 resuelto (`idx` eliminado, sin referencias).
+- Bugs: QA-130 (`a.parado` recoloca a corredores terminados/eliminados; medido un salto tras la meta). Sin verificar en navegador.

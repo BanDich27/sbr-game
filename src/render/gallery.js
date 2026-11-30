@@ -22,7 +22,7 @@ export function runGallery() {
   if (location.search.includes('stands')) {
     const solo = new URLSearchParams(location.search).get('id'), ids = [...Object.keys(FIGURAS), 'tusk2', 'tusk3', 'tusk4'].filter(k => !solo || k === solo), figs = ids.map((id, i) => { const f = /^tusk\d$/.test(id) ? FIGURAS.tusk(STANDS.tusk.visual, +id[4]) : FIGURAS[id](STANDS[id].visual); if (location.search.includes('fantasma')) fantasma(f, STANDS[/^tusk/.test(id) ? 'tusk' : id].visual.aura); f.position.x = (i - (ids.length - 1) / 2) * 3.2; scene.add(f); return f; });
     camera.position.set(0, 4, 24); if (solo && figs[0]) { const bb = new THREE.Box3().setFromObject(figs[0]), h = Math.max(bb.max.y - bb.min.y, (bb.max.x - bb.min.x) * 0.6, 1), cy = (bb.max.y + bb.min.y) / 2; camera.position.set(0, cy + h * 0.15, h * 1.5 + 1.2); camera.lookAt(0, cy, 0); } // P1: encuadre ajustado a cada Stand
-    renderer.setAnimationLoop(t => { figs.forEach((f, i) => { f.rotation.y = solo ? 0.5 : t / 1200 + i; f.position.y = Math.sin(t / 300 + i) * 0.2; }); renderer.render(scene, camera); });
+    renderer.setAnimationLoop(t => { figs.forEach((f, i) => { f.rotation.y = solo ? +(new URLSearchParams(location.search).get('rot') ?? 0.5) : t / 1200 + i; f.position.y = Math.sin(t / 300 + i) * 0.2; }); renderer.render(scene, camera); });
     return;
   }
   if (location.search.includes('distancias')) { // O20: modelo (arriba) e impostor (abajo) del mismo corredor a 10, 30, 60 y 120 u (FOV del juego, 1:1 a 720p, ampliado ×2)
@@ -71,7 +71,7 @@ export function runGallery() {
   const solo = q.get('id'), vr = q.get('variante'), lista = RACERS.filter(d => !solo || d.id === solo).map(d => vr ? { ...d, variante: { camisa: +vr, mangas: +vr } } : d); // U1: ?variante=0xa02020
   if (solo && lista.length) { camera.position.set(0, 3.2, 7); camera.lookAt(0, 2.4, 0); }
   if (solo && q.has('torso')) { camera.position.set(0, 2.9, 4.2); camera.lookAt(0, 2.4, 0); } // primer plano del torso (ropa)
-  if (solo && q.has('cerca')) { camera.position.set(0, 3.6, 3); camera.lookAt(0, 3.4, 0); } // primer plano de la cara
+  if (solo && q.has('cerca')) { camera.position.set(0, 2.95, 3); camera.lookAt(0, 2.75, 0); } // primer plano de la cara
   // O9: ?reducido muestra la malla del LOD intermedio (rivales a 25-60 u)
   const models = lista.map((d, i) => { const m = buildRacer(d, { detalle: q.has('reducido') ? 'bajo' : 'alto' }); if (q.has('reducido')) m.traverse(o => { if (o.isLOD) o.levels[1].distance = 0; }); m.position.x = (i - (lista.length - 1) / 2) * 4.2; scene.add(m); return m; });
   renderer.setAnimationLoop(t => {

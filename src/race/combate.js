@@ -30,7 +30,7 @@ export const SANTO = { dur: 5, vel: 1.15 };
 export const santoListo = (race, r) => !r.santoUsado && !r.finished && !r.fx?.stun && PODERES.every(p => tienePoder(race, r, p));
 export function activarSanto(race, r) {
   if (!santoListo(race, r)) return false;
-  r.santoUsado = true; r.santoT = SANTO.dur;
+  r.santoUsado = true;
   race.stands.add(r, { tipo: 'invuln', restante: SANTO.dur }); race.stands.add(r, { tipo: 'speedMult', restante: SANTO.dur, v: SANTO.vel });
   race.stands.events.push({ tipo: 'santo', racer: r }); return true;
 }
@@ -70,7 +70,6 @@ export function actualizarCombate(race, dt) {
   for (const r of race.racers) {
     const cb = r.cb; if (!cb) continue;
     cb.golpeCd = Math.max(0, cb.golpeCd - dt); cb.dashCd = Math.max(0, cb.dashCd - dt); r.roboCd = Math.max(0, (r.roboCd || 0) - dt);
-    if (r.santoT > 0) r.santoT = Math.max(0, r.santoT - dt);
     if (r.ai && r.t > 0.7 && race.position(r) >= 2) activarSanto(race, r); // la IA lo usa al ir 2.º o peor en el último 30 %
     cb.bloqueoT = cb.bloqueo ? (cb.bloqueoT ?? 0) + dt : undefined;
     if (cb.bloqueo) r.stamina = Math.max(0, r.stamina - 0.05 * dt);

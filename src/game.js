@@ -416,7 +416,8 @@ function frame() {
     if (r.eliminado) { m.visible = imp.visible = false; bub.visible = false; continue; } // U4
     if (race.state === 'carrera') { // adelantamientos entre el jugador y el rival
       const d = r.t > player.t; rv.cd -= dt;
-      if (rv.delante !== null && d !== rv.delante && rv.cd <= 0 && Math.hypot(r.x - player.x, r.z - player.z) < 25) { rv.cd = 8; if (race.time >= 5 && Math.hypot(r.x - camera.position.x, r.z - camera.position.z) >= 6 && charla.pedir(r.def.id, 1, race.time)) decir(rv, r.def.id, r.def.id === nemId ? FRASES_NEM : undefined); if (d && rv.delante === false && modo === 'campeonato') camp.nemesis = sumarNem(camp.nemesis, r.def.id, 1); if (!d && rv.delante === true) player.adelantamientos = (player.adelantamientos || 0) + 1; if (!d && race.time >= 5 && now2() - lastAviso > 2) { aviso('¡ADELANTAMIENTO!', 0); lastAviso = now2(); } }
+      if (rv.delante === true && !d) player.adelantamientos = (player.adelantamientos || 0) + 1; // QA-55: cuenta siempre, sin cooldown ni distancia
+      if (rv.delante !== null && d !== rv.delante && rv.cd <= 0 && Math.hypot(r.x - player.x, r.z - player.z) < 25) { rv.cd = 8; if (race.time >= 5 && Math.hypot(r.x - camera.position.x, r.z - camera.position.z) >= 6 && charla.pedir(r.def.id, 1, race.time)) decir(rv, r.def.id, r.def.id === nemId ? FRASES_NEM : undefined); if (d && rv.delante === false && modo === 'campeonato') camp.nemesis = sumarNem(camp.nemesis, r.def.id, 1); if (!d && race.time >= 5 && now2() - lastAviso > 2) { aviso('¡ADELANTAMIENTO!', 0); lastAviso = now2(); } }
       rv.delante = d;
     }
     if (bub.userData.t > 0 && (bub.userData.t -= dt) <= 0) bub.visible = false;

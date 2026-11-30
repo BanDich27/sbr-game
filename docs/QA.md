@@ -1,5 +1,10 @@
 # QA log
 
+## Revisión QA (2026-11-30, V4 sprints intermedios, QA-69/70)
+- `npm ci`, build, `npm test` y `npm run e2e` en verde (e2e sin errores de consola, 6 FPS). Revisados sin fallo: reinicio (`start()` crea `Race` nuevo), doble pago, marcha atrás (`pasaron` evita repetir cruce) y puertas (ningún poste en obstáculo ni agua).
+- Fallo real: QA-69 (media). Con un solo corredor (Contrarreloj/Exploración) el jugador gana siempre los dos sprints: +$200 extra por etapa (reproducido: `sprintsOro` 2).
+- QA-70 (baja, decidir): el bono de sprint entra en el ×2 del Desafío diario.
+
 - 2026-11-30 (f91acd3, V9 polvo en cubitos + V10 subetiquetas): `npm ci`, build, `npm test` y `npm run e2e` en verde (exit 0, sin errores de consola). Capturas etapas 1 y 6 (`capturas/qa-etapa1.png`, `qa-etapa6.png`): polvo y nieve en cubitos pequeños, sin cuadrados enormes; `Dust` solo se usa en `game.js` y ya no quedan referencias a `.pts.material.size`.
 - Bugs [dev]: QA-65 (media) subetiquetas V10 solapan la barra de vida en táctil (captura 740x360 `capturas/qa-movil1.png`); QA-66 (baja) update de matrices por frame aun sin partículas; QA-67 (baja) rayas de rebufo cercanas a la cámara se ven como franjas.
 - Sin cambios en `src/` ni en `tests/`; `tests/etiquetas.mjs` no cubre la posición de las etiquetas en táctil.

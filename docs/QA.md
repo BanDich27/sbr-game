@@ -346,3 +346,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build, `npm test` (incluye `balance.mjs` y `ia-personalidad.mjs`) y `npm run e2e` en verde (e2e sin errores de consola, 6 FPS). Sin cambios en `src/`.
 - Simulación de 42 carreras completas con IA (7 etapas × normal/difícil × 3) y 56 metricas de Pocoloco/Sandman: Pocoloco nunca se queda persiguiendo una parte (0 casos); las partes están en campo, no en agua; Sandman esprinta el 84 % del remate y solo deja de esprintar con stamina < 0.3 (diseño, no fallo).
 - Fallo real: QA-68 (media). En la etapa 6, ~1 de cada 5 carreras deja a alguna IA clavada en `atajo` fuera de pista; la lógica de atasco no lo detecta. El cambio V3 (`1519223`) no toca la ruta, así que el fallo es previo.
+
+## Revisión QA (2026-11-30, V2 pase de temporada, QA-71..74)
+- `npm ci`, build, `npm test` y `npm run e2e` en verde (e2e sin errores de consola, 7 FPS). Contrarreloj no suma XP al pase (correcto); cambio de mes y `perfil.pase` no validado: correctos.
+- Fallo real QA-71 (media): repetir un traje del pase (niveles 10/15/20) ya comprado da $0 y se pierde el premio. Balance QA-73: nivel 20 = 7500 XP/mes, probablemente inalcanzable (estimación).
+- Quitado un `if` vacío en `tests/pase.mjs`; tareas nuevas QA-71..74 en "Bugs (QA)".

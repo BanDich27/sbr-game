@@ -4,7 +4,7 @@ const M = '2026-12'; if (mesDe(20261205) !== M) fail('mesDe');
 let p = { dolares: 0, xp: 0 }; if (nivelPase(p, M) !== 0) fail('perfil viejo sin pase = nivel 0');
 let r = sumarXpPase(p, M, XP_ACUM[0] - 1); if (nivelPase(r.perfil, M) !== 0 || r.subio) fail('justo bajo el nivel 1');
 r = sumarXpPase(r.perfil, M, 1); if (nivelPase(r.perfil, M) !== 1 || r.subio !== 1) fail('nivel 1');
-if (XP_ACUM[1] - XP_ACUM[0] <= XP_ACUM[0] - 0) { /* niveles crecientes: 150 → 600 */ } if (XP_ACUM[NIVELES - 1] < 5000) fail('XP total razonable');
+if (XP_ACUM[NIVELES - 1] < 5000) fail('XP total razonable');
 let c = cobrarPase(r.perfil, M, 1); if (!c.ok || c.perfil.dolares !== PREMIOS[0].dolares) fail('cobra nivel 1');
 if (cobrarPase(c.perfil, M, 1).ok) fail('no se cobra dos veces'); if (cobrarPase(r.perfil, M, 2).ok) fail('no se cobra un nivel no alcanzado');
 if (premiosPendientes(r.perfil, M).join() !== '1' || premiosPendientes(c.perfil, M).length) fail('pendientes');

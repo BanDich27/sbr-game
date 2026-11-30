@@ -29,3 +29,21 @@ for (let i = 0; i < 60; i++) race.stands.update(1 / 60); if (rs[1].fx.stun) fail
 if (!robarParte(race, rs[0], rs[1]) || p.dueño !== rs[0] || rs[0].partes !== 1 || rs[1].partes !== 0) fail('robo');
 p.dueño = rs[1]; rs[1].partes = 1; if (robarParte(race, rs[0], rs[1])) fail('roboCd'); actualizarCombate(race, 6); if (!robarParte(race, rs[0], rs[1])) fail('roboCd expira');
 console.log('OK: combate ligero y robo de partes');
+// U5: parry
+{
+  const { esParry, PARRY } = await import('../src/race/combate.js');
+  ({ rs, race } = mk(['johnny', 'gyro'])); rs[1].z = 3; rs[1].cb.bloqueo = true; rs[1].cb.bloqueoT = 0.1;
+  if (golpear(race, rs[0]) !== 'parry') fail('parry dentro de la ventana'); race.stands.update(0.01);
+  if (!rs[0].fx.stun || rs[1].fx.stun) fail('parry aturde al atacante'); if (!(rs[1].spin >= PARRY.spin - 1e-9)) fail('parry da Spin');
+  ({ rs, race } = mk(['johnny', 'gyro'])); rs[1].z = 3; rs[1].cb.bloqueo = true; rs[1].cb.bloqueoT = 0.5;
+  if (golpear(race, rs[0]) !== 'bloqueado') fail('fuera de ventana = bloqueo normal');
+  // proyectil
+  ({ rs, race } = mk(['johnny', 'gyro'])); rs[1].z = 20; rs[1].cb.bloqueo = true; rs[1].cb.bloqueoT = 0.05; rs[0].heading = 0; rs[0].aim = 0; race.stands.activar(rs[0]);
+  for (let i = 0; i < 120; i++) race.stands.update(1 / 60);
+  if (rs[1].fx.stun) fail('el parry anula el proyectil'); if (!race.stands.events.some(e => e.tipo === 'parry') && !(rs[1].spin > 0)) fail('parry de proyectil sin evento');
+  // IA difícil
+  const ia = { cb: { bloqueo: true, bloqueoT: 5 }, ai: { D: { nombre: 'Difícil' } } };
+  if (!esParry(ia, () => 0.1) || esParry(ia, () => 0.5)) fail('IA difícil 25 %');
+  if (esParry({ cb: { bloqueo: true, bloqueoT: 5 }, ai: { D: { nombre: 'Normal' } } }, () => 0)) fail('IA normal sin parry');
+  console.log('OK: parry');
+}

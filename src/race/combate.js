@@ -2,6 +2,13 @@
 import { ganarSpin, enCono } from '../stands/standSystem.js';
 export const GOLPE = { cd: 0.8, alcance: 5, cono: 1.2, stun: 0.35, coste: 0.03 };
 export const DASH = { cd: 2.5, dur: 0.25, vel: 18, coste: 0.06 };
+export const PARRY = { ventana: 0.2, stun: 0.6, spin: 0.15, probIA: 0.25 };
+// U5: ¿el bloqueo de `o` es un parry? (bloqueo recién iniciado, ventana configurable; la IA Difícil lo logra con probabilidad probIA)
+export function esParry(o, rnd = Math.random) {
+  const cb = o.cb; if (!cb?.bloqueo) return false;
+  if (cb.bloqueoT !== undefined && cb.bloqueoT <= PARRY.ventana) return true;
+  return !!o.ai && o.ai.D?.nombre === 'Difícil' && rnd() < PARRY.probIA;
+}
 export const PODERES = ['ojos', 'brazo', 'corazon'];
 export const NOMBRE_PODER = { ojos: 'Ojos del Santo', brazo: 'Brazo del Santo', corazon: 'Corazón del Santo' };
 export const crearCb = () => ({ golpeCd: 0, dashCd: 0, dashT: 0, dashDir: 0, bloqueo: false });
@@ -25,6 +32,10 @@ export function golpear(race, r) {
   const o = race.stands.enConoMejor(r, cono, GOLPE.alcance, false);
   if (!o && r === race.racers[0] && race.jefe?.estado === 'activo' && enCono(r, race.jefe, cono, GOLPE.alcance + 2)) { if (race.jefe.dañar(1)) race.stands.events.push({ tipo: 'golpe', racer: race.jefe, por: r }); return 'jefe'; }
   if (!o) { race.stands.events.push({ tipo: 'golpeFallo', racer: r }); return 'fallo'; }
+  if (o.cb?.bloqueo && esParry(o)) { // U5: parry
+    race.stands.add(r, { tipo: 'stun', restante: PARRY.stun }); ganarSpin(o, PARRY.spin);
+    race.stands.events.push({ tipo: 'parry', racer: o, por: r }); return 'parry';
+  }
   if (o.cb?.bloqueo) {
     o.stamina = Math.max(0, o.stamina - 0.05); race.stands.add(r, { tipo: 'stun', restante: 0.3 }); ganarSpin(o, 0.1);
     race.stands.events.push({ tipo: 'bloqueado', racer: o, por: r }); return 'bloqueado';
@@ -50,6 +61,7 @@ export function actualizarCombate(race, dt) {
   for (const r of race.racers) {
     const cb = r.cb; if (!cb) continue;
     cb.golpeCd = Math.max(0, cb.golpeCd - dt); cb.dashCd = Math.max(0, cb.dashCd - dt); r.roboCd = Math.max(0, (r.roboCd || 0) - dt);
+    cb.bloqueoT = cb.bloqueo ? (cb.bloqueoT ?? 0) + dt : undefined;
     if (cb.bloqueo) r.stamina = Math.max(0, r.stamina - 0.05 * dt);
     if (tienePoder(race, r, 'corazon')) r.stamina = Math.min(1, r.stamina + 0.02 * dt);
   }

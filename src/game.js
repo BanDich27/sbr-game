@@ -304,6 +304,7 @@ function start() {
     if (t === 'combo') { if (r === player) { aviso('¡COMBO x' + e.n + '!'); sfx.beep(520 + 120 * e.n, 0.1, 0.15, 'triangle'); } return; }
     if (t === 'fallo') { if (r === player) sfx.evento('fallo'); return; }
     if (t === 'esquiva') { if (r === player) aviso('¡ESQUIVA!'); return; }
+    if (t === 'parry') { flotar('¡PARRY!', r, '#40e0ff'); if (r === player) { aviso('¡PARRY!', 1); if (!opts.reducirDestellos) shake = 0.2; sfx.evento('bloqueado'); } return; }
     if (t === 'golpe' || t === 'bloqueado' || t === 'robo') { // H7/H8: feedback de combate
       flotar(t === 'robo' ? '¡PARTE ROBADA!' : t === 'golpe' ? '¡PUM!' : '¡BLOQUEADO!', r, t === 'robo' ? '#ffd34a' : '#fff');
       if (t === 'golpe' && r === player && !opts.reducirDestellos) shake = 0.15;

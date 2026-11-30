@@ -1,5 +1,5 @@
 import { STANDS, TECNICAS } from '../data/stands.js';
-import { robarParte, tienePoder } from '../race/combate.js';
+import { robarParte, tienePoder, esParry, PARRY } from '../race/combate.js';
 // Sistema de Stands/técnicas (sin Three.js). Spec: docs/specs/stands.md.
 // Cada corredor: r.st = {id, def, cd, efectos:[{tipo, restante, ...}]}; r.fx = multiplicadores derivados.
 const VEL_PROYECTIL = 60;
@@ -163,6 +163,7 @@ export class StandSystem {
           continue;
         }
         if (t.fx.invuln && t.st.efectos.some(e => e.bloqueo)) { t.stamina = Math.min(1, t.stamina + 0.2); ganarSpin(t, 0.15); this.events.push({ tipo: 'bloqueo', racer: t }); }
+        if (!t.fx.invuln && t.cb?.bloqueo && esParry(t)) { ganarSpin(t, PARRY.spin); this.events.push({ tipo: 'parry', racer: t, por: p.owner }); return false; } // U5: el proyectil se anula
         if (!t.fx.invuln) {
           if (p.stun) { if (this.add(t, { tipo: 'stun', restante: p.stun * (t.cb?.bloqueo ? 0.5 : 1) }) && p.owner.cb) robarParte(this.race, p.owner, t); }
           if (t.cb?.bloqueo) { this.events.push({ tipo: 'bloqueo', racer: t }); ganarSpin(t, 0.1); }

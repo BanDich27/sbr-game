@@ -1,3 +1,5 @@
+import { generarObstaculos } from './obstacles.js';
+import { terrenoEn, construirRios } from './terrain.js';
 // U2: retos de habilidad en Exploración (lógica pura). Tipos: anillos (cruzar en el aire, en orden), slalom (banderines alternos), pozos (tocar los abrevaderos).
 export const TIPOS = {
   anillos: { nombre: 'Anillos', limite: 25, t0: 0.12 },
@@ -8,11 +10,17 @@ export const PREMIO_MEDALLA = { bronce: 50, plata: 100, oro: 200 };
 const RANGO = { bronce: 1, plata: 2, oro: 3 };
 // → [{ tipo, etapa, puntos: [{x,z,r}], limite, estado: 'espera', i: 0, t: 0, medalla: null }]
 export function crearRetos(stage, track) {
-  const out = [], P = t => { const p = track.pointAt(t), q = track.pointAt(Math.min(1, t + 0.002)); const l = Math.hypot(q.x - p.x, q.z - p.z) || 1; return { x: p.x, z: p.z, nx: -(q.z - p.z) / l, nz: (q.x - p.x) / l }; };
-  const an = Array.from({ length: 5 }, (_, k) => { const p = P(TIPOS.anillos.t0 + k * 0.012); return { x: p.x, z: p.z, r: 5 }; });
-  const sl = Array.from({ length: 8 }, (_, k) => { const p = P(TIPOS.slalom.t0 + k * 0.01), lado = k % 2 ? -1 : 1; return { x: p.x + p.nx * 5 * lado, z: p.z + p.nz * 5 * lado, r: 3.5 }; });
-  out.push({ tipo: 'anillos', puntos: an }, { tipo: 'slalom', puntos: sl });
-  const pz = (track.pozos || []).map(w => ({ x: w.x, z: w.z, r: w.r })); if (pz.length) out.push({ tipo: 'pozos', puntos: pz });
+  track.rios ||= construirRios(stage, track);
+  const obs = generarObstaculos(stage, track), P = t => { const p = track.pointAt(t), q = track.pointAt(Math.min(1, t + 0.002)); const l = Math.hypot(q.x - p.x, q.z - p.z) || 1; return { x: p.x, z: p.z, nx: -(q.z - p.z) / l, nz: (q.x - p.x) / l }; };
+  // QA-63/64: un punto es válido si no cae en agua ni dentro/junto a un obstáculo
+  const valido = p => terrenoEn(stage, track.rios, p.x, p.z, 999).tipo !== 'agua' && !obs.some(o => Math.hypot(o.x - p.x, o.z - p.z) < (o.r || 1) + p.r + 1);
+  // prueba desplazamientos de la zona (cada 0.05 de t) hasta encontrar una cuyos puntos sean todos válidos
+  const colocar = (mk) => { for (let k = 0; k < 14; k++) { const pts = mk(k * 0.05); if (pts.every(valido)) return pts; } return null; };
+  const out = [];
+  const an = colocar(d => Array.from({ length: 5 }, (_, k) => { const p = P(Math.min(0.97, TIPOS.anillos.t0 + d + k * 0.012)); return { x: p.x, z: p.z, r: 5 }; }));
+  const sl = colocar(d => Array.from({ length: 8 }, (_, k) => { const p = P(Math.min(0.97, TIPOS.slalom.t0 + d + k * 0.01)), lado = k % 2 ? -1 : 1; return { x: p.x + p.nx * 5 * lado, z: p.z + p.nz * 5 * lado, r: 3.5 }; }));
+  if (an) out.push({ tipo: 'anillos', puntos: an }); if (sl) out.push({ tipo: 'slalom', puntos: sl });
+  const pz = (track.pozos || []).map(w => ({ x: w.x, z: w.z, r: w.r })); if (pz.length >= 2) out.push({ tipo: 'pozos', puntos: pz }); // QA-62: un solo pozo daría oro gratis
   return out.map(r => ({ ...r, etapa: stage.id, limite: TIPOS[r.tipo].limite, estado: 'espera', i: 0, t: 0, medalla: null }));
 }
 export const medallaPorTiempo = (t, limite) => (t <= limite * 0.5 ? 'oro' : t <= limite * 0.75 ? 'plata' : t <= limite ? 'bronce' : null);

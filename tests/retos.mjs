@@ -22,3 +22,11 @@ let p = { dolares: 0, retos: {} }, c = cobrarReto(p, { ...an, medalla: 'bronce' 
 c = cobrarReto(c.perfil, { ...an, medalla: 'oro' }); if (c.premio !== 300) fail('oro tras bronce = plata+oro');
 if (cobrarReto(c.perfil, { ...an, medalla: 'oro' }).premio !== 0 || cobrarReto(c.perfil, { ...an, medalla: 'bronce' }).premio !== 0) fail('sin premio repetido');
 console.log('OK: retos de habilidad');
+// QA-62..64: todas las etapas: puntos fuera del agua y de los obstáculos; sin retos de 1 punto
+{
+  const { terrenoEn, construirRios } = await import('../src/race/terrain.js'); const { generarObstaculos } = await import('../src/race/obstacles.js');
+  for (const s of STAGES) { const t = new Track(s), rs = crearRetos(s, t), rios = construirRios(s, t), obs = generarObstaculos(s, t);
+    if (!rs.length) fail('etapa ' + s.id + ' sin retos');
+    for (const r of rs) { if (r.puntos.length < 2) fail('reto de 1 punto'); for (const p of r.puntos) { if (terrenoEn(s, rios, p.x, p.z, 999).tipo === 'agua') fail(`etapa ${s.id} ${r.tipo} en el agua`); if (obs.some(o => Math.hypot(o.x - p.x, o.z - p.z) < (o.r || 1) + p.r + 1)) fail(`etapa ${s.id} ${r.tipo} sobre un obstáculo`); } } }
+  console.log('OK: retos válidos en las 7 etapas');
+}

@@ -7,8 +7,8 @@ import { FIGURAS, fantasma } from './standFiguras.js';
 import { STANDS } from '../data/stands.js';
 
 const DEFS = {
-  blackmore: { id: 'blackmore', dorsal: '', look: { piel: 0xe8d0c0, ropa: 0x34465e, acento: 0x80c0ff, pelo: 0x1a1a22, sombrero: 'ala_blackmore', accesorios: ['gabardina'] } },
-  ringo: { id: 'ringo', dorsal: '', look: { piel: 0xe8b98c, ropa: 0xe8e0d0, acento: 0xd4af37, pelo: 0x3a2414, sombrero: 'ringo', accesorios: ['chaleco_reloj'] } },
+  blackmore: { id: 'blackmore', dorsal: '', look: { piel: 0xe8d0c0, ropa: 0x2a2a5a, acento: 0xd8b048, pelo: 0xd8c8a0, sombrero: 'ala_blackmore', accesorios: ['gabardina'] } },
+  ringo: { id: 'ringo', dorsal: '', look: { piel: 0xe8b98c, ropa: 0xe8e8f0, acento: 0xe8c040, pelo: 0xb0b0b8, sombrero: 'ringo', accesorios: [] } },
 };
 const ESCALA = 1.5, ALTO = 2.45 * ESCALA;
 

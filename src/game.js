@@ -7,6 +7,9 @@ import { Racer } from './race/racer.js';
 import { Race } from './race/race.js';
 import { Campeonato } from './race/stageRun.js';
 import { buildDecor, buildChevrones, escalarDecor } from './render/decor.js';
+import { buildTerreno, asentar } from './render/terrenoBloque.js';
+import { crearRelieve } from './race/relieve.js';
+import { crearCampoMeta } from './race/campoMeta.js';
 import { StandFx } from './render/standFx.js';
 import { buildHazards } from './render/hazardsFx.js';
 import { derivaViento } from './race/hazards.js';
@@ -84,8 +87,8 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(30, 50, 
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), materialSuelo(stage)); // O21
 ground.rotation.x = -Math.PI / 2; scene.add(ground);
 const track = new Track(stage);
-scene.add(track.buildMesh());
-scene.add(buildObstacles(generarObstaculos(track.stage, track)));
+const trackG = track.buildMesh(); scene.add(trackG);
+const obsG = buildObstacles(generarObstaculos(track.stage, track)); scene.add(obsG);
 
 // Mar al oeste (plano azul)
 const sea = new THREE.Mesh(new THREE.PlaneGeometry(600, 2200), new THREE.MeshLambertMaterial({ color: 0x2f8fd0 }));
@@ -93,6 +96,11 @@ sea.rotation.x = -Math.PI / 2; sea.position.set(-340, 0.02, 700); if (stage.id =
 
 const decorG = buildDecor(stage, track); scene.add(decorG);
 const chev = buildChevrones(track); if (chev) scene.add(chev);
+// M1d: mapa abierto con relieve: terreno 3D por trozos en vez del plano; todo lo construido a y = 0 se asienta en el suelo
+const relieve = stage.abierto && stage.relieveFisico ? (track.relieve = crearRelieve(stage, track)) : null;
+const alt = (x, z) => relieve ? relieve.altura(x, z) : 0;
+const NIEBLA = relieve ? [120, 520, 80, 360] : [60, 260, 40, 180]; // near, far, near baja, far baja (M1d: 520 u en mapa abierto)
+if (relieve) { track.campo = crearCampoMeta(stage, track, relieve); ground.material = new THREE.MeshLambertMaterial({ color: stage.suelo }); ground.position.y = -8; scene.add(buildTerreno(stage, track, relieve)); for (const g of [trackG, obsG, decorG]) asentar(g, relieve); }
 
 // Corredor jugador
 const def = getRacer(chosen);
@@ -104,7 +112,7 @@ SPRINT_T.forEach(T => { const p = track.pointAt(T), q = track.pointAt(Math.min(1
 let avisoSprint = [false, false];
 // U2: retos de habilidad (solo Exploración): meshes sencillos (esferas = aros, postes = banderines)
 let retos = modo === 'exploracion' ? crearRetos(stage, track) : [];
-const retoMeshes = retos.map(r => r.puntos.map(p => { const m = r.tipo === 'pozos' ? null : r.tipo === 'anillos' ? new THREE.Mesh(new THREE.TorusGeometry(3, 0.35, 8, 20), new THREE.MeshBasicMaterial({ color: 0xffffff })) : new THREE.Mesh(new THREE.BoxGeometry(0.4, 4, 0.4), new THREE.MeshBasicMaterial({ color: 0xffffff })); if (m) { m.position.set(p.x, r.tipo === 'anillos' ? 3.2 : 2, p.z); scene.add(m); } return m; }));
+const retoMeshes = retos.map(r => r.puntos.map(p => { const m = r.tipo === 'pozos' ? null : r.tipo === 'anillos' ? new THREE.Mesh(new THREE.TorusGeometry(3, 0.35, 8, 20), new THREE.MeshBasicMaterial({ color: 0xffffff })) : new THREE.Mesh(new THREE.BoxGeometry(0.4, 4, 0.4), new THREE.MeshBasicMaterial({ color: 0xffffff })); if (m) { m.position.set(p.x, (r.tipo === 'anillos' ? 3.2 : 2) + alt(p.x, p.z), p.z); scene.add(m); } return m; }));
 const retoEl = document.createElement('div'); retoEl.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:6;font:bold 18px sans-serif;color:#ffd800;text-shadow:0 0 6px #000;pointer-events:none'; document.body.appendChild(retoEl);
 function frameRetos(dt) {
   let activo = null;
@@ -201,7 +209,7 @@ const input = { acel: 0, giro: 0, sprint: false, stand: false };
 
 const sfx = new Sfx();
 const dust = new Dust(scene, stage.suelo), dustCampo = new Dust(scene, new THREE.Color(stage.suelo).multiplyScalar(0.85).getHex(), 60), splash = new Dust(scene, 0xcfe8ff, 60, 2.4); // P1: polvo por terreno y salpicaduras
-const polvo = (r) => { if ((opts.reducirDestellos || esBaja()) && Math.random() < 0.5) return; const t = r.terreno?.tipo; if (t === 'agua') { if (r.speed > 4) { splash.emit(r.x, r.z, r.heading, 0.2, 0.8); splash.emit(r.x, r.z, r.heading, 0.2, -0.8); } } else (t === 'campo' ? dustCampo : dust).emit(r.x, r.z, r.heading); };
+const polvo = (r) => { if ((opts.reducirDestellos || esBaja()) && Math.random() < 0.5) return; const t = r.terreno?.tipo; if (t === 'agua') { if (r.speed > 4) { splash.emit(r.x, r.z, r.heading, 0.2 + r.suelo, 0.8); splash.emit(r.x, r.z, r.heading, 0.2 + r.suelo, -0.8); } } else (t === 'campo' ? dustCampo : dust).emit(r.x, r.z, r.heading, 0.3 + r.suelo); };
 const MAT_RAMPA = new THREE.MeshLambertMaterial({ vertexColors: true }); let rampaMeshes = []; // W5
 let partesMesh = [], jefeMesh = null; const cloneMeshes = [];
 // H11: fantasma del mejor tiempo (contrarreloj): muestreo a 5 Hz en localStorage `sbrFantasma` { [etapa]: { t, p: [[x, z, heading]...] } }
@@ -239,7 +247,7 @@ let paused = false, pausaEl = null;
 const aplicarOpciones = () => {
   escalarDecor(decorG, esBaja());
   renderer.setPixelRatio(esBaja() ? 1 : Math.min(devicePixelRatio || 1, 2));
-  renderer.setSize(innerWidth, innerHeight); if (!(stage.id === 2 && player && player.t > 0.12 && player.t < 0.3) && semanal?.regla.id !== 'nocturna') { scene.fog.near = esBaja() ? 40 : 60; scene.fog.far = esBaja() ? 180 : 260; } // en plena tormenta lo gestiona frame
+  renderer.setSize(innerWidth, innerHeight); if (!(stage.id === 2 && player && player.t > 0.12 && player.t < 0.3) && semanal?.regla.id !== 'nocturna') { scene.fog.near = esBaja() ? NIEBLA[2] : NIEBLA[0]; scene.fog.far = esBaja() ? NIEBLA[3] : NIEBLA[1]; } // en plena tormenta lo gestiona frame
   document.body.classList.toggle('hud-grande', opts.hudGrande); document.body.classList.toggle('daltonico', !!opts.daltonico); document.body.style.setProperty('--hud-escala', (opts.hudEscala ?? 1) * (opts.hudGrande ? 1.3 : 1)); sfx.aplicar();
 };
 function pausar(v) {
@@ -321,12 +329,12 @@ function start() {
   for (const x of rivals) { x.r.eliminado = false; x.r.estimado = false; x.delante = null; } // QA-88
   race = new Race(track, [player, ...rivals.map(x => x.r)]); race.finAlJefe = modo === 'jefes'; grab = crearGrabador(race.racers.length); finRepeticion(); track.clima = lluvia ? { lluvia: true } : null; race.reglas = semanal?.regla || null; track.reglas = race.reglas; if (race.reglas?.id === 'nocturna') { scene.fog.near = 12; scene.fog.far = 70; } race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
   player.spin = modo === 'contrarreloj' ? 0 : Math.min(1, bonusAlbum(leerPerfil())); // W4 (QA-100: no en contrarreloj): Spin inicial por etapas completas del Álbum
-  rampaMeshes.forEach(m => scene.remove(m)); rampaMeshes = race.rampas.map(q => { const m = new THREE.Mesh(rampaGeo(stage.decor), MAT_RAMPA); m.position.set(q.x, 0, q.z); m.rotation.y = q.heading; scene.add(m); return m; }); // W5
+  rampaMeshes.forEach(m => scene.remove(m)); rampaMeshes = race.rampas.map(q => { const m = new THREE.Mesh(rampaGeo(stage.decor), MAT_RAMPA); m.position.set(q.x, alt(q.x, q.z), q.z); m.rotation.y = q.heading; scene.add(m); return m; }); // W5
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
   race.dificultad = camp.dificultad; prepararFantasma(); presLista = elegirPresentados(race.racers.filter(x => !x.eliminado), player, camp.puntos);
   if (jefeMesh) { scene.remove(jefeMesh); jefeMesh.userData.liberar(); jefeMesh = null; }
-  hz = buildHazards(race.hazards); if (hz) scene.add(hz);
-  fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
+  hz = buildHazards(race.hazards, alt); if (hz) scene.add(hz);
+  fx = new StandFx(scene, race); fx.alt = alt; fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
     if (t === 'activar') { fraseStand(r, e.slot); return; }
     if (t === 'jefeAviso') { aviso(e.texto, 2); return; }
     if (t === 'definitivo') { if (r === player) aviso('¡DEFINITIVO! ' + e.nombre, 2); return; }
@@ -403,14 +411,14 @@ function frameReplay(dt0) {
   if (jefeMesh) jefeMesh.visible = false; partesMesh.forEach(m => { m.visible = false; }); cloneMeshes.forEach(m => { m.visible = false; }); // QA-80: sin jefe/partes en su posición final
   const lento = replay.t > replay.t1 - 1 ? 0.5 : 1; replay.t += dt0 * lento; replay.e += dt0;
   if (replay.t >= replay.t1) { finRepeticion(); return; }
-  const pj = muestra(grab, 0, replay.t, _m); rider.position.set(pj.x, pj.y, pj.z); rider.rotation.y = pj.heading; phase += dt0 * (6 + pj.speed * 0.5); animateRacer(rider, phase, pj.speed, dt0, 0, 14 + 8 * player.def.stats.velocidad, estadoAnim(player));
+  const pj = muestra(grab, 0, replay.t, _m); rider.position.set(pj.x, pj.y + alt(pj.x, pj.z), pj.z); rider.rotation.y = pj.heading; phase += dt0 * (6 + pj.speed * 0.5); animateRacer(rider, phase, pj.speed, dt0, 0, 14 + 8 * player.def.stats.velocidad, estadoAnim(player));
   const px = pj.x, pz = pj.z, ph = pj.heading;
-  rivals.forEach((rv, i) => { if (rv.r.eliminado) return; const o = muestra(grab, i + 1, replay.t, {}); rv.m.visible = true; rv.imp.visible = false; rv.m.position.set(o.x, o.y, o.z); rv.m.rotation.y = o.heading; rv.m.userData.ph += dt0 * (6 + o.speed * 0.5); animateRacer(rv.m, rv.m.userData.ph, o.speed, dt0, 0, 14 + 8 * rv.r.def.stats.velocidad, estadoAnim(rv.r)); const tg = rv.m.children[rv.m.children.length - 1]; if (tg) tg.visible = false; });
+  rivals.forEach((rv, i) => { if (rv.r.eliminado) return; const o = muestra(grab, i + 1, replay.t, {}); rv.m.visible = true; rv.imp.visible = false; rv.m.position.set(o.x, o.y + alt(o.x, o.z), o.z); rv.m.rotation.y = o.heading; rv.m.userData.ph += dt0 * (6 + o.speed * 0.5); animateRacer(rv.m, rv.m.userData.ph, o.speed, dt0, 0, 14 + 8 * rv.r.def.stats.velocidad, estadoAnim(rv.r)); const tg = rv.m.children[rv.m.children.length - 1]; if (tg) tg.visible = false; });
   const c = Math.floor(replay.e / 2.7) % 3, sx = Math.sin(ph), cz = Math.cos(ph);
   if (c === 0) camera.position.set(px + cz * 9, 1.6, pz - sx * 9); // lateral baja
   else if (c === 1) camera.position.set(px - sx * 10, 4.5, pz - cz * 10); // persecución
   else camera.position.set(track.meta.x + 14 * Math.cos(ph), 3, track.meta.z - 14 * Math.sin(ph)); // frente al arco de meta
-  camera.lookAt(px, 1.8, pz); renderer.render(scene, camera);
+  camera.position.y += alt(px, pz); camera.lookAt(px, 1.8 + alt(px, pz), pz); renderer.render(scene, camera);
 }
 function frame() {
   const dt0 = Math.min(clock.getDelta(), 0.05), dt = dt0 * (slowT > 0 ? 0.3 : 1); if (slowT > 0) slowT -= dt0; // P6: cámara lenta en finales ajustados
@@ -423,7 +431,7 @@ function frame() {
   input.stand = standPulse; standPulse = false; input.mov = movPulse; movPulse = 0; input.golpe = golpePulse; golpePulse = false; input.dash = dashPulse; dashPulse = null; input.bloqueo = !!keys.KeyC;
   input.sprint = !!(keys.ShiftLeft || keys.ShiftRight) && !(player.apuntando && tApunta > 0.4);
   if (player.apuntando) tApunta += dt;
-  guia.visible = !!player.apuntando; if (player.apuntando) { const a = player.aim ?? player.heading, L = 80 * (1 + 0.5 * Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8))); guia.position.set(player.x + Math.sin(a) * L / 2, 0.3, player.z + Math.cos(a) * L / 2); guia.rotation.y = a; guia.scale.z = L; }
+  guia.visible = !!player.apuntando; if (player.apuntando) { const a = player.aim ?? player.heading, L = 80 * (1 + 0.5 * Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8))); guia.position.set(player.x + Math.sin(a) * L / 2, 0.3 + player.suelo, player.z + Math.cos(a) * L / 2); guia.rotation.y = a; guia.scale.z = L; }
   const done = race.state === 'resultados';
   const ins = [done ? NOIN : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player, dt))];
   if (hitStop > 0) hitStop -= dt; else if (pres <= 0) race.update(dt, ins); // H9: pausa breve al acertar
@@ -451,16 +459,16 @@ function frame() {
     if (bub.visible) bubs.push({ bub, dist: dCam }); // T10/QA-34: tope de 3 más cercanos tras el bucle
     const lejos = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > (esBaja() ? 40 : 60); // G1b: LOD (impostor de 2 mallas)
     m.visible = !lejos && !r.fx.fantasma; imp.visible = lejos && !r.fx.fantasma; // J7b: el fantasma se ve solo como dobles de StandFx
-     imp.position.set(r.x, r.y, r.z); imp.rotation.y = r.heading;
+     imp.position.set(r.x, r.y + r.suelo, r.z); imp.rotation.y = r.heading;
     if (lejos) continue;
-    m.position.set(r.x, r.y, r.z); m.rotation.y = r.heading;
+    m.position.set(r.x, r.y + r.suelo, r.z); m.rotation.y = r.heading;
     m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed, dt, 0, 14 + 8 * r.def.stats.velocidad, estadoAnim(r));
     m.children[m.children.length - 1].visible = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 14 && (m.children[m.children.length - 1].userData.nem || Math.hypot(r.x - player.x, r.z - player.z) < 60);
   }
   if (esBaja()) for (const b of topeVisibles(bubs, 3).ocultos) b.bub.visible = false;
   { // T1: etiquetas de nombre sin solaparse (proyección a pantalla; sube la más lejana o la oculta)
     const it = [], tg = [], W = innerWidth, H = innerHeight, v = new THREE.Vector3();
-    for (const { r, m } of rivals) { const t = m.children[m.children.length - 1]; if (!m.visible || !t.visible) continue; t.position.y = 5; v.set(r.x, r.y + 5, r.z).project(camera); if (v.z > 1) continue; it.push({ x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, w: 90, h: 18, dist: Math.hypot(r.x - camera.position.x, r.z - camera.position.z) }); tg.push(t); }
+    for (const { r, m } of rivals) { const t = m.children[m.children.length - 1]; if (!m.visible || !t.visible) continue; t.position.y = 5; v.set(r.x, r.y + r.suelo + 5, r.z).project(camera); if (v.z > 1) continue; it.push({ x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, w: 90, h: 18, dist: Math.hypot(r.x - camera.position.x, r.z - camera.position.z) }); tg.push(t); }
     const pos = colocarEtiquetas(it), wpp = 2 * Math.tan(camera.fov * Math.PI / 360) / H;
     const salida = race.state === 'cuenta' || race.time < 2, orden3 = it.map((_, i) => i).sort((a, b) => it[a].dist - it[b].dist).slice(0, salida || esBaja() ? 3 : 5); // T10/V13: tope de etiquetas (3 en baja o en la salida)
     pos.forEach((p, i) => { if (salida && !tg[i].userData.nem) p.oculta = true; else if (!orden3.includes(i) && !tg[i].userData.nem) p.oculta = true; tg[i].visible = !p.oculta; tg[i].position.y = 5 + p.dy * wpp * it[i].dist; });
@@ -477,11 +485,12 @@ function frame() {
   if (player.sprinting && !opts.reducirDestellos) camera.position.y += (Math.random() - 0.5) * 0.1;
   if ((player.tropiezo || 0) > 0.5 && tropPrev <= 0.5) { racha = actualizarRacha(racha, "golpe", race.time).estado; if (!opts.reducirDestellos) shake = 0.4; } tropPrev = player.tropiezo || 0; // W3: tropiezo rompe la racha
   shake = opts.reducirDestellos ? 0 : Math.max(0, shake - dt); const sj = shake * 2.5;
-  camera.lookAt(player.x + (Math.random() - 0.5) * sj, 2.5 + (Math.random() - 0.5) * sj, player.z + (Math.random() - 0.5) * sj);
+  if (relieve) camera.position.y = Math.max(camera.position.y, alt(camera.position.x, camera.position.z) + 1.5); // M1b2: la cámara no se mete en las colinas
+  camera.lookAt(player.x + (Math.random() - 0.5) * sj, 2.5 + player.suelo + (Math.random() - 0.5) * sj, player.z + (Math.random() - 0.5) * sj);
   if (pres > 0) { // S2: 4 tarjetas de 0.8 s (3 rivales + jugador), cámara con lerp; cualquier tecla salta
     pres -= dt0; const k = Math.min(presLista.length - 1, Math.floor((1 - Math.max(0, pres) / 3.2) * presLista.length)), o = presLista[k] || player;
     if (k !== presK) { presK = k; const st = o.def.stand ? STANDS[o.def.stand] : null, col = st?.visual ? '#' + st.visual.color.toString(16).padStart(6, '0') : '#ffd34a'; presCard.style.borderColor = col; presCard.style.display = 'block'; presCard.innerHTML = o.def.nombre + '<br><small style="font-size:14px">' + (o.def.dorsal || '') + ' · ' + (st ? st.nombre : String(o.def.tecnica || '').replace(/_/g, ' ')) + '</small>'; }
-    target.set(o.x + 7 * Math.cos(o.heading), 5, o.z - 7 * Math.sin(o.heading)); camera.position.lerp(target, 0.15); presLook.lerp(target.set(o.x, 2, o.z), 0.25); camera.lookAt(presLook);
+    target.set(o.x + 7 * Math.cos(o.heading), 5 + o.suelo, o.z - 7 * Math.sin(o.heading)); camera.position.lerp(target, 0.15); presLook.lerp(target.set(o.x, 2 + o.suelo, o.z), 0.25); camera.lookAt(presLook);
     hud.mira.style.display = 'none'; for (const rv of rivals) rv.bub.visible = false;
     if (pres <= 0) { presCard.style.display = 'none'; hud.mira.style.display = ''; }
   } else if (presCard.style.display !== 'none') { presCard.style.display = 'none'; hud.mira.style.display = ''; }
@@ -521,21 +530,21 @@ function frame() {
   track.monumento?.userData.update(performance.now() / 1000);
   celeb?.update(dt, performance.now() / 1000);
   for (const p of race.partes) if (p.dueño === player && !p.album && modo !== 'contrarreloj') { p.album = true; const ra = registrarParte(leerPerfil(), stage.id, p.poder); if (ra.nueva) { guardarPerfil(ra.perfil); aviso('ÁLBUM: ' + p.poder.toUpperCase() + ' registrado' + (ra.premio ? ' · ¡ÁLBUM COMPLETO! +$' + ra.premio : ''), 2); } } // W4
-  race.partes.forEach((p, i) => { const m = partesMesh[i]; if (!m) return; m.visible = !p.dueño; m.rotation.y += dt * 2; m.position.y = 2.2 + Math.sin(performance.now() / 400 + i) * 0.3; if (p.dueño === player && !p.avisada) { p.avisada = true; aviso('¡PARTE DEL CADÁVER SANTO!'); } });
+  race.partes.forEach((p, i) => { const m = partesMesh[i]; if (!m) return; m.visible = !p.dueño; m.rotation.y += dt * 2; m.position.y = alt(m.position.x, m.position.z) + 2.2 + Math.sin(performance.now() / 400 + i) * 0.3; if (p.dueño === player && !p.avisada) { p.avisada = true; aviso('¡PARTE DEL CADÁVER SANTO!'); } });
   { // F6b: tormenta de arena en el desierto (etapa 2): la niebla se cierra y se tiñe de arena entre t 0.12 y 0.3
     const baja = esBaja(), dentro = stage.id === 2 && player.t > 0.12 && player.t < 0.3, k = Math.min(1, dt * 1.5);
-    const noct = semanal?.regla.id === 'nocturna', nTar = noct ? 12 : dentro ? 8 : baja ? 40 : 60, fTar = noct ? 70 : dentro ? 75 : baja ? 180 : 260; // QA-59
+    const noct = semanal?.regla.id === 'nocturna', nTar = noct ? 12 : dentro ? 8 : baja ? NIEBLA[2] : NIEBLA[0], fTar = noct ? 70 : dentro ? 75 : baja ? NIEBLA[3] : NIEBLA[1]; // QA-59
     scene.fog.near += (nTar - scene.fog.near) * k; scene.fog.far += (fTar - scene.fog.far) * k;
     if (stage.id === 2 && dentro && race.state === 'carrera' && !opts.reducirDestellos) player.heading += derivaViento(dt, true, opts.reducirDestellos); // S5: viento lateral de la tormenta (se contrarresta girando)
     if (stage.id === 2) { scene.fog.color.lerp(dentro ? tormentaCol : cieloCol, k); if (dentro && !tormentaAviso) { tormentaAviso = true; aviso('¡TORMENTA DE ARENA!'); } if (!dentro && player.t < 0.1) tormentaAviso = false; if (scene.background?.isColor) scene.background.copy(scene.fog.color); }
   }
-  { const j = race.jefe; if (jefeMesh && j) { jefeMesh.visible = j.estado === 'activo' || j.estado === 'espera'; jefeMesh.position.set(j.x, 0, j.z); jefeMesh.rotation.y = Math.atan2(player.x - j.x, player.z - j.z); jefeMesh.userData.anim(performance.now() / 1000); jefeMesh.userData.vida.forEach((b, i) => { b.visible = i < Math.ceil(3 * j.vida / (j.vidaMax || j.def.vida)); }); if (j.estado === 'espera' && !jefeMesh.userData.mostrado) { /* aparece al activarse */ } } }
+  { const j = race.jefe; if (jefeMesh && j) { jefeMesh.visible = j.estado === 'activo' || j.estado === 'espera'; jefeMesh.position.set(j.x, alt(j.x, j.z), j.z); jefeMesh.rotation.y = Math.atan2(player.x - j.x, player.z - j.z); jefeMesh.userData.anim(performance.now() / 1000); jefeMesh.userData.vida.forEach((b, i) => { b.visible = i < Math.ceil(3 * j.vida / (j.vidaMax || j.def.vida)); }); if (j.estado === 'espera' && !jefeMesh.userData.mostrado) { /* aparece al activarse */ } } }
   { const j = race.jefe; if (j?.clones) { // S3: clones translúcidos de D4C (pool de 3)
-    for (let q = 0; q < 3; q++) { let m = cloneMeshes[q]; if (!m) { m = cloneMeshes[q] = new THREE.Group(); const mt = new THREE.MeshBasicMaterial({ color: 0x4a6ad0, transparent: true, opacity: 0.45, depthWrite: false }); const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 3, 8), mt), c2 = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 6), mt); c1.position.y = 1.5; c2.position.y = 3.4; m.add(c1, c2); m.visible = false; scene.add(m); } const k = j.clones[q]; m.visible = !!k && j.estado === 'activo' && race.state === 'carrera'; if (k) { m.position.set(k.x, 0, k.z); m.rotation.y = Math.atan2(player.x - k.x, player.z - k.z); } } } }
-  escudo.visible = !!player.cb.bloqueo; if (escudo.visible) { escudo.position.set(player.x + Math.sin(player.heading) * 2.2, player.y + 2.2, player.z + Math.cos(player.heading) * 2.2); escudo.rotation.y = player.heading; }
+    for (let q = 0; q < 3; q++) { let m = cloneMeshes[q]; if (!m) { m = cloneMeshes[q] = new THREE.Group(); const mt = new THREE.MeshBasicMaterial({ color: 0x4a6ad0, transparent: true, opacity: 0.45, depthWrite: false }); const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 3, 8), mt), c2 = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 6), mt); c1.position.y = 1.5; c2.position.y = 3.4; m.add(c1, c2); m.visible = false; scene.add(m); } const k = j.clones[q]; m.visible = !!k && j.estado === 'activo' && race.state === 'carrera'; if (k) { m.position.set(k.x, alt(k.x, k.z), k.z); m.rotation.y = Math.atan2(player.x - k.x, player.z - k.z); } } } }
+  escudo.visible = !!player.cb.bloqueo; if (escudo.visible) { escudo.position.set(player.x + Math.sin(player.heading) * 2.2, player.y + player.suelo + 2.2, player.z + Math.cos(player.heading) * 2.2); escudo.rotation.y = player.heading; }
   if (race.state === 'carrera') avisoProyectil(dt); else alertaEl.style.opacity = 0;
-  if (player.draft && player.speed > 5 && !opts.reducirDestellos && Math.random() < 0.5) viento.emit(player.x, player.z, player.heading, 1.2 + Math.random() * 2, (Math.random() - 0.5) * 3.5);
-  if (lluviaFx) { lluviaAcc += dt * (opts.reducirDestellos ? 60 : esBaja() ? 120 : 240); /* QA-79: tasa por segundo, no por frame */ for (; lluviaAcc >= 1; lluviaAcc--) lluviaFx.emit(camera.position.x + (Math.random() - 0.5) * 50, camera.position.z + (Math.random() - 0.5) * 50, 0, 16 + Math.random() * 6); lluviaFx.update(dt, camera.position); }
+  if (player.draft && player.speed > 5 && !opts.reducirDestellos && Math.random() < 0.5) viento.emit(player.x, player.z, player.heading, 1.2 + player.suelo + Math.random() * 2, (Math.random() - 0.5) * 3.5);
+  if (lluviaFx) { lluviaAcc += dt * (opts.reducirDestellos ? 60 : esBaja() ? 120 : 240); /* QA-79: tasa por segundo, no por frame */ for (; lluviaAcc >= 1; lluviaAcc--) lluviaFx.emit(camera.position.x + (Math.random() - 0.5) * 50, camera.position.z + (Math.random() - 0.5) * 50, 0, 16 + alt(camera.position.x, camera.position.z) + Math.random() * 6); lluviaFx.update(dt, camera.position); }
   viento.update(dt, camera.position); dust.update(dt, camera.position); dustCampo.update(dt, camera.position); splash.update(dt, camera.position);
   if (race.hazards.aviso && race.hazards.avisado !== race.hazards.nAvisos) { race.hazards.avisado = race.hazards.nAvisos; { aviso(race.hazards.aviso === 'estampida' ? '¡ESTAMPIDA!' : race.hazards.aviso === 'tren' ? '¡TREN!' : '¡CARRUAJES!'); if (race.hazards.aviso === 'tren') { sfx.beep(520, 0.5, 0.2, 'sawtooth'); sfx.retardo(() => sfx.beep(390, 0.7, 0.2, 'sawtooth'), 450); } } }
   hz?.userData.update?.(race.clock || 0); fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);

@@ -116,7 +116,7 @@ export class Track {
     this.rios ||= construirRios(this.stage, this);
     for (const r of this.rios) {
       const len = Math.hypot(r.bx - r.ax, r.bz - r.az);
-      const w = new THREE.Mesh(new THREE.PlaneGeometry(r.ancho, len), new THREE.MeshLambertMaterial({ color: 0x2a7fd4 }));
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(r.ancho, len, 2, Math.ceil(len / 4)), new THREE.MeshLambertMaterial({ color: 0x2a7fd4 }));
       w.rotation.x = -Math.PI / 2; w.rotation.z = Math.atan2(r.bx - r.ax, r.bz - r.az) + Math.PI;
       w.position.set((r.ax + r.bx) / 2, 0.03, (r.az + r.bz) / 2); g.add(w);
     }

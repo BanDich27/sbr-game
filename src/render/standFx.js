@@ -54,6 +54,7 @@ function doble(def, color, op) {
 
 export class StandFx {
   constructor(scene, race) {
+    this.alt = () => 0; // M1d: altura del suelo (game.js la pone en el mapa abierto)
     this.reducirDestellos = false;
     this.scene = scene; this.race = race; this.aura = []; this.proj = []; this.figs = {}; this.cuerdas = {}; this.conchas = {}; this.textos = {};
     for (let i = 0; i < 24; i++) { const m = proyectil(); m.visible = false; scene.add(m); this.proj.push(m); }
@@ -86,7 +87,7 @@ export class StandFx {
       if (this.reducirDestellos && e.id === 'wrecking_ball') continue;
       e.acc = (e.acc || 0) + dt; if (e.acc < 0.05) continue; e.acc = 0;
       const p = this.estela[this.ei++ % this.estela.length], r = e.r; p.t = 0.7; p.m.visible = true; p.m.material.color.setHex(e.col);
-      const w = e.id === 'wrecking_ball' ? 1.2 : 0.8; p.m.position.set(r.x + (Math.random() - 0.5) * w, e.id === 'carrera_a_pie' ? 0.3 : 1 + Math.random() * 1.5, r.z + (Math.random() - 0.5) * w); p.m.scale.setScalar(e.id === 'veterano' ? 0.6 : 1);
+      const w = e.id === 'wrecking_ball' ? 1.2 : 0.8; p.m.position.set(r.x + (Math.random() - 0.5) * w, (r.suelo || 0) + (e.id === 'carrera_a_pie' ? 0.3 : 1 + Math.random() * 1.5), r.z + (Math.random() - 0.5) * w); p.m.scale.setScalar(e.id === 'veterano' ? 0.6 : 1);
     }
     for (const p of this.estela) { if (p.t <= 0) { p.m.visible = false; continue; } p.t -= dt; p.m.material.opacity = Math.max(0, p.t / 0.7) * 0.7; p.m.position.y += dt * 0.8; if (this.race) p.m.scale.multiplyScalar(1 + dt); }
   }
@@ -118,7 +119,7 @@ export class StandFx {
       const fixed = this.reducirDestellos ? 1 : k;
       setOpacidad(f, fixed);
       const sn = Math.sin(r.heading), cs = Math.cos(r.heading);
-      f.visible = true; const of = f.userData.offset || [1.2, 0.6, 0], ox = of[0], oz = of[1]; f.position.set(r.x + cs * ox - sn * oz, (of[2] || 0) + Math.sin(now * 3) * 0.15 + (1 - k) * 0.5, r.z - sn * ox - cs * oz);
+      f.visible = true; const of = f.userData.offset || [1.2, 0.6, 0], ox = of[0], oz = of[1]; f.position.set(r.x + cs * ox - sn * oz, (r.suelo || 0) + (of[2] || 0) + Math.sin(now * 3) * 0.15 + (1 - k) * 0.5, r.z - sn * ox - cs * oz);
       f.rotation.y = r.heading + (id === 'ball_breaker' ? Math.sin(now * 3) * 0.4 : 0);
       const u = f.userData.uña; if (u) u.rotation.y = now * 25;
       f.scale.setScalar((0.3 + 0.7 * k) * (f.userData.base || (f.userData.base = f.scale.x)));
@@ -127,9 +128,9 @@ export class StandFx {
       if (!a.visible) continue;
       a.userData.t += dt; const k = a.userData.t / 0.8, r = a.userData.racer;
       if (k >= 1) { a.visible = false; continue; }
-      a.position.set(r.x, 0.3, r.z); a.scale.setScalar(2 + k * 6); a.material.opacity = (1 - k) * (this.reducirDestellos ? 0.35 : 1);
+      a.position.set(r.x, 0.3 + (r.suelo || 0), r.z); a.scale.setScalar(2 + k * 6); a.material.opacity = (1 - k) * (this.reducirDestellos ? 0.35 : 1);
     }
-    for (const s of Object.values(this.textos)) { if (!s.visible) continue; s.userData.t -= dt; if (s.userData.t <= 0) { s.visible = false; continue; } const r = s.userData.racer; s.position.set(r.x, 7 + (1.2 - s.userData.t) * 1.5, r.z); }
+    for (const s of Object.values(this.textos)) { if (!s.visible) continue; s.userData.t -= dt; if (s.userData.t <= 0) { s.visible = false; continue; } const r = s.userData.racer; s.position.set(r.x, (r.suelo || 0) + 7 + (1.2 - s.userData.t) * 1.5, r.z); }
     // Proyectiles con forma por Stand/técnica
     this.proj.forEach((m, i) => {
       const p = S.proyectiles[i];
@@ -139,7 +140,7 @@ export class StandFx {
       { const h = cl.userData.h, u = cl.userData, pa = cl.geometry.attributes.position.array, c = u.c; h[c * 2] = p.x ?? 0; h[c * 2 + 1] = p.z ?? 0; u.c = (c + 1) % 6; u.n = Math.min(6, u.n + 1);
         for (let j = 0; j < 6; j++) { const q = (u.c + j) % 6, src = u.n === 6 ? q : Math.min(j, u.n - 1); pa[j * 3] = h[src * 2]; pa[j * 3 + 1] = 1.8; pa[j * 3 + 2] = h[src * 2 + 1]; }
         cl.geometry.attributes.position.needsUpdate = true; cl.visible = u.n > 1 && !this.reducirDestellos; const col = p.owner.st.def?.visual?.color; if (col !== undefined) cl.material.color.setHex(col); }
-      m.position.set(p.x ?? 0, 1.8 + Math.sin(now * 10) * 0.2, p.z ?? 0);
+      m.position.set(p.x ?? 0, this.alt(p.x ?? 0, p.z ?? 0) + 1.8 + Math.sin(now * 10) * 0.2, p.z ?? 0);
       const id = p.owner.st.id, show = KIND[id] || KIND_DEF, k = m.userData.k;
       const col = p.owner.st.def?.visual?.color; if (col !== undefined && id !== 'ball_breaker' && id !== 'wrecking_ball' && k.bola.material.color.getHex() !== col) k.bola.material.color.setHex(col); else if ((id === 'ball_breaker' || id === 'wrecking_ball') && k.bola.material.color.getHex() !== 0xc8ccd8) k.bola.material.color.setHex(0xc8ccd8);
       for (let q = 0; q < CLAVES.length; q++) k[CLAVES[q]].visible = show.includes(CLAVES[q]);
@@ -157,7 +158,7 @@ export class StandFx {
         const on = r.st.efectos.some(e => e.tipo === 'invuln');
         let c = this.conchas[r.def.id];
         if (on && !c) { c = toonMesh(cyl(0.9, 0.7, 2.6, 8), 0x707a90, false); this.scene.add(c); this.extra.push(c); this.conchas[r.def.id] = c; }
-        if (c) { c.visible = on; c.position.set(r.x, 2.9, r.z); c.rotation.y = r.heading; }
+        if (c) { c.visible = on; c.position.set(r.x, 2.9 + (r.suelo || 0), r.z); c.rotation.y = r.heading; }
       }
     }
     this._rol(dt, now);
@@ -170,7 +171,7 @@ export class StandFx {
     const TR = S.trampas || [], SN = S.senuelos || [];
     TR.forEach((tr, i) => {
       let n = this.nubes[i]; if (!n) { if (i >= 8) return; n = nubeCarne(); this.scene.add(n); this.extra.push(n); this.nubes[i] = n; }
-      n.visible = true; n.position.set(tr.x, tr.y ?? 0, tr.z); n.scale.setScalar(tr.r);
+      n.visible = true; n.position.set(tr.x, (tr.y ?? 0) + this.alt(tr.x, tr.z), tr.z); n.scale.setScalar(tr.r);
       const fin = Math.min(1, tr.t / 0.5), ini = Math.min(1, (n.userData.vivo = (n.userData.tr === tr ? n.userData.vivo : 0) + dt) / 0.3); n.userData.tr = tr;
       for (const b of n.userData.bultos) { b.position.y = b.userData.b + Math.sin(now * 2.5 + b.userData.f) * 0.06; b.scale.setScalar((0.4 + 0.6 * ini) * fin * (1 + Math.sin(now * 3 + b.userData.f) * 0.08)); }
       const enemiga = tr.owner !== jug && !(tr.owner.bando && tr.owner.bando === jug.bando), cerca = enemiga && Math.hypot(jug.x - tr.x, jug.z - tr.z) < tr.r + 25;
@@ -184,7 +185,7 @@ export class StandFx {
     this.dobles ||= new Map();
     for (const q of SN) {
       let d = this.dobles.get(q); if (!d) { d = doble(q.owner.def, 0x8090ff, 0.5); d.rotation.y = q.owner.heading; this.scene.add(d); this.extra.push(d); this.dobles.set(q, d); }
-      d.position.set(q.x, (q.owner.y ?? 0) + Math.sin(now * 2) * 0.05, q.z); if (d.material) d.material.opacity = d.userData.op * Math.min(1, q.t / 0.6) * (q.t < 1 ? 0.6 + 0.4 * Math.sin(now * 30) : 1);
+      d.position.set(q.x, (q.owner.y ?? 0) + this.alt(q.x, q.z) + Math.sin(now * 2) * 0.05, q.z); if (d.material) d.material.opacity = d.userData.op * Math.min(1, q.t / 0.6) * (q.t < 1 ? 0.6 + 0.4 * Math.sin(now * 30) : 1);
     }
     for (const [q, d] of this.dobles) if (!SN.includes(q)) { this.scene.remove(d); d.material?.dispose(); this.extra.splice(this.extra.indexOf(d), 1); this.dobles.delete(q); }
     // Fantasma (D4C «Pasar a otro mundo»): silueta azulada desplazada que tiembla + anillos de "otro mundo"
@@ -193,7 +194,7 @@ export class StandFx {
       const k = r.def.id; let f = this.fantas[k];
       if (!r.fx?.fantasma) { if (f) f.visible = false; continue; }
       if (!f) { f = new THREE.Group(); f.userData.d = [doble(r.def, 0x60c0ff, 0.35), doble(r.def, 0xff60e0, 0.25)]; f.add(...f.userData.d); f.userData.an = [0, 1].map(() => { const a = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.05, 4, 24), new THREE.MeshBasicMaterial({ color: 0xc0e0ff, transparent: true, opacity: 0.6, depthWrite: false })); a.rotation.x = Math.PI / 2; f.add(a); return a; }); this.scene.add(f); this.extra.push(f); this.fantas[k] = f; }
-      f.visible = true; f.position.set(r.x, r.y ?? 0, r.z); f.rotation.y = r.heading;
+      f.visible = true; f.position.set(r.x, (r.y ?? 0) + (r.suelo || 0), r.z); f.rotation.y = r.heading;
       const [a, b] = f.userData.d, j = Math.sin(now * 23) * 0.18; a.position.set(j, 0, -0.3); b.position.set(-j, 0.05, -0.7);
       f.userData.an.forEach((an, i) => { const u = (now * 0.9 + i * 0.5) % 1; an.position.y = 0.3 + u * 3.8; an.material.opacity = 0.6 * (1 - u); an.scale.setScalar(1 - u * 0.3); });
     }
@@ -202,7 +203,7 @@ export class StandFx {
     const obs = jug.fx?.revelar && this.race.rejilla ? this.race.rejilla.cerca(jug.x, jug.z, 45) : [];
     obs.slice(0, 16).forEach((o, i) => {
       let m = this.marcas[i]; if (!m) { m = marcaRevelar(); this.scene.add(m); this.extra.push(m); this.marcas[i] = m; }
-      const rr = Math.max(1.2, (o.r || 1) * 1.3); m.visible = true; m.position.set(o.x, o.y ?? 0, o.z);
+      const rr = Math.max(1.2, (o.r || 1) * 1.3); m.visible = true; m.position.set(o.x, (o.y ?? 0) + this.alt(o.x, o.z), o.z);
       m.userData.aro.scale.setScalar(rr * (1 + 0.1 * Math.sin(now * 6 + i))); m.userData.fl.position.y = rr + 2.2 + Math.abs(Math.sin(now * 4 + i)) * 0.8;
     });
     for (let i = Math.min(16, obs.length); i < this.marcas.length; i++) this.marcas[i].visible = false;

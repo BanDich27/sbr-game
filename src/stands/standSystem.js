@@ -168,6 +168,7 @@ export class StandSystem {
     }
     this.proyectiles = this.proyectiles.filter(p => {
       if (p.homing) { // Tusk Act 4: gira hacia el rival más adelantado a 2.5 rad/s
+        if (p.vuelve?.a.eliminado) p.vuelve = null; // QA-122
         if (p.vuelve) { const a = p.vuelve.a, sp = Math.hypot(p.vx, p.vz), cur = Math.atan2(p.vx, p.vz); let d = Math.atan2(a.x - p.x, a.z - p.z) - cur; d = Math.atan2(Math.sin(d), Math.cos(d)); const n = cur + Math.max(-4 * dt, Math.min(4 * dt, d)); p.vx = Math.sin(n) * sp; p.vz = Math.cos(n) * sp; if ((p.vuelve.t -= dt) <= 0) { p.vuelve = null; p.homing = p.homingOrig; } } // QA-110a: vuelve al dueño original 1 s
         else {
         const sn = this.senuelos.find(q => q.owner !== p.owner && Math.hypot(q.x - p.x, q.z - p.z) < 30); // J6: el señuelo atrae los teledirigidos
@@ -186,7 +187,7 @@ export class StandSystem {
           if (!p.esquivado && Math.hypot(t.x - p.x, t.z - p.z) < 3) { p.esquivado = true; ganarSpin(t, 0.08); this.events.push({ tipo: 'esquiva', racer: t }); }
           continue;
         }
-        if (t.fx.refleja && t.fx.invuln && !p.reflejado) { const c = t.st.efectos.find(x => x.refleja && x.contra); if (c && p.owner !== t) this.add(p.owner, { tipo: 'stun', restante: c.contra }); /* QA-110b: Contragolpe */ p.vuelve = { a: p.owner, t: 1 }; p.homingOrig = !!p.homing; p.vx = -p.vx; p.vz = -p.vz; p.owner = t; p.recorrido = 0; p.homing = true; p.reflejado = 1; t.stamina = Math.min(1, t.stamina + 0.2); this.events.push({ tipo: 'bloqueo', racer: t }); ganarSpin(t, 0.15); return true; } // J2: reflejo
+        if (t.fx.refleja && t.fx.invuln && !p.reflejado) { const c = t.st.efectos.find(x => x.refleja && x.contra); if (c && p.owner !== t) this.add(p.owner, { tipo: 'stun', restante: c.contra }); /* QA-110b: Contragolpe */ if (p.owner !== t) p.vuelve = { a: p.owner, t: 1 }; /* QA-123 */ p.homingOrig = !!p.homing; p.vx = -p.vx; p.vz = -p.vz; p.owner = t; p.recorrido = 0; p.homing = true; p.reflejado = 1; t.stamina = Math.min(1, t.stamina + 0.2); this.events.push({ tipo: 'bloqueo', racer: t }); ganarSpin(t, 0.15); return true; } // J2: reflejo
         if (t.fx.invuln && t.st.efectos.some(e => e.bloqueo)) { t.stamina = Math.min(1, t.stamina + 0.2); ganarSpin(t, 0.15); this.events.push({ tipo: 'bloqueo', racer: t }); }
         if (!t.fx.invuln && t.cb?.bloqueo && esParry(t)) { ganarSpin(t, PARRY.spin); this.events.push({ tipo: 'parry', racer: t, por: p.owner }); return false; } // U5: el proyectil se anula
         if (!t.fx.invuln) {

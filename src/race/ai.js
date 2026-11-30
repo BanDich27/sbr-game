@@ -29,7 +29,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
   if (P.desvioPartes && race.partes) { const pa = race.partes.find(q => !q.dueño && Math.hypot(q.x - r.x, q.z - r.z) < P.desvioPartes); if (pa) { tx = pa.x; tz = pa.z; } } // Pocoloco va a por las partes
   if (r.st?.def?.rol === 'melee' && race.state === 'carrera' && r.st.cd <= 0 && !r.fx.stun) { // J3b: el melee se pega al rival más cercano (< 30 u) cuando tiene el golpe listo
     let mo = null, md = 30; for (const o of race.racers) { if (o === r || o.eliminado || o.finished || (r.bando && o.bando === r.bando)) continue; const dd = Math.hypot(o.x - r.x, o.z - r.z); if (dd < md && (o.t - r.t) * track.length > -3) { md = dd; mo = o; } } // solo rivales por delante o a la par: así nunca se persiguen en círculo
-    if (mo && md > 5) { tx = mo.x; tz = mo.z; }
+    if (mo && md > 5) { const lim = track.ancho / 2 + 2; track.pointAt(Math.min(1, mo.t), tmp); track.tangentAt(Math.min(1, mo.t), tan); const off = (mo.x - tmp.x) * -tan.z + (mo.z - tmp.z) * tan.x, k = Math.max(-lim, Math.min(lim, off)) - off; tx = mo.x - tan.z * k; tz = mo.z + tan.x * k; } // QA-124: el objetivo se recorta al ancho de la pista
   }
   let d = Math.atan2(tx - r.x, tz - r.z) - r.heading;
   d = Math.atan2(Math.sin(d), Math.cos(d));

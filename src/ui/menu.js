@@ -14,6 +14,7 @@ import { buildRacer, animateRacer } from '../render/characters.js';
 import { EQUIPO, MAX_PUESTOS } from '../data/equipo.js';
 import { LOGROS } from '../data/logros.js';
 import { CABALLOS } from '../data/caballos.js';
+import { caballoBloque, animarCaballoBloque, conPelaje, PELAJES } from '../render/caballoBloque.js';
 import { varianteDe, VESTUARIO, PRECIOS, RANGO_DORADO, TRAJES, NOMBRE_TRAJE } from '../data/vestuario.js';
 import { comprarTraje, ponerTraje, comprarCaballo, elegirCaballo, comprarEquipo, equipar, quitar, leerPerfil, guardarPerfil, rangoDe, MEJORAS, MAX_MEJORA, costeMejora, comprarMejora, BLOQUEO, desbloqueado, comprarPersonaje, MAESTRIAS, nivelMaestria } from '../perfil.js';
 
@@ -95,6 +96,19 @@ export function showMenu(onStart, saved, onContinue) {
     const bt = document.createElement('button'); bt.className = 'r'; bt.textContent = 'Establo'; bt.style.marginLeft = '8px'; el.querySelector('#opc').after(bt);
     bt.onclick = () => {
       const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:18px;z-index:5';
+      let vistaId = null, vista = null;
+      const liberarVista = () => { if (vista) { cancelAnimationFrame(vista.raf); vista.rend.dispose(); vista.rend.forceContextLoss(); vista = null; } };
+      const mostrarCaballo = (dlg, id) => { // U8: vista 3D del caballo de bloques con su capa
+        liberarVista(); const cont = dlg.querySelector('#vista-cab'); if (!cont) return;
+        const h = CABALLOS[id], base = sel.caballo || { color: 0xb07a3a, crin: 0xf2e2c0 };
+        const rend = new THREE.WebGLRenderer({ antialias: false, alpha: true }); rend.setSize(240, 130); cont.innerHTML = ''; cont.appendChild(rend.domElement);
+        const sc = new THREE.Scene(), cm = new THREE.PerspectiveCamera(35, 240 / 130, 0.1, 50); cm.position.set(0, 1.8, 6); cm.lookAt(0, 1, 0);
+        sc.add(new THREE.HemisphereLight(0xffffff, 0x886644, 1.4)); const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(3, 6, 4); sc.add(sun);
+        const cab = caballoBloque(PELAJES[h.pelaje] ? conPelaje(base, h.pelaje) : base); sc.add(cab);
+        const t0 = performance.now(); let tp = t0, raf = 0;
+        const bucle = t => { cab.rotation.y = (t - t0) / 1500; animarCaballoBloque(cab, 0, (t - tp) / 1000, null); tp = t; rend.render(sc, cm); vista.raf = requestAnimationFrame(bucle); };
+        vista = { rend, raf }; vista.raf = requestAnimationFrame(bucle);
+      };
       const pinta = () => {
         dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Establo · $' + perfil.dolares + '</h2>' + Object.entries(MEJORAS).map(([k, n]) => {
           const nv = perfil.mejoras[k], max = nv >= MAX_MEJORA, c = costeMejora(nv);
@@ -102,21 +116,23 @@ export function showMenu(onStart, saved, onContinue) {
         }).join('') + '<h3 style="margin:6px 0 0;color:#ffd34a">Equipo (' + perfil.equipo.puestos.length + '/' + MAX_PUESTOS + ')</h3>' + Object.entries(EQUIPO).map(([id, e]) => {
           const tengo = perfil.equipo.comprados.includes(id), pu = perfil.equipo.puestos.includes(id);
           return '<div style="font-size:15px">' + e.nombre + ' · ' + e.efecto + ' <button class="r" data-e="' + id + '"' + ((!tengo && perfil.dolares < e.precio) || (tengo && !pu && perfil.equipo.puestos.length >= MAX_PUESTOS) ? ' disabled' : '') + '>' + (!tengo ? 'Comprar $' + e.precio : pu ? 'Quitar' : 'Equipar') + '</button></div>';
-        }).join('') + '<h3 style="margin:6px 0 0;color:#ffd34a">Cuadra</h3>' + Object.values(CABALLOS).map(h => {
-          const tengo = perfil.cuadra.comprados.includes(h.id), pu = perfil.cuadra.puesto === h.id, m = h.mods, bar = v => '●'.repeat(Math.max(0, Math.min(5, Math.round(3 + ((v || 1) - 1) * 15)))) ;
+        }).join('') + '<h3 style="margin:6px 0 0;color:#ffd34a">Cuadra</h3><div id="vista-cab" style="width:240px;height:130px"></div>' + Object.values(CABALLOS).map(h => {
+          const tengo = perfil.cuadra.comprados.includes(h.id), pu = perfil.cuadra.puesto === h.id, m = h.mods, bar = v => { const n = Math.max(0, Math.min(5, Math.round(3 + ((v || 1) - 1) * 15))); return '<b style="display:inline-block;width:40px;height:7px;background:#fff3;vertical-align:middle"><i style="display:block;height:100%;width:' + n * 20 + '%;background:#ffd34a"></i></b>'; };
           const ok = tengo || (perfil.dolares >= h.precio && rangoDe(perfil.xp).nivel >= h.rango);
-          return '<div style="font-size:14px">' + (pu ? '⭐ ' : '') + h.nombre + ' · Vel ' + bar(m.vel) + ' Ace ' + bar(m.acel) + ' Res ' + bar(m.resist) + ' Sal ' + bar(m.salto) + ' Gir ' + bar(m.giro) + ' <button class="r" data-h="' + h.id + '"' + (pu || !ok ? ' disabled' : '') + '>' + (pu ? 'Elegido' : tengo ? 'Elegir' : 'Comprar $' + h.precio + (h.rango ? ' (rango ' + h.rango + ')' : '')) + '</button></div>';
+          return '<div style="font-size:14px"><span data-v="' + h.id + '" style="cursor:pointer;text-decoration:underline">' + (pu ? '⭐ ' : '') + h.nombre + '</span> · Vel ' + bar(m.vel) + ' Ace ' + bar(m.acel) + ' Res ' + bar(m.resist) + ' Sal ' + bar(m.salto) + ' Gir ' + bar(m.giro) + ' <button class="r" data-h="' + h.id + '"' + (pu || !ok ? ' disabled' : '') + '>' + (pu ? 'Elegido' : tengo ? 'Elegir' : 'Comprar $' + h.precio + (h.rango ? ' (rango ' + h.rango + ')' : '')) + '</button></div>';
         }).join('') + '<h3 style="margin:6px 0 0;color:#ffd34a">Vestuario · ' + sel.nombre + '</h3>' + TRAJES.map(tr => {
           const k = sel.id + ':' + tr, tengo = tr === 'clasico' || perfil.vestuario.comprados.includes(k), pu = (perfil.vestuario.puesto[sel.id] || 'clasico') === tr, v = tr === 'clasico' ? { camisa: sel.look.ropa, pantalon: 0x4a4a5a } : VESTUARIO[sel.id][tr];
           const cu = c => '<i style="display:inline-block;width:14px;height:14px;border:1px solid #fff;background:#' + c.toString(16).padStart(6, '0') + '"></i>';
           const bloq = tr === 'dorado' && !tengo && rangoDe(perfil.xp).nivel < RANGO_DORADO, ok = tengo || (!bloq && perfil.dolares >= PRECIOS[tr]);
           return '<div style="font-size:14px">' + cu(v.camisa) + cu(v.pantalon) + ' ' + NOMBRE_TRAJE[tr] + (bloq ? ' 🔒 rango ' + RANGO_DORADO : '') + ' <button class="r" data-t="' + tr + '"' + (pu || !ok ? ' disabled' : '') + '>' + (pu ? 'Puesto' : tengo ? 'Poner' : 'Comprar $' + PRECIOS[tr]) + '</button></div>';
         }).join('') + '<button class="r cerrar">Cerrar</button>';
+        mostrarCaballo(dlg, vistaId || perfil.cuadra.puesto);
+        dlg.querySelectorAll('span[data-v]').forEach(sp => { sp.onclick = () => { vistaId = sp.dataset.v; mostrarCaballo(dlg, vistaId); }; });
         dlg.querySelectorAll('button[data-t]').forEach(b => { b.onclick = () => { const tr = b.dataset.t, tengo = tr === 'clasico' || perfil.vestuario.comprados.includes(sel.id + ':' + tr), r = tengo ? ponerTraje(perfil, sel.id, tr) : comprarTraje(perfil, sel.id, tr); if (r.ok) { perfil = r.perfil; if (!tengo) { const q = ponerTraje(perfil, sel.id, tr); if (q.ok) perfil = q.perfil; } guardarPerfil(perfil); pintaCab(); pick(sel); pinta(); } }; });
         dlg.querySelectorAll('button[data-h]').forEach(b => { b.onclick = () => { const id = b.dataset.h, r = perfil.cuadra.comprados.includes(id) ? elegirCaballo(perfil, id) : comprarCaballo(perfil, id); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); pinta(); } }; });
         dlg.querySelectorAll('button[data-e]').forEach(b => { b.onclick = () => { const id = b.dataset.e, eq = perfil.equipo; const r = !eq.comprados.includes(id) ? comprarEquipo(perfil, id) : eq.puestos.includes(id) ? quitar(perfil, id) : equipar(perfil, id); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); pinta(); } }; });
         dlg.querySelectorAll('button[data-k]').forEach(b => { b.onclick = () => { const r = comprarMejora(perfil, b.dataset.k); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); pinta(); } }; });
-        dlg.querySelector('.cerrar').onclick = () => dlg.remove();
+        dlg.querySelector('.cerrar').onclick = () => { liberarVista(); dlg.remove(); };
       };
       pinta(); el.appendChild(dlg);
     };

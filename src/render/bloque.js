@@ -1,0 +1,311 @@
+// Directiva 2026-11-30: jinetes estilo juego (bloques, tipo Roblox). Cuerpo base común hecho de cajas
+// y la identidad en lo que más se reconoce: pelo, gorro/sombrero, ropa (texturas dibujadas por código) y accesorios.
+// Sistema local: mira a +Z, derecha del personaje = -X, origen en las caderas.
+import * as THREE from 'three';
+import { toonMat } from './toon.js';
+
+// ---- utilidades -------------------------------------------------------------------------------
+const _geo = new Map();
+const caja = (w, h, d) => { const k = `${w}|${h}|${d}`; let g = _geo.get(k); if (!g) { g = new THREE.BoxGeometry(w, h, d); g.userData.compartida = true; _geo.set(k, g); } return g; };
+const cil = (r1, r2, h, s = 12) => { const k = `c${r1}|${r2}|${h}|${s}`; let g = _geo.get(k); if (!g) { g = new THREE.CylinderGeometry(r1, r2, h, s); g.userData.compartida = true; _geo.set(k, g); } return g; };
+const esf = r => { const k = 'e' + r; let g = _geo.get(k); if (!g) { g = new THREE.IcosahedronGeometry(r, 1); g.userData.compartida = true; _geo.set(k, g); } return g; };
+const mesh = (geo, mat, p, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, typeof mat === 'number' ? toonMat(mat) : mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); p.add(m); return m; };
+const B = (p, w, h, d, c, x, y, z, rx, ry, rz) => mesh(caja(w, h, d), c, p, x, y, z, rx, ry, rz);
+const C = (p, r1, r2, h, c, x, y, z, rx, ry, rz, s) => mesh(cil(r1, r2, h, s), c, p, x, y, z, rx, ry, rz);
+const S = (p, r, c, x, y, z) => mesh(esf(r), c, p, x, y, z);
+const piv = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
+const hex = c => '#' + new THREE.Color(c).getHexString();
+let _star;
+function estrella(p, r, c, x, y, z, ry = 0) {
+  if (!_star) { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, rr = i % 2 ? 0.45 : 1; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * rr, Math.cos(a) * rr); } _star = new THREE.ExtrudeGeometry(s, { depth: 0.3, bevelEnabled: false }); _star.userData.compartida = true; }
+  const m = mesh(_star, c, p, x, y, z, 0, ry); m.scale.set(r, r, r * 0.25); return m;
+}
+// Texturas de canvas cacheadas (por clave): se comparten entre corredores y no se liberan.
+const _tex = new Map();
+function tex(clave, w, h, dibuja) {
+  let t = _tex.get(clave);
+  if (!t) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; dibuja(c.getContext('2d'), w, h);
+    t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.userData.cacheada = true; _tex.set(clave, t);
+  }
+  return t;
+}
+const _matTex = new Map();
+const matTex = (clave, t) => { let m = _matTex.get(clave); if (!m) { m = new THREE.MeshToonMaterial({ map: t, gradientMap: toonMat(0).gradientMap }); _matTex.set(clave, m); } return m; };
+const decal = (p, w, h, t, clave, x, y, z, ry = 0) => mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true }), p, x, y, z, 0, ry);
+function dibEstrella(g, cx, cy, r, color) { g.fillStyle = color; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; g[i ? 'lineTo' : 'moveTo'](cx + Math.sin(a) * rr, cy - Math.cos(a) * rr); } g.closePath(); g.fill(); }
+
+// ---- medidas del cuerpo base ------------------------------------------------------------------
+export const PIERNA = 0.84, TORSO = 0.78, CABEZA_H = 0.6;
+const HW = 0.62, HD = 0.56; // cabeza: ancho y fondo
+
+// ---- ropa: color de piezas + dibujo del pecho/espalda (canvas 64x64) ----------------------------
+// camisa, mangas, manos, pantalon, botas; frente/espalda: (g, w, h, d) => dibujo sobre el color de la camisa.
+const ROPA = {
+  johnny: { camisa: 0x23285e, mangas: 0x23285e, pantalon: 0x8aa0c8, botas: 0x5a3418,
+    frente: g => { g.fillStyle = '#f0f0f0'; g.fillRect(22, 0, 20, 8); g.fillStyle = '#c8c8d8'; g.fillRect(31, 8, 2, 56); dibEstrella(g, 18, 26, 9, '#f2d43a'); dibEstrella(g, 46, 40, 6, '#f2d43a'); g.fillStyle = '#3a2412'; g.fillRect(0, 56, 64, 8); g.fillStyle = '#d4af37'; g.fillRect(28, 56, 8, 8); },
+    espalda: g => { dibEstrella(g, 32, 30, 16, '#f2d43a'); g.fillStyle = '#3a2412'; g.fillRect(0, 56, 64, 8); } },
+  gyro: { camisa: 0x2e7d4f, mangas: 0x1f5a37, pantalon: 0x1f3a2a, botas: 0x4a2a14,
+    frente: g => { g.fillStyle = '#e8f0e0'; g.beginPath(); g.moveTo(20, 0); g.lineTo(32, 22); g.lineTo(44, 0); g.fill(); g.fillStyle = '#1f5a37'; g.fillRect(0, 0, 12, 64); g.fillRect(52, 0, 12, 64); g.fillStyle = '#d4af37'; for (let i = 0; i < 4; i++) { g.fillRect(14, 26 + i * 8, 4, 4); g.fillRect(46, 26 + i * 8, 4, 4); } g.fillStyle = '#5a3418'; g.fillRect(0, 54, 64, 10); g.fillStyle = '#d4af37'; g.fillRect(27, 54, 10, 10); },
+    espalda: g => { g.fillStyle = '#1f5a37'; g.fillRect(0, 0, 64, 10); g.fillStyle = '#5a3418'; g.fillRect(0, 54, 64, 10); } },
+  diego: { camisa: 0xf0f0f0, mangas: 0xf0f0f0, manos: 0x1a1a1a, pantalon: 0xe8e4d8, botas: 0x111111,
+    frente: g => { g.fillStyle = '#c0182a'; g.fillRect(0, 0, 64, 6); g.fillRect(29, 6, 6, 50); g.fillStyle = '#111'; g.font = 'bold 26px serif'; g.textAlign = 'center'; g.fillText('D', 16, 36); g.fillStyle = '#1a1a1a'; g.fillRect(0, 56, 64, 8); g.fillStyle = '#c0c0c8'; g.fillRect(28, 56, 8, 8); },
+    espalda: g => { g.fillStyle = '#c0182a'; g.fillRect(0, 0, 64, 6); g.font = 'bold 30px serif'; g.textAlign = 'center'; g.fillText('D', 32, 40); g.fillStyle = '#1a1a1a'; g.fillRect(0, 56, 64, 8); } },
+  valentine: { camisa: 0x1e3a8a, mangas: 0x1e3a8a, pantalon: 0x1a2a5a, botas: 0x111111,
+    frente: g => { g.fillStyle = '#f4f4f8'; g.fillRect(24, 0, 16, 64); g.fillStyle = '#d4af37'; for (let i = 0; i < 5; i++) { g.fillRect(16, 10 + i * 10, 4, 4); g.fillRect(44, 10 + i * 10, 4, 4); } g.fillRect(0, 0, 64, 3); g.fillStyle = '#c0182a'; g.fillRect(0, 50, 64, 6); },
+    espalda: g => { g.fillStyle = '#d4af37'; g.fillRect(0, 0, 64, 3); g.fillStyle = '#c0182a'; g.fillRect(0, 50, 64, 6); } },
+  mountain_tim: { camisa: 0xd8c8a0, mangas: 0xd8c8a0, pantalon: 0x4a5a7a, botas: 0x5a3418,
+    frente: g => { g.fillStyle = '#5a3418'; g.fillRect(0, 0, 18, 64); g.fillRect(46, 0, 18, 64); g.fillStyle = '#e0c080'; for (let i = 0; i < 9; i++) g.fillRect(i * 7, 58, 3, 6); g.fillStyle = '#b8a880'; for (let i = 0; i < 4; i++) g.fillRect(31, 10 + i * 12, 3, 3); },
+    espalda: g => { g.fillStyle = '#5a3418'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#e0c080'; for (let i = 0; i < 9; i++) g.fillRect(i * 7, 58, 3, 6); } },
+  sandman: { camisa: 0x9a5a34, mangas: 0x9a5a34, pantalon: 0xc89a5a, botas: 0x8a5a2a,
+    frente: g => { g.fillStyle = '#8a5a2a'; g.fillRect(8, 20, 48, 36); g.fillStyle = '#3aa0a0'; for (let i = 0; i < 5; i++) g.fillRect(10 + i * 10, 22, 6, 6); g.fillStyle = '#f0e0c0'; for (let i = 0; i < 6; i++) g.fillRect(10 + i * 8, 50, 3, 14); },
+    espalda: g => { g.fillStyle = '#8a5a2a'; g.fillRect(8, 20, 48, 36); } },
+  hot_pants: { camisa: 0xd86aa8, mangas: 0xd86aa8, pantalon: 0xb04a88, botas: 0xf4f0f0,
+    frente: g => { g.fillStyle = '#fff'; for (const [x, y] of [[18, 18], [46, 18], [32, 40]]) { g.fillRect(x - 7, y - 2, 14, 4); g.fillRect(x - 2, y - 7, 4, 14); } g.fillStyle = '#f4f0f0'; g.fillRect(0, 0, 64, 5); },
+    espalda: g => { g.fillStyle = '#fff'; g.fillRect(22, 24, 20, 6); g.fillRect(29, 14, 6, 30); } },
+  wekapipo: { camisa: 0x3a3a5a, mangas: 0x3a3a5a, pantalon: 0x2a2a3a, botas: 0x111111,
+    frente: g => { g.fillStyle = '#d4af37'; g.fillRect(29, 0, 6, 64); for (let i = 0; i < 5; i++) g.fillRect(22, 6 + i * 11, 20, 3); g.fillStyle = '#9a9aa8'; g.fillRect(0, 54, 64, 10); },
+    espalda: g => { g.fillStyle = '#9a9aa8'; g.fillRect(0, 54, 64, 10); } },
+  magent: { camisa: 0x6a2a8a, mangas: 0x6a2a8a, pantalon: 0x4a1a6a, botas: 0x1a1a1a,
+    frente: g => { g.fillStyle = '#f0f0f0'; g.fillRect(26, 0, 12, 64); g.fillStyle = '#3a1050'; g.beginPath(); g.moveTo(26, 0); g.lineTo(18, 30); g.lineTo(26, 36); g.fill(); g.beginPath(); g.moveTo(38, 0); g.lineTo(46, 30); g.lineTo(38, 36); g.fill(); g.fillStyle = '#20d0d0'; g.fillRect(46, 14, 8, 5); g.fillStyle = '#111'; g.fillRect(30, 4, 4, 30); },
+    espalda: () => {} },
+  pocoloco: { camisa: 0xf3d0a0, mangas: 0xf08a20, pantalon: 0x5a4a8a, botas: 0x5a3418,
+    frente: g => { g.fillStyle = '#f08a20'; g.fillRect(0, 0, 22, 64); g.fillRect(42, 0, 22, 64); g.fillStyle = '#f2d43a'; for (let i = 0; i < 3; i++) { g.fillRect(16, 12 + i * 14, 4, 4); g.fillRect(44, 12 + i * 14, 4, 4); } g.fillStyle = '#20a050'; g.fillRect(0, 54, 64, 10); },
+    espalda: g => { g.fillStyle = '#f08a20'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#20a050'; g.fillRect(0, 54, 64, 10); } },
+  norisuke: { camisa: 0x204070, mangas: 0x204070, pantalon: 0x30303a, botas: 0x2a2018,
+    frente: g => { g.fillStyle = '#f0f0f0'; g.beginPath(); g.moveTo(14, 0); g.lineTo(36, 40); g.lineTo(42, 40); g.lineTo(22, 0); g.fill(); g.beginPath(); g.moveTo(50, 0); g.lineTo(28, 40); g.lineTo(22, 40); g.lineTo(42, 0); g.fill(); g.fillStyle = '#9a9aa8'; g.fillRect(0, 44, 64, 10); },
+    espalda: g => { g.fillStyle = '#f0f0f0'; g.beginPath(); g.arc(32, 24, 10, 0, 7); g.fill(); g.fillStyle = '#204070'; g.beginPath(); g.arc(32, 24, 5, 0, 7); g.fill(); g.fillStyle = '#9a9aa8'; g.fillRect(0, 44, 64, 10); } },
+};
+const ropaDe = d => ROPA[d.id] || { camisa: d.look.ropa, mangas: d.look.ropa, pantalon: 0x4a4a5a, botas: 0x2a2018, frente: () => {}, espalda: () => {} };
+function matsTorso(d, R) {
+  const base = hex(R.camisa), lado = toonMat(R.camisa);
+  const cara = (n, f) => matTex(d.id + n, tex('torso' + d.id + n, 64, 64, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); f(g, w, h); }));
+  // orden de caras de BoxGeometry: +X, -X, +Y, -Y, +Z (frente), -Z (espalda)
+  return [lado, lado, lado, lado, cara('f', R.frente), cara('e', R.espalda)];
+}
+
+// ---- caras (canvas 64x64 en un plano delante de la cabeza) -----------------------------------
+const CARA = {
+  johnny: { ojos: 'grande', cejas: 'suave', boca: 'sonrisa' },
+  gyro: { ojos: 'pillo', cejas: 'suave', boca: 'go' },
+  diego: { ojos: 'frio', cejas: 'dura', boca: 'labios', labios: '#3a6a2a' },
+  valentine: { ojos: 'frio', cejas: 'recta', boca: 'labios', labios: '#7a1a2a' },
+  mountain_tim: { ojos: 'pillo', cejas: 'recta', boca: 'bigote' },
+  sandman: { ojos: 'frio', cejas: 'dura', boca: 'seria', marcas: 'pintura' },
+  hot_pants: { ojos: 'grande', cejas: 'suave', boca: 'labios', labios: '#c04a6a', pestanas: true },
+  wekapipo: { ojos: 'frio', cejas: 'dura', boca: 'bigote', marcas: 'cicatriz' },
+  magent: { ojos: 'gafas', cejas: 'dura', boca: 'mueca' },
+  pocoloco: { ojos: 'feliz', cejas: 'suave', boca: 'risa' },
+  norisuke: { ojos: 'cerrado', cejas: 'blanca', boca: 'barba' },
+};
+function caraTex(d) {
+  const f = CARA[d.id] || { ojos: 'grande', cejas: 'suave', boca: 'seria' };
+  return tex('cara' + d.id, 64, 64, g => {
+    g.fillStyle = '#1a1010'; g.strokeStyle = '#1a1010'; g.lineCap = 'round';
+    for (const x of [21, 43]) {
+      const s = x < 32 ? 1 : -1;
+      if (f.ojos === 'gafas') continue;
+      if (f.ojos === 'cerrado' || f.ojos === 'feliz') { g.lineWidth = 3; g.beginPath(); f.ojos === 'feliz' ? g.arc(x, 30, 5, Math.PI, 0) : (g.moveTo(x - 6, 29), g.lineTo(x + 6, 29)); g.stroke(); }
+      else {
+        const h = f.ojos === 'grande' ? 7 : f.ojos === 'frio' ? 4 : 5;
+        g.fillStyle = '#fff'; g.fillRect(x - 6, 28 - h / 2, 12, h + 1);
+        g.fillStyle = d.id === 'johnny' || d.id === 'valentine' ? '#2a5aa8' : d.id === 'diego' ? '#3a8a4a' : '#3a2414'; g.fillRect(x - 3 + (f.ojos === 'pillo' ? s : 0), 28 - h / 2, 6, h + 1);
+        g.fillStyle = '#1a1010'; g.fillRect(x - 7, 27 - h / 2, 14, 2);
+        if (f.pestanas) { g.fillRect(x + 5 * -s, 24 - h / 2, 2 * -s, 3); }
+      }
+      g.lineWidth = 3; g.strokeStyle = f.cejas === 'blanca' ? '#f0f0f0' : '#1a1010'; g.beginPath();
+      if (f.cejas === 'dura') { g.moveTo(x - 7 * s, 16); g.lineTo(x + 7 * s, 21); }
+      else if (f.cejas === 'suave') { g.moveTo(x - 7, 20); g.quadraticCurveTo(x, 15, x + 7, 20); }
+      else { g.moveTo(x - 7, 19); g.lineTo(x + 7, 19); }
+      g.stroke(); g.strokeStyle = '#1a1010';
+    }
+    if (f.ojos === 'gafas') { g.fillStyle = '#20d0d0'; g.fillRect(10, 22, 44, 12); g.fillStyle = '#0a5a6a'; g.fillRect(12, 24, 17, 8); g.fillRect(35, 24, 17, 8); }
+    if (f.marcas === 'pintura') { g.fillStyle = '#c0182a'; g.fillRect(10, 38, 10, 3); g.fillRect(44, 38, 10, 3); }
+    if (f.marcas === 'cicatriz') { g.lineWidth = 2; g.beginPath(); g.moveTo(48, 14); g.lineTo(52, 40); g.stroke(); }
+    g.lineWidth = 3;
+    switch (f.boca) {
+      case 'sonrisa': g.beginPath(); g.arc(32, 42, 7, 0.2, Math.PI - 0.2); g.stroke(); break;
+      case 'go': g.fillStyle = '#1a1010'; g.fillRect(20, 44, 24, 10); g.fillStyle = '#e8c040'; g.fillRect(21, 45, 22, 8); g.fillStyle = '#1a1010'; g.font = 'bold 7px sans-serif'; g.textAlign = 'center'; g.fillText('GO!GO!', 32, 52); break;
+      case 'labios': g.fillStyle = f.labios; g.fillRect(25, 46, 14, 4); g.fillRect(27, 50, 10, 2); break;
+      case 'bigote': g.fillStyle = '#1a1010'; g.fillRect(18, 42, 28, 5); g.fillRect(16, 45, 5, 5); g.fillRect(43, 45, 5, 5); g.fillRect(28, 51, 8, 2); break;
+      case 'mueca': g.beginPath(); g.moveTo(24, 50); g.lineTo(40, 46); g.stroke(); break;
+      case 'risa': g.fillStyle = '#1a1010'; g.beginPath(); g.arc(32, 42, 12, 0, Math.PI); g.fill(); g.fillStyle = '#fff'; g.fillRect(21, 42, 22, 4); break;
+      case 'barba': g.fillStyle = '#f0f0f0'; g.beginPath(); g.moveTo(10, 38); g.lineTo(54, 38); g.lineTo(32, 64); g.fill(); g.fillStyle = '#1a1010'; g.fillRect(27, 44, 10, 2); break;
+      default: g.beginPath(); g.moveTo(26, 48); g.lineTo(38, 48); g.stroke();
+    }
+  });
+}
+
+// ---- pelo y sombreros (sobre la cabeza: centro en 0,0,0; mitades 0.31 x 0.30 x 0.28) -----------
+// Piezas básicas de pelo
+function pelo(p, c, { flequillo = true, largo = 0, lados = 0.2 } = {}) {
+  B(p, HW + 0.06, 0.14, HD + 0.06, c, 0, 0.3, 0);                       // casquete
+  B(p, HW + 0.06, 0.34 + largo, 0.1, c, 0, 0.17 - (0.34 + largo) / 2, -0.31); // nuca/melena
+  [-1, 1].forEach(s => B(p, 0.06, lados + 0.1, HD * 0.7, c, s * 0.34, 0.25 - (lados + 0.1) / 2, -0.06)); // patillas
+  if (flequillo) B(p, HW + 0.02, 0.1, 0.06, c, 0, 0.24, 0.3);
+}
+const SOMBRERO = {
+  // Johnny: gorro de punto azul con vuelta blanca, visera corta y estrellas amarillas; melena rubia hasta los hombros.
+  gorro_estrellas: (d, p) => {
+    const az = 0x23285e;
+    pelo(p, d.look.pelo, { flequillo: false, largo: 0.28, lados: 0.42 });
+    for (let i = 0; i < 5; i++) B(p, 0.1, 0.16 + (i % 2) * 0.05, 0.06, d.look.pelo, (i - 2) * 0.12, 0.16 - (i % 2) * 0.03, 0.3); // flequillo en mechones
+    B(p, HW + 0.1, 0.3, HD + 0.1, az, 0, 0.42, 0);
+    B(p, HW + 0.14, 0.1, HD + 0.14, 0xe8e8f0, 0, 0.28, 0);
+    B(p, HW * 0.75, 0.05, 0.2, az, 0, 0.25, 0.42, 0.15);
+    B(p, 0.2, 0.08, 0.2, az, 0, 0.6, 0);
+    estrella(p, 0.09, 0xf2d43a, 0, 0.44, 0.335);
+    [-1, 1].forEach(s => { estrella(p, 0.07, 0xf2d43a, s * 0.2, 0.47, 0.335); estrella(p, 0.08, 0xf2d43a, s * 0.365, 0.44, 0, s * Math.PI / 2); });
+    estrella(p, 0.09, 0xf2d43a, 0, 0.44, -0.335, Math.PI);
+  },
+  // Gyro: sombrero verde de copa baja con rejilla y ala ancha, banda dorada; pelo rubio largo con dos trenzas delante.
+  gyro: (d, p) => {
+    const v = 0x2e6a3f, o = 0xd4af37;
+    pelo(p, d.look.pelo, { largo: 0.3, lados: 0.3 });
+    [-1, 1].forEach(s => { for (let i = 0; i < 4; i++) B(p, 0.1, 0.1, 0.1, d.look.pelo, s * 0.25, -0.12 - i * 0.11, 0.3 - i * 0.01, 0, 0, i % 2 ? 0.4 : -0.4); });
+    C(p, 0.66, 0.66, 0.05, v, 0, 0.33, 0, 0.08, 0, 0, 16);
+    C(p, 0.38, 0.4, 0.3, v, 0, 0.5, 0, 0, 0, 0, 12);
+    C(p, 0.405, 0.405, 0.08, o, 0, 0.39, 0, 0, 0, 0, 12);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI; B(p, 0.03, 0.03, 0.8, 0x173a22, 0, 0.66, 0, 0, a, 0); }
+    decal(p, 0.36, 0.08, tex('gogo', 64, 16, g => { g.fillStyle = '#d4af37'; g.fillRect(0, 0, 64, 16); g.fillStyle = '#173a22'; g.font = 'bold 13px sans-serif'; g.textAlign = 'center'; g.fillText('GO!GO!', 32, 13); }), 'gogo', 0, 0.39, 0.411);
+  },
+  // Diego: casco de jockey rojo con visera y "D" blanca; pelo rubio liso a la altura de la mandíbula.
+  casco_jockey: (d, p) => {
+    pelo(p, d.look.pelo, { flequillo: false, largo: 0.08, lados: 0.36 });
+    B(p, 0.1, 0.18, 0.06, d.look.pelo, -0.18, 0.13, 0.3, 0, 0, -0.3);
+    B(p, HW + 0.1, 0.28, HD + 0.1, d.look.acento, 0, 0.4, 0);
+    B(p, HW - 0.04, 0.12, 0.06, d.look.acento, 0, 0.6, 0);
+    B(p, HW + 0.04, 0.05, 0.24, 0x1a1a1a, 0, 0.27, 0.42, 0.1);
+    B(p, 0.06, 0.32, 0.06, 0xf0f0f0, 0, 0.44, 0);
+    decal(p, 0.22, 0.22, tex('dcasco', 32, 32, g => { g.fillStyle = '#fff'; g.font = 'bold 30px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('D', 16, 17); }), 'dcasco', 0, 0.42, 0.336);
+  },
+  // Valentine: rizos rubios largos (columnas de bucles) a los lados y detrás.
+  rizos_valentine: (d, p) => {
+    const c = d.look.pelo;
+    B(p, HW + 0.08, 0.16, HD + 0.08, c, 0, 0.32, 0);
+    B(p, HW + 0.04, 0.12, 0.08, c, 0, 0.24, 0.29);
+    for (const [x, z, n] of [[-0.38, 0.12, 4], [0.38, 0.12, 4], [-0.38, -0.12, 5], [0.38, -0.12, 5], [-0.2, -0.34, 5], [0, -0.36, 5], [0.2, -0.34, 5]])
+      for (let i = 0; i < n; i++) S(p, 0.11, c, x + (i % 2 ? 0.02 : -0.02) * Math.sign(x || 1), 0.24 - i * 0.17, z);
+    [-1, 1].forEach(s => S(p, 0.12, c, s * 0.22, 0.4, 0.2));
+  },
+  // Mountain Tim: sombrero de vaquero marrón con copa hundida y ala curvada hacia arriba en los lados.
+  vaquero: (d, p) => {
+    const c = 0x7a4a24;
+    pelo(p, d.look.pelo, { flequillo: false, lados: 0.25 });
+    B(p, 0.66, 0.05, 0.84, c, 0, 0.32, 0);
+    [-1, 1].forEach(s => B(p, 0.24, 0.05, 0.84, c, s * 0.42, 0.39, 0, 0, 0, s * 0.55));
+    B(p, 0.5, 0.3, 0.5, c, 0, 0.48, 0); B(p, 0.2, 0.06, 0.52, 0x5a3418, 0, 0.63, 0);
+    B(p, 0.52, 0.07, 0.52, 0x2a1a0c, 0, 0.37, 0);
+  },
+  // Pocoloco: sombrero de ala muy ancha, copa alta con banda verde.
+  vaquero_ancho: (d, p) => {
+    pelo(p, d.look.pelo, { flequillo: false });
+    C(p, 0.95, 0.95, 0.05, 0xe0b060, 0, 0.32, 0, 0, 0, 0, 16);
+    C(p, 0.34, 0.38, 0.4, 0xe0b060, 0, 0.53, 0, 0, 0, 0, 12);
+    C(p, 0.385, 0.385, 0.08, d.look.acento, 0, 0.38, 0, 0, 0, 0, 12);
+  },
+  // Sandman: cinta en la frente con pluma; melena negra larga por la espalda.
+  pluma: (d, p) => {
+    pelo(p, d.look.pelo, { largo: 0.7, lados: 0.55 });
+    B(p, HW + 0.1, 0.08, HD + 0.1, d.look.acento, 0, 0.18, 0);
+    B(p, 0.07, 0.42, 0.03, 0xf0e8d0, 0.2, 0.42, -0.32, 0, 0, -0.3); B(p, 0.07, 0.12, 0.031, 0x1a1a1a, 0.27, 0.6, -0.32, 0, 0, -0.3);
+  },
+  // Hot Pants: casquete blanco con plumas rosas; pelo rubio corto.
+  casco_plumas: (d, p) => {
+    pelo(p, d.look.pelo, { largo: -0.05, lados: 0.3 });
+    B(p, HW + 0.1, 0.24, HD + 0.1, 0xf4f4f8, 0, 0.4, 0);
+    B(p, HW + 0.12, 0.06, HD + 0.12, 0xd86aa8, 0, 0.3, 0);
+    for (let i = 0; i < 5; i++) B(p, 0.06, 0.36, 0.12, i % 2 ? 0xd86aa8 : 0xf4c0dc, 0, 0.62, (i - 2) * 0.12, (i - 2) * 0.25);
+  },
+  // Wekapipo: bombín negro.
+  bombin: (d, p) => {
+    pelo(p, d.look.pelo, { flequillo: false });
+    C(p, 0.5, 0.5, 0.05, 0x1a1a1a, 0, 0.32, 0, 0, 0, 0, 14);
+    S(p, 0.33, 0x1a1a1a, 0, 0.45, 0).scale.set(1, 0.85, 1);
+    C(p, 0.335, 0.335, 0.06, 0x5a5a6a, 0, 0.38, 0, 0, 0, 0, 14);
+  },
+  // Magent: cresta negra.
+  cresta: (d, p) => {
+    B(p, HW + 0.04, 0.06, HD + 0.04, d.look.pelo, 0, 0.3, 0);
+    for (let i = 0; i < 5; i++) B(p, 0.1, 0.26 - Math.abs(i - 2) * 0.04, 0.14, d.look.pelo, 0, 0.42, 0.26 - i * 0.13, -0.3 + i * 0.15);
+  },
+  // Norisuke: sombrero de paja cónico (kasa) sobre pelo blanco.
+  kasa: (d, p) => {
+    pelo(p, d.look.pelo, { flequillo: false });
+    C(p, 0.02, 0.8, 0.36, 0xd8c070, 0, 0.5, 0, 0, 0, 0, 16);
+    C(p, 0.36, 0.36, 0.06, 0xf0f0f0, 0, 0.38, 0, 0, 0, 0, 12);
+  },
+};
+
+// ---- accesorios de cuerpo (en el torso: origen en la cintura, pecho hasta y=TORSO, frente z=0.19) --
+const PIEZA = {
+  esferas_cinturon: (d, t) => { [-0.2, 0.2].forEach(x => S(t, 0.08, 0xc0c8d0, x, 0.04, 0.24)); },
+  esferas_acero: (d, t) => { [-0.22, 0.22].forEach(x => S(t, 0.1, 0xc0c8d0, x, 0.06, 0.24)); },
+  latigo: (d, t) => { C(t, 0.025, 0.025, 0.9, 0x3a2412, 0.36, 0.1, 0.16, 0.3, 0, 0, 5); },
+  lazo: (d, t) => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.04, 5, 12), toonMat(0xd8c090)); m.position.set(0.38, 0.1, -0.02); m.rotation.y = Math.PI / 2; t.add(m); },
+  panuelo: (d, t) => { B(t, 0.3, 0.12, 0.06, 0xc0182a, 0, TORSO - 0.06, 0.2); mesh(cil(0.0, 0.12, 0.18, 4), 0xc0182a, t, 0, TORSO - 0.2, 0.21, 0, Math.PI / 4, Math.PI); },
+  chaleco_flecos: (d, t) => { for (let i = 0; i < 8; i++) B(t, 0.04, 0.12, 0.04, 0xe0c080, (i - 3.5) * 0.085, -0.04, i > 1 && i < 6 ? -0.2 : 0.2); },
+  collar: (d, t) => { for (let i = 0; i < 7; i++) { const a = (i / 6 - 0.5) * 2.2; S(t, 0.04, i % 2 ? d.look.acento : 0xf0e8d0, Math.sin(a) * 0.22, TORSO - 0.08 - Math.cos(a) * 0.06, 0.19); } },
+  peto_sandman: () => {},
+  pelo_largo: () => {},
+  spray: (d, t) => { C(t, 0.06, 0.06, 0.22, 0xf0f0f0, -0.36, 0.08, 0.12, 0, 0, 0, 8); },
+  cruces_rosas: () => {},
+  galones: (d, t) => { [-1, 1].forEach(s => { B(t, 0.26, 0.05, 0.34, 0xd4af37, s * 0.42, TORSO + 0.01, 0); for (let i = 0; i < 3; i++) B(t, 0.03, 0.1, 0.03, 0xd4af37, s * 0.44 + (i - 1) * 0.07 * s, TORSO - 0.06, 0.17); }); },
+  traje_magent: (d, t) => { B(t, 0.18, 0.14, 0.04, d.look.acento, 0, TORSO - 0.05, 0.2); },
+  chaleco_pocoloco: () => {},
+  haori: (d, t) => { B(t, 0.7, 0.3, 0.4, d.look.ropa, 0, 0.02, 0); },
+  chorrera: (d, t) => { for (let i = 0; i < 4; i++) B(t, 0.22 - i * 0.03, 0.08, 0.08, 0xffffff, 0, TORSO - 0.06 - i * 0.09, 0.22 + (i % 2) * 0.02, 0.3); B(t, 0.16, 0.08, 0.05, 0xc0182a, 0, TORSO - 0.02, 0.22); },
+  hombreras: (d, t) => { [-1, 1].forEach(s => { B(t, 0.34, 0.12, 0.4, d.look.ropa, s * 0.44, TORSO + 0.02, 0); B(t, 0.36, 0.04, 0.42, 0xd4af37, s * 0.44, TORSO - 0.05, 0); for (let i = 0; i < 4; i++) B(t, 0.03, 0.12, 0.03, 0xd4af37, s * (0.3 + i * 0.08), TORSO - 0.12, 0.2); }); },
+  bandera_capa: (d, t) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.7), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: tex('bandera', 64, 48, g => { for (let i = 0; i < 7; i++) { g.fillStyle = i % 2 ? '#fff' : '#c0182a'; g.fillRect(0, i * 7, 64, 7); } g.fillStyle = '#1e3a8a'; g.fillRect(0, 0, 28, 28); g.fillStyle = '#fff'; for (let i = 0; i < 6; i++) g.fillRect(4 + (i % 3) * 8, 4 + Math.floor(i / 3) * 10, 3, 3); }) }));
+    m.position.set(0, TORSO / 2 - 0.05, -0.22); m.rotation.x = 0.12; t.add(m);
+  },
+  botas_altas: () => {}, dientes_oro: () => {}, estrellas_gorro: () => {}, bigote: () => {}, gafas_sol: () => {}, sonrisa: () => {}, barba: () => {},
+};
+
+// ---- jinete completo ---------------------------------------------------------------------------
+// Devuelve { modelo, rig (huesos compatibles con animarGLB: UpperArmL/R, LowerArmL/R, Chest, Head), manos, piernas (a pie), cabeza }.
+const prep = (o) => ({ hueso: o, q0: o.quaternion.clone(), pq: new THREE.Quaternion() });
+export function jineteBloque(d, montado, alto = true) {
+  const R = ropaDe(d), piel = d.look.piel, m = new THREE.Group();
+  // Piernas: muslo + espinilla (con bota) y rodilla
+  const piernas = [-1, 1].map(s => {
+    const cadera = piv(m, s * 0.165, 0, 0);
+    B(cadera, 0.3, 0.44, 0.32, R.pantalon, 0, -0.22, 0);
+    const rodilla = piv(cadera, 0, -0.42, 0);
+    B(rodilla, 0.29, 0.2, 0.31, R.pantalon, 0, -0.08, 0);
+    B(rodilla, 0.31, 0.26, 0.33, R.botas, 0, -0.29, 0); B(rodilla, 0.31, 0.08, 0.14, R.botas, 0, -0.38, 0.2);
+    if (montado) { cadera.rotation.set(-1.4, 0, s * 0.42); rodilla.rotation.x = 1.45; }
+    return cadera;
+  });
+  // Torso (pivota en la cintura) con texturas de ropa delante y detrás
+  const pecho = piv(m, 0, 0, 0);
+  mesh(caja(0.66, TORSO, 0.38), matsTorso(d, R), pecho, 0, TORSO / 2, 0);
+  // Brazos: hombro -> codo -> mano
+  const brazos = {}, manos = [];
+  [['R', -1], ['L', 1]].forEach(([n, s]) => {
+    const hombro = piv(pecho, s * 0.46, TORSO - 0.08, 0);
+    B(hombro, 0.26, 0.38, 0.3, R.mangas, 0, -0.12, 0);
+    const codo = piv(hombro, 0, -0.32, 0);
+    B(codo, 0.25, 0.3, 0.29, R.mangas, 0, -0.12, 0);
+    B(codo, 0.24, 0.14, 0.27, R.manos ?? piel, 0, -0.33, 0);
+    const mano = new THREE.Object3D(); mano.position.y = -0.36; codo.add(mano); manos[n === 'R' ? 0 : 1] = mano;
+    if (montado) { hombro.rotation.set(-0.85, 0, -s * 0.12); codo.rotation.x = -0.75; } else hombro.rotation.z = s * 0.05;
+    brazos[n] = { hombro, codo };
+  });
+  // Cabeza (pivota en el cuello)
+  const cuello = piv(pecho, 0, TORSO, 0);
+  B(cuello, 0.24, 0.08, 0.24, piel, 0, 0.03, 0);
+  const cabeza = piv(cuello, 0, 0.36, 0);
+  B(cabeza, HW, CABEZA_H, HD, piel, 0, 0, 0);
+  if (alto) decal(cabeza, HW * 0.96, CABEZA_H * 0.96, caraTex(d), 'cara' + d.id, 0, -0.02, HD / 2 + 0.005);
+  else B(cabeza, 0.4, 0.06, 0.01, 0x1a1010, 0, 0.02, HD / 2 + 0.005);
+  SOMBRERO[d.look.sombrero]?.(d, cabeza);
+  for (const a of d.look.accesorios) PIEZA[a]?.(d, pecho);
+  // Dorsal en la espalda
+  decal(pecho, 0.34, 0.17, tex('dorsal' + d.dorsal, 64, 32, g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 32); g.fillStyle = '#111'; g.font = 'bold 20px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(d.dorsal, 32, 17); }), 'dorsal', 0, 0.32, -0.195, Math.PI);
+  m.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  const rig = { UpperArmR: prep(brazos.R.hombro), LowerArmR: prep(brazos.R.codo), UpperArmL: prep(brazos.L.hombro), LowerArmL: prep(brazos.L.codo), Chest: prep(pecho), Head: prep(cuello) };
+  // piernas para correr a pie: misma interfaz que zancada() (hueso, q0, pq)
+  return { modelo: m, rig, manos, cabeza, piernas: piernas.map(prep) };
+}

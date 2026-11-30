@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toonMesh, toonMat } from './toon.js';
 import { marcha, fasePatas, frecuencia, BOB } from './anim.js';
+import { jineteBloque, PIERNA } from './bloque.js';
 import { caballoGLB, animarCaballoGLB, jineteGLB, zancada, girar, POSES, raptorGLB, anclar, conLOD, ESC_JINETE, CADERA, ESC_CABALLO } from './modelos.js';
 
 const M = (geo, color, x = 0, y = 0, z = 0, outline = true) => { const m = toonMesh(geo, color, outline); m.position.set(x, y, z); return m; };
@@ -291,8 +292,32 @@ function buildRacerGLB(d, alto) {
 }
 const RIENDAS = new THREE.LineBasicMaterial({ color: 0x3a2412 });
 
+// Directiva 2026-11-30: jinete estilo bloque (bloque.js) sobre el caballo GLB. Misma interfaz de partes que buildRacerGLB.
+function buildRacerBloque(d, alto) {
+  const hz = d.caballo ? caballoGLB(d.caballo) : null; if (d.caballo && !hz) return null;
+  if (!alto && hz) conLOD(hz.children[0], 5.7, 60);
+  const J = jineteBloque(d, !!d.caballo, alto);
+  const g = new THREE.Group(), parts = { glb: true, bloque: true };
+  const rider = new THREE.Group(); parts.rider = rider;
+  // Origen de `rider` 0.4 por encima de las caderas (como en el modelo GLB).
+  const ESC = 0.85, riderY = d.caballo ? 1.62 + 0.4 : 0.4 + PIERNA * ESC; parts.riderY = riderY; rider.position.y = riderY;
+  if (hz) { parts.horse = hz; g.add(hz); }
+  J.modelo.scale.setScalar(ESC); J.modelo.position.set(0, -0.4, d.caballo ? -0.15 : 0); rider.add(J.modelo);
+  parts.head = J.cabeza;
+  if (d.caballo) {
+    const lg = new THREE.BufferGeometry().setFromPoints([0, 1, 2, 3].map(() => new THREE.Vector3()));
+    rider.add(new THREE.LineSegments(lg, RIENDAS));
+    parts.riendas = { lg, manos: J.manos, boca: null };
+  }
+  g.add(rider); g.userData.parts = parts;
+  parts.legs = d.caballo ? null : J.piernas; parts.rig = J.rig;
+  if (d.stand === 'scary_monsters') { parts.humano = rider.children.slice(); parts.dino = raptorGLB(!!d.caballo) || dino(d); rider.add(parts.dino); }
+  return g;
+}
+
 export function buildRacer(d, { detalle = 'bajo' } = {}) {
   const alto = detalle === 'alto';
+  const bl = typeof document !== 'undefined' && buildRacerBloque(d, alto); if (bl) return bl;
   const glb = buildRacerGLB(d, alto); if (glb) return glb;
   const g = new THREE.Group(), parts = {};
   const rider = new THREE.Group();

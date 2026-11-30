@@ -3,6 +3,13 @@ Cada tarea lleva etiqueta de rol: `[dev]` Sonnet, `[opus]` Director, `[qa]` Haik
 Las tareas hechas de las fases 1-7 están archivadas en `docs/historial-roadmap.md`. Specs en `docs/specs/` (lee `arquitectura.md` primero).
 Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fidelidad visual y modelos CC0 (los assets 3D son siempre `[opus]`).
 
+## Fase 10: ESTILO BLOQUE TIPO ROBLOX (directiva 2026-11-30, PRIORIDAD PRINCIPAL)
+- [x] R1 [opus] Cuerpo base estilo bloque (`src/render/bloque.js`): cajas con hombro/codo/cadera/rodilla compatibles con animarGLB; ropa con texturas de canvas (pecho/espalda), cara dibujada, gorros/pelo por personaje; montado sobre el caballo GLB. Johnny, Gyro, Diego, Valentine revisados en `?galeria`.
+- [ ] R2 [opus] Repasar uno a uno con captura cercana el resto (Mountain Tim, Sandman, Hot Pants, Wekapipo, Magent, Pocoloco, Norisuke): pelo de Sandman menos "bloque negro", trenzas/plumas, colores fieles.
+- [ ] R3 [opus] Detalle extra de los 4 principales: chaparreras y herradura de Johnny, coleta trenzada de Gyro por detrás, látigo/fusta y guantes de Diego, capa-bandera más visible de Valentine.
+- [ ] R4 [opus] Figuras de Stand y menú/podio (champion.js) con el mismo estilo bloque; impostor lejano con colores de camisa/sombrero.
+- [ ] R5 [opus] Caballos más "de juego" (formas simples, crin en bloques) manteniendo animaciones.
+
 ## Fase 8: Clímax, variedad y legibilidad (Director 2026-11-29, ordenado por valor)
 Specs: `fase8-legibilidad.md` (S1/S2/S12), `fase8-jefe-d4c.md` (S3), `fase8-etapas-eventos.md` (S4/S5), `fase8-logros-modos.md` (S6/S7), `fase8-accesibilidad.md` (S9).
 - [x] [dev] S1 Bocadillos y avisos sin saturación: módulo puro `src/ui/charla.js` (máx. 2 bocadillos, prioridad Stand > adelantamiento, silencio los 5 primeros s, enfriamiento 1.2 s), ocultar a < 6 u de cámara, escala acotada y cola de avisos centrales + `tests/charla.mjs` → `fase8-legibilidad.md` §S1

@@ -54,3 +54,4 @@ console.log('OK: F6b estampida y carruajes');
   c.x = v[2].x; c.z = v[2].z; c.y = 0; rc.update(1 / 60, [NO3]); rc.update(1 / 60, [NO3]); if (!c.fx.stun) fail('vagón no aturde');
 }
 console.log('OK: tren de vapor');
+{ const { derivaViento } = await import('../src/race/hazards.js'); if (derivaViento(1, true, false) !== 0.15 || derivaViento(1, true, true) !== 0 || derivaViento(1, false, false) !== 0) { console.error('FALLO viento'); process.exit(1); } console.log('OK: deriva del viento'); }

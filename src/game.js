@@ -9,6 +9,7 @@ import { Campeonato } from './race/stageRun.js';
 import { buildDecor, buildChevrones } from './render/decor.js';
 import { StandFx } from './render/standFx.js';
 import { buildHazards } from './render/hazardsFx.js';
+import { derivaViento } from './race/hazards.js';
 import { MATERIAL_MOVIL } from './render/modelos.js';
 import { Sfx } from './audio.js';
 import { setupTouch } from './ui/touch.js';
@@ -275,6 +276,7 @@ function start() {
       else { aviso('¡JEFE DERROTADO! +$300'); const pm = race.partes[race.partes.length - 1]; const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(pm.x, 2.2, pm.z); scene.add(m); partesMesh.push(m); }
       return;
     }
+    if (t === 'destello') { flotar('¡CLON!', r, '#c0c0ff'); return; }
     if (t === 'jefeGolpe') { flotar('¡GOLPE!', r, '#ffd800'); return; }
     if (t === 'combo') { if (r === player) { aviso('¡COMBO x' + e.n + '!'); sfx.beep(520 + 120 * e.n, 0.1, 0.15, 'triangle'); } return; }
     if (t === 'fallo') { if (r === player) sfx.evento('fallo'); return; }
@@ -390,7 +392,7 @@ function frame() {
     const baja = esBaja(), dentro = stage.id === 2 && player.t > 0.12 && player.t < 0.3, k = Math.min(1, dt * 1.5);
     const nTar = dentro ? 8 : baja ? 40 : 60, fTar = dentro ? 75 : baja ? 180 : 260;
     scene.fog.near += (nTar - scene.fog.near) * k; scene.fog.far += (fTar - scene.fog.far) * k;
-    if (stage.id === 2 && dentro && race.state === 'carrera' && !opts.reducirDestellos) player.heading += 0.15 * dt; // S5: viento lateral de la tormenta (se contrarresta girando)
+    if (stage.id === 2 && dentro && race.state === 'carrera' && !opts.reducirDestellos) player.heading += derivaViento(dt, true, opts.reducirDestellos); // S5: viento lateral de la tormenta (se contrarresta girando)
     if (stage.id === 2) { scene.fog.color.lerp(dentro ? tormentaCol : cieloCol, k); if (dentro && !tormentaAviso) { tormentaAviso = true; aviso('¡TORMENTA DE ARENA!'); } if (!dentro && player.t < 0.1) tormentaAviso = false; if (scene.background?.isColor) scene.background.copy(scene.fog.color); }
   }
   { const j = race.jefe; if (jefeMesh && j) { jefeMesh.visible = j.estado === 'activo' || j.estado === 'espera'; jefeMesh.position.set(j.x, 0, j.z); jefeMesh.rotation.y = Math.atan2(player.x - j.x, player.z - j.z); jefeMesh.userData.vida.forEach((b, i) => { b.visible = i < Math.ceil(3 * j.vida / (j.vidaMax || j.def.vida)); }); if (j.estado === 'espera' && !jefeMesh.userData.mostrado) { /* aparece al activarse */ } } }

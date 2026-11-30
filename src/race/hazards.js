@@ -90,3 +90,6 @@ export class Hazards {
     this.flash = Math.max(0, this.flash - dt / 1.2);
   }
 }
+
+// S5/QA-18: deriva del viento lateral de la tormenta (rad); 0 si no está activo o con reducirDestellos.
+export function derivaViento(dt, activo, reducir) { return activo && !reducir ? 0.15 * dt : 0; }

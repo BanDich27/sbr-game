@@ -74,5 +74,5 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     if (amenaza && Math.random() > D.error) bloqueo = true;
     else if (amenaza && Math.random() < 0.5 * (1 - D.error)) dash = Math.random() < 0.5 ? -1 : 1;
   }
-  return { salto, acel: r.speed < target ? 1 : 0, giro: a.giro, sprint, stand: !!quiere, mov, golpe, bloqueo, dash };
+  return { salto, acel: r.speed < target ? 1 : 0, giro: a.giro * (r.terreno?.tipo === 'hielo' ? 0.7 : 1), sprint, stand: !!quiere, mov, golpe, bloqueo, dash };
 }

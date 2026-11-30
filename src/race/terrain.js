@@ -1,22 +1,31 @@
 // Terreno por zonas (A2): camino (opcional, rápido), agua (ríos) y campo a través. Puro, sin Three.
 const CAMPO = { playa: { vel: 0.85, resist: 1.1 }, desierto: { vel: 0.8, resist: 1.3 }, montana: { vel: 0.75, resist: 1.4 }, llanura: { vel: 0.9, resist: 1.0 }, ciudad: { vel: 0.8, resist: 1.0 }, pantano: { vel: 0.8, resist: 1.1 }, invierno: { vel: 0.8, resist: 1.2 } };
 const CAMINO = { tipo: 'camino', vel: 1, resist: 1 };
+const BARRO = { tipo: 'barro', vel: 0.8, resist: 1.3 }, HIELO = { tipo: 'hielo', vel: 1.05, resist: 0.9, agarre: 0.35 }, VADO = { tipo: 'vado', vel: 0.75, resist: 1.2 };
 const AGUA = { tipo: 'agua', vel: 0.55, resist: 1.6 };
 // Ríos: stage.rios = [{ t, largo, ancho }] -> segmento perpendicular al camino en la fracción t, ±largo.
 export function construirRios(stage, track) {
   return (stage.rios || []).map(rio => {
     const i = Math.round(rio.t * (track.pts.length - 1)), p = track.pts[i], q = track.pts[Math.min(track.pts.length - 1, i + 1)], o = track.pts[Math.max(0, i - 1)];
     const tx = q.x - o.x, tz = q.z - o.z, l = Math.hypot(tx, tz) || 1, nx = -tz / l, nz = tx / l;
-    return { ax: p.x - nx * rio.largo, az: p.z - nz * rio.largo, bx: p.x + nx * rio.largo, bz: p.z + nz * rio.largo, ancho: rio.ancho };
+    return { ax: p.x - nx * rio.largo, az: p.z - nz * rio.largo, bx: p.x + nx * rio.largo, bz: p.z + nz * rio.largo, ancho: rio.ancho, vado: !!rio.vado };
   });
 }
 function distSeg(x, z, s) {
   const dx = s.bx - s.ax, dz = s.bz - s.az, u = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz)));
   return Math.hypot(x - (s.ax + u * dx), z - (s.az + u * dz));
 }
-export function terrenoEn(stage, rios, x, z, dist) {
-  if (dist <= stage.ancho / 2) return CAMINO;
+// T2: manchas de barro/hielo. stage.superficies = [{ tipo, t, lado, off, r }] -> [{ tipo, x, z, r }] (deterministas).
+export function construirSuperficies(stage, track) {
+  return (stage.superficies || []).map(sf => {
+    const i = Math.round(sf.t * (track.pts.length - 2)), p = track.pts[i], q = track.pts[i + 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1;
+    return { tipo: sf.tipo, x: p.x - (q.z - p.z) / l * sf.off * sf.lado, z: p.z + (q.x - p.x) / l * sf.off * sf.lado, r: sf.r };
+  });
+}
+export function terrenoEn(stage, rios, x, z, dist, superficies = []) {
+  if (dist <= stage.ancho / 2) { for (const s of rios) if (s.vado && distSeg(x, z, s) <= s.ancho / 2) return VADO; return CAMINO; }
   for (const s of rios) if (distSeg(x, z, s) <= s.ancho / 2) return AGUA;
+  for (const f of superficies) if (Math.hypot(x - f.x, z - f.z) <= f.r) return f.tipo === 'hielo' ? HIELO : BARRO;
   return { tipo: 'campo', ...(stage.terreno.campo || CAMPO[stage.decor] || CAMPO.llanura) };
 }
 // Pozos/oasis (F1): 2 por etapa, a 45-70 u del camino, deterministas. Pasar a < 8 u/s dentro del radio recarga resistencia.

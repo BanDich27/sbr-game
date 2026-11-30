@@ -1,5 +1,5 @@
 import { TECNICAS } from '../data/stands.js';
-import { terrenoEn, construirRios, construirPozos } from './terrain.js';
+import { terrenoEn, construirRios, construirPozos, construirSuperficies } from './terrain.js';
 // Giro efectivo: a más velocidad, peor giro (B1).
 import { crearCb } from './combate.js';
 export function giroEfectivo(manejo, speed, vmaxBase) {
@@ -44,12 +44,13 @@ export class Racer {
     const manejo = (1.4 + 0.8 * this.def.stats.manejo) * (fx ? fx.turnMult : 1) * this.mods.manejo;
     const vmaxBase = 14 + 8 * this.def.stats.velocidad;
     this.heading += input.giro * giroEfectivo(manejo, this.speed, vmaxBase) * dt * Math.min(1, Math.abs(this.speed) / 8);
-    this.derrape = Math.abs(input.giro) > 0.8 && this.speed > 0.85 * vmaxBase;
+    const agarre = this.terreno.agarre ?? 1;
+    this.derrape = Math.abs(input.giro) > (agarre < 1 ? 0.5 : 0.8) && this.speed > 0.85 * vmaxBase;
     if (this.derrape) this.speed *= 1 - 0.5 * dt;
     if (this.speed < 6 || !this.derrape && Math.abs(Math.atan2(Math.sin(this.heading - this.dirMov), Math.cos(this.heading - this.dirMov))) < 0.01) this.dirMov = this.heading;
     else {
       let dd = Math.atan2(Math.sin(this.heading - this.dirMov), Math.cos(this.heading - this.dirMov));
-      this.dirMov += dd * Math.min(1, 6 * dt);
+      this.dirMov += dd * Math.min(1, (agarre < 1 ? agarre * 4 : 6) * dt);
     }
     this.x += Math.sin(this.dirMov) * this.speed * dt;
     this.z += Math.cos(this.dirMov) * this.speed * dt;
@@ -83,7 +84,8 @@ export class Racer {
     this.hint = n.i; this.restante = n.restante;
     this.t = Math.min(1, Math.max(0, 1 - n.restante / track.acum[track.acum.length - 1]));
     track.rios ||= construirRios(track.stage, track);
-    this.terreno = terrenoEn(track.stage, track.rios, this.x, this.z, n.dist);
+    track.superficies ||= construirSuperficies(track.stage, track);
+    this.terreno = terrenoEn(track.stage, track.rios, this.x, this.z, n.dist, track.superficies);
     this.offTrack = this.terreno.tipo !== 'camino';
   }
 }

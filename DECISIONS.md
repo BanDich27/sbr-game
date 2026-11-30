@@ -115,3 +115,4 @@
 - (2026-11-30, Director) Fase 9: contratos diarios, némesis, cuadra de caballos, superficies (barro/hielo/vados) y duelo final como siguiente capa de «volver cada día» (directiva Roblox); T1 (etiquetas solapadas y botones cortados) va primero por verse en la captura de salida. Los pendientes de la Fase 8 se mantienen detrás de T1-T3.
 - (2026-11-30, Director) O10: obstáculos con GLB CC0 horneados (1 InstancedMesh por tipo, sin esqueleto). Las rocas del pack son lajas altas: se aplastan en Y (máx. 1.5/2.1 u). El pino se reduce por rejilla (2.2k -> ~1k tris); el carro NO (la reducción lo rompe): 84 carros en Nueva York ≈ 220k tris, se ataca con T7 (trozos con frustum culling) y O12 (carro reducido). Colisiones sin cambios (siguen usando `r`).
 
+- (2026-11-30) T2: barro/hielo/vado implementados (terrain.js/racer.js/decor.js). Sin salpicadura de barro ni indicador HUD de terreno (no existe indicador); IA solo reduce giro 30 % en hielo.

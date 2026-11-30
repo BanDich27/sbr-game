@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { construirSuperficies } from '../race/terrain.js';
 // Decoración procedural por etapa: InstancedMesh, semilla fija, a > ancho/2 + 4 u de la pista (<= ~300 instancias).
 const lam = c => new THREE.MeshLambertMaterial({ color: c });
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, s = 6) => new THREE.CylinderGeometry(a, b, h, s), cone = (r, h, s = 6) => new THREE.ConeGeometry(r, h, s);
@@ -36,6 +37,15 @@ export function buildDecor(stage, track) {
       im.setMatrixAt(i, m);
     }
     im.userData.n = d.n; grupo.add(im);
+  }
+  // T2: manchas de barro/hielo (discos planos, un InstancedMesh por tipo; no se recortan con escalarDecor)
+  track.superficies ||= construirSuperficies(stage, track);
+  for (const tipo of ['barro', 'hielo']) {
+    const l = track.superficies.filter(f => f.tipo === tipo); if (!l.length) continue;
+    const mat = new THREE.MeshBasicMaterial(tipo === 'barro' ? { color: 0x5a4128 } : { color: 0xd8f0ff, transparent: true, opacity: 0.7 });
+    const im = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), mat, l.length);
+    l.forEach((f, i) => { m.makeScale(f.r, 1, f.r); m.setPosition(f.x, 0.03, f.z); im.setMatrixAt(i, m); });
+    grupo.add(im);
   }
   return grupo;
 }

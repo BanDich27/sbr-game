@@ -33,13 +33,13 @@ export const STAGES = [
     id: 5, nombre: 'Etapa 5: Río Misisipi', ancho: 16, escala: 1.5,
     puntos: [[0, 0], [0, 140], [-50, 260], [-20, 380], [70, 470], [60, 600], [-40, 700], [-30, 820], [60, 900], [160, 940]],
     suelo: 0x5a7a3a, cielo: 0xb8d8c0, pista: 0x7a6a4a,
-    terreno: { resistencia: 1.1 }, rios: [{ t: 0.25, largo: 260, ancho: 18 }, { t: 0.5, largo: 260, ancho: 18 }, { t: 0.78, largo: 260, ancho: 18 }], decor: 'pantano', peligro: null,
+    terreno: { resistencia: 1.1 }, rios: [{ t: 0.25, largo: 260, ancho: 18, vado: true }, { t: 0.5, largo: 260, ancho: 18 }, { t: 0.78, largo: 260, ancho: 18, vado: true }], superficies: [{ tipo: 'barro', t: 0.15, lado: 1, off: 30, r: 22 }, { tipo: 'barro', t: 0.38, lado: -1, off: 34, r: 26 }, { tipo: 'barro', t: 0.62, lado: 1, off: 32, r: 20 }, { tipo: 'barro', t: 0.88, lado: -1, off: 30, r: 24 }], decor: 'pantano', peligro: null,
   },
   {
     id: 6, nombre: 'Etapa 6: Lago Michigan', ancho: 14, escala: 1.5,
     puntos: [[0, 0], [0, 130], [70, 240], [200, 280], [310, 240], [390, 330], [380, 470], [290, 560], [160, 590], [60, 650], [40, 780], [100, 870]],
     suelo: 0xe8eef2, cielo: 0xcfe0f0, pista: 0xa8b4c0,
-    terreno: { resistencia: 1.2 }, rios: [{ t: 0.4, largo: 240, ancho: 12 }], decor: 'invierno', peligro: null,
+    terreno: { resistencia: 1.2 }, rios: [{ t: 0.4, largo: 240, ancho: 12 }], superficies: [{ tipo: 'hielo', t: 0.2, lado: -1, off: 28, r: 24 }, { tipo: 'hielo', t: 0.45, lado: 1, off: 32, r: 28 }, { tipo: 'hielo', t: 0.7, lado: -1, off: 30, r: 22 }], decor: 'invierno', peligro: null,
   },
   {
     id: 7, nombre: 'Etapa 7: Nueva York', ancho: 14, escala: 1.5,

@@ -390,7 +390,50 @@ function animarGLB(g, p, ph, v, dt, giro, vmax, est, k) {
 }
 
 // G1b: impostor lejano de un corredor (2 mallas: caballo y jinete). Sin animación.
+// O20 (directiva cerca/lejos): el impostor es el MISMO modelo de bloques posado a medio galope y horneado en UNA geometría
+// con color por vértice (texturas -> su color medio; caras/dorsal/riendas fuera). Misma silueta, sombrero, pelo y colores,
+// mismo origen y escala que buildRacer: sin salto al cambiar. 1 draw call por rival lejano; geometría cacheada por corredor+variante.
+const _impGeo = new Map(), _medio = new WeakMap(), _cc = new THREE.Color();
+function colorMedio(t) {
+  let c = _medio.get(t); if (c) return c;
+  c = new THREE.Color(1, 1, 1); const img = t.image;
+  if (img?.getContext) { // color dominante (cubeta de 4 bits por canal más poblada): de lejos manda la tela, no los adornos
+    const px = img.getContext('2d')?.getImageData?.(0, 0, img.width, img.height)?.data || [], cub = new Map(); let mejor = null;
+    for (let i = 0; i < px.length; i += 4) { if (px[i + 3] < 128) continue; const k = (px[i] >> 4) << 8 | (px[i + 1] >> 4) << 4 | px[i + 2] >> 4; let b = cub.get(k); if (!b) cub.set(k, b = [0, 0, 0, 0]); b[0] += px[i]; b[1] += px[i + 1]; b[2] += px[i + 2]; b[3]++; if (!mejor || b[3] > mejor[3]) mejor = b; }
+    if (mejor) c.setRGB(mejor[0] / mejor[3] / 255, mejor[1] / mejor[3] / 255, mejor[2] / mejor[3] / 255, THREE.SRGBColorSpace); }
+  _medio.set(t, c); return c;
+}
+const colorDe = m => { _cc.copy(m.color || _cc.setRGB(1, 1, 1)); if (m.map) _cc.multiply(colorMedio(m.map)); return _cc; };
+function hornearModelo(root) {
+  root.updateMatrixWorld(true); const gs = [];
+  root.traverse(o => {
+    if (!o.isMesh || !o.visible || o.userData.outline) return;
+    for (let a = o; a; a = a.parent) if (!a.visible) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    if (!Array.isArray(o.material) && o.material.transparent) return; // cara, dorsal y demás calcomanías (la capa-bandera sí entra)
+    const g0 = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    const P = g0.attributes.position, col = new Float32Array(P.count * 3), vc = g0.attributes.color;
+    const grupos = Array.isArray(o.material) && g0.groups.length ? g0.groups : [{ start: 0, count: P.count, materialIndex: 0 }];
+    for (const gr of grupos) {
+      const m = mats[gr.materialIndex] || mats[0], c = colorDe(m);
+      for (let i = gr.start; i < Math.min(P.count, gr.start + gr.count); i++) { let r = c.r, gg = c.g, b = c.b; if (vc && m.vertexColors) { r *= vc.getX(i); gg *= vc.getY(i); b *= vc.getZ(i); } col[i * 3] = r; col[i * 3 + 1] = gg; col[i * 3 + 2] = b; }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', P.clone()); g.setAttribute('normal', g0.attributes.normal.clone()); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.applyMatrix4(o.matrixWorld); gs.push(g); g0.dispose();
+  });
+  const out = mergeGeometries(gs); gs.forEach(g => g.dispose()); out.userData.compartida = true; return out;
+}
+let _matImp;
 export function impostor(d) {
+  if (typeof document !== 'undefined') {
+    const k = d.id + JSON.stringify(d.variante || '');
+    let geo = _impGeo.get(k);
+    if (!geo) { const m = buildRacerBloque(d, false); for (let i = 0; i < 8; i++) animateRacer(m, 1.3 + i * 0.02, 18, 1 / 60, 0, 20); geo = hornearModelo(m); _impGeo.set(k, geo); }
+    const me = new THREE.Mesh(geo, _matImp ||= new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonMat(0).gradientMap, side: THREE.DoubleSide })); me.castShadow = true; return me;
+  }
+  return impostorCajas(d);
+}
+function impostorCajas(d) { // respaldo sin DOM (tests en Node)
   const g = new THREE.Group();
   const C = coloresImpostor(d), y = d.caballo ? 1.62 : 0.75; // R4: bloques con camisa, cabeza y gorro de su color
   if (d.caballo) { g.add(M(new THREE.BoxGeometry(0.75, 0.7, 2.1), d.caballo.color, 0, 1.12, 0, false)); g.add(M(new THREE.BoxGeometry(0.4, 1.0, 0.45), d.caballo.color, 0, 1.6, 1.0, false)); }

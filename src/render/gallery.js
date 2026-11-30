@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RACERS } from '../data/racers.js';
-import { buildRacer, animateRacer } from './characters.js';
+import { buildRacer, animateRacer, impostor } from './characters.js';
 import { FIGURAS } from './standFx.js';
 import { STANDS } from '../data/stands.js';
 import { geoMovil, MATERIAL_MOVIL } from './modelos.js';
@@ -23,6 +23,18 @@ export function runGallery() {
     camera.position.set(0, 4, 24); if (solo) { camera.position.set(0, 3, 9); camera.lookAt(0, 2.4, 0); }
     renderer.setAnimationLoop(t => { figs.forEach((f, i) => { f.rotation.y = solo ? 0.5 : t / 1200 + i; f.position.y = Math.sin(t / 300 + i) * 0.2; }); renderer.render(scene, camera); });
     return;
+  }
+  if (location.search.includes('distancias')) { // O20: modelo (arriba) e impostor (abajo) del mismo corredor a 10, 30, 60 y 120 u (FOV del juego, 1:1 a 720p, ampliado ×2)
+    const d = RACERS.find(r => r.id === new URLSearchParams(location.search).get('id')) || RACERS[0], m = buildRacer(d), imp = impostor(d); scene.add(m, imp);
+    const cam = new THREE.PerspectiveCamera(70, 16 / 9, 0.1, 500), W = innerWidth / 4, H = innerHeight / 2; renderer.setScissorTest(true); renderer.autoClear = false;
+    renderer.setAnimationLoop(t => {
+      animateRacer(m, t / 120, 18, 1 / 60, 0, 20); renderer.clear();
+      [10, 30, 60, 120].forEach((dist, c) => [m, imp].forEach((obj, f) => {
+        m.visible = obj === m; imp.visible = obj === imp; const rot = 2.6; cam.position.set(Math.sin(rot) * dist, 3 + dist * 0.06, Math.cos(rot) * dist); cam.lookAt(0, 1.8, 0);
+        cam.setViewOffset(1280, 720, 640 - W / 4, 360 - H / 4, W / 2, H / 2); cam.updateProjectionMatrix();
+        renderer.setViewport(c * W, (1 - f) * H, W, H); renderer.setScissor(c * W, (1 - f) * H, W, H); renderer.render(scene, cam);
+      }));
+    }); return;
   }
   if (location.search.includes('jefes')) { // O17: jefes de bloques
     const js = ['blackmore', 'ringo', 'sandman', 'd4c'].map((id, i) => { const g = jefeBloque(id); g.position.x = (i - 1.5) * 5; g.rotation.y = 0.3; scene.add(g); return g; });

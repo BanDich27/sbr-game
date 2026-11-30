@@ -204,7 +204,7 @@ let partesMesh = [], jefeMesh = null; const cloneMeshes = [];
 const leerFantasmas = () => { try { const f = JSON.parse(localStorage.getItem('sbrFantasma')) || {}; if (!f._v) { if (f[5]) { f[7] = f[5]; delete f[5]; } f._v = 2; } return f; } catch { return {}; } }; // S4: la etapa 5 antigua pasa a ser la 7
 let fantRec = [], fantAcc = 0, fantMejor = null, fantMesh = null;
 function prepararFantasma() {
-  if (fantMesh) { scene.remove(fantMesh); fantMesh.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); fantMesh = null; }
+  if (fantMesh) { scene.remove(fantMesh); fantMesh.traverse(o => { if (!o.geometry?.userData.compartida) o.geometry?.dispose(); o.material?.dispose(); }); fantMesh = null; }
   fantRec = [[+player.x.toFixed(1), +player.z.toFixed(1), +player.heading.toFixed(2)]]; fantAcc = 0; fantMejor = modo === 'contrarreloj' ? leerFantasmas()[camp.etapaActual + 1] || null : null;
   if (fantMejor) { fantMesh = impostor(def); fantMesh.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.4; } }); fantMesh.position.set(fantMejor.p[0][0], 0, fantMejor.p[0][1]); fantMesh.rotation.y = fantMejor.p[0][2]; scene.add(fantMesh); }
 }

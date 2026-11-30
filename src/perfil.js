@@ -1,13 +1,20 @@
 import { EQUIPO, MAX_PUESTOS } from './data/equipo.js';
+import { VESTUARIO, PRECIOS, RANGO_DORADO } from './data/vestuario.js';
 import { CABALLOS, TOPE_MOD } from './data/caballos.js';
 // Perfil del jugador (H4/H5/H6): dólares, XP, mejoras de caballo y desbloqueos. Lógica pura + localStorage con try/catch.
-export const PERFIL_VACIO = { v: 1, dolares: 0, xp: 0, spinXp: 0, mejoras: { velocidad: 0, resistencia: 0, salto: 0, manejo: 0 }, desbloqueados: [], desafios: {}, logros: {}, contratos: null, cuadra: { comprados: ['propio'], puesto: 'propio' }, equipo: { comprados: [], puestos: [] } };
+export const PERFIL_VACIO = { v: 1, dolares: 0, xp: 0, spinXp: 0, mejoras: { velocidad: 0, resistencia: 0, salto: 0, manejo: 0 }, desbloqueados: [], desafios: {}, logros: {}, contratos: null, cuadra: { comprados: ['propio'], puesto: 'propio' }, vestuario: { comprados: [], puesto: {} }, equipo: { comprados: [], puestos: [] } };
 export const RANGOS = [[0, 'Novato'], [300, 'Jinete'], [800, 'Veterano'], [1600, 'As del galope'], [3000, 'Campeón'], [5000, 'Leyenda']];
 export const MEJORAS = { velocidad: 'Velocidad', resistencia: 'Resistencia', salto: 'Salto', manejo: 'Manejo' };
 export const MAX_MEJORA = 5;
 export const BLOQUEO = { diego: { rango: 1, precio: 1500 }, valentine: { rango: 3, precio: 4000 } };
 const copia = () => ({ ...PERFIL_VACIO, mejoras: { ...PERFIL_VACIO.mejoras }, desbloqueados: [], desafios: {}, logros: {}, cuadra: { comprados: ['propio'], puesto: 'propio' }, equipo: { comprados: [], puestos: [] } });
 const limpiaEquipo = e => { const ok = x => typeof x === 'string' && x in EQUIPO, c = Array.isArray(e?.comprados) ? [...new Set(e.comprados.filter(ok))] : [], p = Array.isArray(e?.puestos) ? [...new Set(e.puestos.filter(x => c.includes(x)))].slice(0, MAX_PUESTOS) : []; return { comprados: c, puestos: p }; };
+const claveTraje = k => { const [id, tr, ...r] = String(k).split(':'); return !r.length && Object.hasOwn(VESTUARIO, id) && (tr === 'alternativo' || tr === 'dorado'); };
+function limpiaVestuario(v) {
+  const comprados = Array.isArray(v?.comprados) ? [...new Set(v.comprados.filter(k => typeof k === 'string' && claveTraje(k)))] : [], puesto = {};
+  if (v?.puesto && typeof v.puesto === 'object' && !Array.isArray(v.puesto)) for (const [id, tr] of Object.entries(v.puesto)) if (Object.hasOwn(VESTUARIO, id) && (tr === 'clasico' || comprados.includes(id + ':' + tr))) puesto[id] = tr;
+  return { comprados, puesto };
+}
 function limpiaCuadra(c) {
   const comp = Array.isArray(c?.comprados) ? c.comprados.filter(x => typeof x === 'string' && Object.hasOwn(CABALLOS, x)) : [];
   if (!comp.includes('propio')) comp.unshift('propio');
@@ -18,7 +25,7 @@ export function leerPerfil() {
     const p = JSON.parse(localStorage.getItem('sbrPerfil')); if (!p || typeof p !== 'object') return copia();
     const b = copia(), num = (v, def, max = Infinity) => (Number.isFinite(v) ? Math.min(max, Math.max(0, v)) : def);
     const mejoras = {}; for (const k of Object.keys(b.mejoras)) mejoras[k] = Math.floor(num(p.mejoras?.[k], 0, 5));
-    return { ...b, dolares: num(p.dolares, 0), xp: num(p.xp, 0), spinXp: num(p.spinXp, 0), mejoras, desbloqueados: Array.isArray(p.desbloqueados) ? p.desbloqueados.filter(x => typeof x === 'string') : [], equipo: limpiaEquipo(p.equipo), logros: p.logros && typeof p.logros === 'object' && !Array.isArray(p.logros) ? Object.fromEntries(Object.entries(p.logros).filter(([, v]) => typeof v === 'string' && v.length > 0)) : {}, cuadra: limpiaCuadra(p.cuadra), contratos: p.contratos && typeof p.contratos === 'object' && !Array.isArray(p.contratos) ? { fecha: Number.isFinite(p.contratos.fecha) ? p.contratos.fecha : 0, progreso: p.contratos.progreso && typeof p.contratos.progreso === 'object' ? p.contratos.progreso : {}, cobrados: Array.isArray(p.contratos.cobrados) ? p.contratos.cobrados.filter(x => typeof x === 'string') : [] } : null, desafios: p.desafios && typeof p.desafios === 'object' && !Array.isArray(p.desafios) ? Object.fromEntries(Object.entries(p.desafios).filter(([, v]) => v === true)) : {} };
+    return { ...b, dolares: num(p.dolares, 0), xp: num(p.xp, 0), spinXp: num(p.spinXp, 0), mejoras, desbloqueados: Array.isArray(p.desbloqueados) ? p.desbloqueados.filter(x => typeof x === 'string') : [], equipo: limpiaEquipo(p.equipo), logros: p.logros && typeof p.logros === 'object' && !Array.isArray(p.logros) ? Object.fromEntries(Object.entries(p.logros).filter(([, v]) => typeof v === 'string' && v.length > 0)) : {}, cuadra: limpiaCuadra(p.cuadra), vestuario: limpiaVestuario(p.vestuario), contratos: p.contratos && typeof p.contratos === 'object' && !Array.isArray(p.contratos) ? { fecha: Number.isFinite(p.contratos.fecha) ? p.contratos.fecha : 0, progreso: p.contratos.progreso && typeof p.contratos.progreso === 'object' ? p.contratos.progreso : {}, cobrados: Array.isArray(p.contratos.cobrados) ? p.contratos.cobrados.filter(x => typeof x === 'string') : [] } : null, desafios: p.desafios && typeof p.desafios === 'object' && !Array.isArray(p.desafios) ? Object.fromEntries(Object.entries(p.desafios).filter(([, v]) => v === true)) : {} };
   } catch { return copia(); }
 }
 export function guardarPerfil(p) { try { localStorage.setItem('sbrPerfil', JSON.stringify(p)); } catch {} }
@@ -83,4 +90,16 @@ export function elegirCaballo(perfil, id) {
   const q = perfil.cuadra || { comprados: ['propio'], puesto: 'propio' };
   if (!q.comprados.includes(id)) return { ok: false, perfil };
   return { ok: true, perfil: { ...perfil, cuadra: { ...q, puesto: id } } };
+}
+
+// U1: vestuario (inmutables → { ok, perfil })
+export function comprarTraje(perfil, id, traje) {
+  const v = perfil.vestuario || { comprados: [], puesto: {} }, k = id + ':' + traje;
+  if (!claveTraje(k) || v.comprados.includes(k) || perfil.dolares < PRECIOS[traje] || (traje === 'dorado' && rangoDe(perfil.xp).nivel < RANGO_DORADO)) return { ok: false, perfil };
+  return { ok: true, perfil: { ...perfil, dolares: perfil.dolares - PRECIOS[traje], vestuario: { ...v, comprados: [...v.comprados, k] } } };
+}
+export function ponerTraje(perfil, id, traje) {
+  const v = perfil.vestuario || { comprados: [], puesto: {} };
+  if (!Object.hasOwn(VESTUARIO, id) || (traje !== 'clasico' && !v.comprados.includes(id + ':' + traje))) return { ok: false, perfil };
+  return { ok: true, perfil: { ...perfil, vestuario: { ...v, puesto: { ...v.puesto, [id]: traje } } } };
 }

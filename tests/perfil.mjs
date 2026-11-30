@@ -57,3 +57,18 @@ console.log('OK: equipamiento P5');
   if (comprarCaballo({ ...V, dolares: 9999 }, 'constructor').ok) f('clave heredada');
   console.log('OK: tope de aguante y claves heredadas');
 }
+// U1: vestuario
+{
+  const { comprarTraje, ponerTraje, leerPerfil, PERFIL_VACIO: V } = await import('../src/perfil.js'); const { varianteDe } = await import('../src/data/vestuario.js');
+  const f = m => { console.error('FALLO vestuario:', m); process.exit(1); };
+  if (comprarTraje(V, 'gyro', 'alternativo').ok) f('sin dinero');
+  const rico = { ...V, dolares: 9000, xp: 0 }; if (comprarTraje(rico, 'gyro', 'dorado').ok) f('dorado exige rango 4');
+  const a = comprarTraje(rico, 'gyro', 'alternativo'); if (!a.ok || a.perfil.dolares !== 8400 || comprarTraje(a.perfil, 'gyro', 'alternativo').ok) f('compra y no dos veces');
+  if (comprarTraje(rico, 'constructor', 'alternativo').ok || comprarTraje(rico, 'gyro', 'constructor').ok || comprarTraje(rico, 'gyro', 'clasico').ok) f('inexistentes');
+  if (ponerTraje(rico, 'gyro', 'alternativo').ok) f('poner no comprado'); const p = ponerTraje(a.perfil, 'gyro', 'alternativo'); if (!p.ok || p.perfil.vestuario.puesto.gyro !== 'alternativo') f('poner');
+  if (typeof varianteDe('gyro', 'alternativo').camisa !== 'number' || varianteDe('gyro', 'clasico') !== undefined || varianteDe('constructor', 'dorado') !== undefined) f('varianteDe');
+  const g = { getItem: () => JSON.stringify({ vestuario: { comprados: ['gyro:alternativo', 'constructor:dorado', 'x', 5], puesto: { gyro: 'dorado', constructor: 'alternativo' } } }) };
+  globalThis.localStorage = g; const l = leerPerfil(); delete globalThis.localStorage;
+  if (l.vestuario.comprados.length !== 1 || Object.keys(l.vestuario.puesto).length) f('perfil corrupto se limpia');
+  console.log('OK: vestuario');
+}

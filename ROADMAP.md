@@ -12,7 +12,7 @@ Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fid
 
 ## Fase 11: Más razones para jugar (Director 2026-11-30, ordenado por valor; inspiración Roblox)
 Specs: `fase11-vestuario.md` (U1), `fase11-retos.md` (U2/U3), `fase11-eliminatoria.md` (U4). Van por delante de los bugs bajos de QA.
-- [ ] [dev] U1 Vestuario: 3 trajes por corredor (clásico / alternativo 600 $ / dorado rango Campeón), compra y elección en el Establo, aplicado con `buildRacer({...def, variante})` en carrera, menú y podio + tests de perfil → `fase11-vestuario.md`
+- [x] [dev] U1 Vestuario: 3 trajes por corredor (clásico / alternativo 600 $ / dorado rango Campeón), compra y elección en el Establo, aplicado con `buildRacer({...def, variante})` en carrera, menú y podio + tests de perfil → `fase11-vestuario.md`
 - [x] [dev] U4 Modo Eliminatoria: 4 controles, el último al pasar el líder queda eliminado, HUD «Vivos N/11» y aviso de peligro + `tests/eliminatoria.mjs` → `fase11-eliminatoria.md`
 - [ ] [dev] U2 Retos de habilidad en Exploración (anillos de salto, slalom, carrera de pozos) con medallas y premio único + `tests/retos.mjs` → `fase11-retos.md` §U2
 - [x] [dev] U5 Parry: pulsar bloquear en los 0,2 s previos a recibir un golpe (combate ligero H7) o un proyectil de Stand lo anula, aturde 0,6 s al atacante cuerpo a cuerpo, da +15 % de Spin y muestra «¡PARRY!» con destello y sonido metálico; la IA Difícil hace parry el 25 % de las veces. Ventana configurable en `combate.js` y test en `tests/combate.mjs` (dentro / fuera de ventana, proyectil, IA).

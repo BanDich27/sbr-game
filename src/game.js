@@ -36,6 +36,7 @@ import { detectarDuelo, resolverDuelo, estadoDuelo } from './race/duelo.js';
 import { colocarEtiquetas, nombreCorto } from './ui/etiquetas.js';
 import { leerRecords, mejorTiempo } from './records.js';
 import { opts, setOpcion, canonTecla } from './options.js';
+import { varianteDe } from './data/vestuario.js';
 import { crearEliminatoria, CONTROLES } from './race/eliminatoria.js';
 import { ORDEN as ORDEN_JEFES, estadoJefes } from './race/carreraJefes.js';
 import { abrirMapa } from './ui/mapaGrande.js';
@@ -85,7 +86,8 @@ const chev = buildChevrones(track); if (chev) scene.add(chev);
 const def = getRacer(chosen);
 const player = new Racer(def); const perfil = leerPerfil(); player.mods = modsDePerfil(perfil); player.maestria = nivelMaestria(perfil.spinXp || 0);
 const capa = CABALLOS[perfil.cuadra?.puesto]?.pelaje; // O11: el caballo de la cuadra se ve con su capa
-const rider = buildRacer(def.caballo && PELAJES[capa] ? { ...def, caballo: conPelaje(def.caballo, capa) } : def, { detalle: 'alto' }); scene.add(rider);
+const traje = varianteDe(def.id, perfil.vestuario?.puesto?.[def.id]); // U1: traje elegido
+const rider = buildRacer({ ...def, ...(def.caballo && PELAJES[capa] ? { caballo: conPelaje(def.caballo, capa) } : {}), ...(traje ? { variante: traje } : {}) }, { detalle: 'alto' }); scene.add(rider);
 let phase = 0;
 // Rivales
 const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || modo === 'eliminatoria' || (desafio && desafio.rivales.includes(r.id)))).map(d => { const r = new Racer(d); initAi(r, { dificultad: camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(nombreCorto(d), d.id === nemId ? '#ff4040' : '#fff', d.id === nemId)); if (d.id === nemId) r.ai.dif *= 1.05; const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });

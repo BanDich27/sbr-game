@@ -3,6 +3,8 @@ import { toonMat, addOutline } from '../render/toon.js';
 import { buildRacer, animateRacer } from '../render/characters.js';
 import { getRacer } from '../data/racers.js';
 import { fmt } from '../race/race.js';
+import { varianteDe } from '../data/vestuario.js';
+import { leerPerfil } from '../perfil.js';
 
 // Pantalla de campeón: podio 3D con el top 3, confeti y tabla de la GC. Spec: docs/specs/campeon.md.
 export function showChampion(camp, playerId, nuevos, { onNuevo, onMenu, fanfare }) {
@@ -24,7 +26,7 @@ export function showChampion(camp, playerId, nuevos, { onNuevo, onMenu, fanfare 
   const modelos = [];
   [[1, 1.4, 0xc0c0c8, -4], [0, 2, 0xd4af37, 0], [2, 1, 0xcd7f32, 4]].forEach(([k, h, col, x]) => {
     const b = new THREE.Mesh(new THREE.BoxGeometry(3, h, 3), toonMat(col)); b.position.set(x, h / 2, 0); addOutline(b, 0.03); scene.add(b);
-    const m = buildRacer(getRacer(gc[k].id), { detalle: 'alto' }); m.position.set(x, h, 0); m.scale.setScalar(0.9); scene.add(m); modelos.push(m);
+    const dj = getRacer(gc[k].id), vj = gc[k].id === playerId ? varianteDe(playerId, leerPerfil().vestuario?.puesto?.[playerId]) : undefined; const m = buildRacer(vj ? { ...dj, variante: vj } : dj, { detalle: 'alto' }); m.position.set(x, h, 0); m.scale.setScalar(0.9); scene.add(m); modelos.push(m);
   });
   // Confeti: pool fijo de partículas que caen y se reciclan
   const N = 300, pos3 = new Float32Array(N * 3), col = new Float32Array(N * 3), vel = new Float32Array(N), c = new THREE.Color();

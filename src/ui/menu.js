@@ -13,7 +13,8 @@ import { buildRacer, animateRacer } from '../render/characters.js';
 import { EQUIPO, MAX_PUESTOS } from '../data/equipo.js';
 import { LOGROS } from '../data/logros.js';
 import { CABALLOS } from '../data/caballos.js';
-import { comprarCaballo, elegirCaballo, comprarEquipo, equipar, quitar, leerPerfil, guardarPerfil, rangoDe, MEJORAS, MAX_MEJORA, costeMejora, comprarMejora, BLOQUEO, desbloqueado, comprarPersonaje, MAESTRIAS, nivelMaestria } from '../perfil.js';
+import { varianteDe, VESTUARIO, PRECIOS, RANGO_DORADO, TRAJES, NOMBRE_TRAJE } from '../data/vestuario.js';
+import { comprarTraje, ponerTraje, comprarCaballo, elegirCaballo, comprarEquipo, equipar, quitar, leerPerfil, guardarPerfil, rangoDe, MEJORAS, MAX_MEJORA, costeMejora, comprarMejora, BLOQUEO, desbloqueado, comprarPersonaje, MAESTRIAS, nivelMaestria } from '../perfil.js';
 
 const css = `#menu{position:fixed;inset:0;background:linear-gradient(#1a2a5a,#c0482a);color:#fff;font-family:sans-serif;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:24px;padding:16px;overflow:auto}
 #menu h1{width:100%;text-align:center;margin:0;font-size:34px;text-shadow:3px 3px #000}
@@ -26,7 +27,7 @@ const css = `#menu{position:fixed;inset:0;background:linear-gradient(#1a2a5a,#c0
 #menu #go{margin-top:10px;font:bold 22px sans-serif;padding:10px 30px;cursor:pointer;background:#c0182a;color:#fff;border:3px solid #fff;border-radius:8px}`;
 
 function disposeModel(m) {
-  m.traverse(o => { if (o.geometry && !o.isSkinnedMesh && !o.geometry.userData.compartida) o.geometry.dispose(); const mat = o.material; if (mat && mat.map) { if (!mat.map.userData.cacheada) mat.map.dispose(); mat.dispose(); } });
+  m.traverse(o => { if (o.geometry && !o.isSkinnedMesh && !o.geometry.userData?.compartida) o.geometry.dispose(); const mat = o.material; if (mat && mat.map) { if (!mat.map.userData?.cacheada) mat.map.dispose?.(); mat.dispose?.(); } });
 }
 // Menú principal: elige corredor y llama a onStart(id). Devuelve función para destruirlo.
 export function showMenu(onStart, saved, onContinue) {
@@ -53,7 +54,7 @@ export function showMenu(onStart, saved, onContinue) {
     if (go.disabled) { const b = BLOQUEO[sel.id], u = document.createElement('button'); u.id = 'unlock'; u.className = 'r'; u.textContent = 'Desbloquear $' + b.precio; u.disabled = perfil.dolares < b.precio; u.onclick = () => { const r = comprarPersonaje(perfil, sel.id); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); lista.querySelectorAll('button.r').forEach(x => { if (x.dataset.id === sel.id) x.textContent = x.textContent.replace('🔒 ', ''); }); refrescaBloqueo(); } }; go.after(u); }
   };
   const pick = d => {
-    sel = d; if (model) { scene.remove(model); disposeModel(model); } model = buildRacer(d, { detalle: 'alto' }); scene.add(model);
+    sel = d; if (model) { scene.remove(model); disposeModel(model); } model = buildRacer(varianteDe(d.id, perfil.vestuario?.puesto?.[d.id]) ? { ...d, variante: varianteDe(d.id, perfil.vestuario.puesto[d.id]) } : d, { detalle: 'alto' }); scene.add(model);
     const st = d.stand ? STANDS[d.stand] : null, bar = v => `<i style="width:${Math.round(v * 100)}px"></i>`;
     txt.innerHTML = `<h2 style="margin:8px 0 2px">${d.nombre}</h2><div>${st ? 'Stand: ' + st.nombre : 'Técnica: ' + String(d.tecnica).replace(/_/g, ' ')}</div>
 <div class="st">Velocidad ${bar(d.stats.velocidad)}</div><div class="st">Resistencia ${bar(d.stats.resistencia)}</div><div class="st">Manejo ${bar(d.stats.manejo)}</div>`;
@@ -94,7 +95,13 @@ export function showMenu(onStart, saved, onContinue) {
           const tengo = perfil.cuadra.comprados.includes(h.id), pu = perfil.cuadra.puesto === h.id, m = h.mods, bar = v => '●'.repeat(Math.max(0, Math.min(5, Math.round(3 + ((v || 1) - 1) * 15)))) ;
           const ok = tengo || (perfil.dolares >= h.precio && rangoDe(perfil.xp).nivel >= h.rango);
           return '<div style="font-size:14px">' + (pu ? '⭐ ' : '') + h.nombre + ' · Vel ' + bar(m.vel) + ' Ace ' + bar(m.acel) + ' Res ' + bar(m.resist) + ' Sal ' + bar(m.salto) + ' Gir ' + bar(m.giro) + ' <button class="r" data-h="' + h.id + '"' + (pu || !ok ? ' disabled' : '') + '>' + (pu ? 'Elegido' : tengo ? 'Elegir' : 'Comprar $' + h.precio + (h.rango ? ' (rango ' + h.rango + ')' : '')) + '</button></div>';
+        }).join('') + '<h3 style="margin:6px 0 0;color:#ffd34a">Vestuario · ' + sel.nombre + '</h3>' + TRAJES.map(tr => {
+          const k = sel.id + ':' + tr, tengo = tr === 'clasico' || perfil.vestuario.comprados.includes(k), pu = (perfil.vestuario.puesto[sel.id] || 'clasico') === tr, v = tr === 'clasico' ? { camisa: sel.look.ropa, pantalon: 0x4a4a5a } : VESTUARIO[sel.id][tr];
+          const cu = c => '<i style="display:inline-block;width:14px;height:14px;border:1px solid #fff;background:#' + c.toString(16).padStart(6, '0') + '"></i>';
+          const bloq = tr === 'dorado' && !tengo && rangoDe(perfil.xp).nivel < RANGO_DORADO, ok = tengo || (!bloq && perfil.dolares >= PRECIOS[tr]);
+          return '<div style="font-size:14px">' + cu(v.camisa) + cu(v.pantalon) + ' ' + NOMBRE_TRAJE[tr] + (bloq ? ' 🔒 rango ' + RANGO_DORADO : '') + ' <button class="r" data-t="' + tr + '"' + (pu || !ok ? ' disabled' : '') + '>' + (pu ? 'Puesto' : tengo ? 'Poner' : 'Comprar $' + PRECIOS[tr]) + '</button></div>';
         }).join('') + '<button class="r cerrar">Cerrar</button>';
+        dlg.querySelectorAll('button[data-t]').forEach(b => { b.onclick = () => { const tr = b.dataset.t, tengo = tr === 'clasico' || perfil.vestuario.comprados.includes(sel.id + ':' + tr), r = tengo ? ponerTraje(perfil, sel.id, tr) : comprarTraje(perfil, sel.id, tr); if (r.ok) { perfil = r.perfil; if (!tengo) { const q = ponerTraje(perfil, sel.id, tr); if (q.ok) perfil = q.perfil; } guardarPerfil(perfil); pintaCab(); pick(sel); pinta(); } }; });
         dlg.querySelectorAll('button[data-h]').forEach(b => { b.onclick = () => { const id = b.dataset.h, r = perfil.cuadra.comprados.includes(id) ? elegirCaballo(perfil, id) : comprarCaballo(perfil, id); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); pinta(); } }; });
         dlg.querySelectorAll('button[data-e]').forEach(b => { b.onclick = () => { const id = b.dataset.e, eq = perfil.equipo; const r = !eq.comprados.includes(id) ? comprarEquipo(perfil, id) : eq.puestos.includes(id) ? quitar(perfil, id) : equipar(perfil, id); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); pinta(); } }; });
         dlg.querySelectorAll('button[data-k]').forEach(b => { b.onclick = () => { const r = comprarMejora(perfil, b.dataset.k); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); pinta(); } }; });

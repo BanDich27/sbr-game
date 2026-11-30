@@ -317,3 +317,9 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build, `npm test` y `npm run e2e` en verde (e2e sin errores de consola, 7 FPS). Añadido caso en `tests/perfil.mjs`: perfil heredado sin `vestuario`, puesto sin compra descartado y compra de dorado con rango Campeón; `PERFIL_VACIO` no se muta.
 - Revisado U1 (compra/poner inmutables, `limpiaVestuario`, claves heredadas con `Object.hasOwn`, `varianteDe` y menú/carrera/podio): sin fallos funcionales. Fallo leve de memoria: `disposeModel` omite materiales sin `map` (collar), y el podio libera geometrías compartidas (QA-47 baja, QA-48 baja de rendimiento).
 - Tareas nuevas: QA-47 (fuga por materiales sin textura al cambiar de corredor), QA-48 (dispose de compartidos en el podio), QA-49 (`copia()` comparte `vestuario` con `PERFIL_VACIO`), QA-50 (lecturas duplicadas en menú y podio). Sin cambios en `src/`.
+
+## Revisión QA (2026-11-30, U8 Establo 3D, U9 adelantamientos, QA-51/53)
+- `npm ci`, build, `npm test` y `npm run e2e` en verde (e2e sin errores de consola, 21 FPS en headless por software). Sin cambios en `src/`; solo bugs nuevos en ROADMAP.
+- Establo (Playwright, 6 aperturas y 3 clics de nombre): sin fuga de contextos WebGL (10 creados, 9 perdidos por `forceContextLoss`, 0 vivos en el diálogo) y sin errores de consola. Es un coste de rendimiento (QA-57), no una fuga.
+- Render con `?debug` (contrarreloj, Johnny): etapa 1 = 151 draw calls / 67k tris; etapa 4 = 138 / 127k; etapa 7 = 131 / 126k. Texturas no medibles (el renderer no es accesible desde `window`).
+- Nuevos bugs QA-55..58 (U9 adelantamientos y barra de rango; U8 renderer por compra y liberación). Sin fallo funcional grave.

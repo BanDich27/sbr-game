@@ -1,4 +1,5 @@
 import { MODELOS } from '../render/modelos.js';
+import { opts } from '../options.js';
 import { fechaHoy, desafioSemanal, diasHastaLunes, PREMIO_SEMANAL } from '../desafio.js';
 import { TITULOS, desbloqueados, elegirTitulo, tituloDe } from '../data/titulos.js';
 import { nivelPase, cobrarPase, limpiaPase, mesDe } from '../pase.js';
@@ -74,7 +75,9 @@ export function showMenu(onStart, saved, onContinue) {
   RACERS.forEach(d => { const b = document.createElement('button'); b.className = 'r'; b.dataset.id = d.id; b.textContent = (libre(d.id) ? '' : '🔒 ') + d.nombre; b.title = libre(d.id) ? '' : 'Rango ' + ['Novato', 'Jinete', 'Veterano', 'As del galope', 'Campeón'][BLOQUEO[d.id].rango] + ' o $' + BLOQUEO[d.id].precio; b.onclick = () => pick(d); lista.appendChild(b); });
   let dif = 'normal'; const difEl = el.querySelector('.dif');
   Object.entries(DIFICULTADES).forEach(([k, v]) => { const b = document.createElement('button'); b.className = 'r'; b.style.margin = '0 4px'; b.textContent = v.nombre; b.onclick = () => { dif = k; [...difEl.children].forEach(c => c.classList.toggle('sel', c === b)); }; if (k === dif) b.classList.add('sel'); difEl.appendChild(b); });
-  el.querySelector('#opc').onclick = () => openOptions(el);
+  el.querySelector('#opc').onclick = () => openOptions(el, () => { // QA-13: las opciones visuales se aplican también en el menú
+    document.body.classList.toggle('hud-grande', opts.hudGrande); document.body.classList.toggle('daltonico', !!opts.daltonico); document.body.style.setProperty('--hud-escala', (opts.hudEscala ?? 1) * (opts.hudGrande ? 1.3 : 1));
+  });
   { // H5: establo de mejoras de caballo
     const bc = document.createElement('button'); bc.className = 'r'; bc.textContent = 'Controles'; bc.style.marginLeft = '8px'; bc.onclick = () => openControles(el); el.querySelector('#opc').after(bc);
     const bl = document.createElement('button'); bl.className = 'r'; bl.textContent = 'Logros'; bl.style.marginLeft = '8px'; el.querySelector('#opc').after(bl);

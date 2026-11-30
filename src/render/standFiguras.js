@@ -74,14 +74,16 @@ function tusk(v, act = 1) {
       const p = piv(r, 0, -0.5, 0); p.rotation.x = s < 0 ? -0.2 : 0.1; B(p, 0.3, 0.12, 0.34, ROSA_O, 0, 0, 0.04);
       for (let i = -1; i <= 1; i++) B(p, 0.035, 0.34, 0.035, ORO, i * 0.1, -0.22, 0.04);
     }
-    B(g, 0.56, 0.26, 0.38, ROSA, 0, 1.3, 0); for (const s of [-1, 1]) B(g, 0.06, 0.44, 0.06, ORO, s * 0.12, 1.56, 0.04); // cadera y varillas doradas
+    B(g, 0.56, 0.26, 0.38, ROSA, 0, 1.3, 0); B(g, 0.4, 0.42, 0.34, ROSA_O, 0, 1.55, 0.06, 0.3); for (const s of [-1, 1]) B(g, 0.06, 0.44, 0.06, ORO, s * 0.12, 1.56, 0.04); // cadera y varillas doradas
     const t = piv(g, 0, 1.72, 0); t.rotation.x = 0.55; // torso encorvado
     B(t, 0.86, 0.66, 0.6, ROSA, 0, 0.32, 0); B(t, 0.6, 0.2, 0.5, ROSA_O, 0, -0.02, 0.02);
     for (const [x, y, z] of [[0.2, 0.2, 0.31], [-0.1, 0.45, 0.31], [0.3, 0.5, 0.31], [-0.25, 0.15, 0.31]]) estrella(t, 0.05, ORO, x, y, z);
-    bola(t, 0.36, 0.36, 0.36, VINO, 0.56, 0.62, -0.04); bola(t, 0.2, 0.12, 0.16, 0xd05a40, 0.6, 0.86, 0.12); estrella(t, 0.28, 0xf8d830, 0.93, 0.62, -0.04, Math.PI / 2); estrella(t, 0.2, 0xf8d830, 0.56, 0.62, 0.33);
-    bola(t, 0.24, 0.24, 0.24, VINO, -0.5, 0.6, -0.1); estrella(t, 0.15, 0xf8d830, -0.75, 0.6, -0.1, -Math.PI / 2);
-    const h = piv(t, 0, 0.62, 0.42); h.rotation.x = -0.35; B(h, 0.5, 0.42, 0.46, ROSA, 0, 0, 0); B(h, 0.4, 0.14, 0.2, ROSA_O, 0, -0.14, 0.2);
-    for (const s of [-1, 1]) B(h, 0.1, 0.06, 0.03, NEGRO, s * 0.12, 0.04, 0.24); arco(h, 0.3, 0.03, Math.PI, ORO, 0, 0.08, -0.05, 0, Math.PI / 2, 0);
+    // P4 más limpio: una sola bola grande granate con la estrella amarilla de frente y de lado (sin manchas sueltas), otra pequeña detrás
+    bola(t, 0.4, 0.4, 0.4, VINO, 0.56, 0.66, -0.04); estrella(t, 0.3, 0xf8d830, 0.97, 0.66, -0.04, Math.PI / 2); estrella(t, 0.24, 0xf8d830, 0.56, 0.66, 0.37);
+    bola(t, 0.2, 0.2, 0.2, VINO, -0.46, 0.62, -0.18); estrella(t, 0.12, 0xf8d830, -0.67, 0.62, -0.18, -Math.PI / 2);
+    // cabeza: capucha redondeada que nace del lomo (sin hocico), visera oscura con dos rendijas y asa dorada curvada por encima
+    const h = piv(t, 0, 0.6, 0.38); h.rotation.x = -0.25; bola(h, 0.3, 0.27, 0.34, ROSA, 0, 0, 0); bola(h, 0.26, 0.12, 0.2, ROSA_O, 0, -0.12, 0.14);
+    for (const s of [-1, 1]) B(h, 0.11, 0.035, 0.03, NEGRO, s * 0.1, 0.03, 0.31, 0, 0, s * 0.2); arco(h, 0.28, 0.03, Math.PI, ORO, 0, 0.1, -0.02, 0, Math.PI / 2, 0); disco(h, 0.05, 0.05, LILA, 0.27, 0.12, 0.02, 0, 0, Math.PI / 2);
     const bd = piv(t, -0.56, 0.36, 0.1); bd.rotation.set(-1.1, 0, 0.2); B(bd, 0.2, 0.5, 0.22, ROSA, 0, -0.24, 0);
     const an = piv(bd, 0, -0.5, 0); an.rotation.x = 0.6; B(an, 0.18, 0.46, 0.2, ROSA, 0, -0.22, 0); disco(an, 0.14, 0.05, ORO, 0, -0.48, 0); disco(an, 0.09, 0.06, 0xc89020, 0, -0.5, 0);
     for (let i = -1; i <= 1; i++) B(an, 0.03, 0.3, 0.03, ORO, i * 0.07, -0.66, 0);
@@ -119,6 +121,10 @@ function d4c() {
   for (const h of U.hombros) cuentas(h, [0, -0.1, 0.16], [0, -0.3, 0.16], 3, 0.05, ROSA_D);
   for (const k of U.codos) cuentas(k, [0, -0.05, 0.16], [0, -0.34, 0.16], 4, 0.05, ROSA_D);
   for (const r of U.rodillas) B(r, 0.3, 0.12, 0.08, ROSA_D, 0, -0.02, 0.15);
+  // P4 pose de la ficha: mano a la cadera, rodilla derecha levantada y abierta (pie apoyado en alto), cabeza ladeada y altiva
+  U.muslos[0].rotation.set(-0.85, 0, -0.35); U.rodillas[0].rotation.x = 1.15; U.muslos[1].rotation.z = 0.08;
+  U.hombros[0].rotation.set(0.1, 0, -0.75); U.codos[0].rotation.z = 2.0; U.hombros[1].rotation.z = 0.22;
+  c.rotation.set(-0.12, -0.25, 0.14); p.rotation.y = 0.12;
   fusionar(g); return g;
 }
 

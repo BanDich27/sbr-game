@@ -154,16 +154,16 @@ function matsTorso(d, R) {
 
 // ---- caras (canvas 64x64 en un plano delante de la cabeza) -----------------------------------
 const CARA = {
-  johnny: { ojos: 'grande', cejas: 'recta', boca: 'seria' },
+  johnny: { ojos: 'grande', cejas: 'recta', boca: 'labios', labios: '#8aa4d0' }, // P4: labios azulados de la ficha
   gyro: { ojos: 'pillo', cejas: 'suave', boca: 'go' },
   diego: { ojos: 'frio', cejas: 'dura', boca: 'labios', labios: '#3a6a2a' },
   valentine: { ojos: 'frio', cejas: 'recta', boca: 'labios', labios: '#c07080' },
   mountain_tim: { ojos: 'pillo', cejas: 'recta', boca: 'seria' },
   sandman: { ojos: 'frio', cejas: 'dura', boca: 'labios', labios: '#4a8a70' },
   hot_pants: { ojos: 'grande', cejas: 'suave', boca: 'labios', labios: '#8a4a9a', pestanas: true },
-  wekapipo: { ojos: 'frio', cejas: 'dura', boca: 'seria', marcas: 'cicatriz' },
+  wekapipo: { ojos: 'frio', cejas: 'dura', boca: 'labios', labios: '#b07060', marcas: 'cicatriz' }, // P4: cicatrices cosidas en frente y barbilla
   magent: { ojos: 'frio', cejas: 'recta', boca: 'sonrisa' },
-  pocoloco: { ojos: 'feliz', cejas: 'suave', boca: 'risa' },
+  pocoloco: { ojos: 'feliz', cejas: 'suave', boca: 'risa', marcas: 'perilla' }, // P4: bigote fino y barba de chivo
   norisuke: { ojos: 'frio', cejas: 'blanca', boca: 'barba' },
   blackmore: { ojos: 'frio', cejas: 'dura', boca: 'mueca' },
   ringo: { ojos: 'frio', cejas: 'recta', boca: 'seria' },
@@ -191,7 +191,10 @@ function caraTex(d) {
     }
     if (f.ojos === 'gafas') { g.fillStyle = '#20d0d0'; g.fillRect(10, 22, 44, 12); g.fillStyle = '#0a5a6a'; g.fillRect(12, 24, 17, 8); g.fillRect(35, 24, 17, 8); }
     if (f.marcas === 'pintura') { g.fillStyle = '#c0182a'; g.fillRect(10, 38, 10, 3); g.fillRect(44, 38, 10, 3); }
-    if (f.marcas === 'cicatriz') { g.lineWidth = 2; g.beginPath(); g.moveTo(48, 14); g.lineTo(52, 40); g.stroke(); }
+    if (f.marcas === 'cicatriz') { // P4 Wekapipo: costuras en la frente y la barbilla (ficha)
+      g.lineWidth = 2; g.strokeStyle = '#6a3a2a'; g.beginPath(); g.moveTo(8, 8); g.lineTo(56, 10); g.moveTo(48, 12); g.lineTo(52, 40); g.moveTo(24, 56); g.lineTo(40, 56); g.stroke();
+      g.lineWidth = 1; g.beginPath(); for (let x = 12; x < 56; x += 6) { g.moveTo(x, 5); g.lineTo(x, 13); } for (let y = 16; y < 40; y += 6) { g.moveTo(47, y); g.lineTo(53, y); } for (let x = 26; x < 40; x += 4) { g.moveTo(x, 53); g.lineTo(x, 59); } g.stroke(); g.strokeStyle = '#1a1010'; }
+    if (f.marcas === 'perilla') { g.fillStyle = '#1a1010'; g.fillRect(20, 39, 24, 2); g.fillRect(19, 39, 2, 8); g.fillRect(43, 39, 2, 8); g.fillRect(28, 56, 8, 8); g.fillRect(30, 54, 4, 2); } // bigote fino y barba de chivo
     g.lineWidth = 3;
     switch (f.boca) {
       case 'sonrisa': g.beginPath(); g.arc(32, 42, 7, 0.2, Math.PI - 0.2); g.stroke(); break;
@@ -222,6 +225,10 @@ const SOMBRERO = {
     const c = d.look.pelo, m = matTex('gorroJ', tex('gorroJ', 32, 32, g => { g.fillStyle = '#9cc4e4'; g.fillRect(0, 0, 32, 32); for (const [x, y, r] of [[7, 8, 4], [24, 6, 3.5], [16, 22, 4], [29, 26, 3]]) dibEstrella(g, x, y, r, '#f070b8'); }));
     [-1, 1].forEach(s => { B(p, 0.1, 0.5, 0.14, c, s * 0.33, -0.08, 0.14); B(p, 0.08, 0.3, 0.1, c, s * 0.3, -0.36, 0.2, 0, 0, s * 0.15); });
     B(p, HW + 0.04, 0.36, 0.1, c, 0, -0.06, -0.3); for (let i = 0; i < 4; i++) B(p, 0.08, 0.14, 0.04, c, -0.2 + i * 0.13, 0.17, 0.3, 0, 0, (i - 1.5) * 0.2);
+    // P4: más mechones (ficha): sueltos por la frente y las mejillas y puntas saliendo por la nuca bajo el pañuelo
+    const c2 = mezclaHex(c, 0xb08a40, 0.3);
+    [-1, 1].forEach(s => { B(p, 0.06, 0.34, 0.05, c2, s * 0.27, -0.02, 0.31, 0, 0, s * 0.12); B(p, 0.07, 0.22, 0.06, c, s * 0.4, -0.3, 0.06, 0, 0, s * 0.35); B(p, 0.06, 0.18, 0.06, c2, s * 0.36, -0.5, 0.1, 0, 0, s * 0.2); });
+    for (let i = 0; i < 5; i++) B(p, 0.08, 0.2 + (i % 2) * 0.1, 0.06, i % 2 ? c2 : c, -0.24 + i * 0.12, -0.3 - (i % 2) * 0.05, -0.36, 0.3, 0, (i - 2) * 0.18);
     B(p, HW + 0.1, 0.3, HD + 0.1, m, 0, 0.38, 0); B(p, HW + 0.02, 0.1, HD, m, 0, 0.56, -0.02);
     B(p, HW + 0.08, 0.44, 0.12, m, 0, 0.14, -0.32); B(p, HW - 0.1, 0.22, 0.1, m, 0, -0.14, -0.36, 0.25); // cae por la nuca
   },
@@ -315,8 +322,10 @@ const SOMBRERO = {
     const o = 0xe0b030, o2 = 0xb08010;
     B(p, HW + 0.1, 0.28, HD + 0.1, o, 0, 0.4, 0); B(p, HW - 0.04, 0.1, HD - 0.04, o, 0, 0.58, 0); B(p, HW + 0.12, 0.07, HD + 0.12, o2, 0, 0.27, 0);
     B(p, HW + 0.1, 0.6, 0.12, o, 0, 0.08, -0.33); [-1, 1].forEach(s => { B(p, 0.1, 0.5, HD + 0.08, o, s * 0.36, 0.1, -0.02);
-      const a = mesh(rizoGeo(), o2, p, s * 0.44, -0.04, 0.08, 0, s * Math.PI / 2, 0); a.scale.set(0.12, 0.12, 0.12); B(p, 0.06, 0.08, 0.08, o, s * 0.44, -0.04, 0.08); });
-    for (let i = 0; i < 4; i++) B(p, 0.1, 0.06, 0.02, o2, -0.2 + i * 0.13, 0.45, HD / 2 + 0.06);
+      B(p, 0.07, 0.24, 0.08, o, s * 0.42, -0.2, 0.06); // P4: orejeras en espiral grandes, de frente, colgando a la altura de la mandíbula
+      const a = mesh(rizoGeo(), o, p, s * 0.5, -0.36, 0.08, 0, s * 0.35, s * 0.9); a.scale.set(0.13, 0.13, 0.16); const b = mesh(rizoGeo(), 0xd86a28, p, s * 0.5, -0.36, 0.1, 0, s * 0.35, s * 0.9); b.scale.set(0.06, 0.06, 0.1); });
+    for (const [x, y, z, rx] of [[-0.18, 0.44, HD / 2 + 0.07, 0], [0.18, 0.44, HD / 2 + 0.07, 0], [0, 0.6, 0.12, -Math.PI / 2], [0, 0.48, -HD / 2 - 0.07, Math.PI]]) { // medallones naranjas con borde
+      const m = mesh(_geo.get('medPoco') || (() => { const h = new THREE.CylinderGeometry(0.1, 0.1, 0.03, 12).rotateX(Math.PI / 2); h.userData.compartida = true; _geo.set('medPoco', h); return h; })(), o2, p, x, y, z, rx); const n = mesh(_geo.get('medPoco'), 0xe8782c, p, x, y, z, rx); n.scale.set(0.72, 0.72, 1.4); }
   },
   // P3 Norisuke: pelo canoso corto con tiritas/vendas en la cabeza (sin kasa).
   kasa: (d, p) => {

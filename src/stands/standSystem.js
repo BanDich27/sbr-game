@@ -14,7 +14,7 @@ export function enCono(r, o, angulo, alcance) {
 // H1: [m1 (E), m2 (Q), m3 (F), definitivo (G)]; cada mov = { nombre, cooldown, efecto }.
 export function movimientosDe(ab) {
   if (!ab) return [null, null, null, null];
-  return [ab.tipo === 'activo' ? { nombre: ab.nombre, cooldown: ab.cooldown, efecto: ab.efecto } : null, ab.extra?.[0] || null, ab.extra?.[1] || null, ab.definitivo || null];
+  return [ab.tipo === 'activo' ? { nombre: ab.nombreE || ab.nombre, cooldown: ab.cooldown, efecto: ab.efecto } : null, ab.extra?.[0] || null, ab.extra?.[1] || null, ab.definitivo || null];
 }
 // H2: barra de Spin 0..1 (la maestría multiplica lo ganado)
 export function ganarSpin(r, v) {
@@ -24,10 +24,10 @@ export function ganarSpin(r, v) {
 const potV = (v, pot) => (v > 1 ? 1 + (v - 1) * pot : v);
 export const cdDe = (r, s) => (s === 0 ? r.st.cd : r.st.cds[s]);
 export function abilityOf(def) { return def.stand ? STANDS[def.stand] : (def.tecnica && TECNICAS[def.tecnica]) || null; }
-export function freshFx() { return { speedMult: 1, stun: false, invuln: false, noStamina: false, turnMult: 1, rebufo: 1 }; }
+export function freshFx() { return { speedMult: 1, stun: false, invuln: false, noStamina: false, turnMult: 1, rebufo: 1, refleja: false, fantasma: false, revelar: false }; }
 
 export class StandSystem {
-  constructor(race) { this.race = race; this.proyectiles = []; this.events = []; this.nPlayer = 0; this.shout = null; race.racers.forEach(r => this.init(r)); }
+  constructor(race) { this.race = race; this.proyectiles = []; this.trampas = []; this.senuelos = []; this.events = []; this.nPlayer = 0; this.shout = null; race.racers.forEach(r => this.init(r)); }
   init(r) {
     const ab = abilityOf(r.def);
     r.combo = { n: 0, t: 0, ultimo: -1 }; r.mejorCombo = 0;
@@ -35,7 +35,7 @@ export class StandSystem {
     r.fx = freshFx();
   }
   hasActive(r, slot = 0) { return !!(r.st && r.st.def && movimientosDe(r.st.def)[slot]); }
-  ready(r, slot = 0) { return this.hasActive(r, slot) && (slot === 3 ? (r.spin || 0) >= 1 : cdDe(r, slot) <= 0) && !r.fx.stun; }
+  ready(r, slot = 0) { return this.hasActive(r, slot) && (slot === 3 ? (r.spin || 0) >= 1 : cdDe(r, slot) <= 0) && (!r.fx.stun || movimientosDe(r.st.def)[slot].efecto.tipo === 'limpiar'); } // J2: Sellar heridas se puede usar aturdido
   rivalAhead(r, alcance) {
     const L = this.race.track.length; let best = null;
     for (const o of this.race.racers) {
@@ -55,7 +55,8 @@ export class StandSystem {
     }
     return best;
   }
-  add(r, e) { if (e.tipo === 'stun' && (r.fx.invuln || r.st.efectos.some(x => x.tipo === 'invuln'))) return false; r.st.efectos.push(e); if (e.tipo === 'stun') { ganarSpin(r, -0.10); if (r.combo) r.combo.n = 0; } return true; }
+  add(r, e) { if (e.tipo === 'stun' && !r.fx.invuln) { const i = r.st.efectos.findIndex(x => x.tipo === 'suerte'); if (i >= 0) { r.st.efectos.splice(i, 1); this.events.push({ tipo: 'suerte', racer: r }); return false; } } // J2: el golpe de suerte anula el siguiente stun
+    if (e.tipo === 'stun' && (r.fx.invuln || r.st.efectos.some(x => x.tipo === 'invuln'))) return false; r.st.efectos.push(e); if (e.tipo === 'stun') { ganarSpin(r, -0.10); if (r.combo) r.combo.n = 0; } return true; }
   // P3: combos. Acertar con un slot distinto al anterior en <= 1.5 s sube n; mismo slot o tarde, n = 1.
   comboN(r) { const c = r.combo; return c && c.n > 0 && this.race.time - c.t <= 1.5 ? c.n : 0; }
   acierto(r, slot) {
@@ -72,6 +73,7 @@ export class StandSystem {
     if (ef.tipo === 'projectile' && slot === 0 && ef.porAct && Math.min(4, 1 + Math.floor(p * 4)) === 4 && !race.racers.some(o => o !== r && o.t > r.t)) return false; // Tusk acto 4 siendo líder: sin objetivo, no se gasta nada
     // Coste de resistencia al activar (C4): ef.coste, por defecto 0.08 salvo restauradores.
     if (ef.tipo !== 'staminaRestore') r.stamina = Math.max(0, r.stamina - (ef.coste ?? 0.08));
+    if (r.fx.fantasma && ['projectile', 'melee', 'pull', 'swap'].includes(ef.tipo)) return false; // J6: en fantasma no se ataca
     let ok = true;
     switch (ef.tipo) {
       case 'projectile': {
@@ -92,18 +94,25 @@ export class StandSystem {
         this.lastV = v;
         this.add(r, { tipo: 'speedMult', restante: ef.duracion, v, noStamina: !!ef.sinGastoResistencia });
         if (ef.turnMult) this.add(r, { tipo: 'turn', restante: ef.duracion, v: ef.turnMult });
+        if (ef.suerte) this.add(r, { tipo: 'suerte', restante: ef.duracion });
         break;
       }
       case 'staminaRestore': r.stamina = Math.min(1, r.stamina + ef.cantidad); if (ef.speedMult) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult }); break;
       case 'melee': { // golpe cuerpo a cuerpo en cono; sin objetivo también gasta cooldown
         const o = this.enConoMejor(r, ef.cono * (tienePoder(race, r, 'ojos') ? 1.2 : 1), ef.alcance, false);
-        if (o && this.add(o, { tipo: 'stun', restante: ef.stun * pot })) { this.acierto(r, slot); o.speed *= 0.6; ganarSpin(r, 0.10); robarParte(race, r, o); this.events.push({ tipo: 'impacto', racer: o, por: r }); }
+        if (o && o.fx.refleja) { const c = o.st.efectos.find(x => x.refleja && x.contra) || {}; this.add(r, { tipo: 'stun', restante: c.contra ?? 0.8 }); this.events.push({ tipo: 'bloqueo', racer: o }); ganarSpin(o, 0.15); } // J2: el reflejo devuelve el golpe
+        else if (o && this.add(o, { tipo: 'stun', restante: ef.stun * pot })) {
+          this.acierto(r, slot); o.speed *= 0.6; ganarSpin(r, 0.10); robarParte(race, r, o);
+          if (ef.empuje) { const dx = o.x - r.x, dz = o.z - r.z, d = Math.hypot(dx, dz) || 1; o.x += dx / d * ef.empuje; o.z += dz / d * ef.empuje; } // J1: empuje
+          if (ef.roba) { const q = Math.min(o.stamina, ef.roba); o.stamina -= q; r.stamina = Math.min(1, r.stamina + q); }
+          this.events.push({ tipo: 'impacto', racer: o, por: r, melee: true });
+        }
         break;
       }
-      case 'invuln': this.add(r, { tipo: 'invuln', restante: ef.duracion, bloqueo: true }); if (ef.speedMult !== undefined) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult }); break;
+      case 'invuln': this.add(r, { tipo: 'invuln', restante: ef.duracion, bloqueo: true, refleja: !!ef.refleja, contra: ef.contra }); if (ef.spin) ganarSpin(r, ef.spin); if (ef.speedMult !== undefined) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult }); break;
       case 'pull': {
         const target = this.enConoMejor(r, 0.7, ef.alcance, false); // cono 40°; sin objetivo también gasta cooldown
-        if (target) this.add(r, { tipo: 'pull', restante: ef.duracion, target });
+        if (target) this.add(r, { tipo: 'pull', restante: ef.duracion, target, golpe: ef.golpe });
         break;
       }
       case 'swap': {
@@ -115,6 +124,11 @@ export class StandSystem {
         this.add(o, { tipo: 'stun', restante: ef.stunRival });
         break;
       }
+      case 'limpiar': r.st.efectos = r.st.efectos.filter(e => e.tipo !== 'stun' && !(e.tipo === 'turn' && e.v < 1) && !(e.tipo === 'speedMult' && e.v < 1)); r.fx.stun = false; if (ef.invuln) this.add(r, { tipo: 'invuln', restante: ef.invuln }); break; // J2
+      case 'trampa': { const L = 4, hx = Math.sin(r.heading), hz = Math.cos(r.heading); this.trampas.push({ x: r.x - hx * L, z: r.z - hz * L, r: ef.radio || 4, t: ef.t || 5, owner: r, manejoMult: ef.manejoMult, dur: ef.dur }); break; } // J2
+      case 'revelar': this.add(r, { tipo: 'revelar', restante: ef.duracion }); break; // J2: tropiezos a la mitad y obstáculos resaltados
+      case 'senuelo': this.senuelos.push({ x: r.x, z: r.z, t: ef.duracion, owner: r }); if (ef.invuln) this.add(r, { tipo: 'invuln', restante: ef.invuln }); break; // J6
+      case 'fantasma': this.add(r, { tipo: 'fantasma', restante: ef.duracion }); break; // J6
       default: ok = false;
     }
     if (!ok) return false;
@@ -136,24 +150,29 @@ export class StandSystem {
       r.st.efectos = r.st.efectos.filter(e => (e.restante -= dt) > 0);
       for (const e of r.st.efectos) {
         if (e.tipo === 'speedMult') { fx.speedMult *= e.v; if (e.noStamina) fx.noStamina = true; }
-        else if (e.tipo === 'invuln') fx.invuln = true;
+        else if (e.tipo === 'invuln') { fx.invuln = true; if (e.refleja) fx.refleja = true; }
+        else if (e.tipo === 'fantasma') fx.fantasma = true;
+        else if (e.tipo === 'revelar') fx.revelar = true;
         else if (e.tipo === 'stun') fx.stun = true;
         else if (e.tipo === 'turn') fx.turnMult *= e.v;
         else if (e.tipo === 'pull') {
           const o = e.target, dx = o.x - r.x, dz = o.z - r.z, d = Math.hypot(dx, dz) || 1, s = Math.min(d, 30 * dt);
           r.x += dx / d * s; r.z += dz / d * s;
+          if (e.golpe && !e.hecho && d < 6) { e.hecho = true; if (this.add(o, { tipo: 'stun', restante: e.golpe })) { ganarSpin(r, 0.1); this.events.push({ tipo: 'impacto', racer: o, por: r, melee: true }); } } // J1/J6: el lazo golpea al llegar
         }
       }
       if (fx.invuln) fx.stun = false;
     }
     this.proyectiles = this.proyectiles.filter(p => {
       if (p.homing) { // Tusk Act 4: gira hacia el rival más adelantado a 2.5 rad/s
-        let t = null; for (const o of this.race.racers) if (o !== p.owner && !(p.owner.bando && o.bando === p.owner.bando) && o.t > p.owner.t && (!t || o.t > t.t)) t = o;
+        const sn = this.senuelos.find(q => q.owner !== p.owner && Math.hypot(q.x - p.x, q.z - p.z) < 30); // J6: el señuelo atrae los teledirigidos
+        if (sn) { const sp = Math.hypot(p.vx, p.vz), cur = Math.atan2(p.vx, p.vz); let d = Math.atan2(sn.x - p.x, sn.z - p.z) - cur; d = Math.atan2(Math.sin(d), Math.cos(d)); const n = cur + Math.max(-5 * dt, Math.min(5 * dt, d)); p.vx = Math.sin(n) * sp; p.vz = Math.cos(n) * sp; if (Math.hypot(sn.x - p.x, sn.z - p.z) < 2) { sn.t = 0; return false; } }
+        else { let t = null; for (const o of this.race.racers) if (o !== p.owner && !(p.owner.bando && o.bando === p.owner.bando) && o.t > p.owner.t && (!t || o.t > t.t)) t = o;
         if (t) {
           const sp = Math.hypot(p.vx, p.vz), cur = Math.atan2(p.vx, p.vz);
           let d = Math.atan2(t.x - p.x, t.z - p.z) - cur; d = Math.atan2(Math.sin(d), Math.cos(d));
           const n = cur + Math.max(-2.5 * dt, Math.min(2.5 * dt, d)); p.vx = Math.sin(n) * sp; p.vz = Math.cos(n) * sp;
-        }
+        } }
       }
       p.x += p.vx * dt; p.z += p.vz * dt; p.recorrido += Math.hypot(p.vx, p.vz) * dt;
       for (const t of this.race.racers) {
@@ -162,6 +181,7 @@ export class StandSystem {
           if (!p.esquivado && Math.hypot(t.x - p.x, t.z - p.z) < 3) { p.esquivado = true; ganarSpin(t, 0.08); this.events.push({ tipo: 'esquiva', racer: t }); }
           continue;
         }
+        if (t.fx.refleja && t.fx.invuln) { p.vx = -p.vx; p.vz = -p.vz; p.owner = t; p.recorrido = 0; p.homing = true; p.reflejado = 1; t.stamina = Math.min(1, t.stamina + 0.2); this.events.push({ tipo: 'bloqueo', racer: t }); ganarSpin(t, 0.15); return true; } // J2: reflejo
         if (t.fx.invuln && t.st.efectos.some(e => e.bloqueo)) { t.stamina = Math.min(1, t.stamina + 0.2); ganarSpin(t, 0.15); this.events.push({ tipo: 'bloqueo', racer: t }); }
         if (!t.fx.invuln && t.cb?.bloqueo && esParry(t)) { ganarSpin(t, PARRY.spin); this.events.push({ tipo: 'parry', racer: t, por: p.owner }); return false; } // U5: el proyectil se anula
         if (!t.fx.invuln) {
@@ -176,6 +196,12 @@ export class StandSystem {
       if (p.recorrido >= p.alcance) { this.events.push({ tipo: 'fallo', racer: p.owner }); if (p.owner.combo) p.owner.combo.n = 0; return false; }
       return true;
     });
+    this.trampas = this.trampas.filter(tr => { // J2: nube de carne
+      if ((tr.t -= dt) <= 0) return false;
+      for (const o of this.race.racers) if (o !== tr.owner && !(tr.owner.bando && o.bando === tr.owner.bando) && !o.fx.fantasma && Math.hypot(o.x - tr.x, o.z - tr.z) < tr.r) { this.add(o, { tipo: 'turn', restante: tr.dur, v: tr.manejoMult }); o.tapado = tr.dur * 0.6; this.events.push({ tipo: 'impacto', racer: o, por: tr.owner }); return false; }
+      return true;
+    });
+    this.senuelos = this.senuelos.filter(q => (q.t -= dt) > 0);
     if (this.shout) { this.shout.t -= dt; if (this.shout.t <= 0) this.shout = null; }
   }
   // ¿Debe la IA activar ahora? Condiciones de docs/specs/stands.md §IA.
@@ -189,6 +215,11 @@ export class StandSystem {
       case 'speedMult': return r.stamina > 0.3 && Math.abs(r.heading) < 2;
       case 'staminaRestore': return r.stamina < 0.3;
       case 'swap': { const o = this.enConoMejor(r, 0.52, ef.alcance, true); return !!o && (r.t > 0.6 || race.racers.every(x => x.t <= o.t)); }
+      case 'limpiar': return r.fx.stun || r.st.efectos.some(e => e.tipo === 'turn' && e.v < 1);
+      case 'trampa': return race.racers.some(o => o !== r && !(r.bando && o.bando === r.bando) && o.t < r.t && (r.t - o.t) * race.track.length < 15);
+      case 'revelar': return !r.st.efectos.some(e => e.tipo === 'revelar') && !!race.rejilla?.cerca(r.x, r.z, 40).length;
+      case 'senuelo': return this.proyectiles.some(p => p.owner !== r && Math.hypot(p.x - r.x, p.z - r.z) < 25);
+      case 'fantasma': return !!race.rejilla?.cerca(r.x, r.z, 10).length;
       case 'invuln': return r.st.efectos.length === 0 && (slot === 0 ? this.proyectiles.some(p => p.target === r) : this.proyectiles.some(p => p.owner !== r && Math.hypot(p.x - r.x, p.z - r.z) < 15));
       default: return false;
     }

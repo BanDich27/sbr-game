@@ -89,13 +89,14 @@ export class Race {
   colisionObstaculos(dt) {
     for (const r of this.racers) {
       r.tropiezo = Math.max(0, (r.tropiezo || 0) - dt); r.roce = Math.max(0, (r.roce || 0) - dt);
-      if (r.finished) continue;
+      if (r.finished || r.fx?.fantasma) continue; // J6: fantasma atraviesa obstáculos
       for (const o of this.rejilla.cerca(r.x, r.z, 2.4)) {
         if (o.bajo && (r.y || 0) > 0.25) continue; // salto bien temporizado
         const dx = r.x - o.x, dz = r.z - o.z, d = Math.hypot(dx, dz) || 0.01, min = o.r + 0.9;
         if (d >= min) { if (d < min + 1.5 && r.speed > 8 && !(r.roce > 0)) { r.roce = 1; r.stamina = Math.min(1, r.stamina + 0.05); ganarSpin(r, 0.05); } continue; } // roce sin chocar
         r.x += dx / d * (min - d); r.z += dz / d * (min - d);
-        if (r.speed > 8 && !r.tropiezo) { this.stands.add(r, { tipo: 'stun', restante: 0.6 * (r.mods?.tropiezo ?? 1) }); r.speed *= 0.4; r.tropiezo = 0.6; }
+        if (r.speed > 8 && !r.tropiezo) { this.stands.add(r, { tipo: 'stun', restante: 0.6 * (r.mods?.tropiezo ?? 1) * (r.fx?.revelar ? 0.5 : 1) }); // J2: revelar reduce el tropiezo a la mitad
+         r.speed *= 0.4; r.tropiezo = 0.6; }
       }
     }
   }
@@ -104,7 +105,7 @@ export class Race {
     const R = this.racers;
     for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) {
       const a = R[i], b = R[j], dx = b.x - a.x, dz = b.z - a.z, d2 = dx * dx + dz * dz;
-      if (d2 >= 5.76 || d2 === 0) continue;
+      if (d2 >= 5.76 || d2 === 0 || a.fx?.fantasma || b.fx?.fantasma) continue; // J6: fantasma atraviesa rivales
       const d = Math.sqrt(d2), push = (2.4 - d) / 2, nx = dx / d, nz = dz / d;
       a.x -= nx * push; a.z -= nz * push; b.x += nx * push; b.z += nz * push;
       (a.t < b.t ? a : b).speed *= 0.9;

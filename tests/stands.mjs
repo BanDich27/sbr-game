@@ -12,10 +12,13 @@ let { rs, race } = mk(['diego']);
 const S = race.stands;
 if (!S.activar(rs[0])) fail('no activa');
 if (S.activar(rs[0])) fail('ignora cooldown');
-S.update(0.1); if (rs[0].fx.speedMult < 1.3) fail('sin speedMult');
+if (!(rs[0].st.cd > 0)) fail('cooldown no se gasta sin rival (melee falla)');
+// Forma raptor (F, slot 2): speedMult temporal
+if (!S.activar(rs[0], 2)) fail('Forma raptor no activa');
+S.update(0.1); if (rs[0].fx.speedMult < 1.25) fail('sin speedMult');
 for (let i = 0; i < 60 * 6; i++) S.update(1 / 60);
 if (rs[0].fx.speedMult !== 1) fail('efecto no expira');
-if (rs[0].st.cd > 8.1) fail('cooldown no baja');
+if (rs[0].st.cd > 6.1) fail('cooldown no baja');
 // Tusk: Act por progreso y stun al rival
 ({ rs, race } = mk(['johnny', 'gyro']));
 rs[0].t = 0.8; rs[1].t = 0.81; rs[0].x = rs[0].z = 0; rs[0].aim = 0; rs[1].x = 0; rs[1].z = 30;
@@ -78,8 +81,8 @@ console.log('OK: standSystem');
 // C4: coste de resistencia, Scary Monsters gira peor, 20th Century Boy bloquea y recupera resistencia.
 {
   let { rs, race } = mk(['diego', 'gyro']);
-  race.stands.activar(rs[0]); race.stands.update(0.01);
-  if (!(rs[0].stamina < 1) || !(rs[0].fx.turnMult < 1)) fail('Scary Monsters: coste/giro');
+  race.stands.activar(rs[0], 2); race.stands.update(0.01);
+  if (!(rs[0].stamina < 1) || !(rs[0].fx.turnMult > 1)) fail('Scary Monsters: coste/giro');
   ({ rs, race } = mk(['magent', 'johnny']));
   rs[0].x = rs[0].z = 0; rs[1].x = 0; rs[1].z = -30; rs[1].aim = 0; rs[0].stamina = 0.5;
   race.stands.activar(rs[0]); race.stands.update(0.01);
@@ -91,7 +94,7 @@ console.log('OK: standSystem');
 // H1: movimientos extra (Q/F) con cooldown propio
 {
   const { STANDS, TECNICAS } = await import('../src/data/stands.js');
-  const tipos = ['projectile', 'speedMult', 'staminaRestore', 'invuln', 'pull', 'melee'];
+  const tipos = ['projectile', 'speedMult', 'staminaRestore', 'invuln', 'pull', 'melee', 'limpiar', 'trampa', 'revelar', 'senuelo', 'fantasma'];
   for (const [id, ab] of [...Object.entries(STANDS), ...Object.entries(TECNICAS)]) {
     if (id === 'mandom' || id === 'catch_the_rainbow') continue;
     if (ab.extra?.length !== 2 || !tipos.includes(ab.definitivo?.efecto?.tipo) || ab.extra.some(m => !tipos.includes(m.efecto.tipo) || !(m.cooldown > 0))) fail('moveset incompleto ' + id);
@@ -162,3 +165,45 @@ console.log('OK: evento fallo de proyectil');
   race.stands.add(r, { tipo: 'stun', restante: 0.2 }); if (r.combo.n !== 0) fail('stun reinicia combo');
 }
 console.log('OK: combos P3');
+
+// J4: reglas duras de los roles (docs/specs/roles-stands.md)
+{
+  const { STANDS, TECNICAS, ROLES, movimientosDe } = await import('../src/data/stands.js').then(async m => ({ ...m, movimientosDe: (await import('../src/stands/standSystem.js')).movimientosDe }));
+  const f = m => { console.error('FALLO roles:', m); process.exit(1); };
+  for (const [id, ab] of [...Object.entries(STANDS), ...Object.entries(TECNICAS)]) {
+    if (!ROLES[ab.rol]) f('sin rol ' + id);
+    if (ab.tipo === 'peligro') continue;
+    const tp = movimientosDe(ab).filter(Boolean).map(m => (m.efecto.tipo === 'pull' && m.efecto.golpe ? 'melee' : m.efecto.tipo)); // un lazo con golpe al llegar cuenta como melee
+    const n = t => tp.filter(x => x === t).length;
+    if ((ab.rol === 'apoyo' || ab.rol === 'defensivo') && (n('projectile') || n('melee'))) f(id + ': apoyo/defensivo con ataque');
+    if (ab.rol === 'melee' && (n('melee') < 2 || n('projectile'))) f(id + ': melee necesita ≥2 melee y ningún proyectil');
+    if (ab.rol === 'distancia' && n('projectile') < 2) f(id + ': distancia necesita ≥2 proyectiles');
+    if (ab.rol === 'control' && n('swap') + n('pull') + n('senuelo') + n('fantasma') < 2) f(id + ': control necesita ≥2 de swap/pull/senuelo/fantasma');
+  }
+  console.log('OK: reglas de roles');
+}
+// J1: melee con empuje y roba; J2: reflejo, limpiar, trampa, suerte; J6: lazo con golpe, señuelo, fantasma
+{
+  const f = m => { console.error('FALLO efectos de rol:', m); process.exit(1); };
+  let { rs, race } = mk(['diego', 'gyro']); rs[0].x = rs[0].z = 0; rs[0].aim = 0; rs[1].x = 0; rs[1].z = 5;
+  race.stands.activar(rs[0]); race.stands.update(0.01);
+  if (!rs[1].fx.stun || !(rs[1].z > 8.5)) f('Zarpazo: stun y empuje');
+  ({ rs, race } = mk(['diego', 'gyro'])); rs[0].x = rs[0].z = 0; rs[0].aim = 0; rs[1].x = 0; rs[1].z = 4; rs[0].stamina = 0.5; rs[1].stamina = 1;
+  race.stands.activar(rs[0], 1); if (!(rs[0].stamina > 0.5 - 0.08 + 0.1) || rs[1].stamina > 0.9) f('Mordisco roba resistencia ' + rs[0].stamina + ' ' + rs[1].stamina);
+  ({ rs, race } = mk(['magent', 'diego'])); rs[0].x = rs[0].z = 0; rs[1].x = 0; rs[1].z = -4; rs[1].aim = 0;
+  race.stands.activar(rs[0]); race.stands.update(0.01); race.stands.activar(rs[1]); race.stands.update(0.01);
+  if (!rs[1].fx.stun || rs[0].fx.stun) f('Armadura refleja el melee');
+  ({ rs, race } = mk(['hot_pants', 'gyro'])); race.stands.add(rs[0], { tipo: 'stun', restante: 2 }); race.stands.update(0.01); rs[0].fx.stun = false;
+  race.stands.add(rs[0], { tipo: 'turn', restante: 2, v: 0.5 }); race.stands.update(0.01);
+  race.stands.activar(rs[0], 1); race.stands.update(0.01); if (rs[0].fx.stun || rs[0].fx.turnMult < 1 || !rs[0].fx.invuln) f('Sellar heridas limpia');
+  ({ rs, race } = mk(['hot_pants', 'gyro'])); rs[0].x = rs[0].z = 0; rs[0].heading = 0; rs[1].x = 0; rs[1].z = -4;
+  race.stands.activar(rs[0], 2); race.stands.update(0.01); race.stands.update(0.01); if (race.stands.trampas.length !== 0 || !(rs[1].fx.turnMult < 1)) f('Nube de carne atrapa al que cruza');
+  ({ rs, race } = mk(['pocoloco', 'gyro'])); rs[0].spin = 1; race.stands.activar(rs[0], 3); race.stands.update(0.01);
+  if (race.stands.add(rs[0], { tipo: 'stun', restante: 1 }) !== false) f('Golpe de suerte anula el siguiente stun'); if (race.stands.add(rs[0], { tipo: 'stun', restante: 1 }) === false) f('suerte se consume una vez');
+  ({ rs, race } = mk(['mountain_tim', 'gyro'])); rs[0].x = rs[0].z = 0; rs[0].aim = 0; rs[1].x = 0; rs[1].z = 20; rs[1].speed = 0;
+  race.stands.activar(rs[0], 1); let golpe = false; for (let i = 0; i < 90; i++) { race.stands.update(1 / 60); if (race.stands.events.some(e => e.tipo === 'impacto' && e.melee)) golpe = true; } if (!golpe) f('Lazo golpea al llegar');
+  ({ rs, race } = mk(['valentine', 'gyro'])); race.stands.activar(rs[0], 2); race.stands.update(0.01);
+  if (!rs[0].fx.fantasma || race.stands.activar(rs[0], 0)) f('fantasma: activo y sin ataques');
+  ({ rs, race } = mk(['valentine', 'gyro'])); race.stands.activar(rs[0], 1); if (race.stands.senuelos.length !== 1) f('señuelo');
+  console.log('OK: efectos de rol');
+}

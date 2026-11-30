@@ -353,7 +353,7 @@ function start() {
     }
     if (t === 'impacto' || t === 'bloqueo') { // H9: onomatopeya flotante; pausa de 80 ms y zoom si el jugador acierta
       flotar(t === 'bloqueo' ? '¡BLOQUEO!' : ['¡ZAS!', '¡PAM!', '¡BAM!'][Math.floor(Math.random() * 3)], r, t === 'bloqueo' ? '#20d0d0' : '#ffd800');
-      if (t === 'impacto' && e?.por === player && !opts.reducirDestellos) { const n2 = performance.now(); if (n2 - ultHit > 600) { ultHit = n2; hitStop = 0.08; fovPunch = 0.2; } }
+      if (t === 'impacto' && e?.por === player && !opts.reducirDestellos) { const n2 = performance.now(); if (n2 - ultHit > 600) { ultHit = n2; hitStop = e.melee ? 0.06 : 0.08; fovPunch = 0.2; if (e.melee) shake = Math.max(shake, 0.15); } } // J1: melee con sensación (parón 60 ms + sacudida)
     } const n = performance.now(); if (n - ultSfx > 120 && Math.hypot(r.x - player.x, r.z - player.z) < 80) { ultSfx = n; sfx.evento(t); } };
   celeb?.dispose(); { const tn = new THREE.Vector3(); track.tangentAt(0.997, tn); celeb = new Celebracion(scene, track.meta, tn, () => opts.reducirDestellos); }
   if (!hud) hud = new Hud(`${stage.nombre} · ${DIFICULTADES[camp.dificultad]?.nombre || 'Normal'}`, start, camp, track);

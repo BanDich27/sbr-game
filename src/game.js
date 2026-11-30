@@ -28,7 +28,7 @@ import { ganarSpin } from './stands/standSystem.js';
 import { openControles } from './ui/ayuda.js';
 import { desafioDe, desafioSemanal, fechaHoy } from './desafio.js';
 import { JEFES } from './race/jefes.js';
-import { leerPerfil, modsDePerfil, nivelMaestria } from './perfil.js';
+import { leerPerfil, guardarPerfil, modsDePerfil, nivelMaestria, registrarParte, bonusAlbum } from './perfil.js';
 import { CABALLOS } from './data/caballos.js';
 import { PELAJES, conPelaje } from './render/caballoBloque.js';
 import { estadoNemesis, nemesisDe, sumar as sumarNem } from './race/nemesis.js';
@@ -317,6 +317,7 @@ function start() {
   racha = rachaInicial(); player.mejorRacha = 0;
   for (const x of rivals) { x.r.eliminado = false; x.r.estimado = false; x.delante = null; } // QA-88
   race = new Race(track, [player, ...rivals.map(x => x.r)]); race.finAlJefe = modo === 'jefes'; grab = crearGrabador(race.racers.length); finRepeticion(); track.clima = lluvia ? { lluvia: true } : null; race.reglas = semanal?.regla || null; track.reglas = race.reglas; if (race.reglas?.id === 'nocturna') { scene.fog.near = 12; scene.fog.far = 70; } race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
+  player.spin = Math.min(1, bonusAlbum(leerPerfil())); // W4: Spin inicial por etapas completas del Álbum
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
   race.dificultad = camp.dificultad; prepararFantasma(); presLista = elegirPresentados(race.racers.filter(x => !x.eliminado), player, camp.puntos);
   if (jefeMesh) { scene.remove(jefeMesh); jefeMesh.userData.liberar(); jefeMesh = null; }
@@ -502,6 +503,7 @@ function frame() {
   dustAcc += dt; if (dustAcc > 0.05) { dustAcc = 0; if (player.speed > 8 || (player.terreno?.tipo === 'agua' && player.speed > 4)) polvo(player); for (const { r } of rivals) if ((r.speed > 8 || (r.terreno?.tipo === 'agua' && r.speed > 4)) && Math.random() < 0.3) polvo(r); }
   track.monumento?.userData.update(performance.now() / 1000);
   celeb?.update(dt, performance.now() / 1000);
+  for (const p of race.partes) if (p.dueño === player && !p.album) { p.album = true; const ra = registrarParte(leerPerfil(), stage.id, p.poder); if (ra.nueva) { guardarPerfil(ra.perfil); aviso('ÁLBUM: ' + p.poder.toUpperCase() + ' registrado' + (ra.premio ? ' · ¡ÁLBUM COMPLETO! +$' + ra.premio : ''), 2); } } // W4
   race.partes.forEach((p, i) => { const m = partesMesh[i]; if (!m) return; m.visible = !p.dueño; m.rotation.y += dt * 2; m.position.y = 2.2 + Math.sin(performance.now() / 400 + i) * 0.3; if (p.dueño === player && !p.avisada) { p.avisada = true; aviso('¡PARTE DEL CADÁVER SANTO!'); } });
   { // F6b: tormenta de arena en el desierto (etapa 2): la niebla se cierra y se tiñe de arena entre t 0.12 y 0.3
     const baja = esBaja(), dentro = stage.id === 2 && player.t > 0.12 && player.t < 0.3, k = Math.min(1, dt * 1.5);

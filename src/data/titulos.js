@@ -1,5 +1,5 @@
 // V7: títulos desbloqueables (logros, rango, pase, contratos). `ok(perfil, mesPase)` decide el desbloqueo.
-import { rangoDe } from '../perfil.js';
+import { rangoDe, albumCompleto } from '../perfil.js';
 import { nivelPase } from '../pase.js';
 const logro = id => ({ ok: p => !!p.logros?.[id] });
 export const TITULOS = [
@@ -14,6 +14,7 @@ export const TITULOS = [
   { id: 'ladron', texto: 'Ladrón de partes', ...logro('ladron') },
   { id: 'explorador', texto: 'Explorador del Cadáver', ...logro('explorador') },
   { id: 'golden', texto: 'Maestro de la Rotación', ...logro('golden') },
+  { id: 'guardian', texto: 'Guardián del Cadáver', ok: p => albumCompleto(p) },
   { id: 'pase10', texto: 'Veterano de temporada', ok: (p, mes) => nivelPase(p, mes) >= 10 },
   { id: 'pase20', texto: 'Rey de la temporada', ok: (p, mes) => nivelPase(p, mes) >= 20 },
 ];

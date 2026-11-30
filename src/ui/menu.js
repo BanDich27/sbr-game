@@ -20,7 +20,7 @@ import { LOGROS } from '../data/logros.js';
 import { CABALLOS } from '../data/caballos.js';
 import { caballoBloque, animarCaballoBloque, conPelaje, PELAJES } from '../render/caballoBloque.js';
 import { varianteDe, VESTUARIO, PRECIOS, RANGO_DORADO, TRAJES, NOMBRE_TRAJE } from '../data/vestuario.js';
-import { comprarTraje, ponerTraje, comprarCaballo, elegirCaballo, comprarEquipo, equipar, quitar, leerPerfil, guardarPerfil, rangoDe, MEJORAS, MAX_MEJORA, costeMejora, comprarMejora, BLOQUEO, desbloqueado, comprarPersonaje, MAESTRIAS, nivelMaestria } from '../perfil.js';
+import { comprarTraje, ponerTraje, comprarCaballo, elegirCaballo, comprarEquipo, equipar, quitar, leerPerfil, guardarPerfil, rangoDe, MEJORAS, MAX_MEJORA, costeMejora, comprarMejora, BLOQUEO, desbloqueado, comprarPersonaje, MAESTRIAS, nivelMaestria, etapasCompletas, bonusAlbum, ETAPAS_ALBUM, PODERES_ALBUM, PREMIO_ALBUM } from '../perfil.js';
 
 const css = `#menu{position:fixed;inset:0;background:linear-gradient(#1a2a5a,#c0482a);color:#fff;font-family:sans-serif;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:24px;padding:16px;overflow:auto}
 #menu h1{width:100%;text-align:center;margin:0;font-size:34px;text-shadow:3px 3px #000}
@@ -85,6 +85,13 @@ export function showMenu(onStart, saved, onContinue) {
     bl.onclick = () => { // S6: panel de logros
       const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:16px;z-index:5;overflow:auto';
       dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Logros ' + Object.keys(perfil.logros || {}).length + '/' + LOGROS.length + '</h2>' + LOGROS.map(l => { const ok = !!(perfil.logros || {})[l.id]; return '<div style="opacity:' + (ok ? 1 : 0.45) + '">' + (ok ? '🏆 ' : '🔒 ') + '<b>' + l.nombre + '</b> · ' + l.desc + ' · $' + l.premio + '</div>'; }).join('') + '<button class="r cerrar">Cerrar</button>';
+      dlg.querySelector('.cerrar').onclick = () => dlg.remove(); el.appendChild(dlg);
+    };
+    const ba = document.createElement('button'); ba.className = 'r'; ba.textContent = 'Álbum'; ba.style.marginLeft = '8px'; el.querySelector('#opc').after(ba);
+    ba.onclick = () => { // W4: Álbum del Cadáver Santo (7 etapas × ojos/brazo/corazón)
+      const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:15px;z-index:5';
+      const casilla = (e, w) => perfil.album?.[e + '-' + w] ? '<span style="display:inline-block;width:70px;padding:6px;margin:2px;border:2px solid #ffd34a;border-radius:6px;color:#ffd34a">◆ ' + w + '</span>' : '<span style="display:inline-block;width:70px;padding:6px;margin:2px;border:2px solid #555;border-radius:6px;color:#666">◇ ???</span>';
+      dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Álbum del Cadáver Santo · ' + etapasCompletas(perfil) + '/' + ETAPAS_ALBUM + ' etapas</h2><small>Spin inicial +' + Math.round(bonusAlbum(perfil) * 100) + '% · completa las 21 partes: título «Guardián del Cadáver» y $' + PREMIO_ALBUM + '</small>' + STAGES.slice(0, ETAPAS_ALBUM).map(st => '<div>' + st.nombre.replace(/^Etapa \d+: /, '').padEnd(0) + '<br>' + PODERES_ALBUM.map(w => casilla(st.id, w)).join('') + '</div>').join('') + '<button class="r cerrar">Cerrar</button>';
       dlg.querySelector('.cerrar').onclick = () => dlg.remove(); el.appendChild(dlg);
     };
     const bp = document.createElement('button'); bp.className = 'r'; bp.textContent = 'Pase'; bp.style.marginLeft = '8px'; el.querySelector('#opc').after(bp);

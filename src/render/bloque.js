@@ -162,7 +162,7 @@ const CARA = {
   sandman: { ojos: 'frio', cejas: 'dura', boca: 'labios', labios: '#4a8a70' },
   hot_pants: { ojos: 'grande', cejas: 'suave', boca: 'labios', labios: '#8a4a9a', pestanas: true },
   wekapipo: { ojos: 'frio', cejas: 'dura', boca: 'labios', labios: '#b07060', marcas: 'cicatriz' }, // P4: cicatrices cosidas en frente y barbilla
-  magent: { ojos: 'frio', cejas: 'recta', boca: 'sonrisa' },
+  magent: { ojos: 'frio', cejas: 'recta', boca: 'labios', labios: '#c07890' }, // P9: labios rosas y mirada aburrida (referencia)
   pocoloco: { ojos: 'feliz', cejas: 'suave', boca: 'risa', marcas: 'perilla' }, // P4: bigote fino y barba de chivo
   norisuke: { ojos: 'frio', cejas: 'blanca', boca: 'barba' },
   blackmore: { ojos: 'frio', cejas: 'dura', boca: 'mueca' },
@@ -291,7 +291,8 @@ const SOMBRERO = {
   casco_plumas: (d, p) => {
     const c = d.look.pelo, o = 0xd4a830;
     pelo(p, c, { flequillo: true, largo: 0.0, lados: 0.42 }); [-1, 1].forEach(s => B(p, 0.12, 0.14, 0.3, c, s * 0.34, -0.22, 0.06));
-    B(p, HW + 0.12, 0.08, HD + 0.12, 0x1a1a1a, 0, 0.24, 0); B(p, HW + 0.06, 0.26, HD + 0.06, o, 0, 0.4, 0); B(p, HW - 0.1, 0.1, HD - 0.1, o, 0, 0.57, 0);
+    B(p, HW + 0.12, 0.08, HD + 0.12, 0x1a1a1a, 0, 0.24, 0); B(p, HW + 0.06, 0.26, HD + 0.06, o, 0, 0.4, 0);
+    B(p, 0.14, 0.34, HD * 0.8, 0x1a1a1a, -0.36, 0.3, -0.04); B(p, 0.1, 0.2, HD * 0.5, 0x2a2a2a, -0.4, 0.12, -0.08); // P9: piel negra en un lado del casco B(p, HW - 0.1, 0.1, HD - 0.1, o, 0, 0.57, 0);
     B(p, 0.08, 0.3, 0.05, 0xa07810, 0, 0.42, HD / 2 + 0.04); B(p, HW * 0.6, 0.04, 0.2, o, 0, 0.27, 0.4, 0.1);
     for (let i = 0; i < 4; i++) B(p, 0.06, 0.1, 0.06, o, Math.sin(i * 1.6) * 0.06, 0.66 + i * 0.08, Math.cos(i * 1.6) * 0.06 - 0.03); // espiral
   },
@@ -390,7 +391,18 @@ const PIEZA = {
   spray: (d, t) => { C(t, 0.06, 0.06, 0.22, 0xf0f0f0, -0.36, 0.08, 0.12, 0, 0, 0, 8); },
   cruces_rosas: () => {},
   galones: (d, t) => { [-1, 1].forEach(s => { B(t, 0.26, 0.05, 0.34, 0xd4af37, s * 0.42, TORSO + 0.01, 0); for (let i = 0; i < 3; i++) B(t, 0.03, 0.1, 0.03, 0xd4af37, s * 0.44 + (i - 1) * 0.07 * s, TORSO - 0.06, 0.17); }); },
-  traje_magent: (d, t) => { B(t, 0.18, 0.14, 0.04, d.look.acento, 0, TORSO - 0.05, 0.2); },
+  // P9 Magent: chorrera blanca con broche morado y el gran cuello de piel rosa abierto sobre los hombros (referencia).
+  traje_magent: (d, t) => {
+    B(t, 0.24, 0.16, 0.08, 0xe8e4f0, 0, TORSO - 0.06, 0.2); B(t, 0.16, 0.12, 0.06, 0xe8e4f0, 0, TORSO - 0.18, 0.22, 0.3); S(t, 0.05, 0x8040a0, 0, TORSO - 0.12, 0.26);
+    [-1, 1].forEach(s => { B(t, 0.34, 0.1, 0.46, d.look.acento, s * 0.36, TORSO + 0.04, -0.02, 0, 0, s * -0.35); B(t, 0.12, 0.34, 0.08, d.look.acento, s * 0.2, TORSO - 0.12, 0.21, 0, 0, s * 0.25); });
+    B(t, 0.6, 0.26, 0.08, d.look.acento, 0, TORSO + 0.1, -0.24, -0.35);
+  },
+  // P9 Hot Pants: bufanda de punto gris a rayas enrollada al cuello y caída por delante (referencia).
+  bufanda: (d, t) => {
+    const g1 = 0x9a9a9a, g2 = 0xc0c0c0;
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; B(t, 0.46, 0.08, 0.12, i % 2 ? g1 : g2, Math.sin(a) * 0.17, TORSO + 0.02 + (i % 2) * 0.04, Math.cos(a) * 0.17, 0, a); B(t, 0.48, 0.06, 0.12, i % 2 ? g2 : g1, Math.sin(a) * 0.18, TORSO + 0.08 - (i % 2) * 0.04, Math.cos(a) * 0.18, 0, a); }
+    for (let i = 0; i < 4; i++) B(t, 0.14, 0.09, 0.06, i % 2 ? g1 : g2, 0.12, TORSO - 0.08 - i * 0.09, 0.22, 0.1);
+  },
   chaleco_pocoloco: () => {},
   haori: (d, t) => { B(t, 0.7, 0.3, 0.4, d.look.ropa, 0, 0.02, 0); },
   gabardina: (d, t) => { const c = ropaDe(d).camisa; B(t, 0.72, 0.78, 0.42, c, 0, -0.36, 0); B(t, 0.06, 0.78, 0.02, 0x1a1a22, 0, -0.36, 0.215); },

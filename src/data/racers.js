@@ -50,7 +50,7 @@ export const RACERS = [
     stand: 'cream_starter', tecnica: null,
     caballo: { nombre: 'Caballo de Hot Pants', color: 0xf0e8dc, crin: 0xc0b0a0, crinEstilo: 'trenzada' },
     look: { modelo: 'mujer', piel: 0xf3cfb0, ropa: 0xc0408a, acento: 0xe8c030, pelo: 0xd090d0,
-      pose: 'spray', sombrero: 'casco_plumas', accesorios: ['spray', 'cruces_rosas'] },
+      pose: 'spray', sombrero: 'casco_plumas', accesorios: ['spray', 'cruces_rosas', 'bufanda'] },
   },
   {
     id: 'wekapipo', nombre: 'Wekapipo', dorsal: 'G-1',
@@ -66,7 +66,7 @@ export const RACERS = [
     stand: 'twentieth_century_boy', tecnica: null,
     caballo: { nombre: 'Caballo de Magent', color: 0x5a3a2a, crin: 0x222222, lucero: true },
     look: { piel: 0xe8c0a0, ropa: 0x6a2040, acento: 0xe0a0c0, pelo: 0x3a1a20,
-      pose: 'guardia', sombrero: 'cresta', accesorios: [] },
+      pose: 'guardia', sombrero: 'cresta', accesorios: ['traje_magent'] },
   },
   {
     id: 'pocoloco', nombre: 'Pocoloco', dorsal: 'I-1',

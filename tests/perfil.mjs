@@ -104,3 +104,12 @@ console.log('OK: equipamiento P5');
   const ids = TITULOS.map(t => t.id); if (new Set(ids).size !== ids.length) f('ids únicos');
   console.log('OK: títulos');
 }
+{ const P = await import('../src/perfil.js'); const f = m => { console.error('FALLO perfil álbum:', m); process.exit(1); };
+  let p = { ...P.PERFIL_VACIO, album: {} }; let r = P.registrarParte(p, 1, 'ojos'); if (!r.nueva || P.bonusAlbum(r.perfil) !== 0) f('primera parte');
+  p = r.perfil; r = P.registrarParte(p, 1, 'ojos'); if (r.nueva || r.perfil !== p) f('no duplica');
+  for (const w of ['brazo', 'corazon']) p = P.registrarParte(p, 1, w).perfil; if (Math.abs(P.bonusAlbum(p) - 0.01) > 1e-9) f('bonus 1 etapa');
+  let tot = 0; for (let e = 2; e <= 7; e++) for (const w of P.PODERES_ALBUM) { const q = P.registrarParte(p, e, w); p = q.perfil; tot += q.premio; }
+  if (tot !== P.PREMIO_ALBUM || !P.albumCompleto(p) || Math.abs(P.bonusAlbum(p) - 0.07) > 1e-9) f('premio una vez y tope ' + tot);
+  if (P.registrarParte(p, 3, 'ojos').premio !== 0) f('premio repetido'); if (P.registrarParte(p, 9, 'ojos').nueva || P.registrarParte(p, 1, 'raro').nueva) f('inválidas');
+  if (JSON.stringify(P.limpiaAlbum('x')) !== '{}' || P.limpiaAlbum({ '1-ojos': true, '9-ojos': true, '1-ojos2': 1 })['9-ojos']) f('limpia');
+  console.log('OK: álbum del Cadáver'); }

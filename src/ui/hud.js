@@ -5,6 +5,7 @@ const txt = (el, v) => { if (el._t !== v) { el._t = v; el.textContent = v; } };
 import { desafioDe, fechaHoy, cumple, semanaDe, PREMIO_SEMANAL } from '../desafio.js';
 import { leerPerfil, guardarPerfil, aplicarRecompensa, rangoDe, recompensaEtapa } from '../perfil.js';
 import { comprobarLogros } from '../data/logros.js';
+import { sumarXpPase, mesDe } from '../pase.js';
 import { abrev } from './etiquetas.js';
 import { registrarTramo } from '../race/carreraJefes.js';
 import { progresar } from '../contratos.js';
@@ -188,7 +189,8 @@ export class Hud {
           a.perfil = lg.perfil; // T3: contratos diarios (no progresan en Contrarreloj)
           const ct = progresar(a.perfil.contratos, fechaHoy(), { puesto, finished: true, velMax: (pl.velMax || 0) * 3.6, aciertos: pl.aciertos || 0, mejorCombo: pl.mejorCombo || 0, partes: pl.partes || 0, jefes: pl.jefes || 0, usosE: pl.usosE || 0, modo: this.modo, dificultad: store.get('sbrDif') || 'normal' });
           a.perfil = { ...a.perfil, contratos: ct.estado, dolares: a.perfil.dolares + ct.premio.dolares, xp: a.perfil.xp + ct.premio.xp };
-          guardarPerfil(a.perfil); const logroTxt = lg.nuevos.map(l => '<br>¡LOGRO! ' + l.nombre + ' (+$' + l.premio + ')').join('') + ct.completados.map(c => '<br>¡CONTRATO! ' + c.texto + ' (+$' + c.premio + ')').join('') + (ct.cofre ? '<br>¡COFRE DIARIO! +$500' : '');
+          const pz = sumarXpPase(a.perfil, mesDe(fechaHoy()), a.perfil.xp - leerPerfil().xp); a.perfil = pz.perfil; // V2: XP del mes para el pase
+          guardarPerfil(a.perfil); const logroTxt = (pz.subio ? '<br>¡NIVEL DE PASE ' + pz.subio + '!' : '') + lg.nuevos.map(l => '<br>¡LOGRO! ' + l.nombre + ' (+$' + l.premio + ')').join('') + ct.completados.map(c => '<br>¡CONTRATO! ' + c.texto + ' (+$' + c.premio + ')').join('') + (ct.cofre ? '<br>¡COFRE DIARIO! +$500' : '');
           const fin = (d, x) => '+$' + d + ' · +' + x + ' XP', resto = extraTxt + logroTxt + (a.subeRango ? '<br>¡SUBES DE RANGO: ' + a.rango.nombre + '!' : '')
             + '<br><small style="font:14px sans-serif;color:#fff">Vel. máx ' + Math.round((pl.velMax || 0) * 3.6) + ' km/h · Aciertos ' + (pl.aciertos || 0) + ' · Partes ' + (pl.partes || 0) + ' · Mejor combo x' + (pl.mejorCombo || 0) + ' · Adelantamientos ' + (pl.adelantamientos || 0) + '</small>'
             + '<div style="margin:6px auto;width:260px;height:12px;border:2px solid #fff;background:#0007;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:' + Math.round(rangoDe(a.perfil.xp).progreso * 100) + '%;background:#ffd34a;transition:width 1.2s"></i></div><small style="font:13px sans-serif;color:#fff">' + rangoDe(a.perfil.xp).nombre + (rangoDe(a.perfil.xp).siguiente !== null ? ' · ' + a.perfil.xp + '/' + rangoDe(a.perfil.xp).siguiente + ' XP' : ' · rango máximo') + '</small>';

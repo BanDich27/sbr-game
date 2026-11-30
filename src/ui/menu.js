@@ -1,5 +1,7 @@
 import { MODELOS } from '../render/modelos.js';
 import { fechaHoy, desafioSemanal, diasHastaLunes, PREMIO_SEMANAL } from '../desafio.js';
+import { nivelPase, cobrarPase, limpiaPase, mesDe } from '../pase.js';
+import { NIVELES, XP_ACUM, PREMIOS } from '../data/pase.js';
 import { actualizarRacha, limpiaRacha, PREMIOS_RACHA } from '../racha.js';
 import * as THREE from 'three';
 import { RACERS } from '../data/racers.js';
@@ -79,6 +81,17 @@ export function showMenu(onStart, saved, onContinue) {
       const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:16px;z-index:5;overflow:auto';
       dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Logros ' + Object.keys(perfil.logros || {}).length + '/' + LOGROS.length + '</h2>' + LOGROS.map(l => { const ok = !!(perfil.logros || {})[l.id]; return '<div style="opacity:' + (ok ? 1 : 0.45) + '">' + (ok ? '🏆 ' : '🔒 ') + '<b>' + l.nombre + '</b> · ' + l.desc + ' · $' + l.premio + '</div>'; }).join('') + '<button class="r cerrar">Cerrar</button>';
       dlg.querySelector('.cerrar').onclick = () => dlg.remove(); el.appendChild(dlg);
+    };
+    const bp = document.createElement('button'); bp.className = 'r'; bp.textContent = 'Pase'; bp.style.marginLeft = '8px'; el.querySelector('#opc').after(bp);
+    bp.onclick = () => { // V2: pase de temporada
+      const mes = mesDe(fechaHoy()), dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:15px;z-index:5';
+      const pinta = () => {
+        const niv = nivelPase(perfil, mes), pa = limpiaPase(perfil.pase, mes), sig = XP_ACUM[niv] ?? null, base = niv ? XP_ACUM[niv - 1] : 0;
+        dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Pase de temporada ' + mes + ' · Nivel ' + niv + '/' + NIVELES + '</h2><small>' + (sig ? pa.xp + '/' + sig + ' XP' : 'completado') + '</small><div style="width:80%;max-width:900px;overflow-x:auto;display:flex;gap:6px;padding:6px">' + PREMIOS.map((pr, i) => { const n = i + 1, ok = n <= niv, co = pa.cobrados.includes(n); return '<div style="flex:0 0 96px;text-align:center;padding:6px;border:3px solid ' + (n === niv ? '#ffd34a' : '#fff4') + ';border-radius:8px;background:' + (ok ? '#ffd34a22' : '#0006') + '">' + (ok ? '' : '🔒 ') + 'Nv ' + n + '<br><small>' + pr.texto + '</small><br>' + (ok && !co ? '<button class="r" data-n="' + n + '">Cobrar</button>' : co ? '✅' : '') + '</div>'; }).join('') + '</div><button class="r cerrar">Cerrar</button>';
+        dlg.querySelectorAll('button[data-n]').forEach(b => { b.onclick = () => { const r = cobrarPase(perfil, mes, +b.dataset.n); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); pinta(); } }; });
+        dlg.querySelector('.cerrar').onclick = () => dlg.remove();
+      };
+      pinta(); el.appendChild(dlg);
     };
     const br = document.createElement('button'); br.className = 'r'; br.textContent = 'Racha'; br.style.marginLeft = '8px'; el.querySelector('#opc').after(br);
     br.onclick = () => { // U6: panel de los 7 días

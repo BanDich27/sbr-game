@@ -19,7 +19,7 @@ export function openOptions(parent, onChange, onClose) {
   q('#o-vol').value = opts.volumen; q('#o-mus').value = opts.musica ?? 0.5; q('#o-sil').checked = opts.silencio; q('#o-cal').value = opts.calidad; q('#o-fla').checked = opts.reducirDestellos; q('#o-hud').checked = opts.hudGrande; q('#o-con').checked = opts.consejos !== false; q('#o-dal').checked = !!opts.daltonico; q('#o-esc').value = opts.hudEscala ?? 1;
   const set = (k, v) => { setOpcion(k, v); onChange && onChange(k, v); };
   q('#o-dal').onchange = e => set('daltonico', e.target.checked); q('#o-esc').oninput = e => set('hudEscala', +e.target.value); q('#o-con').onchange = e => set('consejos', e.target.checked); q('#o-vol').oninput = e => set('volumen', +e.target.value); q('#o-mus').oninput = e => set('musica', +e.target.value); q('#o-sil').onchange = e => set('silencio', e.target.checked);
-  q('#o-cal').onchange = e => set('calidad', e.target.value); q('#o-fla').onchange = e => set('reducirDestellos', e.target.checked); q('#o-hud').onchange = e => set('hudGrande', e.target.checked);
+  q('#o-cal').onchange = e => { try { sessionStorage.removeItem('sbrBajaAuto'); } catch {} set('calidad', e.target.value); }; // QA-35: cambiar la calidad reinicia la bajada automática q('#o-fla').onchange = e => set('reducirDestellos', e.target.checked); q('#o-hud').onchange = e => set('hudGrande', e.target.checked);
   { // T9: remapeo de teclas (clic en la acción y pulsa la tecla nueva; no se permiten repetidas)
     const fs = q('#o-teclas'), est = document.createElement('small'); let espera = null;
     const pinta = () => {

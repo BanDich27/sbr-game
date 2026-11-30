@@ -255,7 +255,7 @@ function pausar(v) {
   });
   document.body.appendChild(pausaEl); pausaEl.querySelector('button').focus();
 }
-addEventListener('keydown', e => { const modal = document.querySelector('[data-modal]'); if (modal && e.code === 'Escape') { modal.remove(); return; } if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) pausar(!paused); if (e.code === 'KeyM' && !e.repeat) { setOpcion('silencio', !opts.silencio); sfx.aplicar(); } });
+addEventListener('keydown', e => { const modal = document.querySelector('[data-modal]'); if (modal && e.code === 'Escape') { modal.remove(); return; } const opcEl = document.querySelector('#opciones'); if (opcEl && e.code === 'Escape') { opcEl.querySelector('#o-ok')?.click(); return; } /* QA-33: Esc cierra Opciones sin reanudar */ if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) pausar(!paused); if (e.code === 'KeyM' && !e.repeat) { setOpcion('silencio', !opts.silencio); sfx.aplicar(); } });
 // S10: mapa a pantalla completa (Tab). Fuera de campaña pausa la carrera; en campaña solo se superpone.
 let mapa = null;
 const cerrarMapa = () => { mapa?.cerrar(); };

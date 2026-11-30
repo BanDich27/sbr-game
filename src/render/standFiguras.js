@@ -134,25 +134,26 @@ function ballBreaker() {
   const g = new THREE.Group();
   const manchas = (p, h, w, z, n) => { for (let i = 0; i < n; i++) bola(p, w * 0.2, 0.07, 0.025, ROSA_BB, (i % 2 ? 1 : -1) * w * 0.18, -0.12 - i * (h - 0.2) / n, z); };
   for (const s of [-1, 1]) { // piernas largas y finas, anilladas
-    const m = piv(g, s * 0.22, 2.0, 0); m.rotation.set(s < 0 ? -0.25 : 0.1, 0, s * 0.04); B(m, 0.26, 1.0, 0.28, LIMA, 0, -0.5, 0); manchas(m, 1.0, 0.26, 0.15, 4);
+    const m = piv(g, s * 0.22, 2.0, 0); m.rotation.set(s < 0 ? -0.25 : 0.1, 0, s * 0.04); B(m, 0.26, 1.0, 0.28, LIMA, 0, -0.5, 0); manchas(m, 1.0, 0.26, 0.15, 4); for (let i = 1; i < 4; i++) B(m, 0.29, 0.04, 0.31, LIMA_O, 0, -i * 0.25, 0);
     const r = piv(m, 0, -0.98, 0); r.rotation.x = s < 0 ? 0.35 : 0; B(r, 0.22, 0.96, 0.24, LIMA, 0, -0.48, 0); manchas(r, 0.96, 0.22, 0.13, 4);
     for (let i = 1; i < 4; i++) B(r, 0.25, 0.04, 0.27, LIMA_O, 0, -i * 0.24, 0);
     B(r, 0.26, 0.14, 0.42, LIMA_O, 0, -0.98, 0.08); B(r, 0.12, 0.06, 0.03, ROSA_BB, 0, -0.98, 0.3);
   }
-  const t = piv(g, 0, 2.05, 0); t.rotation.x = 0.3; // torso encogido
+  const t = piv(g, 0, 2.05, 0); t.rotation.x = 0.55; // P7: torso jorobado hacia delante (ficha)
   B(t, 0.62, 0.36, 0.42, LIMA, 0, 0.18, 0); B(t, 0.86, 0.6, 0.52, LIMA, 0, 0.62, 0);
   for (let f = 0; f < 2; f++) for (let i = 0; i < 6; i++) B(t, 0.15, 0.04, 0.03, ROSA_BB, -0.36 + i * 0.145, 0.62 + f * 0.18 + (i % 2) * 0.06, 0.27, 0, 0, i % 2 ? -0.45 : 0.45); // zigzag rosa
   for (const [x, y] of [[-0.3, 0.3], [0.3, 0.32], [0, 0.14]]) B(t, 0.1, 0.14, 0.03, ROSA_BB, x, y, 0.22);
   for (const s of [-1, 1]) { // brazos recogidos delante del pecho
-    B(t, 0.3, 0.3, 0.36, LIMA, s * 0.54, 0.8, 0); const a = piv(t, s * 0.56, 0.72, 0); a.rotation.set(-0.5, 0, s * 0.2); B(a, 0.2, 0.54, 0.22, LIMA, 0, -0.26, 0); manchas(a, 0.54, 0.2, 0.12, 2);
-    const b = piv(a, 0, -0.5, 0); b.rotation.set(-1.7, -s * 0.9, 0); B(b, 0.18, 0.5, 0.2, LIMA, 0, -0.24, 0); B(b, 0.22, 0.16, 0.22, LIMA_O, 0, -0.52, 0); manchas(b, 0.5, 0.18, 0.11, 2);
+    B(t, 0.3, 0.3, 0.36, LIMA, s * 0.54, 0.8, 0); const a = piv(t, s * 0.56, 0.72, 0); a.rotation.set(-0.75, 0, s * 0.12); B(a, 0.2, 0.62, 0.22, LIMA, 0, -0.3, 0); manchas(a, 0.62, 0.2, 0.12, 3); B(a, 0.23, 0.04, 0.25, LIMA_O, 0, -0.3, 0);
+    const b = piv(a, 0, -0.6, 0); b.rotation.set(-0.9, -s * 0.7, 0); B(b, 0.18, 0.62, 0.2, LIMA, 0, -0.3, 0); B(b, 0.24, 0.18, 0.24, LIMA_O, 0, -0.66, 0); B(b, 0.21, 0.04, 0.23, LIMA_O, 0, -0.2, 0); manchas(b, 0.5, 0.18, 0.11, 2);
   }
-  const h = piv(t, 0, 1.12, 0.08); h.rotation.x = -0.25; // cabeza: cubo hueco (vaso) + plato grande a un lado
+  const h = piv(t, 0, 1.0, 0.18); h.rotation.x = -0.45; h.scale.setScalar(1.2); // cabeza hundida entre los hombros: vaso hueco + dos platos arriba
   mesh(geo('vaso', () => new THREE.CylinderGeometry(0.42, 0.3, 0.6, 16)), LIMA, h, 0, 0.05, 0); disco(h, 0.44, 0.06, LIMA, 0, 0.36, 0); disco(h, 0.36, 0.07, LIMA_O, 0, 0.37, 0);
   for (let i = 0; i < 5; i++) { const a = -0.8 + i * 0.4; bola(h, 0.05, 0.08, 0.02, ROSA_BB, Math.sin(a) * 0.37, 0.12 - (i % 2) * 0.16, Math.cos(a) * 0.37); }
   B(h, 0.3, 0.08, 0.08, LIMA, 0.48, 0.3, -0.06, 0, 0, 0.3); disco(h, 0.46, 0.06, LIMA, 0.86, 0.48, -0.08, 0.15, 0, 0.35); disco(h, 0.38, 0.07, LIMA_O, 0.86, 0.49, -0.08, 0.15, 0, 0.35); // plato grande al lado
-  const rayo = (x, y, z, ry, k) => { const r = piv(g, x, y, z); r.rotation.y = ry; let px = 0, py = 0; for (let i = 0; i < 5; i++) { const a = i % 2 ? -0.9 : 0.9, l = 0.42 * k; B(r, 0.07, l, 0.07, RAYO, px + Math.sin(a) * l / 2, py - Math.cos(a) * l / 2, 0, 0, 0, a); px += Math.sin(a) * l; py -= Math.cos(a) * l; } };
-  rayo(-0.7, 2.4, 0.3, 0.3, 1); rayo(0.75, 1.6, 0.2, -0.4, 0.9); rayo(-0.6, 1.1, -0.1, 0.8, 0.7);
+  B(h, 0.26, 0.08, 0.08, LIMA, -0.44, 0.28, -0.04, 0, 0, -0.3); disco(h, 0.34, 0.06, LIMA, -0.74, 0.42, -0.04, 0.1, 0, -0.3); disco(h, 0.27, 0.07, LIMA_O, -0.74, 0.43, -0.04, 0.1, 0, -0.3); // plato menor al otro lado
+  const rayo = (x, y, z, ry, k, rz = 0) => { const r = piv(g, x, y, z); r.rotation.set(0, ry, rz); let px = 0, py = 0; for (let i = 0; i < 5; i++) { const a = i % 2 ? -1.1 : 1.1, l = 0.5 * k; B(r, 0.1, l, 0.1, RAYO, px + Math.sin(a) * l / 2, py - Math.cos(a) * l / 2, 0, 0, 0, a); px += Math.sin(a) * l; py -= Math.cos(a) * l; } };
+  rayo(-1.0, 2.5, 0.4, 0.3, 1.2); rayo(-1.2, 1.4, 0.5, 0.1, 1.1, 1.35); rayo(1.0, 0.9, 0.4, -0.2, 1, -1.2); // rayos grandes que cruzan por delante (ficha)
   fusionar(g); return g;
 }
 
@@ -240,29 +241,36 @@ function heyYa() {
 }
 
 // ---- Mandom: reloj con agujas doradas, saco rosa con remaches y tubos rosas (Stand de Ringo, pasivo)
-function mandom() {
-  const g = new THREE.Group(), TUBO = 0xc0607a, SACO = 0xa04a78;
-  disco(g, 0.78, 0.1, 0xc09020, 0, 1.8, -0.02, Math.PI / 2); disco(g, 0.7, 0.12, 0xf4ecd8, 0, 1.8, 0, Math.PI / 2);
-  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, l = i % 3 ? 0.08 : 0.16; B(g, 0.04, l, 0.03, NEGRO, Math.sin(a) * (0.62 - l / 2), 1.8 + Math.cos(a) * (0.62 - l / 2), 0.07, 0, 0, -a); }
-  B(g, 0.06, 0.6, 0.03, 0xf8d040, 0.2, 1.98, 0.1, 0, 0, -0.65); B(g, 0.08, 0.36, 0.03, 0xc09020, -0.1, 1.7, 0.1, 0, 0, -2.2); disco(g, 0.07, 0.06, 0xf8d040, 0, 1.8, 0.12, Math.PI / 2);
-  B(g, 0.14, 0.14, 0.03, 0xf8d040, 0.44, 2.34, 0.12, 0, 0, R45); B(g, 0.1, 0.1, 0.03, 0xf8d040, 0, 2.62, 0.04, 0, 0, R45);
-  bola(g, 0.42, 0.48, 0.34, SACO, -0.62, 2.3, -0.3); for (let i = 0; i < 9; i++) bola(g, 0.04, 0.04, 0.04, 0xd0a040, -0.62 + Math.cos(i * 0.7) * 0.3, 2.3 + Math.sin(i * 1.3) * 0.34, 0.0 - Math.abs(Math.cos(i)) * 0.05);
-  for (let i = 0; i < 6; i++) arco(g, 0.32 + (i % 3) * 0.12, 0.045, Math.PI * 1.1, TUBO, (i < 3 ? -1 : 1) * (0.7 + (i % 3) * 0.12), 1.4 + (i % 3) * 0.3, -0.15, 0, i * 0.6, i < 3 ? 1.2 : -1.6);
+function mandom() { // P7 (ficha): joroba de red con tachuelas doradas, tubos rosas y una larga aguja de reloj dorada con marcas cuadradas (sin esfera)
+  const g = new THREE.Group(), TUBO = 0xc0607a, SACO = 0xa04a78, RED = 0x6a2a50, OROM = 0xe8b830;
+  bola(g, 0.5, 0.56, 0.42, SACO, -0.55, 2.25, -0.25);
+  for (let f = -2; f <= 2; f++) for (let i = -2; i <= 2; i++) { const x = i * 0.17, y = f * 0.19, k = 1 - (x * x / 0.25 + y * y / 0.31); if (k <= 0.05) continue;
+    bola(g, 0.05, 0.05, 0.05, 0xd0a040, -0.55 + x, 2.25 + y, -0.25 + 0.42 * Math.sqrt(k) + 0.01); }
+  for (const s of [-1, 1]) for (let i = -1; i <= 1; i++) B(g, 0.03, 0.7, 0.03, RED, -0.55 + i * 0.2, 2.25, 0.14 - Math.abs(i) * 0.08, 0, 0, s * 0.6); // red
+  for (let i = 0; i < 7; i++) { const lado = i % 2 ? 1 : -1, r = 0.26 + (i % 3) * 0.1, x = lado * (0.45 + (i % 4) * 0.14), y = 1.0 + i * 0.22;
+    arco(g, r, 0.05, Math.PI * 1.15, TUBO, x, y, -0.1 + (i % 2) * 0.15, 0, i * 0.5, lado > 0 ? -1.4 : 1.1); }
+  const aguja = piv(g, 0.15, 1.35, 0.35); aguja.rotation.z = -0.5; // aguja larga en diagonal con su eje
+  B(aguja, 0.07, 2.3, 0.04, OROM, 0, 0.55, 0); B(aguja, 0.03, 2.2, 0.05, 0xfff0a0, 0, 0.55, 0.01); disco(aguja, 0.13, 0.05, OROM, 0, 0, 0.02, Math.PI / 2); disco(aguja, 0.07, 0.07, 0xfff0a0, 0, 0, 0.03, Math.PI / 2);
+  B(g, 0.2, 0.2, 0.04, OROM, -0.15, 2.55, 0.32, 0, 0, 0); B(g, 0.12, 0.12, 0.05, 0xfff0a0, -0.15, 2.55, 0.33); pico(g, 0.12, 0.18, OROM, -0.15, 2.82, 0.32, Math.PI); // marca «60» y triángulo
+  B(g, 0.2, 0.2, 0.04, OROM, 0.75, 2.3, 0.32, 0, 0, 0); B(g, 0.12, 0.12, 0.05, 0xfff0a0, 0.75, 2.3, 0.33); // marca «5»
   fusionar(g); return g;
 }
 
 // ---- Catch the Rainbow: capucha y gabardina morado oscuro con ojales dorados, máscara-calavera blanca con franjas arcoíris y rizo rubio arriba; pantalón con lunares
 function catchTheRainbow() {
   const g = new THREE.Group(), CAPA = 0x2e2860, CAPA_O = 0x1c1840, BLANCO = 0xe8e8f0, PANT = 0xd0d0dc;
-  for (const s of [-1, 1]) { B(g, 0.26, 0.9, 0.28, PANT, s * 0.18, 0.55, 0); B(g, 0.28, 0.14, 0.38, 0x7a7a8a, s * 0.18, 0.07, 0.04); for (const [y, z] of [[0.3, 0.15], [0.6, 0.15], [0.85, 0.15]]) B(g, 0.08, 0.08, 0.02, 0x8a7050, s * 0.18 + (y > 0.5 ? 0.05 : -0.05), y, z); }
+  for (const s of [-1, 1]) { B(g, 0.26, 0.9, 0.28, PANT, s * 0.18, 0.55, 0); B(g, 0.28, 0.14, 0.38, 0x7a7a8a, s * 0.18, 0.07, 0.04); for (const [y, z] of [[0.3, 0.15], [0.6, 0.15], [0.85, 0.15]]) { B(g, 0.11, 0.11, 0.02, 0x8a7050, s * 0.18 + (y > 0.5 ? 0.05 : -0.05), y, z); B(g, 0.02, 0.11, 0.11, 0x8a7050, s * 0.31, y + 0.12, 0); } }
   B(g, 0.9, 0.5, 0.52, CAPA, 0, 1.15, 0); B(g, 0.8, 0.5, 0.48, CAPA, 0, 1.6, 0); B(g, 0.84, 0.36, 0.5, CAPA, 0, 2.02, 0); B(g, 0.06, 1.2, 0.03, CAPA_O, 0, 1.4, 0.26);
   for (let f = 0; f < 5; f++) for (const s of [-1, 1]) B(g, 0.06, 0.06, 0.03, 0xd8b048, s * 0.14, 1.0 + f * 0.24, 0.27);
   for (const s of [-1, 1]) { B(g, 0.26, 0.6, 0.3, CAPA, s * 0.52, 1.8, 0); B(g, 0.22, 0.4, 0.24, 0x8a8a96, s * 0.56, 1.36, 0.08); for (let i = 0; i < 4; i++) B(g, 0.04, 0.18, 0.04, 0xe0a878, s * 0.5 + (i - 1.5) * 0.05, 1.08, 0.14); }
   B(g, 0.68, 0.7, 0.62, CAPA, 0, 2.5, -0.04); B(g, 0.58, 0.18, 0.52, CAPA_O, 0, 2.88, -0.06); // capucha
-  B(g, 0.44, 0.48, 0.1, BLANCO, 0, 2.48, 0.28); for (const s of [-1, 1]) B(g, 0.12, 0.1, 0.03, NEGRO, s * 0.1, 2.56, 0.335);
-  [0xf05050, 0xf0d040, 0x50c060, 0x50b0f0, 0xe070c0].forEach((c, i) => B(g, 0.06, 0.18, 0.03, c, -0.12 + i * 0.06, 2.34, 0.335));
+  // P7: máscara-calavera redondeada (cráneo + mandíbula) con cuencas grandes y franjas arcoíris en diagonal sobre la boca
+  bola(g, 0.25, 0.25, 0.14, BLANCO, 0, 2.54, 0.24); B(g, 0.3, 0.2, 0.1, BLANCO, 0, 2.33, 0.29);
+  for (const s of [-1, 1]) bola(g, 0.075, 0.085, 0.03, NEGRO, s * 0.1, 2.56, 0.36); B(g, 0.05, 0.06, 0.03, NEGRO, 0, 2.45, 0.37);
+  [0xf05050, 0xf0d040, 0x50c060, 0x50b0f0, 0xe070c0].forEach((c, i) => B(g, 0.055, 0.2, 0.03, c, -0.11 + i * 0.055, 2.33, 0.345, 0, 0, 0.35));
+  for (let i = 0; i < 5; i++) B(g, 0.22, 0.7 - (i % 2) * 0.25, 0.06, i % 2 ? CAPA_O : CAPA, -0.4 + i * 0.2, 0.75, -0.3 - (i % 2) * 0.04, 0.25, 0, (i - 2) * 0.12); // faldones de la gabardina al viento
   let y = 2.96, x = 0; for (let i = 0; i < 5; i++) { B(g, 0.16 - i * 0.02, 0.18, 0.16 - i * 0.02, 0xe8d8a0, x, y, -0.04, 0, 0, 0.4 - i * 0.25); x += Math.sin(0.4 - i * 0.4) * 0.12; y += 0.15; } B(g, 0.12, 0.08, 0.12, 0xa08030, 0, 2.94, -0.04);
-  for (let i = 0; i < 10; i++) B(g, 0.07, 0.1, 0.07, 0x9ad8ff, Math.sin(i * 2.4) * 1.0, 0.6 + (i * 0.37) % 2.6, Math.cos(i * 2.4) * 0.7, 0, R45, 0); // gotas de lluvia suspendidas
+  for (let i = 0; i < 10; i++) bola(g, 0.06, 0.08, 0.06, 0x9ad8ff, Math.sin(i * 2.4) * 1.0, 0.6 + (i * 0.37) % 2.6, Math.cos(i * 2.4) * 0.7); // gotas de lluvia suspendidas
   fusionar(g); return g;
 }
 

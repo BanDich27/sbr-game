@@ -112,7 +112,7 @@ Orden de importancia dentro de cada ficha: 1) silueta y cabeza (gorro/pelo), 2) 
 - No tiene figura: el cuerpo de Tim se **separa en trozos unidos por la cuerda** del lazo. Efecto, no muñeco.
 
 ### Mandom (`mandom`)
-- No es figura humanoide clara: **reloj** con agujas doradas y **tubos/tentáculos rosas** que salen de la espalda/brazo de Ringo. Representar como reloj grande con tubos.
+- (Corregido en P7 mirando la referencia) Sin esfera de reloj: **joroba/saco rosa oscuro con red y tachuelas doradas** en el hombro, **tubos rosas** en bucle que salen del cuerpo y **una aguja de reloj dorada larga** en diagonal con su eje redondo, marcas cuadradas («60», «5») y un triángulo arriba.
 
 ### Catch the Rainbow (`catch_the_rainbow`)
 - (Corregido mirando la referencia en P1) **Capucha y gabardina morado oscuro** `#2e2860` con **ojales dorados**, **máscara-calavera blanca** con **franjas arcoíris** en la boca, **rizo rubio** en espiral saliendo de la capucha, mangas grises, **pantalón blanco con lunares marrones**; gotas de lluvia suspendidas alrededor.

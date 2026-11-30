@@ -391,3 +391,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, `npm run build` y `npm test` en verde (exit 0). QA-91 (barra de rango) correcto en subida normal; QA-57/58 (un único renderer del Establo, bucle que se libera al desconectarse) sin fugas evidentes; QA-61 (`refrescaSemanal`) sin errores.
 - Bugs nuevos por lectura de código, sin reproducir en navegador: QA-92 (media, XP de contratos puede cruzar rango sin «¡SUBES DE RANGO!» y la barra retrocede), QA-93 (baja, materiales del caballo sin `dispose`), QA-94 (baja, `<style>` del HUD acumulado por instancia).
 - `src/ui/hud.js` tiene cambios sin commitear de otra sesión: no incluidos ni revisados por este QA.
+
+## Revisión QA (2026-11-30, QA-92/93/94, V12-V15)
+- `npm ci`, `npm run build`, `npm test` y `npm run e2e` en verde (exit 0). Revisado `race` en el handler de eventos (módulo `let`, asignado en `start()` antes de `fx.onEvento`) y `race.state`/`race.time` (existen): sin errores.
+- QA-92/93/94 correctos por lectura (XP total en `subeRango` y barra, `dispose` de materiales del Establo, `<style id="hud-css">` único). Sin bugs nuevos. Caso añadido en `tests/perfil.mjs` (QA-95: rango que cruza solo por XP de contrato).
+- Sin verificar visualmente: botón de pausa (top 178 px) junto a la tabla de posiciones (top 84 px, hasta 5 filas), margen de ~4 px; y la nueva posición de arcos y etiquetas en salida.

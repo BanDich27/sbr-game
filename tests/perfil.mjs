@@ -21,6 +21,12 @@ if (nivelMaestria(29) !== 0 || nivelMaestria(30) !== 1 || nivelMaestria(100) !==
   const q = leerPerfil(); if (q.dolares !== 0 || q.xp !== 0 || q.mejoras.velocidad !== 0 || q.mejoras.salto !== 5 || !R(q.desbloqueados, ['diego'])) fail('perfil corrupto ' + JSON.stringify(q));
   delete globalThis.localStorage;
 }
+{ // QA-95: el rango sube solo por el XP de contrato (la recompensa de carrera no cruza 300)
+  const base = { ...PERFIL_VACIO, xp: 280 }, rec = { dolares: 50, xp: 10 }, premio = { dolares: 0, xp: 20 };
+  const a = aplicarRecompensa(base, rec); const perfil = { ...a.perfil, xp: a.perfil.xp + premio.xp };
+  const xpIni = Math.max(0, perfil.xp - rec.xp - premio.xp);
+  if (a.subeRango || rangoDe(perfil.xp).nivel <= rangoDe(xpIni).nivel || rangoDe(xpIni).nombre !== 'Novato' || rangoDe(perfil.xp).nombre !== 'Jinete') fail('rango solo por contrato');
+}
 console.log('OK: perfil');
 { // P5: equipamiento
   const { comprarEquipo, equipar, quitar } = await import('../src/perfil.js');

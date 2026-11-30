@@ -1,5 +1,10 @@
 # QA log
 
+## Revisión QA (2026-11-30, V1 repetición, fix camp en resultados)
+- `npm ci`, build y `npm test` en verde; e2e en los 5 modos (campeonato, jefes, eliminatoria, semanal, exploracion) sin errores de consola. Ahora el e2e comprueba resultados visibles, «+$» y `sbrPerfil` con contratos y pase (dólares/XP en campeonato, eliminatoria y semanal).
+- Sin referencias no definidas en el bloque de resultados de `hud.js` ni en el código V1 de `game.js` (`camp` sin `this.` solo aparece en el constructor, donde es parámetro). Repetición verificada en código: 3 cámaras, Esc y clic la cierran.
+- Bugs nuevos: QA-80 (baja-media) jefe y partes quedan estáticos en la repetición de jefes/exploración; QA-81 (baja) el botón de repetición tapa el ◀ táctil.
+
 ## Revisión QA (2026-11-30, V4 sprints intermedios, QA-69/70)
 - `npm ci`, build, `npm test` y `npm run e2e` en verde (e2e sin errores de consola, 6 FPS). Revisados sin fallo: reinicio (`start()` crea `Race` nuevo), doble pago, marcha atrás (`pasaron` evita repetir cruce) y puertas (ningún poste en obstáculo ni agua).
 - Fallo real: QA-69 (media). Con un solo corredor (Contrarreloj/Exploración) el jugador gana siempre los dos sprints: +$200 extra por etapa (reproducido: `sprintsOro` 2).

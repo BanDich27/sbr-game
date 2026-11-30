@@ -11,7 +11,7 @@ const base = server.resolvedUrls.local[0];
 const sistema = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium'].find(p => p && existsSync(p));
 let exe; try { exe = existsSync(chromium.executablePath()) ? undefined : sistema; } catch { exe = sistema; }
 const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const errores = []; let fps = 0;
+const errores = []; let fps = 0; const modo = process.env.E2E_MODO || 'campeonato'; let resumen = '';
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('response', r => { if (r.status() === 404) errores.push('404 ' + r.url()); });
@@ -34,6 +34,17 @@ try {
   await page.evaluate(() => { const s = window.__sbr, m = s.track.meta, pl = s.player; pl.x = m.x; pl.z = m.z; pl.t = 0.999; });
   await page.waitForFunction(() => window.__sbr.race().state === 'resultados', null, { timeout: 60000 });
   await page.waitForTimeout(1500);
+  // En resultados se muestran las tablas, la recompensa y el perfil se guarda (dólares/XP, contratos, pase) en localStorage
+  const res = await page.evaluate(() => { let p = null; try { p = JSON.parse(localStorage.getItem('sbrPerfil')); } catch {} const h = document.querySelector('#h-res'), pr = document.querySelector('#h-prem'); return { visible: !!h && getComputedStyle(h).display === 'block', filas: document.querySelectorAll('#h-res table tr').length, prem: pr?.textContent || '', perfil: p && { dolares: p.dolares, xp: p.xp, contratos: p.contratos, pase: p.pase } }; });
+  if (!res.visible || !res.filas) errores.push(`[${modo}] los resultados no se muestran`);
+  resumen = `recompensa «${res.prem.replace(/<[^>]*>/g, ' ').trim().slice(0, 60)}» perfil: ${res.perfil ? '$' + res.perfil.dolares + ' ' + res.perfil.xp + ' XP, contratos y pase guardados' : 'ninguno'}`;
+  if (!res.prem.includes('+$')) errores.push(`[${modo}] sin recompensa en resultados: «${res.prem}»`);
+  if (!res.perfil) errores.push(`[${modo}] sbrPerfil no se guarda en localStorage`);
+  else {
+    if (!res.perfil.contratos) errores.push(`[${modo}] contratos no se guardan`);
+    if (!res.perfil.pase) errores.push(`[${modo}] pase no se guarda`);
+    if (['campeonato', 'eliminatoria', 'semanal'].includes(modo) && !(res.perfil.dolares > 0 && res.perfil.xp > 0)) errores.push(`[${modo}] dólares/XP no se guardan (${res.perfil.dolares}/${res.perfil.xp})`);
+  }
   await page.evaluate(() => window.__sbr.iniciarRepeticion()); await page.waitForTimeout(2500);
   if (!(await page.evaluate(() => !!window.__sbr.replay()))) errores.push('la repetición no se inicia');
   await page.keyboard.press('Escape'); await page.waitForTimeout(400);
@@ -41,4 +52,4 @@ try {
 } finally { await browser.close(); await server.close(); }
 if (errores.length) { console.error('FALLO e2e: errores de consola:\n' + errores.join('\n')); process.exit(1); }
 if (!(fps > 0)) { console.error('FALLO e2e: FPS = 0'); process.exit(1); }
-console.log(`OK e2e: sin errores de consola, ${fps} FPS`);
+console.log(`OK e2e [${modo}]: sin errores de consola, ${fps} FPS; ${resumen}`);

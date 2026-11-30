@@ -151,3 +151,6 @@
 
 ## 2026-11-30 (Dev) QA-87 fuga al reiniciar
 Medido con `node scripts/fuga.mjs [etapa]` (hook de createBuffer/deleteBuffer; `TRAZA=1` imprime pilas, aunque solo salen de three.js). Etapa 1: +2 buffers vivos por reinicio (430→442 tras 6). `fx`, `hz`, `partesMesh`, fantasma y jefe ya se liberan en `start()`; el resto es ~2 buffers por reinicio (≈ KB), irrelevante en sesiones reales (un reinicio manual cada varios minutos). Se acepta; el script queda para vigilar que no crezca más. Se expone `__sbr.start` solo con `?debug`.
+
+- 2026-11-30 (Director, O22) Monumento de meta como impostor por proyección: más allá de 200 u se dibuja a 200 u de la cámara escalado (misma imagen en pantalla). Motivo: con niebla lejana (far 260) las colinas toman el color del cielo y tapaban la base; así es visible siempre y solo lo ocultan las colinas cercanas. Sin coste: solo matrices en `onBeforeRender`.
+- 2026-11-30 (Director) Fase 13 redactada (W1-W9 [dev], P8/P9/O23/O24 [opus]) a partir de capturas de las etapas 1, 3, 5 y 7: la prioridad de jugabilidad es la cámara (jinete diminuto a alta velocidad) y la mira siempre visible.

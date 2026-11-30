@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 // Monumento de meta por etapa (docs/specs/meta-gigante.md §G12). Materiales con fog:false para verse desde todo el mapa.
-const mat = c => new THREE.MeshBasicMaterial({ color: c, fog: false });
+const mat = c => new THREE.MeshLambertMaterial({ color: c, emissive: new THREE.Color(c).multiplyScalar(0.45), fog: false }); // O22: con sombreado (antes plano)
+const PROX = 200; // u: más allá, el monumento se dibuja como «impostor» a esta distancia (ver buildMeta)
 const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 const cil = (r1, r2, h, x, y, z, s = 8) => new THREE.CylinderGeometry(r1, r2, h, s).translate(x, y, z);
 
@@ -53,6 +54,17 @@ export function buildMeta(stage, meta, tangente, ancho = 14) {
   const col = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 200, 10, 1, true), new THREE.MeshBasicMaterial({ color: stage.cielo ?? 0xffffff, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
   col.position.y = 100; root.add(col);
   root.position.set(meta.x, 0, meta.z); root.rotation.y = Math.atan2(tangente.x, tangente.z);
+  // O22: de lejos, las colinas ya fundidas con la niebla (color del cielo) tapaban la base y el monumento parecía un palo flotando.
+  // Más allá de PROX u se dibuja en el mismo rayo de visión pero a PROX u de la cámara y escalado (misma imagen en pantalla),
+  // así solo lo tapa el terreno cercano que sí se ve. Se hace en onBeforeRender de cada malla (sin tocar game.js).
+  const C = new THREE.Vector3(), O = new THREE.Vector3(), M = new THREE.Matrix4(), T = new THREE.Matrix4();
+  const proxy = cam => { // matriz «acercar y escalar respecto a la cámara» (k = 1 cerca: sin cambios)
+    C.setFromMatrixPosition(cam.matrixWorld); O.setFromMatrixPosition(root.matrixWorld);
+    const k = Math.min(1, PROX / Math.max(1, C.distanceTo(O)));
+    M.makeTranslation(C.x, C.y, C.z).multiply(T.makeScale(k, k, k)).multiply(T.makeTranslation(-C.x, -C.y, -C.z)).multiply(root.matrixWorld);
+  };
+  root.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false;
+    o.onBeforeRender = (r, sc, cam) => { proxy(cam); o.matrixWorld.multiplyMatrices(M, o.matrix); }; });
   root.userData.update = t => banderas.forEach(b => { b.rotation.y = Math.sin(t * 3 + b.userData.ph) * 0.25; b.scale.x = 1 + Math.sin(t * 5 + b.userData.ph) * 0.06; });
   return root;
 }

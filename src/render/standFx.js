@@ -18,18 +18,20 @@ function proyectil() {
 }
 const KIND_DEF = ['bola'], CLAVES = ['disco', 'bola', 'anillos', 'sats'];
 const KIND = { tusk: ['disco'], ball_breaker: ['bola', 'anillos'], wrecking_ball: ['bola', 'sats'] };
-function texto(txt, color) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
-  g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.fillStyle = color; g.strokeStyle = '#000'; g.lineWidth = 6; g.strokeText(txt, 128, 44); g.fillText(txt, 128, 44);
+function texto(txt, color, w = 256) {
+  const c = document.createElement('canvas'); c.width = w; c.height = 64; const g = c.getContext('2d');
+  g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.fillStyle = color; g.strokeStyle = '#000'; g.lineWidth = 6; g.strokeText(txt, w / 2, 44); g.fillText(txt, w / 2, 44);
   return new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
 }
 
 // J7: nube de carne (Cream Starter): bultos rosados irregulares con vetas rojas y anillo de aviso en el suelo (radio 1).
 function nubeCarne() {
-  const g = new THREE.Group(), bultos = [];
-  const rosa = [0xf0a0a8, 0xe88894, 0xf6b8b8, 0xd87080];
-  for (let i = 0; i < 9; i++) { const a = i * 2.4, d = i ? 0.35 + (i % 3) * 0.18 : 0, m = add(g, ico(0.42 + (i % 2) * 0.12, 1), rosa[i % 4], Math.cos(a) * d, 0.35 + (i % 4) * 0.12, Math.sin(a) * d, i < 4); m.userData.b = m.position.y; m.userData.f = i * 1.7; bultos.push(m); }
-  for (let i = 0; i < 4; i++) { const v = add(g, box(0.5, 0.05, 0.05), 0xb03048, 0, 0, 0, false); v.position.set(Math.cos(i * 1.6) * 0.35, 0.6 + i * 0.08, Math.sin(i * 1.6) * 0.35); v.rotation.set(i, i * 2, 0.6); }
+  const g = new THREE.Group(), bultos = [], rosa = [0xf6b4bc, 0xee9aa6, 0xf9c8c8, 0xe2808e];
+  for (let i = 0; i < 16; i++) { // nube baja y ancha de bultos de carne (sin contorno: masa blanda), con vetas
+    const a = i * 2.39996, d = Math.sqrt(i / 16) * 0.85, rad = 0.22 + ((i * 7) % 5) * 0.035, m = add(g, ico(rad, 1), rosa[i % 4], Math.cos(a) * d, rad * 0.8 + (1 - d) * 0.35, Math.sin(a) * d, false);
+    m.scale.y = 0.8; m.userData.b = m.position.y; m.userData.f = i * 1.7; bultos.push(m);
+  }
+  for (let i = 0; i < 6; i++) { const v = add(g, box(0.28, 0.035, 0.035), 0xb03048, 0, 0, 0, false); const a = i * 1.1, d = 0.2 + (i % 3) * 0.2; v.position.set(Math.cos(a) * d, 0.42 + (i % 2) * 0.1, Math.sin(a) * d); v.rotation.set(i, i * 2, 0.6); }
   const aviso = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 32), new THREE.MeshBasicMaterial({ color: 0xff4060, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }));
   aviso.rotation.x = -Math.PI / 2; aviso.position.y = 0.08; g.add(aviso);
   const suelo = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: 0xe06078, transparent: true, opacity: 0.22, depthWrite: false }));
@@ -165,7 +167,8 @@ export class StandFx {
     const S = this.race.stands, jug = this.race.racers.find(r => !r.ai) || this.race.racers[0];
     // Nube de carne
     this.nubes ||= [];
-    S.trampas.forEach((tr, i) => {
+    const TR = S.trampas || [], SN = S.senuelos || [];
+    TR.forEach((tr, i) => {
       let n = this.nubes[i]; if (!n) { if (i >= 8) return; n = nubeCarne(); this.scene.add(n); this.extra.push(n); this.nubes[i] = n; }
       n.visible = true; n.position.set(tr.x, tr.y ?? 0, tr.z); n.scale.setScalar(tr.r);
       const fin = Math.min(1, tr.t / 0.5), ini = Math.min(1, (n.userData.vivo = (n.userData.tr === tr ? n.userData.vivo : 0) + dt) / 0.3); n.userData.tr = tr;
@@ -174,16 +177,16 @@ export class StandFx {
       n.userData.aviso.material.opacity = enemiga ? (cerca ? 0.55 + 0.45 * Math.abs(Math.sin(now * 8)) : 0.6) : 0.25;
       n.userData.aviso.material.color.setHex(enemiga ? 0xff3050 : 0xf0a0b0);
     });
-    for (let i = S.trampas.length; i < this.nubes.length; i++) this.nubes[i].visible = false;
-    const avisoNube = S.trampas.find(tr => tr.owner !== jug && !(tr.owner.bando && tr.owner.bando === jug.bando) && Math.hypot(jug.x - tr.x, jug.z - tr.z) < tr.r + 25);
-    if (avisoNube) { if (!this.textos.nube) { const s = texto('¡Nube de carne!', '#ff7090'); s.scale.set(6, 1.5, 1); this.scene.add(s); this.extra.push(s); this.textos.nube = s; } const s = this.textos.nube; s.visible = true; s.userData.t = 0.1; s.userData.racer = { x: avisoNube.x, z: avisoNube.z }; }
+    for (let i = TR.length; i < this.nubes.length; i++) this.nubes[i].visible = false;
+    const avisoNube = TR.find(tr => tr.owner !== jug && !(tr.owner.bando && tr.owner.bando === jug.bando) && Math.hypot(jug.x - tr.x, jug.z - tr.z) < tr.r + 25);
+    if (avisoNube) { if (!this.textos.nube) { const s = texto('¡Nube de carne!', '#ff7090', 384); s.scale.set(6, 1, 1); this.scene.add(s); this.extra.push(s); this.textos.nube = s; } const s = this.textos.nube; s.visible = true; s.userData.t = 0.1; s.userData.racer = { x: avisoNube.x, z: avisoNube.z }; }
     // Señuelos (D4C «Otro yo»): doble translúcido del dueño que se desvanece y parpadea al final
     this.dobles ||= new Map();
-    for (const q of S.senuelos) {
+    for (const q of SN) {
       let d = this.dobles.get(q); if (!d) { d = doble(q.owner.def, 0x8090ff, 0.5); d.rotation.y = q.owner.heading; this.scene.add(d); this.extra.push(d); this.dobles.set(q, d); }
       d.position.set(q.x, (q.owner.y ?? 0) + Math.sin(now * 2) * 0.05, q.z); if (d.material) d.material.opacity = d.userData.op * Math.min(1, q.t / 0.6) * (q.t < 1 ? 0.6 + 0.4 * Math.sin(now * 30) : 1);
     }
-    for (const [q, d] of this.dobles) if (!S.senuelos.includes(q)) { this.scene.remove(d); d.material?.dispose(); this.extra.splice(this.extra.indexOf(d), 1); this.dobles.delete(q); }
+    for (const [q, d] of this.dobles) if (!SN.includes(q)) { this.scene.remove(d); d.material?.dispose(); this.extra.splice(this.extra.indexOf(d), 1); this.dobles.delete(q); }
     // Fantasma (D4C «Pasar a otro mundo»): silueta azulada desplazada que tiembla + anillos de "otro mundo"
     this.fantas ||= {};
     for (const r of this.race.racers) {
@@ -206,7 +209,7 @@ export class StandFx {
     // Pantalla tapada (Nube de carne sobre el jugador): manchas rosas en media pantalla que se van retirando
     if (jug.tapado > 0) { this.tapT = Math.max(this.tapT || 0, jug.tapado); this.tapD = this.tapT; jug.tapado = 0; }
     if (typeof document !== 'undefined' && (this.tapT > 0 || this.tapEl)) {
-      if (!this.tapEl) { const e = this.tapEl = document.createElement('div'); e.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:5;transition:none;background:radial-gradient(circle at 18% 30%,#f2a0aa 0 14%,transparent 15%),radial-gradient(circle at 38% 62%,#e88894 0 17%,transparent 18%),radial-gradient(circle at 12% 80%,#f6b8b8 0 13%,transparent 14%),radial-gradient(circle at 46% 18%,#e07888 0 10%,transparent 11%),radial-gradient(circle at 30% 45%,#f0a0a8 0 20%,transparent 21%),radial-gradient(circle at 60% 85%,#ea8c98 0 9%,transparent 10%),radial-gradient(circle at 58% 40%,#c85068 0 3%,transparent 4%),radial-gradient(circle at 22% 58%,#b03048 0 2.5%,transparent 3.5%)'; document.body.appendChild(e); this.extraDom = e; }
+      if (!this.tapEl) { const e = this.tapEl = document.createElement('div'); e.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:5;transition:none;background:radial-gradient(circle at 18% 30%,#c85068 0 1.5%,#f2a0aa 3% 12%,#c86070 13.5%,transparent 14%),radial-gradient(circle at 38% 62%,#c85068 0 1.5%,#e88894 3% 15%,#c86070 16.5%,transparent 17%),radial-gradient(circle at 12% 80%,#c85068 0 1.5%,#f6b8b8 3% 11%,#c86070 12.5%,transparent 13%),radial-gradient(circle at 46% 18%,#c85068 0 1.5%,#e07888 3% 8%,#c86070 9.5%,transparent 10%),radial-gradient(circle at 30% 45%,#c85068 0 1.5%,#f0a0a8 3% 18%,#c86070 19.5%,transparent 20%),radial-gradient(circle at 58% 85%,#c85068 0 1.5%,#ea8c98 3% 7%,#c86070 8.5%,transparent 9%)'; document.body.appendChild(e); this.extraDom = e; }
       this.tapT = Math.max(0, (this.tapT || 0) - dt); const k = this.tapD ? this.tapT / this.tapD : 0;
       this.tapEl.style.opacity = this.reducirDestellos ? Math.min(0.6, k * 2) : Math.min(1, k * 2); this.tapEl.style.transform = `translateX(${-(1 - Math.min(1, k * 1.5)) * 60}%)`;
       if (this.tapT <= 0) this.tapEl.style.opacity = 0;

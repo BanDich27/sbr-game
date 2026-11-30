@@ -86,6 +86,25 @@ if (live.size !== 0) fail(`dispose deja ${live.size} mallas en la escena`);
   console.log('OK: estela de técnica sin Stand');
 }
 
+// 2d) J7: efectos de rol visibles (nube de carne, señuelo, fantasma, revelar) y liberados en dispose.
+{
+  const live4 = new Set(), sc4 = { add: o => live4.add(o), remove: o => live4.delete(o) };
+  const dv = RACERS.find(d => d.id === 'valentine') || RACERS[0], dj = RACERS[0];
+  const jug = { def: dj, x: 0, z: 0, heading: 0, fx: { revelar: true }, st: { id: 'x', efectos: [], def: {} } };
+  const riv = { def: dv, ai: {}, x: 6, z: 6, heading: 0, fx: { fantasma: true }, st: { id: 'd4c', efectos: [], def: {} } };
+  const S4 = { events: [], proyectiles: [], trampas: [{ x: 10, z: 0, r: 4, t: 5, owner: riv }], senuelos: [{ x: 3, z: 3, t: 3, owner: riv }] };
+  const fx4 = new StandFx(sc4, { stands: S4, racers: [jug, riv], rejilla: { cerca: () => [{ x: 5, z: 20, r: 1 }] } }, () => modelo);
+  fx4.update(0.1);
+  if (!fx4.nubes?.[0]?.visible) fail('J7: la nube de carne no se ve');
+  if (fx4.dobles?.size !== 1) fail('J7: el señuelo no se ve');
+  if (!fx4.fantas?.[dv.id]?.visible) fail('J7: el fantasma no se ve');
+  if (!fx4.marcas?.[0]?.visible) fail('J7: revelar no marca obstáculos');
+  S4.trampas = []; S4.senuelos = []; riv.fx.fantasma = false; jug.fx.revelar = false; fx4.update(0.1);
+  if (fx4.nubes[0].visible || fx4.dobles.size || fx4.fantas[dv.id].visible || fx4.marcas[0].visible) fail('J7: los efectos de rol no se ocultan');
+  fx4.dispose(); if (live4.size !== 0) fail(`J7: dispose deja ${live4.size} mallas`);
+  console.log('OK: J7 efectos de rol');
+}
+
 // 3) Almacenamiento: ida y vuelta sin sessionStorage (Node) y con sessionStorage que lanza.
 store.set('k', 'v'); if (store.get('k') !== 'v') fail('store: ida y vuelta');
 store.remove('k'); if (store.get('k') !== null) fail('store: remove');

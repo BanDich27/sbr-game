@@ -34,6 +34,7 @@ import { detectarDuelo, resolverDuelo, estadoDuelo } from './race/duelo.js';
 import { colocarEtiquetas, nombreCorto } from './ui/etiquetas.js';
 import { leerRecords, mejorTiempo } from './records.js';
 import { opts, setOpcion, canonTecla } from './options.js';
+import { abrirMapa } from './ui/mapaGrande.js';
 import { openOptions } from './ui/optionsPanel.js';
 import { Hud } from './ui/hud.js';
 import { initAi, aiInput } from './race/ai.js';
@@ -223,6 +224,16 @@ function pausar(v) {
   document.body.appendChild(pausaEl); pausaEl.querySelector('button').focus();
 }
 addEventListener('keydown', e => { const modal = document.querySelector('[data-modal]'); if (modal && e.code === 'Escape') { modal.remove(); return; } if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) pausar(!paused); if (e.code === 'KeyM' && !e.repeat) { setOpcion('silencio', !opts.silencio); sfx.aplicar(); } });
+// S10: mapa a pantalla completa (Tab). Fuera de campaña pausa la carrera; en campaña solo se superpone.
+let mapa = null;
+const cerrarMapa = () => { mapa?.cerrar(); };
+addEventListener('keydown', e => {
+  if (mapa?.vivo && (e.code === 'Escape' || e.code === 'Tab')) { e.preventDefault(); e.stopImmediatePropagation(); cerrarMapa(); return; }
+  if (e.code !== 'Tab' || e.repeat || paused || !race || race.state !== 'carrera') return;
+  e.preventDefault();
+  const pausa = modo !== 'campeonato'; if (pausa) { paused = true; sfx.suspender(true); }
+  mapa = abrirMapa({ track, stage, race: () => race, player: () => player }, () => { mapa = null; if (pausa) { paused = false; sfx.suspender(false); } });
+}, true);
 addEventListener('blur', () => pausar(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) pausar(true); });
 const pb = Object.assign(document.createElement('div'), { textContent: 'II' });

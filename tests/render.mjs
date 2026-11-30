@@ -229,3 +229,5 @@ console.log('OK: fusión de corredores, StandFx y almacenamiento');
   if (g.children.some(im => im.boundingSphere.radius > TROZO * 1.5)) { console.error('FALLO T7: trozo demasiado grande'); process.exit(1); }
   console.log('OK: obstáculos por trozos (' + g.children.length + ' mallas)');
 }
+// S10: el mapa grande usa el proyector del minimapa (módulo importable sin DOM)
+{ const m = await import('../src/ui/mapaGrande.js'); if (typeof m.abrirMapa !== 'function') { console.error('FALLO S10: abrirMapa'); process.exit(1); } console.log('OK: mapa grande exportado'); }

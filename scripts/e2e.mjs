@@ -18,11 +18,16 @@ try {
   page.on('console', m => { if (m.type() === 'error' && !m.text().includes('404')) errores.push(m.text()); });
   page.on('pageerror', e => errores.push('pageerror: ' + e.message));
   await page.addInitScript(j => { sessionStorage.setItem('sbrPlayer', j); sessionStorage.setItem('sbrModo', 'campeonato'); }, RACERS[0].id);
+  await page.addInitScript(() => addEventListener('blur', e => e.stopImmediatePropagation(), true)); // en headless la ventana pierde el foco y el juego se pausaría
   await page.goto(base + '?sinpres');
-  await page.waitForTimeout(6000); // carga + cuenta atrás
+  await page.waitForFunction(() => document.querySelector('#h-cnt')?.textContent.includes('YA'), null, { timeout: 90000 }); // carga + cuenta atrás (lenta con WebGL por software)
   await page.keyboard.down('KeyW');
   await page.keyboard.press('KeyE'); await page.keyboard.press('KeyQ');
   await page.waitForTimeout(5000);
+  await page.keyboard.press('Tab'); await page.waitForTimeout(400); 
+  const abierto = await page.evaluate(() => [...document.querySelectorAll('canvas')].some(c => c.style.zIndex === '12'));
+  if (!abierto) errores.push('el mapa (Tab) no se abre');
+  await page.keyboard.press('Tab'); await page.waitForTimeout(300);
   fps = await page.evaluate(() => new Promise(res => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 1000) requestAnimationFrame(f); else res(n); }; requestAnimationFrame(f); }));
   await page.keyboard.up('KeyW');
 } finally { await browser.close(); await server.close(); }

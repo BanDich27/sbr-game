@@ -1,4 +1,4 @@
-import { arcoSalida } from '../render/escenarioBloque.js';
+import { arcoSalida, materialCamino } from '../render/escenarioBloque.js';
 import * as THREE from 'three';
 import { buildMeta } from '../render/meta.js';
 import { construirRios, construirPozos } from './terrain.js';
@@ -55,19 +55,22 @@ export class Track {
 
   buildMesh() {
     const g = new THREE.Group();
-    const hw = this.ancho / 2, pos = [], idx = [];
+    const hw = this.ancho / 2, pos = [], idx = [], uv = [];
     const tan = new THREE.Vector3();
     for (let i = 0; i <= N; i++) {
       const p = this.pts[i];
       this.tangentAt(i / N, tan);
       const nx = -tan.z, nz = tan.x;
-      pos.push(p.x + nx * hw, 0.05, p.z + nz * hw, p.x - nx * hw, 0.05, p.z - nz * hw);
+      // O21: bordes algo irregulares (solo visual, ±0,7 u; la colisión sigue usando `ancho`)
+      const a1 = hw + 0.4 * Math.sin(i * 1.7) + 0.3 * Math.sin(i * 0.53 + 2), a2 = hw + 0.4 * Math.sin(i * 1.3 + 1) + 0.3 * Math.sin(i * 0.41);
+      pos.push(p.x + nx * a1, 0.05, p.z + nz * a1, p.x - nx * a2, 0.05, p.z - nz * a2);
+      const v = i * this.length / N / 8; uv.push(0, v, 1, v);
       if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     }
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     geo.setIndex(idx); geo.computeVertexNormals();
-    const ribbon = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: this.stage.pista, side: THREE.DoubleSide }));
+    const ribbon = new THREE.Mesh(geo, materialCamino(this.stage)); // O21: textura pixelada por etapa
     g.add(ribbon);
 
     // Postes en los bordes cada ~20 u (InstancedMesh)

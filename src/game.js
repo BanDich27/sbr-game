@@ -51,7 +51,7 @@ import { initAi, aiInput } from './race/ai.js';
 import { RACERS } from './data/racers.js';
 import { buildRacer, animateRacer, impostor } from './render/characters.js';
 import { jefeBloque } from './render/jefesBloque.js';
-import { puertaSprint } from './render/escenarioBloque.js';
+import { puertaSprint, materialSuelo } from './render/escenarioBloque.js';
 import { store } from './storage.js';
 
 const chosen = store.get('sbrPlayer');
@@ -79,7 +79,7 @@ document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x886644, 1.1));
 const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(30, 50, 10); scene.add(sun);
 
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshLambertMaterial({ color: stage.suelo }));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), materialSuelo(stage)); // O21
 ground.rotation.x = -Math.PI / 2; scene.add(ground);
 const track = new Track(stage);
 scene.add(track.buildMesh());

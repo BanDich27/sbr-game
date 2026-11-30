@@ -171,3 +171,51 @@ export function puertaSprint(ancho) {
   pancarta(g, 'SPRINT', Math.min(10, hw * 2 - 2), 1.3, 0xe02030, H - 1.0, 0.36);
   return g;
 }
+
+// ---- O21: suelo y camino con textura pixelada sutil por etapa ------------------------------------
+// Canvas 32x32 (suelo, 1 px ≈ 0,25 u) o 16x32 (camino) con variaciones del color base de la etapa; NearestFilter de cerca,
+// mipmaps de lejos (sin parpadeo). Sin DOM (tests) devuelve el material liso de siempre.
+const hexCss = c => '#' + new THREE.Color(c).getHexString();
+function ruido(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function dibujaSuelo(decor, base) {
+  return (g, w, h) => {
+    const r = ruido(97 + decor.length), tono = t => hexCss(mezcla(base, t > 0 ? 0xffffff : 0x000000, Math.abs(t)));
+    g.fillStyle = hexCss(base); g.fillRect(0, 0, w, h);
+    for (let i = 0; i < w * h * 0.18; i++) { g.fillStyle = tono((r() - 0.5) * 0.12); g.fillRect(Math.floor(r() * w), Math.floor(r() * h), 1, 1); }
+    if (decor === 'playa' || decor === 'desierto') { // ondas de arena
+      for (let y = 3; y < h; y += 7) for (let x = 0; x < w; x++) { g.fillStyle = tono(-0.06); g.fillRect(x, (y + Math.round(Math.sin(x / w * Math.PI * 4) * 1.5) + h) % h, 1, 1); }
+      for (let i = 0; i < 4; i++) { g.fillStyle = tono(-0.25); g.fillRect(Math.floor(r() * w), Math.floor(r() * h), 1, 1); }
+    } else if (decor === 'invierno') { // nieve con brillos y sombras azuladas
+      for (let i = 0; i < 18; i++) { g.fillStyle = hexCss(mezcla(base, 0x8aa0c0, 0.25)); g.fillRect(Math.floor(r() * w), Math.floor(r() * h), 2, 1); }
+      for (let i = 0; i < 10; i++) { g.fillStyle = '#ffffff'; g.fillRect(Math.floor(r() * w), Math.floor(r() * h), 1, 1); }
+    } else if (decor === 'ciudad') { // adoquín: piedras de 8x4 a tresbolillo con junta oscura
+      for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 8) { const dx = (y / 4) % 2 ? 4 : 0; g.fillStyle = tono((r() - 0.5) * 0.1); g.fillRect((x + dx) % w, y, 7, 3); if ((x + dx) % w > w - 7) g.fillRect(0, y, (x + dx + 7) % w, 3); }
+      g.fillStyle = tono(-0.14); for (let y = 3; y < h; y += 4) g.fillRect(0, y, w, 1);
+    } else { // hierba / pantano: matas (pixel claro sobre pixel oscuro) y calvas
+      for (let i = 0; i < 26; i++) { const x = Math.floor(r() * w), y = Math.floor(r() * h); g.fillStyle = tono(-0.18); g.fillRect(x, y + 1, 1, 1); g.fillStyle = tono(0.14); g.fillRect(x, y, 1, 1); }
+      for (let i = 0; i < 3; i++) { g.fillStyle = hexCss(mezcla(base, decor === 'pantano' ? 0x3a2a1a : 0xb8a060, 0.3)); g.fillRect(Math.floor(r() * (w - 3)), Math.floor(r() * (h - 2)), 3, 2); }
+    }
+  };
+}
+function texRepetida(clave, w, h, f, rx, ry) {
+  const t = tex(clave, w, h, f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t;
+}
+export function materialSuelo(stage, tam = 3000) {
+  if (typeof document === 'undefined') return new THREE.MeshLambertMaterial({ color: stage.suelo });
+  return new THREE.MeshLambertMaterial({ map: texRepetida('suelo' + stage.id, 32, 32, dibujaSuelo(stage.decor, stage.suelo), tam / 8, tam / 8) });
+}
+// Camino: rodadas más oscuras a 1/4 y 3/4 del ancho, guijarros y bordes algo más claros. UV: u = 0..1 a lo ancho, v = metros/8.
+export function materialCamino(stage) {
+  if (typeof document === 'undefined') return new THREE.MeshLambertMaterial({ color: stage.pista, side: THREE.DoubleSide });
+  const base = stage.pista, ciudad = stage.decor === 'ciudad';
+  const t = texRepetida('camino' + stage.id, 16, 32, (g, w, h) => {
+    const r = ruido(31 + stage.id), tono = k => hexCss(mezcla(base, k > 0 ? 0xffffff : 0x000000, Math.abs(k)));
+    g.fillStyle = hexCss(base); g.fillRect(0, 0, w, h);
+    if (ciudad) { for (let y = 0; y < h; y += 3) for (let x = 0; x < w; x += 4) { g.fillStyle = tono((r() - 0.5) * 0.2); g.fillRect(x + ((y / 3) % 2 ? 2 : 0), y, 3, 2); } return; }
+    for (let i = 0; i < w * h * 0.2; i++) { g.fillStyle = tono((r() - 0.5) * 0.12); g.fillRect(Math.floor(r() * w), Math.floor(r() * h), 1, 1); }
+    for (const x of [3, 4, 11, 12]) for (let y = 0; y < h; y++) if (r() < 0.8) { g.fillStyle = tono(-0.1 - r() * 0.05); g.fillRect(x, y, 1, 1); }
+    for (const x of [0, 15]) for (let y = 0; y < h; y++) if (r() < 0.6) { g.fillStyle = tono(0.1); g.fillRect(x, y, 1, 1); }
+    for (let i = 0; i < 6; i++) { g.fillStyle = tono(-0.28); g.fillRect(1 + Math.floor(r() * (w - 2)), Math.floor(r() * h), 1, 1); }
+  }, 1, 1);
+  return new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide });
+}

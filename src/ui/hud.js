@@ -43,7 +43,7 @@ export class Hud {
     this.gc = q('#h-gc'); this.next = q('#h-next'); q('#h-rep').onclick = onRepeat;
     if ('ontouchstart' in window || navigator.maxTouchPoints > 0) { // en táctil, los botones ocupan la esquina inferior: se sube el HUD de habilidades
       const st = document.createElement('style'); st.textContent = '#h-vel{bottom:auto !important;top:170px !important;left:12px !important;right:auto !important}#h-st2,.h-mov{bottom:214px !important;width:44px !important;height:44px !important;line-height:36px !important;font-size:12px !important}#h-st2{left:8px !important}#h-bar{bottom:192px !important;left:8px !important;width:200px !important}'; this.el.appendChild(st);
-      this.movs.forEach((d, i) => { d.style.left = 8 + (i + 1) * 50 + 'px'; d.lab.style.left = 8 + (i + 1) * 50 - 10 + 'px'; d.lab.style.width = '64px'; d.lab.style.bottom = '200px'; });
+      this.movs.forEach((d, i) => { d.style.left = 8 + (i + 1) * 50 + 'px'; d.lab.style.left = 8 + (i + 1) * 50 - 10 + 'px'; d.lab.style.width = '64px'; d.lab.style.bottom = '260px'; /* QA-65: encima del círculo para no tapar la barra de vida */ });
       this.spin.style.bottom = '176px'; this.spin.style.left = '8px'; this.spin.style.width = '200px';
     }
     this.modo = store.get('sbrModo') || 'campeonato';

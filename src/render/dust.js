@@ -16,16 +16,18 @@ export class Dust {
     const k = this.i++ % this.n;
     this.x[k] = x - Math.sin(heading) * 1.5 + (Math.random() - 0.5); this.y[k] = y; this.z[k] = z - Math.cos(heading) * 1.5 + (Math.random() - 0.5);
     if (lado) { this.x[k] -= Math.cos(heading) * lado; this.z[k] += Math.sin(heading) * lado; }
-    this.h[k] = heading; this.life[k] = this.max[k] = this.raya ? 0.35 : 0.5 + Math.random() * 0.4; this.sz[k] = this.raya ? 1 : 0.15 + Math.random() * 0.2; this.rot[k] = Math.random() * 6.28;
+    this.activo = true; this.h[k] = heading; this.life[k] = this.max[k] = this.raya ? 0.35 : 0.5 + Math.random() * 0.4; this.sz[k] = this.raya ? 1 : 0.15 + Math.random() * 0.2; this.rot[k] = Math.random() * 6.28;
   }
   update(dt, cam) {
+    if (!this.activo) return; // QA-66: sin partículas vivas no se reescriben matrices
+    let vivas = false;
     for (let k = 0; k < this.n; k++) {
       if (this.life[k] <= 0) { if (this.y[k] > -900) { this.y[k] = -999; _o.scale.setScalar(0); _o.position.set(0, -999, 0); _o.updateMatrix(); this.pts.setMatrixAt(k, _o.matrix); } continue; }
-      this.life[k] -= dt; this.y[k] += dt * this.subida; this.rot[k] += dt * 4;
+      vivas = true; this.life[k] -= dt; this.y[k] += dt * this.subida; this.rot[k] += dt * 4;
       const f = Math.max(0, this.life[k] / this.max[k]), cerca = cam && Math.hypot(this.x[k] - cam.x, this.z[k] - cam.z) < 3;
       _o.position.set(this.x[k], this.y[k], this.z[k]); _o.rotation.set(this.raya ? 0 : this.rot[k], this.raya ? this.h[k] : this.rot[k] * 0.7, 0);
       _o.scale.setScalar(cerca ? 0 : this.sz[k] * f); _o.updateMatrix(); this.pts.setMatrixAt(k, _o.matrix);
     }
-    this.pts.instanceMatrix.needsUpdate = true;
+    this.pts.instanceMatrix.needsUpdate = true; this.activo = vivas;
   }
 }

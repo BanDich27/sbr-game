@@ -148,7 +148,7 @@ export class StandSystem {
     }
     this.proyectiles = this.proyectiles.filter(p => {
       if (p.homing) { // Tusk Act 4: gira hacia el rival más adelantado a 2.5 rad/s
-        let t = null; for (const o of this.race.racers) if (o !== p.owner && o.t > p.owner.t && (!t || o.t > t.t)) t = o;
+        let t = null; for (const o of this.race.racers) if (o !== p.owner && !(p.owner.bando && o.bando === p.owner.bando) && o.t > p.owner.t && (!t || o.t > t.t)) t = o;
         if (t) {
           const sp = Math.hypot(p.vx, p.vz), cur = Math.atan2(p.vx, p.vz);
           let d = Math.atan2(t.x - p.x, t.z - p.z) - cur; d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -157,7 +157,7 @@ export class StandSystem {
       }
       p.x += p.vx * dt; p.z += p.vz * dt; p.recorrido += Math.hypot(p.vx, p.vz) * dt;
       for (const t of this.race.racers) {
-        if (t === p.owner || Math.hypot(t.x - p.x, t.z - p.z) >= p.radio + 1) continue;
+        if (t === p.owner || (p.owner.bando && t.bando === p.owner.bando) || Math.hypot(t.x - p.x, t.z - p.z) >= p.radio + 1) continue; // W8/QA-101: sin fuego amigo
         if (t.cb?.dashT > 0) { // dash: el proyectil atraviesa; esquiva si pasa muy cerca (una vez por proyectil)
           if (!p.esquivado && Math.hypot(t.x - p.x, t.z - p.z) < 3) { p.esquivado = true; ganarSpin(t, 0.08); this.events.push({ tipo: 'esquiva', racer: t }); }
           continue;

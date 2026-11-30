@@ -9,5 +9,5 @@ export const bandoDe = id => Object.keys(BANDOS).find(k => BANDOS[k].miembros.in
 export function puntosEquipo(resultados, bandos = BANDOS) {
   const r = Object.keys(bandos).map(k => ({ bando: k, puntos: 0, mejor: Infinity, n: 0 }));
   resultados.forEach((x, i) => { const b = r.find(q => bandos[q.bando].miembros.includes(x.id)); if (b) { b.puntos += i + 1; b.mejor = Math.min(b.mejor, i + 1); b.n++; } });
-  return r.sort((a, b) => a.puntos - b.puntos || a.mejor - b.mejor);
+  return r.filter(x => x.n > 0).sort((a, b) => a.puntos - b.puntos || a.mejor - b.mejor);
 }

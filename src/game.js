@@ -35,6 +35,7 @@ import { estadoNemesis, nemesisDe, sumar as sumarNem } from './race/nemesis.js';
 import { detectarDuelo, resolverDuelo, estadoDuelo } from './race/duelo.js';
 import { colocarEtiquetas, nombreCorto, topeVisibles } from './ui/etiquetas.js';
 import { leerRecords, mejorTiempo } from './records.js';
+import { actualizarRacha, rachaInicial, premioRacha, NOMBRES as NOMBRES_RACHA, SPIN_ADELANTO } from './race/rachaAdelantos.js';
 import { opts, setOpcion, canonTecla, paramsCamara } from './options.js';
 import { activarSanto } from './race/combate.js';
 import { varianteDe } from './data/vestuario.js';
@@ -282,6 +283,7 @@ const msg = Object.assign(document.createElement('div'), {});
 msg.style.cssText = 'position:fixed;top:30%;left:0;right:0;text-align:center;font:bold 34px sans-serif;color:#fff;text-shadow:0 0 6px #000;z-index:2;pointer-events:none';
 document.body.appendChild(msg);
 let celeb = null, lastCnt = 4, lastStam = 1, metaHecho = false, yaHecho = false;
+let racha = rachaInicial(); // W3
 let race, hud, fx, hz, duelo = estadoDuelo(), grab = null, replay = null; // V1: grabación y repetición
 const flash = Object.assign(document.createElement('div'), {});
 flash.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:#b08a50;opacity:0;mix-blend-mode:multiply;z-index:0';
@@ -312,6 +314,7 @@ function start() {
   sfx.reset(); rec.reset(); lastCnt = 4; lastStam = 1; metaHecho = false; yaHecho = false;
   if (fx) fx.dispose();
   if (hz) { scene.remove(hz); hz.traverse(c => { if (!c.geometry?.userData.compartida) c.geometry?.dispose(); if (c.material !== MATERIAL_MOVIL) c.material?.dispose(); }); }
+  racha = rachaInicial(); player.mejorRacha = 0;
   for (const x of rivals) { x.r.eliminado = false; x.r.estimado = false; x.delante = null; } // QA-88
   race = new Race(track, [player, ...rivals.map(x => x.r)]); race.finAlJefe = modo === 'jefes'; grab = crearGrabador(race.racers.length); finRepeticion(); track.clima = lluvia ? { lluvia: true } : null; race.reglas = semanal?.regla || null; track.reglas = race.reglas; if (race.reglas?.id === 'nocturna') { scene.fog.near = 12; scene.fog.far = 70; } race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
@@ -418,7 +421,10 @@ function frame() {
     if (r.eliminado) { m.visible = imp.visible = false; bub.visible = false; continue; } // U4
     if (race.state === 'carrera') { // adelantamientos entre el jugador y el rival
       const d = r.t > player.t; rv.cd -= dt;
-      if (rv.delante === true && !d) player.adelantamientos = (player.adelantamientos || 0) + 1; // QA-55: cuenta siempre, sin cooldown ni distancia
+      if (rv.delante === true && !d) { player.adelantamientos = (player.adelantamientos || 0) + 1; // QA-55: cuenta siempre, sin cooldown ni distancia
+        const ra = actualizarRacha(racha, 'adelanto', race.time); racha = ra.estado; player.mejorRacha = racha.mejor; // W3
+        if (racha.nivel > 0) player.spin = Math.min(1, (player.spin || 0) + SPIN_ADELANTO);
+        if (ra.subio) { aviso(NOMBRES_RACHA[racha.nivel] + ' +' + Math.round(SPIN_ADELANTO * 100) + '% Spin', 2); sfx.beep(520 + 140 * racha.nivel, 0.12, 0.2, 'triangle'); } }
       if (rv.delante !== null && d !== rv.delante && rv.cd <= 0 && Math.hypot(r.x - player.x, r.z - player.z) < 25) { rv.cd = 8; if (race.time >= 5 && Math.hypot(r.x - camera.position.x, r.z - camera.position.z) >= 6 && charla.pedir(r.def.id, 1, race.time)) decir(rv, r.def.id, r.def.id === nemId ? FRASES_NEM : undefined); if (d && rv.delante === false && modo === 'campeonato') camp.nemesis = sumarNem(camp.nemesis, r.def.id, 1); if (!d && race.time >= 5 && now2() - lastAviso > 2) { aviso('¡ADELANTAMIENTO!', 0); lastAviso = now2(); } }
       rv.delante = d;
     }
@@ -451,7 +457,7 @@ function frame() {
   camera.position.lerp(target.copy(rider.position).add(back), 1 - Math.pow(1 - pc.seguir, dt * 60)); // W1: sin lag a alta velocidad
   camera.fov += (pc.fov - (fovPunch > 0 ? 6 : 0) - camera.fov) * 0.08; camera.updateProjectionMatrix();
   if (player.sprinting && !opts.reducirDestellos) camera.position.y += (Math.random() - 0.5) * 0.1;
-  if ((player.tropiezo || 0) > 0.5 && tropPrev <= 0.5 && !opts.reducirDestellos) shake = 0.4; tropPrev = player.tropiezo || 0;
+  if ((player.tropiezo || 0) > 0.5 && tropPrev <= 0.5) { racha = actualizarRacha(racha, "golpe", race.time).estado; if (!opts.reducirDestellos) shake = 0.4; } // W3: tropiezo rompe la racha tropPrev = player.tropiezo || 0;
   shake = opts.reducirDestellos ? 0 : Math.max(0, shake - dt); const sj = shake * 2.5;
   camera.lookAt(player.x + (Math.random() - 0.5) * sj, 2.5 + (Math.random() - 0.5) * sj, player.z + (Math.random() - 0.5) * sj);
   if (pres > 0) { // S2: 4 tarjetas de 0.8 s (3 rivales + jugador), cámara con lerp; cualquier tecla salta

@@ -1,0 +1,13 @@
+const { actualizarRacha, rachaInicial, premioRacha } = await import('../src/race/rachaAdelantos.js');
+const fail = m => { console.error('FALLO rachaAdelantos:', m); process.exit(1); };
+const corre = (evs) => { let e = rachaInicial(), u; for (const [ev, t] of evs) { u = actualizarRacha(e, ev, t); e = u.estado; } return e; };
+if (corre([['adelanto', 0], ['adelanto', 3], ['adelanto', 7]]).nivel !== 2) fail('3 en 7 s → nivel 2');
+if (corre([['adelanto', 0], ['adelanto', 3], ['adelanto', 9]]).nivel !== 1) fail('3 en 9 s → nivel 1');
+if (corre([['adelanto', 0], ['adelanto', 1], ['golpe', 2]]).nivel !== 0) fail('golpe rompe');
+if (corre([['adelanto', 0], ['adelanto', 1], ['adelanto', 2], ['adelanto', 3], ['adelanto', 4]]).nivel !== 3) fail('tope 3');
+if (corre([['adelanto', 0], ['adelanto', 1], ['golpe', 2]]).mejor !== 1) fail('mejor se conserva');
+if (actualizarRacha(rachaInicial(), 'adelanto', 0).subio) fail('1 solo no sube');
+const a = actualizarRacha(actualizarRacha(rachaInicial(), 'adelanto', 0).estado, 'adelanto', 1); if (!a.subio) fail('2.º sube');
+if (actualizarRacha(a.estado, 'tick', 20).estado.nivel !== 0) fail('expira');
+if (premioRacha(2) !== 40 || premioRacha(9) !== 60 || premioRacha(0) !== 0) fail('premio');
+console.log('OK: racha de adelantamientos');

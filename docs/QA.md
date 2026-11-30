@@ -396,3 +396,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, `npm run build`, `npm test` y `npm run e2e` en verde (exit 0). Revisado `race` en el handler de eventos (módulo `let`, asignado en `start()` antes de `fx.onEvento`) y `race.state`/`race.time` (existen): sin errores.
 - QA-92/93/94 correctos por lectura (XP total en `subeRango` y barra, `dispose` de materiales del Establo, `<style id="hud-css">` único). Sin bugs nuevos. Caso añadido en `tests/perfil.mjs` (QA-95: rango que cruza solo por XP de contrato).
 - Sin verificar visualmente: botón de pausa (top 178 px) junto a la tabla de posiciones (top 84 px, hasta 5 filas), margen de ~4 px; y la nueva posición de arcos y etiquetas en salida.
+
+## Revisión QA (2026-11-30, QA-87 / QA-80 / QA-12)
+- `npm ci`, `npm run build` y `npm test` en verde (exit 0). `scripts/fuga.mjs` (QA-87) depende de `__sbr.start` (solo con `?debug`, presente) y de `RACERS`, correcto; no se ejecuta en `npm test` ni se ha lanzado en navegador.
+- QA-80 (`frameReplay` oculta jefe/partes/clones) correcto: el bucle normal vuelve a mostrarlos cada frame tras la repetición. QA-12 usa `calc(... / var(--hud-escala,1))` válido, pero solo compensa las posiciones verticales: nuevo bug QA-96 (baja) en "Bugs (QA)".
+- Sin verificar en navegador: QA-12 a escalas 0.8 y 1.4 en modo táctil; no se lanzó `npm run e2e`.

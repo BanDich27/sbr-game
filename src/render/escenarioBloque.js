@@ -188,9 +188,9 @@ function dibujaSuelo(decor, base) {
     } else if (decor === 'invierno') { // nieve con brillos y sombras azuladas
       for (let i = 0; i < 18; i++) { g.fillStyle = hexCss(mezcla(base, 0x8aa0c0, 0.25)); g.fillRect(Math.floor(r() * w), Math.floor(r() * h), 2, 1); }
       for (let i = 0; i < 10; i++) { g.fillStyle = '#ffffff'; g.fillRect(Math.floor(r() * w), Math.floor(r() * h), 1, 1); }
-    } else if (decor === 'ciudad') { // adoquín: piedras de 8x4 a tresbolillo con junta oscura
-      for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 8) { const dx = (y / 4) % 2 ? 4 : 0; g.fillStyle = tono((r() - 0.5) * 0.1); g.fillRect((x + dx) % w, y, 7, 3); if ((x + dx) % w > w - 7) g.fillRect(0, y, (x + dx + 7) % w, 3); }
-      g.fillStyle = tono(-0.14); for (let y = 3; y < h; y += 4) g.fillRect(0, y, w, 1);
+    } else if (decor === 'ciudad') { // O24: acera de losas claras de 8x8 (2 u) con junta, más clara que la calzada
+      for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 8) { g.fillStyle = tono((r() - 0.5) * 0.08); g.fillRect(x, y, 7, 7); }
+      g.fillStyle = tono(-0.16); for (let k = 7; k < w; k += 8) { g.fillRect(k, 0, 1, h); g.fillRect(0, k, w, 1); }
     } else { // hierba / pantano: matas (pixel claro sobre pixel oscuro) y calvas
       for (let i = 0; i < 26; i++) { const x = Math.floor(r() * w), y = Math.floor(r() * h); g.fillStyle = tono(-0.18); g.fillRect(x, y + 1, 1, 1); g.fillStyle = tono(0.14); g.fillRect(x, y, 1, 1); }
       for (let i = 0; i < 3; i++) { g.fillStyle = hexCss(mezcla(base, decor === 'pantano' ? 0x3a2a1a : 0xb8a060, 0.3)); g.fillRect(Math.floor(r() * (w - 3)), Math.floor(r() * (h - 2)), 3, 2); }
@@ -211,7 +211,10 @@ export function materialCamino(stage) {
   const t = texRepetida('camino' + stage.id, 16, 32, (g, w, h) => {
     const r = ruido(31 + stage.id), tono = k => hexCss(mezcla(base, k > 0 ? 0xffffff : 0x000000, Math.abs(k)));
     g.fillStyle = hexCss(base); g.fillRect(0, 0, w, h);
-    if (ciudad) { for (let y = 0; y < h; y += 3) for (let x = 0; x < w; x += 4) { g.fillStyle = tono((r() - 0.5) * 0.2); g.fillRect(x + ((y / 3) % 2 ? 2 : 0), y, 3, 2); } return; }
+    if (ciudad) { // O24: adoquín oscuro entre bordillos claros de piedra y cuneta, para que la calzada se lea contra la acera
+      for (let y = 0; y < h; y += 3) for (let x = 2; x < w - 2; x += 4) { g.fillStyle = tono((r() - 0.5) * 0.22); g.fillRect(x + ((y / 3) % 2 ? 2 : 0), y, Math.min(3, w - 2 - x - ((y / 3) % 2 ? 2 : 0)), 2); }
+      for (const x of [0, w - 1]) for (let y = 0; y < h; y++) { g.fillStyle = y % 8 === 7 ? '#8a847a' : '#cfc8ba'; g.fillRect(x, y, 1, 1); }
+      g.fillStyle = tono(-0.35); g.fillRect(1, 0, 1, h); g.fillRect(w - 2, 0, 1, h); return; }
     for (let i = 0; i < w * h * 0.2; i++) { g.fillStyle = tono((r() - 0.5) * 0.12); g.fillRect(Math.floor(r() * w), Math.floor(r() * h), 1, 1); }
     for (const x of [3, 4, 11, 12]) for (let y = 0; y < h; y++) if (r() < 0.8) { g.fillStyle = tono(-0.1 - r() * 0.05); g.fillRect(x, y, 1, 1); }
     for (const x of [0, 15]) for (let y = 0; y < h; y++) if (r() < 0.6) { g.fillStyle = tono(0.1); g.fillRect(x, y, 1, 1); }

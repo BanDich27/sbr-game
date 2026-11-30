@@ -1,5 +1,5 @@
 // Opciones del jugador (localStorage 'sbrOpts'). Valores por defecto si falta o está corrupto.
-export const DEFECTO = { volumen: 0.7, silencio: false, calidad: 'auto', reducirDestellos: false, hudGrande: false, musica: 0.5, consejos: true, daltonico: false, hudEscala: 1, teclas: { stand: 'KeyE', mov2: 'KeyQ', mov3: 'KeyF', ult: 'KeyG', salto: 'Space', sprint: 'ShiftLeft' } };
+export const DEFECTO = { volumen: 0.7, silencio: false, calidad: 'auto', camara: 'normal', reducirDestellos: false, hudGrande: false, musica: 0.5, consejos: true, daltonico: false, hudEscala: 1, teclas: { stand: 'KeyE', mov2: 'KeyQ', mov3: 'KeyF', ult: 'KeyG', salto: 'Space', sprint: 'ShiftLeft' } };
 // T9: remapeo. Acciones → código de tecla por defecto.
 export const TECLAS = { stand: 'KeyE', mov2: 'KeyQ', mov3: 'KeyF', ult: 'KeyG', salto: 'Space', sprint: 'ShiftLeft' };
 export const ACCIONES = { stand: 'Stand / habilidad 1', mov2: 'Movimiento 2', mov3: 'Movimiento 3', ult: 'Definitivo', salto: 'Saltar', sprint: 'Esprintar' };
@@ -27,10 +27,17 @@ export function leerOpciones(storage = globalThis.localStorage) {
     return {
       volumen: typeof o.volumen === 'number' ? Math.min(1, Math.max(0, o.volumen)) : DEFECTO.volumen,
       silencio: !!o.silencio, calidad: o.calidad === 'baja' ? 'baja' : o.calidad === 'alta' ? 'alta' : 'auto',
-      reducirDestellos: !!o.reducirDestellos, hudGrande: !!o.hudGrande, consejos: o.consejos !== false, daltonico: !!o.daltonico, hudEscala: typeof o.hudEscala === 'number' ? Math.min(1.4, Math.max(0.8, o.hudEscala)) : 1, musica: typeof o.musica === 'number' ? Math.min(1, Math.max(0, o.musica)) : DEFECTO.musica,
+      camara: ['cerca', 'lejos'].includes(o.camara) ? o.camara : 'normal', reducirDestellos: !!o.reducirDestellos, hudGrande: !!o.hudGrande, consejos: o.consejos !== false, daltonico: !!o.daltonico, hudEscala: typeof o.hudEscala === 'number' ? Math.min(1.4, Math.max(0.8, o.hudEscala)) : 1, musica: typeof o.musica === 'number' ? Math.min(1, Math.max(0, o.musica)) : DEFECTO.musica,
     teclas: limpiaTeclas(o.teclas) };
   } catch { return { ...DEFECTO, teclas: { ...TECLAS } }; }
 }
 export function guardarOpciones(o, storage = globalThis.localStorage) { try { storage.setItem('sbrOpts', JSON.stringify(o)); } catch {} }
 export const opts = leerOpciones();
 export function setOpcion(k, v) { opts[k] = v; guardarOpciones(opts); }
+// W1: parámetros de la cámara de persecución. vk = velocidad/vmax (0..1). El alejamiento es casi constante; la velocidad se nota con FOV, rebufo y polvo.
+// seguir = factor de lerp por frame a 60 fps: sube con la velocidad para que la cámara no se quede atrás (el lag es v/seguir).
+const CAM = { cerca: { dist: 6.2, alto: 3.4 }, normal: { dist: 7.2, alto: 3.9 }, lejos: { dist: 9, alto: 5 } };
+export function paramsCamara(modo, vk = 0, sprintK = 0) {
+  const b = CAM[modo] || CAM.normal, k = Math.min(1, Math.max(0, vk));
+  return { dist: b.dist * (1 - 0.1 * k) - 0.8 * sprintK, alto: b.alto * (1 - 0.1 * k) - 0.3 * sprintK, fov: 70 + 6 * k, seguir: 0.1 + 0.4 * k };
+}

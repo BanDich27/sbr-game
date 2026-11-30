@@ -74,3 +74,21 @@ export const farolaGeo = () => una('farola', () => hornearPiezas([
 // Barril con aros.
 export const barrilGeo = () => una('barril', () => hornearPiezas([
   [cyl(0.42, 0.42, 1.1, 8), 0x8a5a2a, 0, 0.55, 0], [cyl(0.45, 0.45, 0.08, 8), 0x3a3a3a, 0, 0.25, 0], [cyl(0.45, 0.45, 0.08, 8), 0x3a3a3a, 0, 0.85, 0]]));
+// O24: rascacielos del fondo con fachada (pilares, franjas de ventanas por planta, cornisas y remate) en vez de cajas lisas.
+// Base 10 × 10, alto `alto`; cuatro fachadas iguales. ~200 cajas horneadas en una geometría.
+export const rascacieloGeo = (alto = 24, col = 0x8a8a96) => una(`rasc${alto}|${col}`, () => {
+  const c = new THREE.Color(col), osc = c.clone().multiplyScalar(0.72).getHex(), cla = c.clone().lerp(new THREE.Color(0xffffff), 0.3).getHex();
+  const P = [[box(10, alto, 10), col, 0, alto / 2, 0], [box(10.6, 1.4, 10.6), osc, 0, 0.7, 0], [box(10.8, 0.6, 10.8), cla, 0, alto + 0.3, 0],
+    [box(8, 2.4, 8), col, 0, alto + 1.8, 0], [box(8.4, 0.4, 8.4), cla, 0, alto + 3.1, 0], [cyl(0.08, 0.08, 4, 4), 0x3a3a3a, 2.5, alto + 5, 2.5]];
+  const plantas = Math.floor((alto - 3) / 3.2);
+  for (const [ry, dx, dz] of [[0, 0, 5.02], [Math.PI, 0, -5.02], [Math.PI / 2, 5.02, 0], [-Math.PI / 2, -5.02, 0]]) {
+    const ux = Math.cos(ry), uz = -Math.sin(ry), at = (u, y, w, h, color) => P.push([box(w, h, 0.12), color, dx + ux * u, y, dz + uz * u, 0, ry]);
+    at(0, 1.6, 2.4, 3.2, 0x2a2420); // portal
+    for (let f = 0; f < plantas; f++) {
+      const y = 4.6 + f * 3.2; for (let k = -1.5; k <= 1.5; k++) at(k * 2.3, y, 1.5, 1.9, (f * 4 + k * 3 + ry * 7) % 5 < 1.2 ? 0xf0d890 : 0x3a4a5a);
+      if (f % 3 === 2) at(0, y + 1.6, 10.2, 0.3, cla); // cornisa cada 3 plantas
+    }
+    for (const u of [-4.7, 4.7]) at(u, alto / 2, 0.6, alto, osc); // pilares de esquina
+  }
+  return hornearPiezas(P);
+});

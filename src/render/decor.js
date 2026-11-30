@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { construirSuperficies } from '../race/terrain.js';
-import { edificioGeo, farolaGeo, barrilGeo } from './ciudadBloque.js';
+import { edificioGeo, farolaGeo, barrilGeo, rascacieloGeo } from './ciudadBloque.js';
 import { pinoGeo, palmeraGeo, cactusGeo, rocaGeo, mesaGeo, montanaGeo, hierbaGeo, graneroGeo, molinoGeo, cipresGeo, juncoGeo } from './escenarioBloque.js';
 // Decoración procedural por etapa: InstancedMesh, semilla fija, a > ancho/2 + 4 u de la pista (<= ~300 instancias).
 const lam = c => new THREE.MeshLambertMaterial({ color: c });
@@ -16,7 +16,9 @@ const TIPOS = {
   pantano: [{ geo: () => cipresGeo(), vc: true, n: 90, y: 0, sc: [0.8, 1.3] }, { geo: () => juncoGeo(), vc: true, n: 140, y: 0, sc: [0.7, 1.4] }, { geo: box(10, 0.6, 3), color: 0x6a4a2a, n: 8, y: 0.4, dist: [8, 20] }],
   invierno: [{ geo: () => pinoGeo(0x1f5a3a, 0x4a3220, true), vc: true, n: 100, y: 0, sc: [0.8, 1.3] }, { geo: () => rocaGeo(0x9aa4ae, true), vc: true, n: 60, y: 0, sc: [0.6, 1.6] }, { geo: () => montanaGeo(0xcfd8e0, true), vc: true, n: 10, y: 0, sc: [0.5, 0.8], dist: [60, 140] }],
   // O12: rascacielos grises al fondo + brownstones de ladrillo, farolas de gas y barriles junto al camino (color por vértice)
-  ciudad: [{ geo: box(10, 1, 10), color: 0x8a8a96, n: 60, y: 0.5, g: 'edif', alt: [16, 40], dist: [24, 70] },
+  // O24: rascacielos con fachada (3 alturas/colores) en vez de cajas grises lisas
+  ciudad: [{ geo: () => rascacieloGeo(18, 0x8a8a96), vc: true, n: 22, y: 0, sc: [0.9, 1.1], dist: [30, 76] }, { geo: () => rascacieloGeo(27, 0x9a8a78), vc: true, n: 20, y: 0, sc: [0.9, 1.1], dist: [30, 76] },
+    { geo: () => rascacieloGeo(37, 0x7a8492), vc: true, n: 18, y: 0, sc: [0.9, 1.15], dist: [34, 80] },
     { geo: () => edificioGeo(0x9a4a32), vc: true, n: 40, y: 0, sc: [0.8, 1.1], dist: [6, 16] }, { geo: () => edificioGeo(0x7a5a4a), vc: true, n: 30, y: 0, sc: [0.8, 1.2], dist: [7, 20] },
     { geo: () => farolaGeo(), vc: true, n: 70, y: 0, sc: [1, 1], dist: [-2.5, -1.5] }, { geo: () => barrilGeo(), vc: true, n: 40, y: 0, sc: [0.9, 1.2], dist: [-1, 3] }],
 };

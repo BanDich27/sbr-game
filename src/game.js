@@ -35,7 +35,7 @@ import { estadoNemesis, nemesisDe, sumar as sumarNem } from './race/nemesis.js';
 import { detectarDuelo, resolverDuelo, estadoDuelo } from './race/duelo.js';
 import { colocarEtiquetas, nombreCorto, topeVisibles } from './ui/etiquetas.js';
 import { leerRecords, mejorTiempo } from './records.js';
-import { opts, setOpcion, canonTecla } from './options.js';
+import { opts, setOpcion, canonTecla, paramsCamara } from './options.js';
 import { activarSanto } from './race/combate.js';
 import { varianteDe } from './data/vestuario.js';
 import { crearGrabador, grabar, muestra, rango } from './race/grabacion.js';
@@ -444,13 +444,12 @@ function frame() {
   rider.position.set(player.x, player.y, player.z); rider.rotation.y = player.heading;
   sprintK += ((player.sprinting ? 1 : 0) - sprintK) * 0.08;
   if (!orbita) { camYaw *= Math.max(0, 1 - dt * 6); camPitch *= Math.max(0, 1 - dt * 6); }
-  const dist = 9 - 1.5 * sprintK, ya = player.heading + camYaw + Math.PI, hzd = Math.cos(camPitch) * dist;
-  back.set(Math.sin(ya) * hzd, 5 - 0.8 * sprintK + Math.sin(camPitch) * dist * 1.2, Math.cos(ya) * hzd);
+  const vk = Math.min(1, Math.max(0, player.speed) / player.maxSpeed(true)), pc = paramsCamara(opts.camara, vk, sprintK), dist = pc.dist, ya = player.heading + camYaw + Math.PI, hzd = Math.cos(camPitch) * dist;
+  back.set(Math.sin(ya) * hzd, pc.alto + Math.sin(camPitch) * dist * 1.2, Math.cos(ya) * hzd);
   player.aim = orbita || Math.abs(camYaw) > 0.05 ? player.heading + camYaw : undefined; // al orbitar se apunta hacia la cámara
   phase += dt * (6 + player.speed * 0.5); animateRacer(rider, phase, player.speed, dt, input.giro, 14 + 8 * player.def.stats.velocidad, estadoAnim(player));
-  camera.position.lerp(target.copy(rider.position).add(back), 0.1);
-  const vk = Math.min(1, Math.max(0, player.speed) / player.maxSpeed(true));
-  camera.fov += (70 + 10 * vk - (fovPunch > 0 ? 6 : 0) - camera.fov) * 0.08; camera.updateProjectionMatrix();
+  camera.position.lerp(target.copy(rider.position).add(back), 1 - Math.pow(1 - pc.seguir, dt * 60)); // W1: sin lag a alta velocidad
+  camera.fov += (pc.fov - (fovPunch > 0 ? 6 : 0) - camera.fov) * 0.08; camera.updateProjectionMatrix();
   if (player.sprinting && !opts.reducirDestellos) camera.position.y += (Math.random() - 0.5) * 0.1;
   if ((player.tropiezo || 0) > 0.5 && tropPrev <= 0.5 && !opts.reducirDestellos) shake = 0.4; tropPrev = player.tropiezo || 0;
   shake = opts.reducirDestellos ? 0 : Math.max(0, shake - dt); const sj = shake * 2.5;

@@ -29,3 +29,8 @@ console.log('OK: opciones de accesibilidad');
   { const t2 = { ...TECLAS, sprint: 'KeyJ' }; if (canonTecla('KeyJ', t2) !== 'ShiftLeft' || canonTecla('ShiftLeft', t2) !== null) f('sprint remapeado: Shift libre y J = sprint'); }
   console.log('OK: remapeo de teclas');
 }
+{ const { paramsCamara } = await import('../src/options.js');
+  for (const m of ['cerca', 'normal', 'lejos']) { const r = paramsCamara(m, 0), v = paramsCamara(m, 1); if (v.dist > 1.35 * r.dist) fail('W1 alejamiento excesivo ' + m); if (v.fov - r.fov > 6.01) fail('W1 FOV'); if (v.seguir <= r.seguir) fail('W1 seguir'); }
+  if (!(paramsCamara('cerca', 1).dist < paramsCamara('normal', 1).dist && paramsCamara('normal', 1).dist < paramsCamara('lejos', 1).dist)) fail('W1 orden de modos');
+  if (leerOpciones(mem('{"camara":"raro"}')).camara !== 'normal' || leerOpciones(mem('{"camara":"lejos"}')).camara !== 'lejos') fail('W1 opción camara');
+  console.log('OK: paramsCamara'); }

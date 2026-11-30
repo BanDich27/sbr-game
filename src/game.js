@@ -33,7 +33,7 @@ import { CABALLOS } from './data/caballos.js';
 import { PELAJES, conPelaje } from './render/caballoBloque.js';
 import { estadoNemesis, nemesisDe, sumar as sumarNem } from './race/nemesis.js';
 import { detectarDuelo, resolverDuelo, estadoDuelo } from './race/duelo.js';
-import { colocarEtiquetas, nombreCorto } from './ui/etiquetas.js';
+import { colocarEtiquetas, nombreCorto, topeVisibles } from './ui/etiquetas.js';
 import { leerRecords, mejorTiempo } from './records.js';
 import { opts, setOpcion, canonTecla } from './options.js';
 import { activarSanto } from './race/combate.js';
@@ -410,7 +410,7 @@ function frame() {
   consejos(dt);
   actualizarFantasma(dt);
   fovPunch = Math.max(0, fovPunch - dt);
-  let bubVis = 0;
+  const bubs = [];
   for (const rv of rivals) {
     const { r, m, imp, bub } = rv;
     if (r.eliminado) { m.visible = imp.visible = false; bub.visible = false; continue; } // U4
@@ -420,8 +420,9 @@ function frame() {
       rv.delante = d;
     }
     if (bub.userData.t > 0 && (bub.userData.t -= dt) <= 0) bub.visible = false;
-    if (bub.visible && esBaja()) { if (bubVis >= 3) bub.visible = false; else bubVis++; } // T10: máx. 3 bocadillos
-    if (bub.visible && Math.hypot(r.x - camera.position.x, r.z - camera.position.z) < 6) bub.visible = false; // pegado a la cámara tapa el HUD
+    const dCam = Math.hypot(r.x - camera.position.x, r.z - camera.position.z);
+    if (bub.visible && dCam < 6) bub.visible = false; // pegado a la cámara tapa el HUD
+    if (bub.visible) bubs.push({ bub, dist: dCam }); // T10/QA-34: tope de 3 más cercanos tras el bucle
     const lejos = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > (esBaja() ? 40 : 60); // G1b: LOD (impostor de 2 mallas)
     m.visible = !lejos; imp.visible = lejos; imp.position.set(r.x, r.y, r.z); imp.rotation.y = r.heading;
     if (lejos) continue;
@@ -429,6 +430,7 @@ function frame() {
     m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed, dt, 0, 14 + 8 * r.def.stats.velocidad, estadoAnim(r));
     m.children[m.children.length - 1].visible = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 14 && (m.children[m.children.length - 1].userData.nem || Math.hypot(r.x - player.x, r.z - player.z) < 60);
   }
+  if (esBaja()) for (const b of topeVisibles(bubs, 3).ocultos) b.bub.visible = false;
   { // T1: etiquetas de nombre sin solaparse (proyección a pantalla; sube la más lejana o la oculta)
     const it = [], tg = [], W = innerWidth, H = innerHeight, v = new THREE.Vector3();
     for (const { r, m } of rivals) { const t = m.children[m.children.length - 1]; if (!m.visible || !t.visible) continue; t.position.y = 5; v.set(r.x, r.y + 5, r.z).project(camera); if (v.z > 1) continue; it.push({ x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, w: 90, h: 18, dist: Math.hypot(r.x - camera.position.x, r.z - camera.position.z) }); tg.push(t); }

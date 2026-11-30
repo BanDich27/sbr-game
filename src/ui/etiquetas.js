@@ -18,3 +18,8 @@ export function colocarEtiquetas(items, paso = 18, max = 2) {
 export const nombreCorto = d => d.corto || String(d.nombre).split(' ')[0].slice(0, 9);
 // Texto de botón: ≤ 7 letras + «.» si se corta (usa la primera palabra si ya cabe).
 export const abrev = (t, n = 7) => { t = String(t || ''); const w = t.split(' ')[0]; return t.length <= n ? t : (w.length <= n && w.length >= 3 ? w : w.slice(0, n) + '.'); };
+// QA-34: de los items [{ dist }] deja los n más cercanos; devuelve { visibles, ocultos }.
+export function topeVisibles(items, n = 3) {
+  const o = [...items].sort((a, b) => a.dist - b.dist);
+  return { visibles: o.slice(0, n), ocultos: o.slice(n) };
+}

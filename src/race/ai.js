@@ -27,6 +27,10 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     if (at >= 0) { a.tomar ||= {}; if (a.tomar[at] === undefined) a.tomar[at] = tomaAtajo(D0 === DIFICULTADES.dificil ? 'dificil' : D0 === DIFICULTADES.facil ? 'facil' : 'normal', r.stamina, Math.random()); if (a.tomar[at] && !(a.sinAtajoHasta > r.t)) { tx = track.atajos[at].b.x; tz = track.atajos[at].b.z; } }
   }
   if (P.desvioPartes && race.partes) { const pa = race.partes.find(q => !q.dueño && Math.hypot(q.x - r.x, q.z - r.z) < P.desvioPartes); if (pa) { tx = pa.x; tz = pa.z; } } // Pocoloco va a por las partes
+  if (r.st?.def?.rol === 'melee' && race.state === 'carrera' && r.st.cd <= 0 && !r.fx.stun) { // J3b: el melee se pega al rival más cercano (< 30 u) cuando tiene el golpe listo
+    let mo = null, md = 30; for (const o of race.racers) { if (o === r || o.eliminado || o.finished || (r.bando && o.bando === r.bando)) continue; const dd = Math.hypot(o.x - r.x, o.z - r.z); if (dd < md && (o.t - r.t) * track.length > -3) { md = dd; mo = o; } } // solo rivales por delante o a la par: así nunca se persiguen en círculo
+    if (mo && md > 5) { tx = mo.x; tz = mo.z; }
+  }
   let d = Math.atan2(tx - r.x, tz - r.z) - r.heading;
   d = Math.atan2(Math.sin(d), Math.cos(d));
   // Evitación: 3 sondas (frente, ±25°) a 12 u contra obstáculos no saltables; gira hacia la sonda libre.

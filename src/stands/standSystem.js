@@ -218,7 +218,7 @@ export class StandSystem {
     switch (ef.tipo) {
       case 'melee': return !!this.enConoMejor(r, ef.cono, ef.alcance, false);
       case 'projectile': return !!this.rivalAhead(r, 40);
-      case 'pull': return !!this.rivalAhead(r, 40);
+      case 'pull': return !!this.enConoMejor(r, 0.7, ef.alcance || 40, false); // QA-116: con cono
       case 'speedMult': return r.stamina > 0.3 && Math.abs(r.heading) < 2;
       case 'staminaRestore': return r.stamina < 0.3;
       case 'swap': { const o = this.enConoMejor(r, 0.52, ef.alcance, true); return !!o && (r.t > 0.6 || race.racers.every(x => x.t <= o.t)); }

@@ -7,6 +7,7 @@ import { leerPerfil, guardarPerfil, aplicarRecompensa, recompensaEtapa } from '.
 import { comprobarLogros } from '../data/logros.js';
 import { abrev } from './etiquetas.js';
 import { progresar } from '../contratos.js';
+import { estadoNemesis, registrarFinal } from '../race/nemesis.js';
 import { medallaDePuesto, registrarTiempoModo, actualizarRecords, leerRecords, guardarRecords } from '../records.js';
 import { showChampion } from './champion.js';
 import { store, save } from '../storage.js';
@@ -150,6 +151,10 @@ export class Hud {
           const puesto = 1 + this.lastRes.filter(r => r.finished && r.time < mi.time).length;
           let rec = recompensaEtapa({ puesto, partes: pl.partes || 0, jefes: pl.jefes || 0, medalla: medallaDePuesto(puesto) });
           let extraTxt = '';
+          if (this.modo === 'campeonato') { // T4: némesis (puntos por quién termina delante; «venganza» si el némesis termina detrás)
+            const nr = registrarFinal(estadoNemesis(camp.nemesis, id), id, this.lastRes); camp.nemesis = nr.estado;
+            if (nr.venganza) { rec = { dolares: rec.dolares + 150, xp: rec.xp }; extraTxt += '<br>¡VENGANZA! +$150'; }
+          }
           if (this.modo === 'desafio') { // H13: premio doble si se cumple la condición del día; se guarda en el perfil
             const d = desafioDe(fechaHoy(), id), ok = cumple(d.condicion, { puesto, finished: true, partes: pl.partes || 0, usosE: pl.usosE || 0 });
             const yaCobrado = !!leerPerfil().desafios?.[fechaHoy()]; // el premio doble solo se cobra una vez al día

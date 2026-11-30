@@ -19,5 +19,5 @@ export class Campeonato {
       .sort((a, b) => b.puntos - a.puntos || a.tiempoTotal - b.tiempoTotal);
   }
   vistaPrevia(resultados) { return this.general(this.calcular(resultados)); }
-  toJSON() { return { dificultad: this.dificultad, etapaActual: this.etapaActual, puntos: this.puntos, tiempo: this.tiempo }; }
+  toJSON() { return { dificultad: this.dificultad, etapaActual: this.etapaActual, puntos: this.puntos, tiempo: this.tiempo, nemesis: this.nemesis }; }
 }

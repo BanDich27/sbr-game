@@ -7,7 +7,7 @@ const CONDICIONES = [
   { id: 'partes3', texto: 'Termina habiendo cogido 3 partes del Cadáver' },
   { id: 'gana', texto: 'Gana la etapa' },
 ];
-const mulberry = a => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+export const mulberry = a => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 // → { fecha, etapa (0-4), nemesis (id de corredor), rivales (ids), condicion }
 export function desafioDe(fecha, jugadorId) {
   const rnd = mulberry(fecha), otros = RACERS.filter(r => r.id !== jugadorId).map(r => r.id);

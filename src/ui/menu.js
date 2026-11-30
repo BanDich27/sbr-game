@@ -1,6 +1,9 @@
 import { MODELOS } from '../render/modelos.js';
+import { fechaHoy } from '../desafio.js';
 import * as THREE from 'three';
 import { RACERS } from '../data/racers.js';
+import { contratosDelDia, limpiaContratos } from '../contratos.js';
+import { COFRE } from '../data/contratos.js';
 import { openOptions } from './optionsPanel.js';
 import { openControles } from './ayuda.js';
 import { STAGES } from '../data/stages.js';
@@ -67,6 +70,13 @@ export function showMenu(onStart, saved, onContinue) {
     bl.onclick = () => { // S6: panel de logros
       const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:16px;z-index:5;overflow:auto';
       dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Logros ' + Object.keys(perfil.logros || {}).length + '/' + LOGROS.length + '</h2>' + LOGROS.map(l => { const ok = !!(perfil.logros || {})[l.id]; return '<div style="opacity:' + (ok ? 1 : 0.45) + '">' + (ok ? '🏆 ' : '🔒 ') + '<b>' + l.nombre + '</b> · ' + l.desc + ' · $' + l.premio + '</div>'; }).join('') + '<button class="r cerrar">Cerrar</button>';
+      dlg.querySelector('.cerrar').onclick = () => dlg.remove(); el.appendChild(dlg);
+    };
+    const bk = document.createElement('button'); bk.className = 'r'; bk.textContent = 'Contratos'; bk.style.marginLeft = '8px'; el.querySelector('#opc').after(bk);
+    bk.onclick = () => { // T3: contratos de hoy
+      const est = limpiaContratos(perfil.contratos, fechaHoy()), hoy = contratosDelDia(fechaHoy());
+      const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:16px;z-index:5;overflow:auto';
+      dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Contratos de hoy</h2>' + hoy.map(c => { const n = est.progreso[c.id] || 0, ok = est.cobrados.includes(c.id); return '<div style="width:320px;opacity:' + (ok ? 0.6 : 1) + '">' + (ok ? '✅ ' : '📜 ') + '<b>' + c.texto + '</b> · $' + c.premio + ' +' + c.xp + 'XP<div style="height:8px;background:#fff3;border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:' + Math.round(n / c.objetivo * 100) + '%;background:#ffd34a"></i></div><small>' + n + '/' + c.objetivo + '</small></div>'; }).join('') + '<div>' + (est.cobrados.includes('cofre') ? '🎁 Cofre diario cobrado' : '🎁 Completa los 3: cofre de $' + COFRE.dolares) + '</div><button class="r cerrar">Cerrar</button>';
       dlg.querySelector('.cerrar').onclick = () => dlg.remove(); el.appendChild(dlg);
     };
     const bt = document.createElement('button'); bt.className = 'r'; bt.textContent = 'Establo'; bt.style.marginLeft = '8px'; el.querySelector('#opc').after(bt);

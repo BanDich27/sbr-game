@@ -32,7 +32,7 @@ const css = `#hud{z-index:1;position:fixed;inset:0;pointer-events:none;color:#ff
 export class Hud {
   constructor(stageName, onRepeat, camp, track) {
     this.camp = camp;
-    const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
+    if (!document.getElementById('hud-css')) { const s = document.createElement('style'); s.id = 'hud-css'; s.textContent = css; document.head.appendChild(s); } // QA-94
     const old = document.getElementById('hud'); if (old) old.remove();
     this.el = document.createElement('div'); this.el.id = 'hud';
     this.el.innerHTML = `<div id="h-st">${stageName}</div><div id="h-t"></div><div id="h-pos"></div>
@@ -194,10 +194,11 @@ export class Hud {
           a.perfil = { ...a.perfil, contratos: ct.estado, dolares: a.perfil.dolares + ct.premio.dolares, xp: a.perfil.xp + ct.premio.xp };
           const pz = sumarXpPase(a.perfil, mesDe(fechaHoy()), rec.xp + ct.premio.xp); a.perfil = pz.perfil; // V2: XP del mes para el pase
           guardarPerfil(a.perfil); const logroTxt = (pz.subio ? '<br>¡NIVEL DE PASE ' + pz.subio + '!' : '') + lg.nuevos.map(l => '<br>¡LOGRO! ' + l.nombre + ' (+$' + l.premio + ')').join('') + ct.completados.map(c => '<br>¡CONTRATO! ' + c.texto + ' (+$' + c.premio + ')').join('') + (ct.cofre ? '<br>¡COFRE DIARIO! +$' + COFRE.dolares : '');
+          const xpIni = Math.max(0, a.perfil.xp - rec.xp - ct.premio.xp), sube = rangoDe(a.perfil.xp).nivel > rangoDe(xpIni).nivel; // QA-92: con el XP total (incl. contratos)
           const animaBarra = () => requestAnimationFrame(() => requestAnimationFrame(() => { const b = prem.querySelector('i[data-w]'); if (b) b.style.width = b.dataset.w + '%'; })); // QA-56
-          const fin = (d, x) => '+$' + d + ' · +' + x + ' XP', resto = extraTxt + logroTxt + (a.subeRango ? '<br>¡SUBES DE RANGO: ' + a.rango.nombre + '!' : '')
+          const fin = (d, x) => '+$' + d + ' · +' + x + ' XP', resto = extraTxt + logroTxt + (sube ? '<br>¡SUBES DE RANGO: ' + rangoDe(a.perfil.xp).nombre + '!' : '')
             + '<br><small style="font:14px sans-serif;color:#fff">Vel. máx ' + Math.round((pl.velMax || 0) * 3.6) + ' km/h · Aciertos ' + (pl.aciertos || 0) + ' · Partes ' + (pl.partes || 0) + ' · Mejor combo x' + (pl.mejorCombo || 0) + ' · Adelantamientos ' + (pl.adelantamientos || 0) + '</small>'
-            + '<div style="margin:6px auto;width:260px;height:12px;border:2px solid #fff;background:#0007;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:' + (a.subeRango ? 0 : Math.round(rangoDe(Math.max(0, a.perfil.xp - rec.xp - ct.premio.xp)).progreso * 100)) + '%;background:#ffd34a;transition:width 1.2s" data-w="' + Math.round(rangoDe(a.perfil.xp).progreso * 100) + '"></i></div><small style="font:13px sans-serif;color:#fff">' + rangoDe(a.perfil.xp).nombre + (rangoDe(a.perfil.xp).siguiente !== null ? ' · ' + a.perfil.xp + '/' + rangoDe(a.perfil.xp).siguiente + ' XP' : ' · rango máximo') + '</small>';
+            + '<div style="margin:6px auto;width:260px;height:12px;border:2px solid #fff;background:#0007;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:' + (sube ? 0 : Math.round(rangoDe(xpIni).progreso * 100)) + '%;background:#ffd34a;transition:width 1.2s" data-w="' + Math.round(rangoDe(a.perfil.xp).progreso * 100) + '"></i></div><small style="font:13px sans-serif;color:#fff">' + rangoDe(a.perfil.xp).nombre + (rangoDe(a.perfil.xp).siguiente !== null ? ' · ' + a.perfil.xp + '/' + rangoDe(a.perfil.xp).siguiente + ' XP' : ' · rango máximo') + '</small>';
           if (opts.reducirDestellos) { prem.innerHTML = fin(rec.dolares, rec.xp) + resto; animaBarra(); } // P4: cuenta animada (se salta con clic o con reducirDestellos)
           else { const t0 = performance.now(); let hecho = false; const paso = () => { if (hecho) return; const k = Math.min(1, (performance.now() - t0) / 1200); prem.innerHTML = fin(Math.round(rec.dolares * k), Math.round(rec.xp * k)) + (k >= 1 ? resto : ''); if (k < 1) requestAnimationFrame(paso); else animaBarra(); }; paso(); prem.onclick = () => { hecho = true; prem.innerHTML = fin(rec.dolares, rec.xp) + resto; animaBarra(); }; }
         } else if (!(mi && mi.finished)) { const pe = race.racers.find(r => r.def.id === id); prem.textContent = pe?.eliminado ? 'ELIMINADO – puesto ' + (1 + this.lastRes.findIndex(r => r.id === id)) : ''; }

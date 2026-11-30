@@ -116,7 +116,7 @@ export function showMenu(onStart, saved, onContinue) {
       const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:18px;z-index:5';
       let vistaId = null, vista = null;
       let rendCab = null; // QA-57: un único renderer por Establo
-      const liberarVista = (final = true) => { if (vista) { cancelAnimationFrame(vista.raf); vista.cab?.traverse(o => { if (o.geometry && !o.geometry.userData?.compartida) o.geometry.dispose(); }); vista = null; } if (final && rendCab) { rendCab.dispose(); rendCab.forceContextLoss(); rendCab = null; } };
+      const liberarVista = (final = true) => { if (vista) { cancelAnimationFrame(vista.raf); vista.cab?.traverse(o => { if (o.geometry && !o.geometry.userData?.compartida) o.geometry.dispose(); [].concat(o.material || []).forEach(m => { if (!m.userData?.compartida && !m.userData?.cacheada) m.dispose?.(); }); }); vista = null; } if (final && rendCab) { rendCab.dispose(); rendCab.forceContextLoss(); rendCab = null; } };
       const mostrarCaballo = (dlg, id) => { // U8: vista 3D del caballo de bloques con su capa
         liberarVista(false); const cont = dlg.querySelector('#vista-cab'); if (!cont) return;
         const h = CABALLOS[id], base = sel.caballo || { color: 0xb07a3a, crin: 0xf2e2c0 };

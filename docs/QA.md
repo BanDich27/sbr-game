@@ -386,3 +386,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, `npm run build` y `npm test` en verde (exit 0). Sin referencias a `santoT` que quedaran tras quitarlo; `propio` en materiales lo marcan `characters.js`, `standFx.js` y `standFiguras.js`, así que la liberación de QA-89 es coherente.
 - Barra de rango (QA-56) correcta en subida normal (inicio = XP previa, restando `rec.xp` y `ct.premio.xp`; cofre incluido). Bug nuevo QA-91 (baja-media): al subir de rango la barra baja hacia atrás; tarea [dev] en "Bugs (QA)".
 - Cambios sin commitear en `src/render/` (bloque.js, standFiguras.js) del Director: no incluidos ni revisados.
+
+## Revisión QA (2026-11-30, QA-91 / QA-57/58/61)
+- `npm ci`, `npm run build` y `npm test` en verde (exit 0). QA-91 (barra de rango) correcto en subida normal; QA-57/58 (un único renderer del Establo, bucle que se libera al desconectarse) sin fugas evidentes; QA-61 (`refrescaSemanal`) sin errores.
+- Bugs nuevos por lectura de código, sin reproducir en navegador: QA-92 (media, XP de contratos puede cruzar rango sin «¡SUBES DE RANGO!» y la barra retrocede), QA-93 (baja, materiales del caballo sin `dispose`), QA-94 (baja, `<style>` del HUD acumulado por instancia).
+- `src/ui/hud.js` tiene cambios sin commitear de otra sesión: no incluidos ni revisados por este QA.

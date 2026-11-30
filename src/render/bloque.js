@@ -290,11 +290,13 @@ const SOMBRERO = {
   // P3 Hot Pants: casco dorado con borde de piel negra y espiral arriba; melena corta rosa/lila hasta la barbilla.
   casco_plumas: (d, p) => {
     const c = d.look.pelo, o = 0xd4a830;
-    pelo(p, c, { flequillo: true, largo: 0.0, lados: 0.42 }); [-1, 1].forEach(s => B(p, 0.12, 0.14, 0.3, c, s * 0.34, -0.22, 0.06));
+    pelo(p, c, { flequillo: true, largo: 0.0, lados: 0.42 }); [-1, 1].forEach(s => { B(p, 0.12, 0.14, 0.3, c, s * 0.34, -0.22, 0.06); B(p, 0.1, 0.12, 0.22, c, s * 0.35, -0.34, 0.1); }); // melena rosa hasta la barbilla
     B(p, HW + 0.12, 0.08, HD + 0.12, 0x1a1a1a, 0, 0.24, 0); B(p, HW + 0.06, 0.26, HD + 0.06, o, 0, 0.4, 0);
-    B(p, 0.14, 0.34, HD * 0.8, 0x1a1a1a, -0.36, 0.3, -0.04); B(p, 0.1, 0.2, HD * 0.5, 0x2a2a2a, -0.4, 0.12, -0.08); // P9: piel negra en un lado del casco B(p, HW - 0.1, 0.1, HD - 0.1, o, 0, 0.57, 0);
+    B(p, 0.14, 0.34, HD * 0.8, 0x1a1a1a, -0.36, 0.3, -0.04); B(p, 0.1, 0.2, HD * 0.5, 0x2a2a2a, -0.4, 0.12, -0.08); // P9: piel negra en un lado del casco
+    B(p, HW - 0.06, 0.12, HD - 0.06, o, 0, 0.58, 0); B(p, HW - 0.26, 0.08, HD - 0.26, o, 0, 0.68, 0); // cúpula escalonada (antes quedaba comentada y el casco era plano)
+    for (const [x, z] of [[-0.2, 0.33], [0, 0.34], [0.2, 0.33], [0.33, 0.1], [0.33, -0.15]]) B(p, 0.05, 0.05, 0.03, 0xf0d070, x, 0.46, z); // remaches
     B(p, 0.08, 0.3, 0.05, 0xa07810, 0, 0.42, HD / 2 + 0.04); B(p, HW * 0.6, 0.04, 0.2, o, 0, 0.27, 0.4, 0.1);
-    for (let i = 0; i < 4; i++) B(p, 0.06, 0.1, 0.06, o, Math.sin(i * 1.6) * 0.06, 0.66 + i * 0.08, Math.cos(i * 1.6) * 0.06 - 0.03); // espiral
+    B(p, 0.08, 0.1, 0.08, 0xa07810, 0, 0.75, 0); for (let i = 0; i < 5; i++) B(p, 0.06, 0.1, 0.06, o, Math.sin(i * 1.4) * 0.05 + i * 0.02, 0.82 + i * 0.08, Math.cos(i * 1.4) * 0.05 - 0.03); // tallo en espiral unido a la cúpula
   },
   // P3 Wekapipo: cabeza rapada beige con líneas dibujadas; cuello alto naranja (ROPA.cuello).
   bombin: (d, p) => {

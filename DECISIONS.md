@@ -160,3 +160,5 @@ Medido con `node scripts/fuga.mjs [etapa]` (hook de createBuffer/deleteBuffer; `
 
 ## 2026-11-30 (Dev) QA-103
 En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corredores con bando + Magent y Norisuke sueltos.
+
+- 2026-11-30 (Director, J7): efectos de rol solo en render (`StandFx._rol`): nube de carne = bultos rosas sin contorno + aro de aviso rojo (rosa si es propia) y letrero «¡Nube de carne!» a < r+25 u del jugador; señuelo y fantasma reutilizan el impostor horneado del corredor con material translúcido propio (geometría compartida, no se libera); revelar marca hasta 16 obstáculos a 45 u solo para el jugador; `tapado` lo consume el render (velo DOM de manchas que se retira). Hey Ya! y Hot Pants retocados con referencia (P6).

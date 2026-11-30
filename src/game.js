@@ -450,7 +450,8 @@ function frame() {
     if (bub.visible && dCam < 6) bub.visible = false; // pegado a la cámara tapa el HUD
     if (bub.visible) bubs.push({ bub, dist: dCam }); // T10/QA-34: tope de 3 más cercanos tras el bucle
     const lejos = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > (esBaja() ? 40 : 60); // G1b: LOD (impostor de 2 mallas)
-    m.visible = !lejos; imp.visible = lejos; imp.position.set(r.x, r.y, r.z); imp.rotation.y = r.heading;
+    m.visible = !lejos && !r.fx.fantasma; imp.visible = lejos && !r.fx.fantasma; // J7b: el fantasma se ve solo como dobles de StandFx
+     imp.position.set(r.x, r.y, r.z); imp.rotation.y = r.heading;
     if (lejos) continue;
     m.position.set(r.x, r.y, r.z); m.rotation.y = r.heading;
     m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed, dt, 0, 14 + 8 * r.def.stats.velocidad, estadoAnim(r));
@@ -464,7 +465,7 @@ function frame() {
     const salida = race.state === 'cuenta' || race.time < 2, orden3 = it.map((_, i) => i).sort((a, b) => it[a].dist - it[b].dist).slice(0, salida || esBaja() ? 3 : 5); // T10/V13: tope de etiquetas (3 en baja o en la salida)
     pos.forEach((p, i) => { if (salida && !tg[i].userData.nem) p.oculta = true; else if (!orden3.includes(i) && !tg[i].userData.nem) p.oculta = true; tg[i].visible = !p.oculta; tg[i].position.y = 5 + p.dy * wpp * it[i].dist; });
   }
-  rider.position.set(player.x, player.y, player.z); rider.rotation.y = player.heading + (player.giroVis || 0);
+  rider.visible = !player.fx.fantasma; rider.position.set(player.x, player.y, player.z); rider.rotation.y = player.heading + (player.giroVis || 0);
   sprintK += ((player.sprinting ? 1 : 0) - sprintK) * 0.08;
   if (!orbita) { camYaw *= Math.max(0, 1 - dt * 6); camPitch *= Math.max(0, 1 - dt * 6); }
   const vk = Math.min(1, Math.max(0, player.speed) / player.maxSpeed(true)), pc = paramsCamara(opts.camara, vk, sprintK), dist = pc.dist, ya = player.heading + camYaw + Math.PI, hzd = Math.cos(camPitch) * dist;

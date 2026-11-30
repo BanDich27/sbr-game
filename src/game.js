@@ -294,7 +294,7 @@ function consejos(dt) {
   if (consejoT > 0 || !opts.consejos || stage.id !== 1 || !(modo === 'campeonato' || modo === 'exploracion') || race.state !== 'carrera') return;
   const fx = player.x + Math.sin(player.heading) * 15, fz = player.z + Math.cos(player.heading) * 15;
   const e = { tiempo: race.time, obstaculoBajo: !!race.rejilla?.cerca(fx, fz, 8).some(o => o.bajo), rivalEnCono: !!race.stands.enConoMejor(player, 0.35, 60, false), standListo: race.stands.ready(player, 0),
-    usoE: race.stands.nPlayer > 0, rivalCerca: race.racers.some(o => o !== player && Math.hypot(o.x - player.x, o.z - player.z) < 4), pozoCerca: !!track.pozos?.some(w => Math.hypot(player.x - w.x, player.z - w.z) < 30), stamina: player.stamina };
+    usoE: race.stands.nPlayer > 0, rivalCerca: race.racers.some(o => o !== player && !o.eliminado && Math.hypot(o.x - player.x, o.z - player.z) < 4), pozoCerca: !!track.pozos?.some(w => Math.hypot(player.x - w.x, player.z - w.z) < 30), stamina: player.stamina };
   const id = siguienteConsejo(e, consejosVistos); if (!id) return;
   consejosVistos.push(id); try { localStorage.setItem('sbrConsejos', JSON.stringify(consejosVistos)); } catch {}
   consejoEl.textContent = CONSEJOS[id]; consejoEl.style.opacity = 1; consejoT = 3.5;
@@ -314,7 +314,7 @@ function start() {
   if (hz) { scene.remove(hz); hz.traverse(c => { if (!c.geometry?.userData.compartida) c.geometry?.dispose(); if (c.material !== MATERIAL_MOVIL) c.material?.dispose(); }); }
   race = new Race(track, [player, ...rivals.map(x => x.r)]); race.finAlJefe = modo === 'jefes'; grab = crearGrabador(race.racers.length); finRepeticion(); track.clima = lluvia ? { lluvia: true } : null; race.reglas = semanal?.regla || null; track.reglas = race.reglas; if (race.reglas?.id === 'nocturna') { scene.fog.near = 12; scene.fog.far = 70; } race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; });
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
-  race.dificultad = camp.dificultad; prepararFantasma(); presLista = elegirPresentados(race.racers, player, camp.puntos);
+  race.dificultad = camp.dificultad; prepararFantasma(); presLista = elegirPresentados(race.racers.filter(x => !x.eliminado), player, camp.puntos);
   if (jefeMesh) { scene.remove(jefeMesh); jefeMesh.userData.liberar(); jefeMesh = null; }
   hz = buildHazards(race.hazards); if (hz) scene.add(hz);
   fx = new StandFx(scene, race); fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
@@ -406,7 +406,7 @@ function frame() {
   const ins = [done ? NOIN : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player, dt))];
   if (hitStop > 0) hitStop -= dt; else if (pres <= 0) race.update(dt, ins); // H9: pausa breve al acertar
   if (race.state === 'carrera' && !player.finished && grab) grabar(grab, race.time, race.racers);
-  if (player.finished && !slowHecho) { slowHecho = true; if (!opts.reducirDestellos && race.racers.some(r => r !== player && !r.finished && r.restante / Math.max(r.speed, 1) < 1)) slowT = 0.6; }
+  if (player.finished && !slowHecho) { slowHecho = true; if (!opts.reducirDestellos && race.racers.some(r => r !== player && !r.eliminado && !r.finished && r.restante / Math.max(r.speed, 1) < 1)) slowT = 0.6; }
   consejos(dt);
   actualizarFantasma(dt);
   fovPunch = Math.max(0, fovPunch - dt);
@@ -473,12 +473,12 @@ function frame() {
     if (sig !== undefined && ult2.includes(player) && sig - lider < 0.03 && now2() - lastAviso > 2) { aviso('¡PELIGRO! Eres de los últimos', 2); lastAviso = now2(); }
   }
   if (race.state === 'carrera' && !player.finished && modo !== 'contrarreloj') { // T6: duelo final
-    const dd = detectarDuelo(duelo, dt, player, race.racers.filter(r => r !== player));
+    const dd = detectarDuelo(duelo, dt, player, race.racers.filter(r => r !== player && !r.eliminado));
     duelo = dd.estado;
     if (dd.inicio) { aviso('¡DUELO!', 2); sfx.musica.intenso = true; sfx.beep(880, 0.15, 0.2, 'sawtooth'); }
   }
   if (race.state !== 'carrera' && !player.finished && sfx.musica.intenso) { sfx.musica.intenso = false; duelo = { ...duelo, activo: false }; }
-  if (player.finished && duelo.activo) { const rd = resolverDuelo(duelo, player.time, race.racers.filter(r => r !== player)); duelo = rd.estado; sfx.musica.intenso = false; if (rd.gana) { player.spin = Math.min(1, (player.spin || 0) + 0.2); aviso('¡DUELO GANADO! +Spin', 2); } }
+  if (player.finished && duelo.activo) { const rd = resolverDuelo(duelo, player.time, race.racers.filter(r => r !== player && !r.eliminado)); duelo = rd.estado; sfx.musica.intenso = false; if (rd.gana) { player.spin = Math.min(1, (player.spin || 0) + 0.2); aviso('¡DUELO GANADO! +Spin', 2); } }
   if (race.state === 'carrera' && !player.finished) {
     msg.textContent = rec.update(dt, player, track, input.acel) || '';
     if (resetPulse) { recolocar(player, track); { const sp0 = player.spin; race.stands.add(player, { tipo: 'stun', restante: 1.5 }); player.spin = sp0; } rec.reset(); }

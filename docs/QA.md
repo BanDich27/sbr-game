@@ -371,3 +371,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build y `npm test` x3 en verde (exit 0 en las tres pasadas). `npm run e2e` en verde en campeonato, jefes, semanal y eliminatoria (sin errores de consola ni 404; 7-8 FPS en headless por software, no representativo).
 - Render `?debug` (contrarreloj, Johnny, W sostenido 6 s): etapa 1 ~150-160 draw calls / 53k tris en carrera (80-110 en resultados); etapa 4 ~140 / 42k; etapa 7 ~140 / 117k. Sin errores de consola en ninguna etapa. Repetición final x3 (Esc) sin crecimiento de recursos GL.
 - Fuga nueva QA-87 (media): reiniciar etapa desde la pausa deja 2 buffers netos por reinicio en etapa 1 y 4 en etapas 4 y 7; texturas, programas y VAO estables. Método: hook de `createX/deleteX` en `WebGL2RenderingContext`, sin tocar `src/`. Al medir, teletransportar a la meta en etapa 4 activa el peligro «mandom» (rebobina a todos): hay que poner `race().hazards.hecho = true` antes; el primer fallo de medición se debió a eso, no al juego.
+
+## Revisión QA (2026-11-30, QA-45, QA-34, QA-55)
+- `npm ci`, build y `npm test` en verde (exit 0). Cambios revisados sin errores de sintaxis ni imports rotos; `topeVisibles` y el conteo de adelantamientos (sin doble cuenta) correctos.
+- Bug nuevo QA-88 (media): tras una Eliminatoria, reiniciar desde la pausa deja a los rivales eliminados fuera de carrera (`eliminado` nunca se resetea en `start()`/`Race`). Tarea [dev] en "Bugs (QA)"; QA-45 queda parcialmente inoperante hasta arreglarlo.
+- Sin tests nuevos: `topeVisibles` ya tiene caso en `tests/etiquetas.mjs`; el reinicio no es testable sin tocar `src/` (pendiente en QA-88).

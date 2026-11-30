@@ -1,6 +1,7 @@
 // Orquesta la carrera: cuenta atrás, tiempos, posiciones y fin.
 import { Hazards } from './hazards.js';
 import { controlar } from './eliminatoria.js';
+import { crearSprints, actualizarSprints, puntosSprint } from './sprints.js';
 import { Jefe } from './jefes.js';
 import { actualizarCombate, golpear, iniciarDash } from './combate.js';
 import { StandSystem, ganarSpin } from '../stands/standSystem.js';
@@ -14,10 +15,10 @@ export function estimarTiempo(tiempoActual, r, longitud) {
 export class Race {
   constructor(track, racers) {
     this.track = track; this.racers = racers;
-    this.state = 'cuenta'; this.count = 3.99; this.time = 0;
+    this.state = 'cuenta'; this.count = 3.99; this.time = 0; this.sprints = null;
     racers.forEach((r, i) => {
       r.x = (i % 2 ? 3 : -3) + track.pts[0].x; r.z = 4 * Math.floor(i / 2); r.heading = 0;
-      r.speed = 0; r.hint = 0; r.estimado = false; r.t = 0; r.finished = false; r.stamina = 1; r.exhausted = false; r.fatiga = 0; r.y = 0; r.vy = 0; r.velMax = 0; r.aciertos = 0; r.mejorCombo = 0;
+      r.speed = 0; r.hint = 0; r.sprintPts = 0; r.sprintsOro = 0; r.estimado = false; r.t = 0; r.finished = false; r.stamina = 1; r.exhausted = false; r.fatiga = 0; r.y = 0; r.vy = 0; r.velMax = 0; r.aciertos = 0; r.mejorCombo = 0;
     });
     this.partes = construirPartes(track.stage, track); racers.forEach(r => { r.partes = 0; r.usosE = 0; r.spin = 0; r.spinGanado = 0; });
     this.stands = new StandSystem(this); this.jefe = track.stage.jefe ? new Jefe(this, track.stage.jefe) : null; racers.forEach(r => { r.jefes = 0; });
@@ -61,6 +62,7 @@ export class Race {
       if (r.t >= 0.995 || Math.hypot(r.x - this.track.meta.x, r.z - this.track.meta.z) < this.track.radioMeta) { r.finished = true; r.estimado = false; r.time = this.state === 'carrera' ? this.time : this.time + (this.clock - this.clockFin); }
     });
     this.recogerPartes(); this.collide(); this.colisionObstaculos(dt);
+    if (this.state === 'carrera') { this.sprints ||= crearSprints(); for (const e of actualizarSprints(this.sprints, this.racers)) { const pt = puntosSprint(e.puesto); if (!pt) continue; e.racer.sprintPts = (e.racer.sprintPts || 0) + pt; if (e.puesto === 1) e.racer.sprintsOro = (e.racer.sprintsOro || 0) + 1; this.stands.events.push({ tipo: 'sprint', racer: e.racer, puesto: e.puesto, sprint: e.sprint }); } } // V4
     if (this.elim && this.state === 'carrera') for (const r of controlar(this.elim, this.racers)) { r.estimado = true; r.time = 1e5 + 100 - this.elim.orden.length * 10; r.x = r.z = 1e5; r.t = -1; r.restante = 1e9; /* QA-42/43: fuera de juego */ this.stands.events.push({ tipo: 'eliminado', racer: r }); } // U4
     if (this.finAlJefe && this.jefe?.estado === 'derrotado' && !this.racers[0].finished && this.state === 'carrera') { const p0 = this.racers[0]; p0.finished = true; p0.estimado = false; p0.time = this.time; } // T8: Carrera de jefes termina al derrotar al jefe
     if (this.racers[0].finished || this.racers[0].eliminado) { if (this.state === 'carrera') { this.state = 'resultados'; this.clockFin = this.clock; this.racers.forEach(r => { if (!r.finished && !r.eliminado) { r.estimado = true; r.time = estimarTiempo(this.time, r, this.track.length); } }); } }

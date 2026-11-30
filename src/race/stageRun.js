@@ -10,7 +10,7 @@ export class Campeonato {
   // resultados: [{id, finished, time}] ordenados por puesto. No muta: devuelve {puntos, tiempo}.
   calcular(resultados) {
     const puntos = { ...this.puntos }, tiempo = { ...this.tiempo }, ganador = resultados[0].time;
-    resultados.forEach((r, i) => { puntos[r.id] += puntosPorPuesto(i + 1) + 2 * (r.partes || 0); tiempo[r.id] += r.finished ? r.time : ganador + 30; });
+    resultados.forEach((r, i) => { puntos[r.id] += puntosPorPuesto(i + 1) + 2 * (r.partes || 0) + (r.sprintPts || 0); tiempo[r.id] += r.finished ? r.time : ganador + 30; });
     return { puntos, tiempo };
   }
   registrar(resultados) { Object.assign(this, this.calcular(resultados)); this.etapaActual++; }

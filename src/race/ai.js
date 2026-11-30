@@ -31,6 +31,8 @@ export function aiInput(r, race, player, dt = 1 / 60) {
   // Atasco: velocidad casi nula 2 s => vuelve al camino.
   a.atasco = r.speed < 1.5 && race.state === 'carrera' ? a.atasco + dt : 0;
   if (a.atasco > 2) { a.ruta = 'camino'; a.atasco = 0; }
+  // QA-68: sin progreso real (rebotes contra obstáculos) durante 3 s => vuelve al camino aunque la velocidad no sea nula
+  if (race.state === 'carrera') { if (a.tRef === undefined || r.t - a.tRef > 0.003) { a.tRef = r.t; a.tSin = 0; } else if ((a.tSin += dt) > 3) { a.ruta = 'camino'; a.carrilObj = 0; a.tSin = 0; a.tRef = r.t; } }
   a.giro += (Math.max(-1, Math.min(1, d * 3)) - a.giro) * 0.3;
   let dif = a.dif;
   const gap = (r.t - player.t) * track.length;

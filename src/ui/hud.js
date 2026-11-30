@@ -146,7 +146,7 @@ export class Hud {
       this.table.innerHTML = race.results().map((r, i, arr) =>
         `<tr><td>${r.finished ? 1 + arr.filter(o => o.finished && o.time < r.time).length : i + 1}º</td><td>${r.def.nombre}${r.def.id === store.get('sbrPlayer') && r.finished ? ' ' + ({ oro: '🥇', plata: '🥈', bronce: '🥉' }[medallaDePuesto(1 + arr.filter(o => o.finished && o.time < r.time).length)] || '') : ''}</td><td>${r.eliminado ? 'ELIMINADO' : r.finished ? fmt(r.time) : r.estimado ? '≈' + fmt(r.time) : '—'}</td></tr>`).join('');
       const nom = id => race.racers.find(r => r.def.id === id).def.nombre;
-      this.lastRes = race.results().map(r => ({ id: r.def.id, finished: (r.finished || !!r.estimado) && !r.eliminado, time: r.time, partes: r.partes || 0 }));
+      this.lastRes = race.results().map(r => ({ id: r.def.id, finished: (r.finished || !!r.estimado) && !r.eliminado, time: r.time, partes: r.partes || 0, sprintPts: r.sprintPts || 0 }));
       const ult = this.camp.etapaActual >= 4, camp0 = this.modo === 'campeonato', gc = camp0 ? this.camp.vistaPrevia(this.lastRes) : [];
       if (camp0) this.gc.innerHTML = `<h2>${ult ? 'Ganador del Steel Ball Run: ' + nom(gc[0].id) : 'Clasificación general'}</h2><table>` +
         gc.map((g, i) => `<tr><td>${i + 1}º</td><td>${nom(g.id)}</td><td>${g.puntos} pts</td><td>${fmt(g.tiempoTotal)}</td></tr>`).join('') + '</table>';
@@ -160,7 +160,7 @@ export class Hud {
           this.premiado = true; this.jefeHecho = race.jefe?.estado === 'derrotado'; // QA-41
           const puesto = 1 + this.lastRes.filter(r => r.finished && r.time < mi.time).length;
           let rec = recompensaEtapa({ puesto, partes: pl.partes || 0, jefes: pl.jefes || 0, medalla: medallaDePuesto(puesto) });
-          let extraTxt = '';
+          let extraTxt = ''; if (pl.sprintsOro) { rec = { dolares: rec.dolares + 100 * pl.sprintsOro, xp: rec.xp }; extraTxt += '<br>¡SPRINT ganado x' + pl.sprintsOro + '! +$' + 100 * pl.sprintsOro; }
           if (this.modo === 'campeonato') { // T4: némesis (puntos por quién termina delante; «venganza» si el némesis termina detrás)
             const nr = registrarFinal(estadoNemesis(camp.nemesis, id), id, this.lastRes); camp.nemesis = nr.estado;
             if (nr.venganza) { rec = { dolares: rec.dolares + 150, xp: rec.xp }; extraTxt += '<br>¡VENGANZA! +$150'; }

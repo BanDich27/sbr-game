@@ -38,6 +38,7 @@ import { leerRecords, mejorTiempo } from './records.js';
 import { opts, setOpcion, canonTecla } from './options.js';
 import { activarSanto } from './race/combate.js';
 import { varianteDe } from './data/vestuario.js';
+import { SPRINT_T } from './race/sprints.js';
 import { crearRetos, actualizarReto, cobrarReto, TIPOS } from './race/retos.js';
 import { crearEliminatoria, CONTROLES } from './race/eliminatoria.js';
 import { ORDEN as ORDEN_JEFES, estadoJefes } from './race/carreraJefes.js';
@@ -89,6 +90,11 @@ const chev = buildChevrones(track); if (chev) scene.add(chev);
 const def = getRacer(chosen);
 const player = new Racer(def); const perfil = leerPerfil(); player.mods = modsDePerfil(perfil); player.maestria = nivelMaestria(perfil.spinXp || 0); if (semanal?.regla.id === 'dobleSpin') player.mods.spin = (player.mods.spin ?? 1) * 2; // U3
 const capa = CABALLOS[perfil.cuadra?.puesto]?.pelaje; // O11: el caballo de la cuadra se ve con su capa
+// V4: puertas de los sprints (cajas sencillas; el arte definitivo es la tarea O18)
+SPRINT_T.forEach(T => { const p = track.pointAt(T), q = track.pointAt(Math.min(1, T + 0.002)), l = Math.hypot(q.x - p.x, q.z - p.z) || 1, nx = -(q.z - p.z) / l, nz = (q.x - p.x) / l, a = Math.atan2(q.x - p.x, q.z - p.z), w = stage.ancho / 2 + 2;
+  const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: 0xffd800 }), poste = x => { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 7, 1), mat); m.position.set(x, 3.5, 0); g.add(m); }; poste(-w); poste(w);
+  const barra = new THREE.Mesh(new THREE.BoxGeometry(w * 2 + 1, 1.2, 1), new THREE.MeshBasicMaterial({ color: 0xe02030 })); barra.position.y = 7; g.add(barra); g.position.set(p.x, 0, p.z); g.rotation.y = a; scene.add(g); });
+let avisoSprint = [false, false];
 // U2: retos de habilidad (solo Exploración): meshes sencillos (esferas = aros, postes = banderines)
 let retos = modo === 'exploracion' ? crearRetos(stage, track) : [];
 const retoMeshes = retos.map(r => r.puntos.map(p => { const m = r.tipo === 'pozos' ? null : r.tipo === 'anillos' ? new THREE.Mesh(new THREE.TorusGeometry(3, 0.35, 8, 20), new THREE.MeshBasicMaterial({ color: 0xffffff })) : new THREE.Mesh(new THREE.BoxGeometry(0.4, 4, 0.4), new THREE.MeshBasicMaterial({ color: 0xffffff })); if (m) { m.position.set(p.x, r.tipo === 'anillos' ? 3.2 : 2, p.z); scene.add(m); } return m; }));
@@ -299,7 +305,7 @@ const presCard = document.createElement('div'); presCard.style.cssText = 'positi
 const presLook = new THREE.Vector3(); let presLista = [];
 let pres = 0, presK = -1, slowT = 0, slowHecho = false;
 function start() {
-  avisoP = 0; avisoT0 = -1e9; duelo = estadoDuelo(); sfx.musica.intenso = false; if (retos.length) { retos = crearRetos(stage, track); }
+  avisoP = 0; avisoT0 = -1e9; duelo = estadoDuelo(); avisoSprint = [false, false]; sfx.musica.intenso = false; if (retos.length) { retos = crearRetos(stage, track); }
   charla.reset();
   rivals.forEach(x => { x.cdFrase = 0; });
   consejoT = 0; consejoEl.style.opacity = 0;
@@ -328,6 +334,7 @@ function start() {
     if (t === 'fallo') { if (r === player) sfx.evento('fallo'); return; }
     if (t === 'esquiva') { if (r === player) aviso('¡ESQUIVA!'); return; }
     if (t === 'santo') { aviso(r === player ? '¡CADÁVER SANTO!' : '¡' + r.def.nombre + ': CADÁVER SANTO!', 2); if (r === player) { sfx.beep(660, 0.3, 0.25, 'sawtooth'); if (!opts.reducirDestellos) shake = 0.3; } return; }
+    if (t === 'sprint') { if (r === player) { aviso('¡SPRINT! ' + e.puesto + '.º', 2); sfx.beep(880, 0.12, 0.2, 'triangle'); } return; }
     if (t === 'eliminado') { aviso('¡ELIMINADO: ' + r.def.nombre + '!', 1); return; }
     if (t === 'parry') { flotar('¡PARRY!', r, '#40e0ff'); if (r === player) { aviso('¡PARRY!', 1); if (!opts.reducirDestellos) shake = 0.2; sfx.evento('bloqueado'); } return; }
     if (t === 'golpe' || t === 'bloqueado' || t === 'robo') { // H7/H8: feedback de combate
@@ -434,6 +441,7 @@ function frame() {
   if (player.finished && !metaHecho) { metaHecho = true; guardarFantasma(); sfx.evento('meta'); celeb?.celebrar(true); const mejor = mejorTiempo(leerRecords(), modo, store.get('sbrDif'), camp.etapaActual + 1)?.t; if ((modo === 'campeonato' || modo === 'contrarreloj') && (mejor === undefined || player.time < mejor)) recordT = setTimeout(() => aviso('¡RÉCORD!'), 700); }
   if (player.stamina < 0.2 && lastStam >= 0.2) sfx.evento('cansancio');
   lastStam = player.stamina;
+  if (race.state === 'carrera') SPRINT_T.forEach((T, i) => { if (!avisoSprint[i] && player.t >= T - 300 / track.length && player.t < T) { avisoSprint[i] = true; aviso('SPRINT a 300 m', 1); } }); // V4
   if (retos.length && race.state === 'carrera') frameRetos(dt);
   if (santoPulse) { santoPulse = false; if (race.state === 'carrera' && !paused) activarSanto(race, player); }
   if (race.elim && race.state === 'carrera') { // U4: «Vivos N/total» y aviso de peligro

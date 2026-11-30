@@ -20,3 +20,6 @@ if (!(d > v * 1.5)) fail(`Diego (${d}) debe golpear bastante más que Valentine 
 { const tr = new Track(STAGES[0]), pj = new Racer(getRacer('johnny')), r = new Racer(getRacer('sandman')); initAi(r, { dificultad: 'normal', etapa: 0 }); const race = new Race(tr, [pj, r]); race.state = 'carrera';
   r.stamina = 1; r.t = 0.2; if (aiInput(r, race, pj).sprint) fail('Sandman no esprinta al inicio'); r.t = 0.7; r.stamina = 1; if (!aiInput(r, race, pj).sprint) fail('Sandman remata'); }
 console.log('OK: personalidades de la IA');
+// QA-68: una IA sin progreso 3 s pasa a ruta camino
+{ const tr = new Track(STAGES[0]), pj = new Racer(getRacer('johnny')), r = new Racer(getRacer('gyro')); initAi(r, { dificultad: 'normal', etapa: 0 }); const race = new Race(tr, [pj, r]); race.state = 'carrera'; r.ai.ruta = 'atajo'; r.t = 0.5; r.speed = 5;
+  for (let i = 0; i < 60 * 4; i++) { r.t = 0.5; r.speed = 5; aiInput(r, race, pj, 1 / 60); } if (r.ai.ruta !== 'camino') { console.error('FALLO QA-68: sigue en atajo'); process.exit(1); } console.log('OK: IA atascada vuelve al camino'); }

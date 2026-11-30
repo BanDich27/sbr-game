@@ -336,3 +336,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, build y `npm test` en verde; `npm run e2e` en verde en modos campeonato, semanal, jefes y eliminatoria (sin errores de consola).
 - Revisado U3 (`desafioSemanal`, semanas lunes-domingo, reglas, premio semanal sin doble cobro, `perfil.semanal`, `dobleSpin` sin acumulación en reintentos porque `start()` no recrea el corredor): correcto salvo lo siguiente.
 - Fallos: QA-59 la regla Nocturna se revierte por el lerp de niebla en ~1 s; QA-60 la etapa semanal cambia según el corredor; QA-61 la tarjeta del menú no se refresca al cambiar de corredor.
+
+## Revisión QA (2026-11-30, V3 personalidades IA, QA-65/66, simulación de carreras)
+- `npm ci`, build, `npm test` (incluye `balance.mjs` y `ia-personalidad.mjs`) y `npm run e2e` en verde (e2e sin errores de consola, 6 FPS). Sin cambios en `src/`.
+- Simulación de 42 carreras completas con IA (7 etapas × normal/difícil × 3) y 56 metricas de Pocoloco/Sandman: Pocoloco nunca se queda persiguiendo una parte (0 casos); las partes están en campo, no en agua; Sandman esprinta el 84 % del remate y solo deja de esprintar con stamina < 0.3 (diseño, no fallo).
+- Fallo real: QA-68 (media). En la etapa 6, ~1 de cada 5 carreras deja a alguna IA clavada en `atajo` fuera de pista; la lógica de atasco no lo detecta. El cambio V3 (`1519223`) no toca la ruta, así que el fallo es previo.

@@ -242,3 +242,15 @@ console.log('OK: fusión de corredores, StandFx y almacenamiento');
   const n0 = sc.children.length; for (let i = 0; i < 50; i++) d.update(0.016, { x: 0, z: 0 }); if (sc.children.length !== n0) { console.error('FALLO V9: update crea objetos'); process.exit(1); }
   console.log('OK: polvo en cubitos');
 }
+
+// O23: rampas de bloques por etapa (base en y=0, sube hacia +Z, alto ≈ RAMPA.alto, ligeras)
+{
+  const { rampaGeo, RAMPA } = await import('../src/render/escenarioBloque.js');
+  for (const d of ['playa', 'desierto', 'montana', 'llanura', 'pantano', 'invierno', 'ciudad']) {
+    const g = rampaGeo(d); g.computeBoundingBox(); const b = g.boundingBox, tris = g.attributes.position.count / 3;
+    if (!g.attributes.color) fail(`rampa ${d}: sin color por vértice`);
+    if (b.min.y < -0.1 || b.max.y < RAMPA.alto || b.max.y > RAMPA.alto + 1.2) fail(`rampa ${d}: alto ${b.max.y}`);
+    if (tris > 2000) fail(`rampa ${d}: ${tris} triángulos`);
+  }
+  console.log('OK: rampas de bloques (O23)');
+}

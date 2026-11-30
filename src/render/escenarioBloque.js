@@ -97,6 +97,52 @@ export function obstaculoGeo(tipo) {
   return null;
 }
 
+// ---- O23: rampas de salto de bloques por etapa (para W5) --------------------------------------
+// Base en y = 0, sube hacia +Z: largo RAMPA.largo (z ∈ [-largo/2, largo/2]), alto RAMPA.alto en el borde de salida, ancho RAMPA.ancho.
+// Estilos por `decor`: tierra con tablones (por defecto), adobe (desierto), troncos (montaña/pantano), nieve con hielo (invierno),
+// cajas apiladas con tablón (ciudad). Cuña maciza + piezas encima; ~1-2 k triángulos, 1 draw call.
+export const RAMPA = { largo: 7, alto: 1.6, ancho: 5 };
+function cuna(w, h, l) {
+  const sh = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(l, 0), new THREE.Vector2(l, h)]);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: w, bevelEnabled: false }); g.rotateY(-Math.PI / 2); g.translate(w / 2, 0, -l / 2); return g;
+}
+export function rampaGeo(decor = 'llanura') {
+  const est = { desierto: 'adobe', montana: 'troncos', pantano: 'troncos', invierno: 'nieve', ciudad: 'cajas' }[decor] || 'tierra';
+  return memo('rampa_' + est + (decor === 'pantano' ? '_p' : ''), () => {
+    const { largo: L, alto: H, ancho: W } = RAMPA, a = Math.atan2(H, L), sl = Math.hypot(L, H), p = [];
+    const enRampa = (s, alza = 0) => [-L / 2 + L * s - Math.sin(a) * alza, H * s + Math.cos(a) * alza]; // punto de la superficie (z, y)
+    const base = { tierra: 0x8a5a32, adobe: 0xc8784a, troncos: 0x5a3e24, nieve: 0xeef4fa, cajas: 0x6a6a70 }[est];
+    if (est !== 'cajas') p.push({ g: cuna(W, H, L), c: base, p: [0, 0, 0] });
+    if (est === 'tierra') { // tablones atravesados, dos largueros y estacas en el borde
+      for (let i = 0; i < 9; i++) { const [z, y] = enRampa((i + 0.5) / 9, 0.06); p.push([W + 0.2, 0.1, sl / 9 - 0.1, i % 2 ? 0xb88a50 : 0xa8784a, 0, y, z, 0, -a]); }
+      for (const x of [-1, 1]) { const [z, y] = enRampa(0.5, 0.14); p.push([0.22, 0.1, sl, 0x6a4a2a, x * (W / 2 - 0.3), y, z, 0, -a]); p.push([0.3, H + 0.5, 0.3, 0x6a4a2a, x * (W / 2 + 0.05), (H + 0.5) / 2, L / 2 - 0.15]); }
+      p.push([W + 0.4, 0.3, 0.4, 0x5a3a20, 0, H + 0.05, L / 2 - 0.2]);
+    } else if (est === 'adobe') { // ladrillos de adobe a tresbolillo, borde de vigas
+      for (let i = 0; i < 7; i++) for (let k = 0; k < 4; k++) { const [z, y] = enRampa((i + 0.5) / 7, 0.07), dx = (k - 1.5) * (W / 4) + (i % 2 ? W / 8 : 0);
+        if (Math.abs(dx) < W / 2 - 0.3) p.push([W / 4 - 0.12, 0.14, sl / 7 - 0.14, (i * 3 + k) % 4 ? 0xd88a58 : 0xb86a3a, dx, y, z, 0, -a]); }
+      p.push([W + 0.3, 0.28, 0.35, 0x6a3a20, 0, H + 0.08, L / 2 - 0.18]);
+      for (const x of [-1, 1]) p.push([0.35, H * 0.6, 0.35, 0x6a3a20, x * (W / 2 + 0.1), H * 0.3, L / 2 - 0.2]);
+    } else if (est === 'troncos') { // troncos atravesados con cortes claros en los extremos
+      const n = 9, cyl = new THREE.CylinderGeometry(0.32, 0.32, W + 0.4, 8), ring = new THREE.CylinderGeometry(0.26, 0.26, 0.05, 8);
+      for (let i = 0; i < n; i++) { const [z, y] = enRampa((i + 0.5) / n, 0.2); p.push({ g: cyl, c: i % 2 ? 0x6a4a2a : 0x7a5632, p: [0, y, z], r: [0, 0, Math.PI / 2] });
+        for (const x of [-1, 1]) p.push({ g: ring, c: 0xd8b080, p: [x * (W / 2 + 0.21), y, z], r: [0, 0, Math.PI / 2] }); }
+      if (decor === 'pantano') p.push([W, 0.08, 1.2, 0x3a6a30, 0, 0.04, -L / 2 + 0.6]); // musgo al pie
+    } else if (est === 'nieve') { // nieve con franja de hielo, montículos y estacas rojas de señal
+      const [z, y] = enRampa(0.5, 0.03); p.push([W * 0.5, 0.06, sl, 0xb8e4ff, 0, y, z, 0, -a]);
+      for (const x of [-1, 1]) { p.push([0.9, 0.5, 1.4, 0xf8fbff, x * (W / 2 + 0.2), 0.25, -L / 2 + 1, 0.4]); p.push([0.14, H + 1.1, 0.14, 0xd02a2a, x * (W / 2 + 0.15), (H + 1.1) / 2, L / 2 - 0.1]); }
+    } else { // cajas: escalones de cajas de madera con flejes y un tablón inclinado encima (Nueva York)
+      const filas = 4;
+      for (let f = 0; f < filas; f++) { const hz = (f + 1) / filas * H, z0 = -L / 2 + L * f / filas, d = L * (filas - f) / filas;
+        for (let k = 0; k < 3; k++) { const x = (k - 1) * (W / 3), c = (f + k) % 2 ? 0xa8783a : 0x8a5a2a;
+          p.push([W / 3 - 0.06, H / filas - 0.04, Math.min(d, L / filas) - 0.06, c, x, hz - H / filas / 2, z0 + L / filas / 2]);
+          if (f < filas - 1) p.push([W / 3 - 0.06, H / filas - 0.04, d - L / filas - 0.06, mezcla(c, 0x000000, 0.12), x, hz - H / filas / 2, z0 + L / filas + (d - L / filas) / 2]);
+          p.push([W / 3 + 0.0, 0.06, 0.08, 0x3a3a3a, x, hz - H / filas / 2, z0 + 0.02]); } }
+      for (const x of [-1, 1]) { const [z, y] = enRampa(0.5, 0.08); p.push([W / 2 - 0.2, 0.12, sl + 0.2, 0xc8a060, x * W / 4, y, z, 0, -a]); }
+    }
+    return hornear(p);
+  });
+}
+
 // ---- O18: arco de salida / meta y puerta de sprint --------------------------------------------
 // Variante por etapa: material de los postes, color de las banderas y remates (nieve, ladrillo…).
 const ESTILO = {

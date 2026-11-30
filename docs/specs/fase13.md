@@ -25,6 +25,7 @@ Director, 2026-11-30. Sale de la revisión visual con capturas de las etapas 1, 
 ## W5 Rampas y saltos con truco
 **Qué:** 2-3 rampas de tierra/madera por etapa (no en Nueva York: allí, cajas apiladas) en tramos rectos. Al pasar por una a > 50 km/h el caballo sale en salto largo (reutiliza el salto existente con más impulso). En el aire, pulsar izquierda/derecha hace un giro de 360° del jinete+caballo («¡GIRO DE ACERO!») que da +10 % de Spin si se aterriza recto; si se aterriza torcido, tropiezo corto.
 **Cómo:** `rampas` deterministas por semilla en `obstacles.js` (como los obstáculos, sin chocar con atajos ni sprints), colisión simple por caja en `racer.js`. La rampa visual es de bloques: el Desarrollador usa cajas inclinadas provisionales y Opus la remata (O23). IA: las Normal/Difícil la toman si van rectas.
+**Modelo (O23, hecho):** `rampaGeo(stage.decor)` y `RAMPA {largo: 7, alto: 1.6, ancho: 5}` en `src/render/escenarioBloque.js`: geometría horneada con color por vértice (material `vertexColors`, InstancedMesh si hay varias), base en y = 0, sube hacia +Z (orientar con la tangente del trazado); la colisión usa esas medidas.
 **Aceptación:** test en `tests/obstacles.mjs`: rampas fuera del agua, atajos y sprints; el salto con rampa recorre ≥ 1,5× el normal; truco: aterrizaje recto da Spin, torcido aturde.
 
 ## W6 Sin tirones al usar el Stand por primera vez

@@ -1,5 +1,10 @@
 # QA log
 
+## Revisión QA (2026-11-30, QA-47/48/50 y QA-88)
+- `npm ci`, build y `npm test` en verde (exit 0, 0, 0; sin FAIL). Revisados los cambios de `menu.js`, `champion.js`, `characters.js` y `game.js`: sin imports rotos ni errores obvios; `compartida`/`cacheada`/`propio` se marcan donde corresponde y QA-88 resetea `eliminado` antes de `Race`.
+- Bugs [dev]: QA-89 (baja) el podio no libera materiales propios (`collar`) al cerrarse; QA-90 (baja) QA-88 no tiene test pedido en su tarea (`tests/eliminatoria.mjs`).
+- Sin cambios en `src/` ni en `tests/`; no se lanzó a ningún agente.
+
 ## Revisión QA (2026-11-30, V5 atajos, QA-82 a QA-86)
 - HEAD 5e6bc7b en exportación limpia: build y `npm test` en verde; e2e pasa 2 de 2 (campeonato, 8 FPS). Las fallas del e2e vistas antes venían del árbol de trabajo con cambios sin commit y son intermitentes (QA-86).
 - Coste OK: `terrenoEn` con 39 manchas × 11 corredores ≈ 0.013 ms por frame. Manchas de atajo: 38–50 por etapa (más de las ~30 esperadas), dentro del camino quedan ocultas bajo la cinta (y=0.05).

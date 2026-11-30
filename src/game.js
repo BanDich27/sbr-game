@@ -373,7 +373,7 @@ function frame() {
   sea.position.y = 0.02 + Math.sin(clock.elapsedTime * 1.5) * 0.05;
   const cnt = race.state === 'cuenta' ? Math.ceil(race.count) : 0;
   if (cnt !== lastCnt) { if (cnt > 0) sfx.evento('cuenta'); else if (!yaHecho) { sfx.evento('ya'); yaHecho = true; } lastCnt = cnt; }
-  if (player.finished && !metaHecho) { metaHecho = true; guardarFantasma(); sfx.evento('meta'); celeb?.celebrar(true); const mejor = mejorTiempo(leerRecords(), modo, store.get('sbrDif'), camp.etapaActual + 1)?.t; if (mejor === undefined || player.time < mejor) recordT = setTimeout(() => aviso('¡RÉCORD!'), 700); }
+  if (player.finished && !metaHecho) { metaHecho = true; guardarFantasma(); sfx.evento('meta'); celeb?.celebrar(true); const mejor = mejorTiempo(leerRecords(), modo, store.get('sbrDif'), camp.etapaActual + 1)?.t; if ((modo === 'campeonato' || modo === 'contrarreloj') && (mejor === undefined || player.time < mejor)) recordT = setTimeout(() => aviso('¡RÉCORD!'), 700); }
   if (player.stamina < 0.2 && lastStam >= 0.2) sfx.evento('cansancio');
   lastStam = player.stamina;
   if (race.state === 'carrera' && !player.finished) {

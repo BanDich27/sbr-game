@@ -31,6 +31,7 @@ import { generarObstaculos, Rejilla } from './race/obstacles.js';
 import { Recovery, recolocar, debeRecolocar } from './race/recovery.js';
 import { ganarSpin, qDe, objetivoAuto } from './stands/standSystem.js';
 import { openControles } from './ui/ayuda.js';
+import { feedback } from './ui/feedback.js';
 import { desafioDe, desafioSemanal, fechaHoy } from './desafio.js';
 import { JEFES } from './race/jefes.js';
 import { leerPerfil, guardarPerfil, modsDePerfil, nivelMaestria, nivelStand, registrarParte, bonusAlbum } from './perfil.js';
@@ -243,7 +244,7 @@ mostrarTactilArena(modo === 'arena'); // JS4: 👊 🛡 ⇆ solo en la Arena
 const clearKeys = () => { for (const k in keys) keys[k] = false; if (opts.autoGalope !== false && ('ontouchstart' in window || navigator.maxTouchPoints > 0)) keys.KeyW = true; }; // QA-164: el galope automático sobrevive a blur/visibilitychange
 addEventListener('blur', clearKeys);
 document.addEventListener('visibilitychange', clearKeys);
-let saltoPulse = false;
+let saltoPulse = false, fbNoListo = -9, fbSprint = false, fbSprintT = -9;
 const input = { acel: 0, giro: 0, sprint: false, stand: false };
 
 const sfx = new Sfx();
@@ -494,6 +495,12 @@ function frame() {
   input.salto = saltoPulse; saltoPulse = false;
   if ((standPulse || movPulse) && apuntable()) { const oa = objetivoAuto(player, race.racers); if (oa !== null) player.aim = oa; } // JS3: el proyectil sale hacia el rival más cercano delante (si no, recto)
   input.stand = standPulse; standPulse = false; input.mov = movPulse; movPulse = 0; input.golpe = golpePulse; golpePulse = false; input.dash = dashPulse; dashPulse = null; input.bloqueo = modo === 'arena' && !!keys.KeyC; /* JS6: golpe/bloqueo/dash solo en la Arena */
+  if (race.state === 'carrera' && !player.finished) { // JS11: feedback de acciones
+    const fb = { beep: (...a) => sfx.beep(...a), aviso: t => aviso(t), particula: () => polvo(player) };
+    if (input.salto && player.y < 0.05) feedback('salto', { beep: fb.beep, particula: fb.particula });
+    const noListo = (input.stand && !race.stands.ready(player, 0)) || (input.mov && !race.stands.ready(player, input.mov)); if (noListo && race.time - fbNoListo > 0.6) { fbNoListo = race.time; feedback('noListo', fb); }
+    const sp = !!((keys.ShiftLeft || keys.ShiftRight) && player.speed > 5 && !player.exhausted); if (sp && !fbSprint && race.time - fbSprintT > 2) { fbSprintT = race.time; feedback('esprint', { beep: fb.beep, particula: fb.particula }); } fbSprint = sp;
+  }
   input.sprint = !!(keys.ShiftLeft || keys.ShiftRight);
   guia.visible = false; // JS3: sin guía de apuntado (E apunta sola)
   const done = race.state === 'resultados';
@@ -591,7 +598,7 @@ function frame() {
   if (player.finished && duelo.activo) { const rd = resolverDuelo(duelo, player.time, race.racers.filter(r => r !== player && !r.eliminado)); duelo = rd.estado; sfx.musica.intenso = false; if (rd.gana) { player.spin = Math.min(1, (player.spin || 0) + 0.2); aviso('¡DUELO GANADO! +Spin', 2); } }
   if (race.state === 'carrera' && !player.finished) {
     msg.textContent = rec.update(dt, player, track, input.acel) || '';
-    const atasco = debeRecolocar(player, input.acel, dt); if (atasco) aviso('¡De vuelta!', 2); // JS10: recolocación automática
+    const atasco = debeRecolocar(player, input.acel, dt); if (atasco) feedback('recolocar', { beep: (...a) => sfx.beep(...a), aviso: t => aviso(t, 2) }); // JS10: recolocación automática
     if (resetPulse || atasco) { recolocar(player, track); racha = actualizarRacha(racha, "golpe", race.time).estado; // QA-98: respawn rompe la racha
       { const sp0 = player.spin; race.stands.add(player, { tipo: 'stun', restante: 1.5 }); player.spin = sp0; } rec.reset(); }
   } else msg.textContent = '';

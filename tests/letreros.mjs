@@ -12,3 +12,12 @@ for (let i = 0; i < 20; i++) q.pedir('Z' + i, { prio: 1 }); // nunca más de 3 e
 let vistos = new Set(); for (let i = 0; i < 400; i++) { const s = q.paso(0.05).secundario; if (s) vistos.add(s); } if (vistos.size > 5) fail('demasiados en cola: ' + vistos.size);
 q.limpiar(); r = q.paso(0.1); if (r.principal || r.secundario) fail('limpiar');
 console.log('OK: cola de letreros');
+{ // JS11: cada acción del spec tiene feedback con texto ≤ 2 palabras y alguna señal (sonido, partícula o texto/propio)
+  const { FEEDBACK, feedback, palabras } = await import('../src/ui/feedback.js');
+  for (const a of ['stand', 'q', 'definitiva', 'salto', 'esprint', 'impactoDado', 'impactoRecibido', 'adelantar', 'santo', 'recolocar', 'noListo']) {
+    const f = FEEDBACK[a]; if (!f) { console.error('FALLO letreros: sin feedback para ' + a); process.exit(1); }
+    if (palabras(f.texto) > 2) { console.error('FALLO letreros: texto largo en ' + a); process.exit(1); }
+  }
+  const got = []; feedback('noListo', { beep: (...x) => got.push('s'), aviso: t => got.push(t) }); if (got.join() !== 's,Recargando') { console.error('FALLO letreros: noListo ' + got); process.exit(1); }
+  console.log('OK: feedback por acción');
+}

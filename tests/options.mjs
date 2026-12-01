@@ -16,6 +16,13 @@ console.log('OK: opciones');
   const d = leerOpciones({ getItem: () => JSON.stringify({}) }); if (d.daltonico !== false || d.hudEscala !== 1) fail('accesibilidad defecto');
 }
 console.log('OK: opciones de accesibilidad');
+{ // Z8: opciones antiguas (sin zurdo/autoGalope/vibracion) usan los valores por defecto
+  const o = leerOpciones({ getItem: () => JSON.stringify({ volumen: 0.3 }) });
+  if (o.zurdo !== false || o.autoGalope !== true || o.vibracion !== true) fail('Z8 defecto de opciones nuevas');
+  const c = leerOpciones({ getItem: () => JSON.stringify({ zurdo: true, autoGalope: false, vibracion: false }) });
+  if (c.zurdo !== true || c.autoGalope !== false || c.vibracion !== false) fail('Z8 valores guardados');
+  console.log('OK: opciones Z8 (zurdo, galope, vibración)');
+}
 // T9: remapeo de teclas
 {
   const { leerOpciones, limpiaTeclas, canonTecla, TECLAS } = await import('../src/options.js');

@@ -1,5 +1,9 @@
 # QA log
 
+## Revisión QA (2026-12-01, Y2b, QA-161, Z4, Z8)
+- `npm run build` y `npm test` en verde (exit 0). Añadido en `tests/options.mjs` la comprobación de valores por defecto y guardados de zurdo/galope/vibración (Z8).
+- Bugs nuevos en Z8 (táctil): QA-164 (media) `clearKeys` apaga el galope automático al cambiar de app; QA-165 (baja) cambiar «Galope automático» en carrera no sincroniza `keys.KeyW`; QA-166 (baja) «Zurdo» requiere recargar. Y2b, QA-161 y Z4 revisados sin fallos evidentes; sin verificar en navegador.
+
 ## Revisión QA (2026-12-01, X5b podio, Y3b zonas IA, QA-154/155/157)
 - `npm ci`, `npm run build` y `npm test` en verde (exit 0). Añadido en `tests/perfil.mjs` la comprobación de maestría al leer (QA-154); `ai.mjs` ya usa semilla fija (QA-157).
 - X5b: `podio.js` libera geometrías y contexto WebGL; el podio solo se pinta con 3+ terminados y sin `reducirDestellos`. Bug QA-158 (media-baja): el podio de una carrera anterior queda visible si la siguiente no lo muestra (el `Hud` se reutiliza). QA-159 (baja): `champion.js` no llama `forceContextLoss`. QA-160 (nit): texturas de `buildRacer` sin liberar.

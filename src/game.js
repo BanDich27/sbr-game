@@ -192,7 +192,7 @@ function aviso(txt, prio = 1) { cola.pedir(txt, { prio, dur: 1.1, capa: 'secunda
 function pintaAvisos(dt) {
   const cuenta = !!hud.cnt.textContent, t = cola.paso(cuenta ? 0 : dt).secundario, grande = !!(hud.shout.textContent || cuenta); // BB1: mientras se ve la cuenta atrás / «¡YA!» la cola secundaria espera (no se pierde)
   if (t) avisoEl.textContent = t;
-  if (typeof consejoEl !== 'undefined') consejoEl.style.visibility = innerHeight > innerWidth && grande ? 'hidden' : 'visible'; // BB1: en vertical el consejo se oculta con un aviso grande
+  consejoEl.style.visibility = innerHeight > innerWidth && grande ? 'hidden' : 'visible'; // BB1: en vertical el consejo se oculta con un aviso grande
   avisoEl.style.opacity = t && !cuenta && race?.state !== 'resultados' ? 1 : 0; // R3: sin avisos sobre los resultados
   const bajo = innerHeight < 500; avisoEl.style.top = grande ? (bajo ? 'calc(22% + 12vh)' : 'calc(22% + min(96px, 14vh))') : '22%'; avisoEl.style.fontSize = grande ? (bajo ? '20px' : '26px') : (bajo ? '28px' : '40px'); // X13: offsets relativos al alto
 }
@@ -371,6 +371,7 @@ const presLook = new THREE.Vector3(); let presLista = [];
 const arranqueEl = document.createElement('div'); document.body.appendChild(arranqueEl); arranqueEl.style.cssText = 'position:fixed;bottom:26%;left:0;right:0;display:flex;gap:10px;justify-content:center;z-index:3;pointer-events:none;opacity:0;transition:opacity .3s;font:bold 18px sans-serif;color:#fff;text-shadow:0 0 6px #000'; arranqueEl.innerHTML = textoArranque(opts.teclas).map(t => '<span style="background:#000a;border:2px solid #fff;border-radius:10px;padding:6px 12px">' + t + '</span>').join('');
 let pres = 0, presK = -1, slowT = 0, slowHecho = false;
 function start() {
+  vueloPrev = null; fovVuelo = 0; caePrev = 0; // QA-B1
   cola.limpiar(); objHecho = false; finalAvisado = false; duelo = estadoDuelo(); avisoSprint = [false, false]; sfx.musica.intenso = false; if (retos.length) { retos = crearRetos(stage, track); }
   charla.reset();
   rivals.forEach(x => { x.cdFrase = 0; });

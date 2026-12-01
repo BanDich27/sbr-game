@@ -676,3 +676,8 @@ Todas las etapas medidas quedan por debajo de 320 draw calls (objetivo de AA6/Y5
 - `npm run build` y `npm test` en verde. `npm run e2e:todo` no terminó (se quedó en Carrera rápida); se ejecutaron `E2E_MODO=reto,menu` (sin errores de consola, 35 botones del menú) y `npm run e2e` (campeonato) en sesiones anteriores.
 - Bug arreglado: QA-203 (`leerPerfil()` nunca devolvía `retoDia`: racha, mejor marca y medalla no persistían y el premio se repetía en cada carrera); test en `tests/reto.mjs`. Revisado: rivales del reto casi iguales por corredor, reto sin dificultad sugerida, sin contratos ni logros.
 - Bugs nuevos: QA-204 (carrera a medianoche cuenta para el día nuevo), QA-205 (garantías de la rápida sin cablear), QA-206 (menú 390×844 con solape inferior).
+
+## Revisión QA (2026-12-01, DD4/DD5)
+- `npm run build` y `npm test` en verde; `E2E_MODO=campeonato,rapida,arena npm run e2e` sin errores de consola ni pageerror. Etiquetas de Stand (`tests/etiquetasStand.mjs`) cubiertas: alcance 60 u, máx. 2, caducan a 1.5 s.
+- DD4 (Playwright, 390×844 / 360×640 / 1280×720): `#h-res` NO cabe sin scroll con 4 premios y personaje nuevo (1178 / 1349 / 965 px). El clic en «Detalles ▸» y «+N premios ▸» no funciona (`prem.onclick` re-renderiza el bloque). Podio «¡Nuevo!» OK, contexto WebGL liberado con `forceContextLoss`.
+- Bugs nuevos: QA-207 (clics en resultados), QA-208 (scroll en resultados), QA-209 (botones sticky a 360 px), QA-210 (`etqEventos` sin vaciar al empezar), QA-211 (etiqueta de Stand solapa con ¡PUM!).

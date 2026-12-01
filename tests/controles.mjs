@@ -39,3 +39,8 @@ console.log('OK: controles E/Q/F y migración de opciones');
   if (g.indexOf('objetivoAuto(player') < 0 || g.indexOf('objetivoAuto(player') > g.indexOf('input.stand = standPulse')) fail('objetivoAuto después de consumir los pulsos');
   console.log('OK: orden del apuntado automático');
 }
+// BB2: anillo de recarga táctil (sin DOM: no hace nada; con DOM simulado fija conic-gradient y no repite escrituras)
+{ const { anilloTactil } = await import('../src/ui/touch.js'); const els = { 'tq-e': { dataset: {}, style: {} } }; globalThis.document = { getElementById: id => els[id] || null };
+  anilloTactil('tq-e', 0.5); if (!els['tq-e'].style.background.includes('conic-gradient(#ffffff66 180deg')) { console.error('FALLO controles: anillo 50 %'); process.exit(1); }
+  anilloTactil('tq-e', 0); if (els['tq-e'].style.background !== '#0007') { console.error('FALLO controles: anillo lista'); process.exit(1); }
+  anilloTactil('tq-x', 1); delete globalThis.document; console.log('OK: anillo de recarga táctil'); }

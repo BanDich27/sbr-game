@@ -1,3 +1,4 @@
+import { anilloTactil } from './touch.js';
 import { ROLES } from '../data/stands.js';
 import { puntosEquipo, BANDOS, bandoDe } from '../data/bandos.js';
 import { premioRacha, NOMBRES as NOMBRES_RACHA } from '../race/rachaAdelantos.js';
@@ -34,7 +35,7 @@ const css = `#hud{z-index:1;position:fixed;inset:0;pointer-events:none;color:#ff
 #h-mira{left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #ccc;border-radius:50%;opacity:.8}#h-mira.on{border-color:#f33;opacity:1}#h-fijo{display:none;color:#f33;font-size:16px;transform:translate(-50%,-100%)}
 #h-cnt{top:35%;left:0;right:0;text-align:center;font-size:90px}
 #h-res{inset:0;overflow:auto;display:none;background:#000b;pointer-events:auto;text-align:center;padding-top:60px}
-@media (max-height:500px){.h-mini{width:84px!important;height:84px!important}}@keyframes aparece{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}#hud.arena #h-meta,#hud.arena #h-pos,#hud.arena #h-tabla{display:none!important}#hud.fin>*:not(#h-res){display:none!important}body.fin-carrera [data-touch]{display:none!important}#h-res .tbl{max-height:34vh;overflow:auto}#h-podio{max-height:26vh;width:auto!important}#h-btns{position:sticky;bottom:0;background:#000c;padding:4px 0;z-index:3}#h-res button{margin:4px!important;padding:6px 14px!important}#h-res table{margin:8px auto;font-size:20px}#h-res td{padding:3px 18px}#h-res button{font:inherit;margin:8px;padding:8px 18px;cursor:pointer}@media (orientation:portrait){#h-shout{font-size:min(48px,11vw);white-space:nowrap;overflow:hidden}#h-meta{top:36px;font-size:16px}#h-meta span{font-size:22px}#h-pos{font-size:22px}#h-vel{font-size:22px}}`; // R7a: HUD vertical
+@media (max-height:500px){.h-mini{width:84px!important;height:84px!important}}@keyframes aparece{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}#hud.arena #h-meta,#hud.arena #h-pos,#hud.arena #h-tabla{display:none!important}#hud.fin>*:not(#h-res){display:none!important}body.fin-carrera [data-touch]{display:none!important}#h-res .tbl{max-height:34vh;overflow:auto}#h-podio{max-height:26vh;width:auto!important}#h-btns{position:sticky;bottom:0;background:#000c;padding:4px 0;z-index:3}#h-res button{margin:4px!important;padding:6px 14px!important}#h-res table{margin:8px auto;font-size:20px}#h-res td{padding:3px 18px}#h-res button{font:inherit;margin:8px;padding:8px 18px;cursor:pointer}body.tactil #h-st2,body.tactil .h-mov,body.tactil .h-lab{display:none !important}@media (orientation:portrait){#h-shout{font-size:min(48px,11vw);white-space:nowrap;overflow:hidden}#h-meta{top:36px;font-size:16px}#h-meta span{font-size:22px}#h-pos{font-size:22px}#h-vel{font-size:22px}}`; // R7a: HUD vertical
 export class Hud {
   constructor(stageName, onRepeat, camp, track) {
     this.camp = camp;
@@ -134,7 +135,7 @@ export class Hud {
     if (ab) {
       const col = ab.visual ? '#' + ab.visual.color.toString(16).padStart(6, '0') : '#888';
       this.ico.style.background = col; txt(this.ico.firstChild, nombreTecla(opts.teclas?.stand || 'KeyE') + '·' + abrev(ab.nombre, 5));
-      this.ico.lastChild.style.height = `${Math.min(100, st.cd / (ab.cooldown || 1) * 100)}%`;
+      this.ico.lastChild.style.height = `${Math.min(100, st.cd / (ab.cooldown || 1) * 100)}%`; anilloTactil('tq-e', st.cd / (ab.cooldown || 1)); // BB2
     }
     { // H8: poderes de las partes del Cadáver que tiene el jugador
       const tiene = ['ojos', 'brazo', 'corazon'].map(k => !!race.partes?.some(p => p.dueño === player && p.poder === k));
@@ -154,7 +155,7 @@ export class Hud {
       const cd = sl === 3 ? 1 - Math.min(1, player.spin || 0) : st.cds[slot], antes = d.dataset.cd > 0; d.dataset.cd = cd; est(d, 'borderColor', sl === 3 ? '#ffd700' : '#fff');
       est(d, 'background', ab.visual ? '#' + ab.visual.color.toString(16).padStart(6, '0') : '#888');
       txt(d.children[0], ['', nombreTecla(opts.teclas?.mov2 || 'KeyQ'), '', nombreTecla(opts.teclas?.ult || 'KeyF')][sl]); est(d.children[1], 'height', sl === 3 ? `${Math.round(cd * 100)}%` : `${Math.round(Math.min(100, cd / (mv.cooldown || 1) * 100))}%`); txt(d.children[2], '');
-      est(d, 'transform', antes && cd <= 0 ? 'scale(1.15)' : 'scale(1)');
+      est(d, 'transform', antes && cd <= 0 ? 'scale(1.15)' : 'scale(1)'); if (sl === 1) anilloTactil('tq-q', cd / (mv.cooldown || 1)); // BB2
     });
     { // H9: letrero gigante con zoom-in y color del Stand
       const sh = race.stands.shout, letrero = sh && !this.cnt.textContent ? sh.texto + (sh.def ? ' ゴゴゴ' : '') : ''; // X1: el grito del Stand espera a que termine «¡YA!»

@@ -5,6 +5,8 @@ La IA las lee ANTES que el ROADMAP, las ejecuta primero, las traduce a tareas en
 y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP, gana la orden.
 
 ## Pendientes
+- (2026-12-01) SIN CAMINO, META EN RECTA, OBSTÁCULOS Y RUTA LIBRE. **URGENTE, va antes que todo** (anotada por el jefe en ROADMAP Fase 19). Quitar el camino de tierra y su bonificación; salida y meta en recta con líneas de lado a lado; entre ambas, obstáculos que obligan a elegir ruta: barrancos con 2-4 puentes, montañas con pasos, ríos con vados/puentes y bosques; ruta libre.
+  → Traducida 2026-12-01 (Director): spec `docs/specs/sin-camino.md` (N0) y tareas N1a-N1h [dev], N1o [opus] y N2 [opus] de la Fase 19 (etapa de prueba = etapa 4). Sigue pendiente hasta cerrar N2.
 - (2026-11-30) JUGABILIDAD: QUE LOS PODERES TENGAN SENTIDO. **PRIORIDAD PRINCIPAL** junto con la de parecido. Hoy casi todos los Stands lanzan proyectiles o atacan igual; no tiene sentido. Cada Stand debe jugarse según lo que hace en la serie, con un **rol claro**:
   - **Distancia** (proyectiles): Tusk (uñas giratorias; sube de Act con la carrera), Ball Breaker / esferas de Gyro.
   - **Cuerpo a cuerpo** (melee, corto alcance, hay que pegarse al rival): Scary Monsters (zarpazos, mordisco, transformarse en raptor = más velocidad y agilidad), Oh! Lonesome Me (desmontar/trocear al que está al lado, lazo para enganchar).

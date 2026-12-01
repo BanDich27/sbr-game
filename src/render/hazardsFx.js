@@ -98,19 +98,23 @@ export function buildZonas(zonas, alt = () => 0) {
   const items = zonas.map(z => {
     const y = alt(z.x, z.z), grupo = new THREE.Group(); grupo.position.set(z.x, y, z.z);
     const aro = new THREE.Mesh(new THREE.RingGeometry(z.r - 0.6, z.r, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd34a, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); aro.position.y = 0.25; grupo.add(aro);
-    let col3 = null, nube = null; const P = [];
+    let col3 = null, nube = null, mov = null, giro = null; const P = [];
     if (z.tipo === 'desprendimiento') {
       for (let i = 0; i < 7; i++) { const a = i * 1.3, r = 2 + (i % 3) * 3.2, w = 1.4 + (i % 3) * 0.6; P.push([w, w * 0.8, w, Math.cos(a) * r, w * 0.38, Math.sin(a) * r, [0x8a7a68, 0x6e6052, 0x9a8a74][i % 3], i]); }
       const sx = z.r - 1.5; P.push([0.18, 2.4, 0.18, sx, 1.2, 0, 0x6a4a2a], [1.3, 1.3, 0.12, sx, 2.6, 0, 0xf0c020, 0, Math.PI / 4], [0.18, 0.55, 0.16, sx, 2.72, 0, 0x101010], [0.18, 0.16, 0.16, sx, 2.27, 0, 0x101010]); // señal «!»
     } else if (z.tipo === 'bandidos') {
       P.push(...bandido(-2.4, 0, 0.3, 0x6a2020, true), ...bandido(0, 1.4, 0, 0x2a3a5a, false), ...bandido(2.4, 0, -0.3, 0x5a5a3a, true));
       P.push([0.2, 1.1, 0.2, 4.6, 0.55, -1.5, 0x6a4a2a], [0.2, 1.1, 0.2, 6.4, 0.55, -1.5, 0x6a4a2a], [2.2, 0.14, 0.1, 5.5, 0.9, -1.5, 0x8a6a4a]); // poste de atar
-    } else if (z.tipo === 'estampida') { // Z3/QA-171: manada de bloques marrones
-      for (let i = 0; i < 6; i++) P.push([1.6, 1.4, 2.8, -6 + i * 2.4, 0.9, (i % 2) * 3 - 1.5, 0x4a2e1a], [0.8, 0.8, 0.8, -6 + i * 2.4, 1.7, (i % 2) * 3 - 0.2, 0x2a1a10]);
-    } else if (z.tipo === 'tormentaArena' || z.tipo === 'ventisca') { // remolinos de cajas translúcidas
-      const c = z.tipo === 'ventisca' ? 0xeaf4ff : 0xd8b070; for (let i = 0; i < 8; i++) { const a = i * 0.8, r = z.r * 0.5 * (i % 3 + 1) / 3; P.push([3, 6 + (i % 3) * 3, 3, Math.cos(a) * r, 3 + (i % 3) * 1.5, Math.sin(a) * r, c]); }
-    } else if (z.tipo === 'carruaje') {
-      P.push([2.4, 1.6, 5, 0, 1.4, 0, 0x1e1a1a], [2.6, 0.5, 5.4, 0, 2.4, 0, 0x6a2020], [0.5, 1.4, 0.5, -1.4, 0.7, 2, 0x3a2a1a], [0.5, 1.4, 0.5, 1.4, 0.7, 2, 0x3a2a1a], [0.5, 1.4, 0.5, -1.4, 0.7, -2, 0x3a2a1a], [0.5, 1.4, 0.5, 1.4, 0.7, -2, 0x3a2a1a]);
+    } else if (z.tipo === 'estampida') { // R6: manada de bisontes de bloques (bisonteGeo) que pasta y, al avisar, cruza la zona al galope
+      const geo = geoMovil('bisonte'); if (geo) { mov = new THREE.InstancedMesh(geo, MATERIAL_MOVIL, 7); mov.castShadow = true; mov.frustumCulled = false; grupo.add(mov); }
+    } else if (z.tipo === 'tormentaArena' || z.tipo === 'ventisca') { // R6: remolino de polvo/nieve: 3 capas de copos/granos que giran a distinta velocidad + bruma baja
+      const c = z.tipo === 'ventisca' ? [0xffffff, 0xdfeaf8, 0xc8d8ee] : [0xe0b878, 0xc89858, 0xb08048];
+      giro = [0, 1, 2].map(k => { const L = []; for (let i = 0; i < 46; i++) { const a = i * 2.39996 + k, h = ((i * 37) % 46) / 46, rr = z.r * (0.25 + 0.7 * h) * (0.75 + 0.25 * Math.sin(i * 1.7)), w = z.tipo === 'ventisca' ? 0.7 + (i % 3) * 0.3 : 0.7 + (i % 4) * 0.3;
+          L.push([w, w * 0.7, w, Math.cos(a) * rr, 0.6 + h * (10 + k * 4), Math.sin(a) * rr, c[(i + k) % 3], a]); }
+        const m = new THREE.Mesh(cajas(L), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.75 - k * 0.15, depthWrite: false })); grupo.add(m); return m; });
+      const bruma = new THREE.Mesh(new THREE.CylinderGeometry(z.r * 0.95, z.r, 5, 20, 1, true), new THREE.MeshBasicMaterial({ color: c[1], transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide })); bruma.position.y = 2.5; grupo.add(bruma); giro.push(bruma);
+    } else if (z.tipo === 'carruaje') { // R6: carruaje de bloques con su caballo (el de los móviles de F6b); aparcado al borde y, al avisar, recorre la calle ida y vuelta
+      const geo = geoMovil('carruaje'); if (geo) { mov = new THREE.Mesh(geo, MATERIAL_MOVIL); mov.castShadow = true; grupo.add(mov); }
     } else {
       P.push([0.5, 4, 0.5, 0, 2, 0, 0x2a2420, 0, 0.12], [0.24, 1.6, 0.24, 0.5, 3.4, 0, 0x2a2420, 0, -0.8], [0.2, 1.2, 0.2, -0.5, 2.8, 0, 0x2a2420, 0, 0.9]); // árbol quemado
       const N = []; for (let i = 0; i < 9; i++) { const a = i * 2.4, r = (i % 3) * 3.5, w = 6 + (i % 2) * 3; N.push([w, 2.2 + (i % 3), w * 0.8, Math.cos(a) * r, 28 + (i % 2) * 1.5, Math.sin(a) * r, [0x3a3a48, 0x2a2a36, 0x4a4a5a][i % 3], i * 0.7]); }
@@ -118,9 +122,24 @@ export function buildZonas(zonas, alt = () => 0) {
       col3 = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 28, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); col3.position.y = 14; col3.visible = false; grupo.add(col3);
     }
     if (P.length) { const m = new THREE.Mesh(cajas(P), mat); m.castShadow = true; grupo.add(m); }
-    g.add(grupo); return { z, aro, col3, nube };
+    g.add(grupo); return { z, aro, col3, nube, mov, giro, y, carrera: 0 };
   });
-  g.userData.update = tt => { for (const { z, aro, col3, nube } of items) {
+  const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), p4 = new THREE.Vector3(), s4 = new THREE.Vector3(1, 1, 1); let tPrev = 0;
+  g.userData.update = tt => { const dt = Math.min(0.1, Math.max(0, tt - tPrev)); tPrev = tt; for (const it of items) { const { z, aro, col3, nube, mov, giro } = it;
+    const activa = z.estado === 'aviso' || (z.estado === 'cd' && z.t > z.cfg.cd - 2.5); // R6: la zona «se mueve» desde el aviso hasta 2,5 s después del golpe
+    if (giro) { const v = activa ? 3 : 1; giro.forEach((m, k) => { m.rotation.y += dt * (0.5 + k * 0.35) * v * (k % 2 ? -1 : 1); }); giro[giro.length - 1].scale.setScalar(activa ? 1.15 : 1); }
+    if (mov) {
+      it.carrera = activa ? it.carrera + dt : 0;
+      if (z.tipo === 'estampida') { // pastan en la orilla; al avisar cruzan de lado a lado (empuje lateral del golpe)
+        for (let i = 0; i < 7; i++) { const fila = (i % 3) - 1, x0 = -z.r - 2 - (i >> 1) * 2.6, run = it.carrera > 0, x = run ? x0 + it.carrera * 14 : x0 + 2 + Math.sin(i * 3.1) * 1.5, zz = fila * 3.2 + (i % 2) * 1.2;
+          const M = 2 * z.r + 16, lx = run ? (((x + z.r + 8) % M) + M) % M - z.r - 8 : x, ly = alt(z.x + lx, z.z + zz) - it.y + (run ? Math.abs(Math.sin(tt * 9 + i)) * 0.35 : 0);
+          e4.set(run ? Math.sin(tt * 9 + i) * 0.06 : 0.12 + Math.sin(tt * 0.8 + i) * 0.08, run ? Math.PI / 2 : Math.PI / 2 + Math.sin(i * 2.3) * 1.2, 0); q4.setFromEuler(e4); p4.set(lx, ly, zz); m4.compose(p4, q4, s4); mov.setMatrixAt(i, m4); }
+        mov.instanceMatrix.needsUpdate = true;
+      } else { // carruaje: ida y vuelta por el eje de la zona, aparcado en la orilla cuando no hay nadie
+        const L = z.r + 4, ph = it.carrera * 16 / (2 * L), ida = Math.floor(ph) % 2 === 0, f = ph - Math.floor(ph), x = it.carrera > 0 ? (ida ? -L + f * 2 * L : L - f * 2 * L) : -L;
+        mov.position.set(x, alt(z.x + x, z.z) - it.y + (it.carrera > 0 ? Math.abs(Math.sin(tt * 14)) * 0.12 : 0), 0); mov.rotation.set(0, it.carrera > 0 && !ida ? -Math.PI / 2 : Math.PI / 2, it.carrera > 0 ? Math.sin(tt * 11) * 0.03 : 0);
+      }
+    }
     if (nube) nube.material.emissive.setHex(z.estado === 'aviso' && Math.sin(tt * 23) > 0.6 ? 0x8890c0 : (col3?.visible ? 0xffffff : 0));
     aro.material.color.setHex(z.estado === 'aviso' ? 0xff3030 : 0xffd34a); aro.material.opacity = z.estado === 'aviso' ? 0.5 + 0.4 * Math.sin(tt * 18) : z.estado === 'cd' ? 0.12 : 0.3;
     if (col3) col3.visible = z.estado === 'cd' && z.t > z.cfg.cd - 0.25;

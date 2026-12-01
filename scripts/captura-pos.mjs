@@ -33,7 +33,9 @@ try {
     if (t === 'zona') { // R5: nombre:zona:i:distancia → a `distancia` u de la zona de evento i, mirándola (y alzado: ALTO)
       await page.evaluate(([i, d]) => { const s = window.__sbr, p = s.player, z = s.race().zonas.lista[i], a = s.track.pts.reduce((m, q) => (Math.hypot(q.x - z.x, q.z - z.z) < Math.hypot(m.x - z.x, m.z - z.z) ? q : m));
         const dx = (a.x - z.x) || 1, dz = a.z - z.z, l = Math.hypot(dx, dz); p.x = z.x + dx / l * d; p.z = z.z + dz / l * d; p.speed = 0; p.heading = Math.atan2(z.x - p.x, z.z - p.z); }, [+lado, +off]);
-      await page.waitForTimeout(+process.env.ESPERA || 1500); await page.screenshot({ path: `capturas/pos-${nombre}.png` }); console.log('captura:', nombre); continue;
+      await page.waitForTimeout(+process.env.ESPERA || 1500); await page.screenshot({ path: `capturas/pos-${nombre}.png` }); console.log('captura:', nombre);
+      if (process.env.DIAG) console.log(await page.evaluate(([i]) => { const s = window.__sbr, p = s.player, z = s.race().zonas.lista[i]; return `zona ${z.tipo} (${z.x.toFixed(0)}, ${z.z.toFixed(0)}) estado ${z.estado} · jugador (${p.x.toFixed(0)}, ${p.z.toFixed(0)}) · cámara (${s.camera?.position.x.toFixed(0)}, ${s.camera?.position.z.toFixed(0)})`; }, [+lado]));
+      continue;
     }
     await page.evaluate(([t, lado, off, giro]) => { const s = window.__sbr, tr = s.track, p = s.player, a = tr.pointAt(t), b = tr.pointAt(Math.min(1, t + 0.003)), l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
       p.x = a.x - (b.z - a.z) / l * lado * off; p.z = a.z + (b.x - a.x) / l * lado * off; p.speed = 0; p.heading = Math.atan2(b.x - a.x, b.z - a.z) + giro * Math.PI / 180; }, [+t, +lado, +off, +giro]);

@@ -243,6 +243,8 @@ const dust = new Dust(scene, stage.suelo), dustCampo = new Dust(scene, new THREE
 const chispas = new Dust(scene, 0xffd060, 48, 2.2); // X4: chispas del golpe cuerpo a cuerpo
 const polvo = (r) => { if ((opts.reducirDestellos || esBaja()) && Math.random() < 0.5) return; const t = r.terreno?.tipo; if (t === 'agua') { if (r.speed > 4) { splash.emit(r.x, r.z, r.heading, 0.2 + r.suelo, 0.8); splash.emit(r.x, r.z, r.heading, 0.2 + r.suelo, -0.8); } } else (t === 'campo' ? dustCampo : dust).emit(r.x, r.z, r.heading, 0.3 + r.suelo); };
 // W5b: altura visual de la cuña bajo un corredor en suelo (el jinete sube por la rampa en vez de atravesarla)
+// X4b: retroceso visual (solo dibujo) del que recibe un golpe melee: 1,5 u en 0,2 s alejándose del atacante y giro de ~15°
+function retroceso(r, dt) { const q = r.retro; if (!q || q.t <= 0) return null; q.t -= dt; const k = Math.sin(Math.PI * Math.max(0, 1 - q.t / 0.2)); return { dx: q.dx * 1.5 * k, dz: q.dz * 1.5 * k, giro: 0.26 * k * q.lado }; }
 const yRampa = r => { if (r.y > 0 || !race?.rampas?.length) return 0; for (const q of race.rampas) { const k = enRampa(q, r.x, r.z); if (k >= 0) return k * RAMPA.alto; } return 0; };
 const MAT_RAMPA = new THREE.MeshLambertMaterial({ vertexColors: true }); let rampaMeshes = []; // W5
 let partesMesh = [], jefeMesh = null; const cloneMeshes = [];
@@ -405,6 +407,7 @@ function start() {
         const au = e.por?.st?.def?.visual?.aura; if (au !== undefined) chispas.pts.material.color.setHex(au);
         if (!opts.reducirDestellos) for (let q = 0; q < 12; q++) chispas.emit(r.x, r.z, r.heading + Math.PI, 1 + Math.random() * 1.2, (Math.random() - 0.5) * 1.5);
         if (Math.hypot(r.x - player.x, r.z - player.z) < 80) sfx.golpeMelee();
+        if (e.por && !opts.reducirDestellos) { const dx = r.x - e.por.x, dz = r.z - e.por.z, l = Math.hypot(dx, dz) || 1; r.retro = { t: 0.2, dx: dx / l, dz: dz / l, lado: Math.random() < 0.5 ? -1 : 1 }; }
       }
       if (t === 'impacto' && e?.por === player && !opts.reducirDestellos) { const n2 = performance.now(); if (n2 - ultHit > 600) { ultHit = n2; hitStop = e.melee ? 0.06 : 0.08; fovPunch = 0.2; if (e.melee) shake = Math.max(shake, 0.15); } } // J1: melee con sensación (parón 60 ms + sacudida)
     } const n = performance.now(); if (n - ultSfx > 120 && Math.hypot(r.x - player.x, r.z - player.z) < 80) { ultSfx = n; sfx.evento(t); } };
@@ -511,7 +514,7 @@ function frame() {
     m.visible = !lejos && !r.fx.fantasma; imp.visible = lejos && !r.fx.fantasma; // J7b: el fantasma se ve solo como dobles de StandFx
      imp.position.set(r.x, r.y + r.suelo + yRampa(r), r.z); imp.rotation.y = r.heading;
     if (lejos) continue;
-    m.position.set(r.x, r.y + r.suelo + yRampa(r), r.z); m.rotation.y = r.heading;
+    const rt = retroceso(r, dt); m.position.set(r.x + (rt?.dx || 0), r.y + r.suelo + yRampa(r), r.z + (rt?.dz || 0)); m.rotation.y = r.heading + (rt?.giro || 0);
     m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed, dt, 0, 14 + 8 * r.def.stats.velocidad, estadoAnim(r));
     m.children[m.children.length - 1].visible = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 14 && (m.children[m.children.length - 1].userData.nem || Math.hypot(r.x - player.x, r.z - player.z) < 60);
   }
@@ -523,7 +526,7 @@ function frame() {
     const salida = race.state === 'cuenta' || race.time < 2, orden3 = it.map((_, i) => i).sort((a, b) => it[a].dist - it[b].dist).slice(0, salida || esBaja() ? 3 : 5); // T10/V13: tope de etiquetas (3 en baja o en la salida)
     pos.forEach((p, i) => { if (salida && !tg[i].userData.nem) p.oculta = true; else if (!orden3.includes(i) && !tg[i].userData.nem) p.oculta = true; tg[i].visible = !p.oculta; tg[i].position.y = 5 + p.dy * wpp * it[i].dist; });
   }
-  rider.visible = !player.fx.fantasma; rider.position.set(player.x, player.y + (player.suelo || 0) + yRampa(player), player.z); rider.rotation.y = player.heading + (player.giroVis || 0);
+  rider.visible = !player.fx.fantasma; const rtp = retroceso(player, dt); rider.position.set(player.x + (rtp?.dx || 0), player.y + (player.suelo || 0) + yRampa(player), player.z + (rtp?.dz || 0)); rider.rotation.y = player.heading + (player.giroVis || 0) + (rtp?.giro || 0);
   sprintK += ((player.sprinting ? 1 : 0) - sprintK) * 0.08;
   if (!orbita) { camYaw *= Math.max(0, 1 - dt * 6); camPitch *= Math.max(0, 1 - dt * 6); }
   const vk = Math.min(1, Math.max(0, player.speed) / player.maxSpeed(true)), pc = paramsCamara(opts.camara, vk, sprintK), dist = pc.dist, ya = player.heading + camYaw + Math.PI, hzd = Math.cos(camPitch) * dist;

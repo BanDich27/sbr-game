@@ -30,9 +30,9 @@ export class Sfx {
     o.type = tipo; o.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.02);
   }
-  // Eventos de carrera: 'cuenta' (graves), 'ya' (agudo), 'meta' (fanfarria corta), 'cansancio' (grave).
   // X4: golpe cuerpo a cuerpo: dos osciladores graves (90 + 140 Hz) con caída rápida
   golpeMelee() { if (!this.ctx) return; this.beep(90, 0.16, 0.4, 'sawtooth'); this.beep(140, 0.1, 0.3, 'square'); }
+  // Eventos de carrera: 'cuenta' (graves), 'ya' (agudo), 'meta' (fanfarria corta), 'cansancio' (grave).
   evento(tipo) {
     if (!this.ctx) return;
     if (tipo === 'cuenta') this.beep(300, 0.2);

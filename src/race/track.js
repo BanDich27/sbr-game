@@ -1,4 +1,4 @@
-import { arcoSalida, materialCamino } from '../render/escenarioBloque.js';
+import { arcoSalida, arcoMetaGigante, materialCamino } from '../render/escenarioBloque.js';
 import * as THREE from 'three';
 import { buildMeta } from '../render/meta.js';
 import { construirRios, construirPozos } from './terrain.js';
@@ -92,7 +92,9 @@ export class Track {
     // Arcos de salida y meta (O18: arcos de bloques por etapa, render/escenarioBloque.js)
     for (const t of [0.003, 0.997]) {
       this.pointAt(t, q); this.tangentAt(t, tan);
-      const arch = arcoSalida(this.stage, this.ancho, { meta: t > 0.5 });
+      const emb = t > 0.5 && this.stage.embudo; // M1e2: meta de lado a lado del embudo, justo en el plano de llegada de cruzaMeta
+      if (emb) { const P = this.pts, N = P.length - 1; q.set(this.meta.x, 0, this.meta.z); tan.set(P[N].x - P[N - 3].x, 0, P[N].z - P[N - 3].z).normalize(); }
+      const arch = emb ? arcoMetaGigante(this.stage, emb.ancho) : arcoSalida(this.stage, this.ancho, { meta: t > 0.5 });
       arch.position.copy(q); arch.position.y = 0; arch.rotation.y = Math.atan2(tan.x, tan.z);
       g.add(arch);
     }
@@ -111,7 +113,7 @@ export class Track {
     }
     // Meta gigante: monumento temático + baliza (render/meta.js), visible desde todo el mapa.
     this.pointAt(0.997, q); this.tangentAt(0.997, tan);
-    this.monumento = buildMeta(this.stage, this.meta, tan, this.ancho); g.add(this.monumento);
+    this.monumento = buildMeta(this.stage, this.stage.embudo ? { x: this.meta.x + tan.x * 45, z: this.meta.z + tan.z * 45 } : this.meta, tan, this.ancho); g.add(this.monumento); // M1e2: en el embudo, el monumento va detrás de la línea
     // Ríos (el camino pasa por encima como puente: la cinta está a y=0.05)
     this.rios ||= construirRios(this.stage, this);
     for (const r of this.rios) {

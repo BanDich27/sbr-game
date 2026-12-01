@@ -203,6 +203,30 @@ export function arcoSalida(stage, ancho, { meta = false } = {}) {
   pancarta(g, meta ? '¡META!' : 'STEEL BALL RUN', hw * 2 - 1, 1.9, meta ? 0xc0182a : 0x1e3a8a, H - 1.25, 0.46);
   return g;
 }
+// M1e2: meta de lado a lado del embudo (mapa abierto). Dos torres de ~26 u en los bordes (con la base metida en las paredes),
+// travesaño con franja a cuadros, pancarta «¡META!» grande y franja a cuadros en el suelo de borde a borde. Todo horneado.
+export function arcoMetaGigante(stage, ancho) {
+  const E = ESTILO[stage.decor] || ESTILO.llanura, hw = ancho / 2 + 3, H = 24, p = [], C = 2.4;
+  for (const s of [-1, 1]) {
+    const x = s * hw;
+    p.push([6, 3, 6, E.base, x, 1.5, 0], [3.4, H, 3.4, E.poste, x, H / 2 + 3, 0]);
+    for (let y = 6; y < H; y += 5) p.push([3.7, 0.6, 3.7, E.banda, x, y, 0]);
+    p.push([4.4, 1.2, 4.4, E.banda, x, H + 3.4, 0], [0.4, 10, 0.4, 0x3a3a40, x, H + 9, 0]);
+    p.push([5, 3, 0.12, E.bandera[0], x + s * 2.7, H + 12, 0], [2.4, 3, 0.14, E.bandera[1], x + s * 1.4, H + 12, 0]);
+    if (E.nieve) p.push([4.6, 0.4, 4.6, 0xf2f6fa, x, H + 4.2, 0]);
+  }
+  const L = hw * 2; // travesaño: viga y dos filas de cuadros por cada cara
+  p.push([L + 3.4, 1.2, 2.4, E.poste, 0, H + 2.2, 0], [L, 0.5, 2.6, E.banda, 0, H - 4.4, 0]);
+  const n = Math.round(L / C);
+  for (let i = 0; i < n; i++) for (let f = 0; f < 2; f++) p.push([L / n, 1.6, 2.5, (i + f) % 2 ? 0xf4f4f4 : 0x141414, -L / 2 + (i + 0.5) * L / n, H + 0.8 - f * 1.6, 0]);
+  for (let i = 0; i < Math.floor(L / 3); i++) p.push({ g: new THREE.ConeGeometry(0.8, 1.6, 3), c: i % 2 ? E.bandera[0] : E.bandera[1], p: [-L / 2 + 1.5 + i * 3, H - 5.5, 0], r: [Math.PI, 0, 0] });
+  // franja a cuadros en el suelo, de borde a borde (2 filas)
+  const m = Math.round(ancho / 1.5);
+  for (let i = 0; i < m; i++) for (let f = 0; f < 2; f++) p.push([ancho / m, 0.06, 1.5, (i + f) % 2 ? 0xf4f4f4 : 0x141414, -ancho / 2 + (i + 0.5) * ancho / m, 0.1, (f - 0.5) * 1.5]);
+  const g = new THREE.Group(), arco = new THREE.Mesh(hornear(p), MAT_VC); arco.castShadow = true; g.add(arco);
+  pancarta(g, '¡META!', Math.min(40, L * 0.55), 4.2, 0xc0182a, H - 2.6, 1.35);
+  return g;
+}
 // Puerta de sprint: más pequeña, postes de rayas amarillas y rojas, pancarta «SPRINT» y banderas a cuadros.
 export function puertaSprint(ancho) {
   const hw = ancho / 2 + 1, H = 6, p = [];

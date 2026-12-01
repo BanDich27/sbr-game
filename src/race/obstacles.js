@@ -1,5 +1,6 @@
 // Obstáculos deterministas (B2). Puro, sin Three. Devuelve [{ tipo, x, z, r, bajo }] y una rejilla de consulta.
 import { asentamientos } from './asentamientos.js';
+import { hitos } from './hitos.js';
 import { repartoAbierto } from './reparto.js';
 import { carrosCalles, construirBandas, coordBanda, radioBosque } from './bandas.js';
 import { terrenoEn } from './terrain.js';
@@ -67,6 +68,8 @@ export function generarObstaculos(stage, track, seed = stage.id) {
   if (stage.sinCamino && track.relieve) { // MC5: los asentamientos son sólidos (quitan lo aleatorio que haya dentro de su radio)
     track.asentamientos ||= asentamientos(stage, track);
     for (const a of track.asentamientos) { for (let i = out.length - 1; i >= 0; i--) if (Math.hypot(out[i].x - a.x, out[i].z - a.z) < 22) out.splice(i, 1); for (const q of a.piezas) out.push({ tipo: 'roca_grande', x: q.x, z: q.z, r: q.r, bajo: false, oculto: true, pieza: q.tipo }); }
+    track.hitos ||= hitos(stage, track); // MC8: hitos de orientación sólidos
+    for (const h of track.hitos) { for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && Math.hypot(out[i].x - h.x, out[i].z - h.z) < h.r + out[i].r + 4) out.splice(i, 1); out.push({ tipo: 'roca_grande', x: h.x, z: h.z, r: h.r, bajo: false, oculto: true, pieza: h.tipo }); }
   }
   out.decor = stage.decor; // solo visual: tono de las rocas por etapa (obstaclesFx)
   return out;

@@ -5,10 +5,14 @@ const CAMPO = { playa: { vel: 0.85, resist: 1.1 }, desierto: { vel: 0.8, resist:
 const CAMINO = { tipo: 'camino', vel: 1, resist: 1 };
 const BARRO = { tipo: 'barro', vel: 0.8, resist: 1.3 }, HIELO = { tipo: 'hielo', vel: 1.05, resist: 0.9, agarre: 0.35 }, VADO = { tipo: 'vado', vel: 0.75, resist: 1.2 };
 const BARRO_ATAJO = { tipo: 'barro', vel: 0.92, resist: 1.15 }; // QA-83: barro ligero en los atajos
-const AGUA = { tipo: 'agua', vel: 0.55, resist: 1.6 };
+const AGUA = { tipo: 'agua', vel: 0.55, resist: 1.6 }, BOSQUE = { tipo: 'bosque', vel: 0.85, resist: 1.1 };
 // Ríos: stage.rios = [{ t, largo, ancho }] -> segmento perpendicular al camino en la fracción t, ±largo.
 export function construirRios(stage, track) {
-  const rios = construirRiosBase(stage, track); track.bandas ||= construirBandas(stage, track); rios.puentes = [...construirPuentes(stage, track), ...puentesDeBandas(track.bandas)]; return rios; // N1d: también los puentes de las bandas; QA-134: los puentes viajan con la lista de ríos (terrenoEn, relieve y campoMeta ya la reciben)
+  const rios = construirRiosBase(stage, track); track.bandas ||= construirBandas(stage, track);
+  for (const b of track.bandas) if (b.tipo === 'rio') { // N1f: río de banda = segmento de borde a borde del mapa (con vados por u)
+    const W = (stage.anchoMapa || 440) / 2 + 20; rios.push({ ax: b.cx - b.dx * W, az: b.cz - b.dz * W, bx: b.cx + b.dx * W, bz: b.cz + b.dz * W, ancho: b.ancho, vado: false, banda: b, vados: b.huecos.filter(h => h.tipo === 'vado') });
+  }
+  rios.bosques = track.bandas.filter(b => b.tipo === 'bosque'); rios.puentes = [...construirPuentes(stage, track), ...puentesDeBandas(track.bandas)]; return rios; // N1d: también los puentes de las bandas; QA-134: los puentes viajan con la lista de ríos (terrenoEn, relieve y campoMeta ya la reciben)
 }
 // Puentes: stage.puentes = [{ t, lado, off, largo, ancho }] → rectángulo {x, z, tx, tz, largo, ancho} centrado a `off` u del camino sobre el río de ese t; eje largo = tangente del camino.
 export const PUENTE_ALTO = 0.6;
@@ -66,7 +70,11 @@ export function terrenoEn(stage, rios, x, z, dist, superficies = []) {
   if (stage.sinCamino) dist = 999; // N1b: no hay camino: nunca CAMINO ni VADO por «estar en la pista»
   if (dist <= stage.ancho / 2) { for (const s of rios) if (s.vado && distSeg(x, z, s) <= s.ancho / 2) return VADO; return CAMINO; }
   if (enPuente(rios.puentes, x, z)) return stage.sinCamino ? { tipo: 'puente', vel: 1, resist: 1 } : CAMINO; // sobre el tablero (sin camino no es «camino»)
-  for (const s of rios) if (distSeg(x, z, s) <= s.ancho / 2) return AGUA;
+  for (const s of rios) if (distSeg(x, z, s) <= s.ancho / 2) { // N1f: un vado de la banda convierte ese tramo del río en VADO
+    if (s.banda && s.vados?.length) { const u = (x - s.banda.cx) * s.banda.dx + (z - s.banda.cz) * s.banda.dz; if (s.vados.some(v => Math.abs(u - v.u) <= v.ancho / 2)) return VADO; }
+    return AGUA;
+  }
+  if (rios.bosques) for (const b of rios.bosques) if (Math.hypot(x - b.cx, z - b.cz) <= b.r) return BOSQUE; // N1f: bosque (lento, no impide el paso entre árboles)
   for (const f of superficies) if (Math.hypot(x - f.x, z - f.z) <= f.r) return f.tipo === 'hielo' ? HIELO : f.atajo ? BARRO_ATAJO : BARRO;
   const base = { tipo: 'campo', ...(stage.terreno.campo || CAMPO[stage.decor] || CAMPO.llanura) };
   return stage.sinCamino ? { ...base, vel: 1 } : base; // N1b: el campo abierto va a velocidad 1; lo lento es explícito (agua, barro, bosque, cuesta)

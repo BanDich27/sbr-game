@@ -45,13 +45,13 @@ export function crearRelieve(stage, track) {
     h *= w;
     if (rios.length) { // lecho: hundimiento suave a −1.5 dentro del ancho del río (+4 u de orilla), sin tocar la calzada (d ≤ ancho/2 + 2)
       let k = 0; for (const r of rios) k = Math.max(k, 1 - suave(Math.max(0, Math.min(1, (dRio(x, z, r) - r.ancho / 2) / 8))));
-      k *= suave(Math.max(0, Math.min(1, (d - (ancho / 2 + 2)) / 8)));
+      if (!track.sinCamino) k *= suave(Math.max(0, Math.min(1, (d - (ancho / 2 + 2)) / 8))); // sin camino no hay calzada que respetar
       if (k > 0) h += (-1.5 - h) * k;
     }
     for (const b of bandas) if (b.tipo === 'sierra') { // N1e: sierra = muro de `alto` u y `fondo` de ancho cruzando todo el mapa, con pasos (garganta llana y estrecha / puerto ancho en cuesta)
       const { u, v } = coordBanda(b, x, z), av = Math.abs(v), hw = b.fondo / 2; if (av > hw + 1) continue;
       const g = hueco(b, u, 8); let local = b.alto, Lr = 6;
-      if (g) { const wg = suave(Math.max(0, Math.min(1, (Math.abs(u - g.u) - g.ancho / 2) / 8))); local = g.alto + (b.alto - g.alto) * wg; Lr = 6 + (Math.max(6, g.alto / 0.7) - 6) * (1 - wg); }
+      if (g) { const wg = suave(Math.max(0, Math.min(1, (Math.abs(u - g.u) - g.ancho / 2) / 8))); local = g.alto + (b.alto - g.alto) * wg; Lr = 6 + (Math.max(6, g.alto / 0.5) - 6) * (1 - wg); }
       const p = av < hw - Lr ? 1 : av < hw ? 1 - suave((av - (hw - Lr)) / Lr) : 0; h += local * p;
       if (av < hw && !(g && Math.abs(u - g.u) <= g.ancho / 2)) muro = true; // toda la sierra es pared salvo el corredor de cada paso (nadie puede subirse a la cima y quedar encerrado)
     }

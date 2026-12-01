@@ -99,24 +99,26 @@ document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x886644, 1.1));
 const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(30, 50, 10); scene.add(sun);
 
+const _M = [['inicio', performance.now()]], marca = n => _M.push([n, performance.now()]); // BB8: desglose de la carga (visible con ?debug)
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), materialSuelo(stage)); // O21
 ground.rotation.x = -Math.PI / 2; scene.add(ground);
-const track = new Track(stage);
-const relieve = stage.abierto && stage.relieveFisico ? (track.relieve = crearRelieve(stage, track)) : null;
-const trackG = track.buildMesh(); scene.add(trackG);
+marca('escena'); const track = new Track(stage); marca('track');
+const relieve = stage.abierto && stage.relieveFisico ? (track.relieve = crearRelieve(stage, track)) : null; marca('relieve');
+const trackG = track.buildMesh(); scene.add(trackG); marca('pista');
 const obsG = buildObstacles(generarObstaculos(track.stage, track)); scene.add(obsG);
 
 // Mar al oeste (plano azul)
 const sea = new THREE.Mesh(new THREE.PlaneGeometry(600, 2200), new THREE.MeshLambertMaterial({ color: 0x2f8fd0 }));
 sea.rotation.x = -Math.PI / 2; if (track.sinCamino) sea.position.set(track.limites.xMin - 300, 0.02, stage.largo / 2); else sea.position.set(-340, 0.02, 700); // N2: sin camino, el mar queda fuera del mapa (al oeste) if (stage.id === 1) scene.add(sea);
 
-const decorG = buildDecor(stage, track); scene.add(decorG);
+const decorG = buildDecor(stage, track); scene.add(decorG); marca('decorado');
 const chev = buildChevrones(track); if (chev) scene.add(chev);
 // M1d: mapa abierto con relieve: terreno 3D por trozos en vez del plano; todo lo construido a y = 0 se asienta en el suelo
 const alt = (x, z) => relieve ? relieve.altura(x, z) : 0;
 const NIEBLA = relieve ? [120, 520, 80, 360] : [60, 260, 40, 180]; // near, far, near baja, far baja (M1d: 520 u en mapa abierto)
 if (relieve) { track.campo = crearCampoMeta(stage, track, relieve); ground.material = new THREE.MeshLambertMaterial({ color: stage.suelo }); ground.position.y = -8; scene.add(buildTerreno(stage, track, relieve)); { const caras = buildCaras(stage, track, relieve); if (caras) scene.add(caras); } if (relieve.manzanas?.length) scene.add(buildManzanas(relieve.manzanas, stage.id, stage.largo)); asentar(trackG, relieve); asentar(obsG, relieve); asentar(decorG, relieve, 0.1, true); if (track.rios?.puentes?.length) scene.add(buildPuentes(track.rios.puentes)); if (track.sinCamino) for (const o of [buildCalles(stage, track, alt), buildBalizas(stage, track, alt), buildAbrevaderos(stage, track, alt), buildAsentamientos(stage, track, alt), buildHitos(stage, track, alt), buildCharcas(track, alt), buildPlazas(stage, track, alt), buildSaltos(track, alt)]) if (o) scene.add(o); } // N3g/N3h: calles de NY y balizas de huecos
 
+marca('terreno+obstáculos'); // BB8
 // Corredor jugador
 const def = getRacer(chosen);
 const player = new Racer(def); if (modo === 'relevos') player.bando = bandoDe(def.id); // W8
@@ -477,6 +479,7 @@ const repBanner = document.createElement('div'); repBanner.style.cssText = 'posi
 function finRepeticion() { if (!replay) return; replay = null; repBanner.style.display = 'none'; hud.el.style.display = ''; pb.style.display = 'flex'; document.body.style.cursor = ''; }
 const duracionOk = g => { const [a, b] = rango(g); return g.len >= 2 && b - a >= 1; }; // AA10: ≥ 1 s grabado (no depende de los FPS)
 function iniciarRepeticion() { if (!grab || !duracionOk(grab) || replay) return; const [t0, t1] = rango(grab); replay = { t: Math.max(t0, t1 - 8), t0, t1, e: 0 }; hud.el.style.display = 'none'; repBanner.style.display = 'block'; repBtn.style.display = 'none'; consejoEl.style.opacity = 0; pb.style.display = 'none'; }
+marca('jinetes+HUD'); if (DEBUG) { window.__carga = _M.slice(1).map((m, i) => [m[0], Math.round(m[1] - _M[i][1])]); window.__carga.total = Math.round(_M.at(-1)[1] - _M[0][1]); console.log('carga: total ' + window.__carga.total + ' ms (' + window.__carga.map(([n, t]) => n + ' ' + t).join(', ') + ')'); }
 if (DEBUG) window.__sbr = { race: () => race, player, track, iniciarRepeticion, start: () => start(), replay: () => replay, scene, camera }; // solo con ?debug (pruebas e2e)
 repBtn.onclick = iniciarRepeticion; repBanner.onclick = finRepeticion;
 addEventListener('keydown', e => { if (replay && e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); finRepeticion(); } }, true);

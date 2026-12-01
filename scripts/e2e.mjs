@@ -15,7 +15,7 @@ const errores = []; let fps = 0; const modos = (process.env.E2E_MODO || 'campeon
 const nuevaPagina = async (modo, init) => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('response', r => { if (r.status() === 404) errores.push(`[${modo}] 404 ` + r.url()); });
-  page.on('console', m => { if (m.type() === 'error' && !m.text().includes('404')) errores.push(`[${modo}] ` + m.text()); });
+  page.on('console', m => { if (m.text().startsWith('carga:')) console.log('[' + modo + '] ' + m.text());  if (m.type() === 'error' && !m.text().includes('404')) errores.push(`[${modo}] ` + m.text()); });
   page.on('pageerror', e => errores.push(`[${modo}] pageerror: ` + e.message));
   if (init) await page.addInitScript(init.fn, init.arg);
   await page.addInitScript(() => addEventListener('blur', e => e.stopImmediatePropagation(), true)); // en headless la ventana pierde el foco y el juego se pausaría

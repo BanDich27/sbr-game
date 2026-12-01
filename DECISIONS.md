@@ -173,3 +173,4 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - (2026-12-01) QA-131/132: asentar() usa el mínimo de altura en centro+4 puntos de la huella (r>3) y oculta decorado grande sobre muros; QA-131 ya no se reproduce.
 - (2026-12-01) M1f: obstáculos/arboledas (corros de 5 árboles) y +60 % de decorado por todo el campo abierto vía repartoAbierto; generarObstaculos solo añade extras si track.relieve existe (game.js crea el relieve antes). Draw calls 143→187 en captura; M1i vigila.
 - (2026-12-01) M3d: bosque en paredes de embudo (franja 50 u, ~1/3 celdas, máx. 1000 árboles) para llanura/pantano; playa con roca color arena. Nieve sobre bloques aplazada (invierno/montaña mantienen roca).
+- (2026-12-01) QA-127: lecho de río −1.5 (orilla suave 8 u; con 4 u la IA se paraba en E2), barrancos = manchas de barro (círculos). Puentes aplazados a QA-134.

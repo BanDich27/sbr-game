@@ -36,3 +36,14 @@ console.log('OK: relieve (' + ms + ' ms, celda ' + CELDA + ' u)');
   if (muros < 2 || hmax < 6) fail('acantilado: ' + muros + ' celdas muro, altura máx ' + hmax.toFixed(1));
 }
 console.log('OK: acantilado con pared');
+// QA-127: lecho del río por debajo de −1 y barro en el barranco de la etapa 4
+{
+  const { STAGES } = await import('../src/data/stages.js'), { Track } = await import('../src/race/track.js'), { crearRelieve } = await import('../src/race/relieve.js');
+  const { construirSuperficies, construirRios, terrenoEn } = await import('../src/race/terrain.js');
+  const st = STAGES[3], tr = new Track(st), R = crearRelieve(st, tr), rio = (tr.rios ||= construirRios(st, tr))[0];
+  const mx = (rio.ax + rio.bx) / 2 + (rio.bx - rio.ax) * 0.3, mz = (rio.az + rio.bz) / 2 + (rio.bz - rio.az) * 0.3;
+  if (!(R.altura(mx, mz) < -1)) { console.error('FALLO relieve: lecho del río', R.altura(mx, mz)); process.exit(1); }
+  const sup = construirSuperficies(st, tr);
+  if (!sup.some(f => f.tipo === 'barro')) { console.error('FALLO relieve: sin barro en el barranco'); process.exit(1); }
+  console.log('OK: lecho de río y barro de barranco');
+}

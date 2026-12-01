@@ -33,10 +33,17 @@ export function atajoValido(stage, track, at) {
   return true;
 }
 function construirSuperficiesBase(stage, track) {
-  return (stage.superficies || []).map(sf => {
+  // QA-127: el fondo de los barrancos del relieve es barro lento (círculos a lo largo del barranco)
+  const barros = [];
+  if (stage.abierto && stage.relieve?.barrancos) for (const b of stage.relieve.barrancos) {
+    const i = Math.round(Math.min(1, Math.max(0, b.t)) * (track.pts.length - 2)), p = track.pts[i], q = track.pts[i + 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1, tx = (q.x - p.x) / l, tz = (q.z - p.z) / l;
+    const cx = p.x - tz * b.off * b.lado, cz = p.z + tx * b.off * b.lado, r = b.ancho / 2 * 0.7;
+    for (let u = -b.largo / 2 + r; u <= b.largo / 2 - r + 0.01; u += r) barros.push({ tipo: 'barro', x: cx + tx * u, z: cz + tz * u, r });
+  }
+  return [...barros, ...(stage.superficies || []).map(sf => {
     const i = Math.round(sf.t * (track.pts.length - 2)), p = track.pts[i], q = track.pts[i + 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1;
     return { tipo: sf.tipo, x: p.x - (q.z - p.z) / l * sf.off * sf.lado, z: p.z + (q.x - p.x) / l * sf.off * sf.lado, r: sf.r };
-  });
+  })];
 }
 export function terrenoEn(stage, rios, x, z, dist, superficies = []) {
   if (dist <= stage.ancho / 2) { for (const s of rios) if (s.vado && distSeg(x, z, s) <= s.ancho / 2) return VADO; return CAMINO; }

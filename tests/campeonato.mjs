@@ -28,3 +28,12 @@ console.log('OK: campeonato');
   if (ayudaAtrasado(mk(0.6), [...rs.slice(0, 3), mk(0.6)], L) !== 1) { console.error('FALLO campeonato: a < 150 m del 3.º sin ayuda'); process.exit(1); }
   console.log('OK: dificultad progresiva y ayuda al atrasado');
 }
+// CC9: dificultad adaptativa suave (pura) y guardado del historial
+{ const { ajusteAdaptativo } = await import('../src/race/dificultadProgresiva.js'); const { Campeonato } = await import('../src/race/stageRun.js'); const f = m => { console.error('FALLO campeonato CC9:', m); process.exit(1); };
+  if (ajusteAdaptativo([]) !== 1 || ajusteAdaptativo([{ p: 8 }]) !== 1) f('sin historial = 1');
+  if (Math.abs(ajusteAdaptativo([{ p: 7 }, { p: 9 }]) - 0.96) > 1e-9) f('2 fuera del top 5 → 0.96');
+  if (Math.abs(ajusteAdaptativo([{ p: 1, v: 12 }, { p: 1, v: 15 }]) - 1.03) > 1e-9) f('2 victorias por > 10 s → 1.03'); if (ajusteAdaptativo([{ p: 1, v: 5 }, { p: 1, v: 15 }]) !== 1) f('victorias ajustadas no suben');
+  const malas = Array.from({ length: 8 }, () => ({ p: 9 })); if (Math.abs(ajusteAdaptativo(malas) - 0.92) > 1e-9) f('tope −8 %'); if (Math.abs(ajusteAdaptativo(Array.from({ length: 12 }, () => ({ p: 1, v: 30 }))) - 1.08) > 1e-9) f('tope +8 %');
+  const ids = ['a', 'b', 'c'], c = new Campeonato(ids), res = (orden) => orden.map((id, i) => ({ id, finished: true, time: 100 + i * 12 }));
+  c.registrar(res(['a', 'b', 'c']), 'a'); c.registrar(res(['b', 'a', 'c']), 'a'); if (c.historial.length !== 2 || c.historial[0].p !== 1 || c.historial[0].v !== 12 || c.historial[1].p !== 2) f('historial ' + JSON.stringify(c.historial));
+  const c2 = new Campeonato(ids, JSON.parse(JSON.stringify(c.toJSON()))); if (c2.historial.length !== 2) f('el historial se guarda'); console.log('OK: dificultad adaptativa del campeonato'); }

@@ -71,6 +71,7 @@ import { buildCharcas } from './render/charcasBloque.js';
 import { enRampa } from './race/rampas.js';
 import { store } from './storage.js';
 import { colaLetreros } from './ui/letreros.js';
+import { ajusteAdaptativo } from './race/dificultadProgresiva.js';
 import { tramoRapido, elegirRivales, RIVALES_RAPIDA } from './race/rapida.js';
 import { objetivoDe, cumple, textoPildora } from './race/objetivos.js';
 import { Arena, ARENA, etapaArena, salidasArena, limitarArena, rachaArena } from './race/arena.js';
@@ -152,8 +153,9 @@ const rider = buildRacer({ ...def, ...(def.caballo && PELAJES[capa] ? { caballo:
 let phase = 0;
 // Rivales
 const arenaRival = modo === 'arena' ? (() => { const l = RACERS.filter(r => r.id !== def.id && r.id !== 'ringo' && r.id !== 'blackmore'); return l[Math.floor(Math.random() * l.length)].id; })() : null; // W7: un rival al azar
+const adaptativo = modo === 'campeonato' ? ajusteAdaptativo(camp.historial) : 1; // CC9: ±8 % máx. según las últimas etapas
 const idsRapida = modo === 'rapida' ? elegirRivales(RACERS.filter(r => r.id !== def.id).map(r => r.id), RIVALES_RAPIDA, semillaRapida) : []; // CC1
-const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || idsRapida.includes(r.id) || r.id === arenaRival || modo === 'eliminatoria' || (modo === 'relevos' && r.id !== 'ringo' && r.id !== 'blackmore') || (desafio && desafio.rivales.includes(r.id)) || (semanal && semanal.rivales.includes(r.id)))).map(d => { const r = new Racer(d); if (modo === 'relevos') r.bando = bandoDe(d.id); initAi(r, { dificultad: semanal?.regla.id === 'rivalesFuria' ? 'dificil' : camp.dificultad, etapa: camp.etapaActual, progresivo: modo === 'campeonato' }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(nombreCorto(d), d.id === nemId ? '#ff4040' : '#fff', d.id === nemId)); if (d.id === nemId) r.ai.dif *= 1.05; const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
+const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || idsRapida.includes(r.id) || r.id === arenaRival || modo === 'eliminatoria' || (modo === 'relevos' && r.id !== 'ringo' && r.id !== 'blackmore') || (desafio && desafio.rivales.includes(r.id)) || (semanal && semanal.rivales.includes(r.id)))).map(d => { const r = new Racer(d); if (modo === 'relevos') r.bando = bandoDe(d.id); initAi(r, { dificultad: semanal?.regla.id === 'rivalesFuria' ? 'dificil' : camp.dificultad, etapa: camp.etapaActual, progresivo: modo === 'campeonato' }); if (adaptativo !== 1) r.ai.dif *= adaptativo; /* CC9 */ const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(nombreCorto(d), d.id === nemId ? '#ff4040' : '#fff', d.id === nemId)); if (d.id === nemId) r.ai.dif *= 1.05; const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
 // F2: avisos grandes y temblor de cámara
 let arena = null, arenaPausa = 0, zonasG = null;
 // Z5: objetivo de etapa del campeonato (una línea bajo la posición, tachada al cumplirlo)
@@ -380,7 +382,8 @@ const arranqueEl = document.createElement('div'); document.body.appendChild(arra
 let pres = 0, presK = -1, slowT = 0, slowHecho = false;
 function start() {
   vueloPrev = null; fovVuelo = 0; caePrev = 0; // QA-B1
-  cruceT = 0; chicoT = 0; cola.limpiar(); objHecho = false; finalAvisado = false; duelo = estadoDuelo(); avisoSprint = [false, false]; sfx.musica.intenso = false; if (retos.length) { retos = crearRetos(stage, track); }
+  cruceT = 0; chicoT = 0; cola.limpiar(); if (adaptativo < 1) aviso('Los rivales están cansados', 1); else if (adaptativo > 1) aviso('Los rivales aprietan', 1); // CC9
+  objHecho = false; finalAvisado = false; duelo = estadoDuelo(); avisoSprint = [false, false]; sfx.musica.intenso = false; if (retos.length) { retos = crearRetos(stage, track); }
   charla.reset();
   rivals.forEach(x => { x.cdFrase = 0; });
   consejoT = 0; consejoEl.style.opacity = 0;

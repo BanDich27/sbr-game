@@ -1,7 +1,7 @@
 import { MODELOS } from '../render/modelos.js';
 import { store } from '../storage.js';
 import { movimientosDe } from '../stands/standSystem.js';
-import { leerRecords, tablaRecords } from '../records.js';
+import { leerRecords, tablaRecords, mejorTiempo } from '../records.js';
 import { opts } from '../options.js';
 import { fechaHoy, desafioSemanal, diasHastaLunes, PREMIO_SEMANAL } from '../desafio.js';
 import { TITULOS, desbloqueados, elegirTitulo, tituloDe } from '../data/titulos.js';
@@ -16,6 +16,7 @@ import { openOptions } from './optionsPanel.js';
 import { openControles } from './ayuda.js';
 import { STAGES } from '../data/stages.js';
 import { DIFICULTADES } from '../data/dificultad.js';
+import { medallaDeTiempo, ESTRELLAS } from '../data/medallasTiempo.js';
 import { sugerirDificultad, marcarSugerencia, limpiaPartidas } from '../dificultadSugerida.js';
 import { STANDS, TECNICAS, ROLES } from '../data/stands.js';
 import { buildRacer, animateRacer } from '../render/characters.js';
@@ -197,7 +198,7 @@ export function showMenu(onStart, saved, onContinue) {
   renderer.setAnimationLoop(t => { model.rotation.y = t / 1200; animateRacer(model, t / 150, 12); renderer.render(scene, cam); });
   // H11: modos extra
   let modo = limpiaPartidas(perfil.partidas).n === 0 ? 'rapida' : 'campeonato', etapaSel = 0; const mEl = document.createElement('div'); mEl.style.cssText = 'margin-top:10px'; mEl.className = 'modos'; difEl.before(mEl);
-  const eEl = document.createElement('select'); eEl.style.cssText = 'margin:6px 4px;padding:4px;display:none'; STAGES.forEach((st, i) => eEl.add(new Option(st.nombre, i))); eEl.onchange = () => { etapaSel = +eEl.value; }; mEl.after(eEl);
+  const eEl = document.createElement('select'); eEl.style.cssText = 'margin:6px 4px;padding:4px;display:none'; STAGES.forEach((st, i) => { const t = mejorTiempo(leerRecords(), 'contrarreloj', dif, st.id)?.t, md = t ? medallaDeTiempo(st.id, t) : null; eEl.add(new Option(st.nombre + (md ? ' ' + ESTRELLAS[md] : ''), i)); }); // CC7: medalla del mejor tiempo en Contrarreloj eEl.onchange = () => { etapaSel = +eEl.value; }; mEl.after(eEl);
   [['rapida', 'Carrera rápida (90 s)'], ['campeonato', 'Campeonato'], ['contrarreloj', 'Contrarreloj'], ['exploracion', 'Exploración'], ['desafio', 'Desafío diario'], ['jefes', 'Carrera de jefes'], ['eliminatoria', 'Eliminatoria'], ['relevos', 'Relevos por equipos'], ['semanal', 'Desafío semanal'], ['arena', 'Arena de Stands']].forEach(([k, n]) => { const b = document.createElement('button'); b.className = 'r' + (k === modo ? ' sel' : ''); b.style.margin = '0 4px'; b.textContent = n; b.dataset.modo = k; b.onclick = () => { modo = k; [...mEl.children].forEach(c => c.classList.toggle('sel', c === b)); eEl.style.display = k === 'rapida' || k === 'campeonato' || k === 'desafio' || k === 'jefes' || k === 'semanal' ? 'none' : 'inline-block'; }; mEl.appendChild(b); });
   { // BB3: a la vista solo Campeonato, Contrarreloj y Desafío del día; el resto tras «Más modos ▸» (recordado)
     const BAS = ['rapida', 'campeonato', 'desafio']; let exp = false; try { exp = localStorage.getItem('sbrMasModos') === '1'; } catch {}

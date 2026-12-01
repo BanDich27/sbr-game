@@ -10,6 +10,7 @@ export class Campeonato {
     if (estado) Object.assign(this, estado);
     if (!this.puntos || typeof this.puntos !== 'object') this.puntos = {}; if (!this.tiempo || typeof this.tiempo !== 'object') this.tiempo = {}; // QA-170: estados guardados antiguos o corruptos
     ids.forEach(i => { if (!Number.isFinite(this.puntos[i])) this.puntos[i] = 0; if (!Number.isFinite(this.tiempo[i])) this.tiempo[i] = 0; }); if (!Number.isInteger(this.etapaActual) || this.etapaActual < 0) this.etapaActual = 0;
+    if (!Array.isArray(this.historial)) this.historial = [];
     if (!this.rachas || typeof this.rachas !== 'object') this.rachas = {}; ids.forEach(i => { if (!Number.isInteger(this.rachas[i]) || this.rachas[i] < 0) this.rachas[i] = 0; });
     this.semilla ??= Math.floor(Math.random() * 1e9); // Z5: semilla del campeonato (objetivos de etapa)
   }
@@ -22,7 +23,8 @@ export class Campeonato {
     return { puntos, tiempo };
   }
   // AA7: racha de victorias de etapa por corredor; con 3 seguidas lleva el aura de maestro hasta que alguien le gane.
-  registrar(resultados) {
+  registrar(resultados, jugadorId = null) {
+    const ip = jugadorId ? resultados.findIndex(r => r.id === jugadorId) : -1; if (ip >= 0 && resultados[ip].finished) (this.historial ||= []).push({ p: ip + 1, v: ip === 0 && resultados[1]?.finished ? Math.round((resultados[1].time - resultados[0].time) * 10) / 10 : 0 }); // CC9
     Object.assign(this, this.calcular(resultados)); this.etapaActual++;
     const r = this.rachas ||= {}, g = resultados[0]?.id; for (const id of this.ids) r[id] = id === g ? (r[id] || 0) + 1 : 0;
   }
@@ -32,5 +34,5 @@ export class Campeonato {
       .sort((a, b) => b.puntos - a.puntos || a.tiempoTotal - b.tiempoTotal);
   }
   vistaPrevia(resultados) { return this.general(this.calcular(resultados)); }
-  toJSON() { return { semilla: this.semilla, dificultad: this.dificultad, etapaActual: this.etapaActual, puntos: this.puntos, tiempo: this.tiempo, nemesis: this.nemesis, rachas: this.rachas || {} }; }
+  toJSON() { return { semilla: this.semilla, dificultad: this.dificultad, etapaActual: this.etapaActual, puntos: this.puntos, tiempo: this.tiempo, nemesis: this.nemesis, rachas: this.rachas || {}, historial: this.historial || [] }; }
 }

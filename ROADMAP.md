@@ -12,8 +12,8 @@ Spec: `docs/specs/fase22.md`. Ninguna tarea añade teclas.
 - [ ] CC5 [dev] Tutorial jugable de 10 s en la primera carrera (W → Shift → E, rivales al 70 %) → §CC5
 - [x] CC8 [dev] Pulido de avisos: «Recargando»/«Falta Spin» pequeño, avisos de cruce/sprint/racha nunca en grande → §CC8
 - [ ] CC6 [dev] Resolución dinámica en táctil + sombras solo cerca (tras la tabla de BB4) → §CC6
-- [ ] CC7 [dev] Medallas por tiempo en cada etapa (Contrarreloj y Carrera rápida) → §CC7
-- [ ] CC9 [dev] Dificultad adaptativa suave dentro del campeonato (±8 % máx.) → §CC9
+- [x] CC7 [dev] Medallas por tiempo en cada etapa (Contrarreloj y Carrera rápida) → §CC7
+- [x] CC9 [dev] Dificultad adaptativa suave dentro del campeonato (±8 % máx.) → §CC9
 - [ ] [opus] R10 Revisión visual tras CC1-CC4 (menú con Carrera rápida, píldora de objetivo, resultados con recompensa) a 390×844 y 1280×720.
 
 ## Fase 21: Que se entienda, que se sienta y que vaya fluido (Director 2026-12-01, tras R8; ordenado por valor) — VA ANTES QUE LO QUE QUEDE DE LA FASE 20

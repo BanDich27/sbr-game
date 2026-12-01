@@ -62,7 +62,7 @@ async function probarCarrera(modo) {
   if (!res.prem.includes('+$')) errores.push(`[${modo}] sin recompensa en resultados: «${res.prem}»`);
   if (!res.perfil) errores.push(`[${modo}] sbrPerfil no se guarda en localStorage`);
   else {
-    if (!res.perfil.contratos) errores.push(`[${modo}] contratos no se guardan`);
+    if (modo !== "rapida" && !res.perfil.contratos) /* QA-199: la rápida no progresa contratos */  errores.push(`[${modo}] contratos no se guardan`);
     if (!res.perfil.pase) errores.push(`[${modo}] pase no se guarda`);
     if (['campeonato', 'eliminatoria', 'semanal'].includes(modo) && !(res.perfil.dolares > 0 && res.perfil.xp > 0)) errores.push(`[${modo}] dólares/XP no se guardan (${res.perfil.dolares}/${res.perfil.xp})`);
   }

@@ -45,3 +45,8 @@ console.log('OK: migración de etapas');
   const rec = registrarTiempoModo(null, 'contrarreloj', 'normal', 3, 91.5, 'gyro').records, t = tablaRecords(rec, 'contrarreloj', 'normal');
   if (t.length !== 7 || t[2].t !== 91.5 || t[2].id !== 'gyro' || t[0].t !== null || tablaRecords(rec, 'jefes', 'normal').length !== 1) { console.error('FALLO records: tablaRecords'); process.exit(1); }
 }
+// CC7: medallas de tiempo por etapa (3 tiempos crecientes) y clasificación
+{ const { MEDALLAS_TIEMPO, medallaDeTiempo } = await import('../src/data/medallasTiempo.js'); const { STAGES } = await import('../src/data/stages.js'); const f = m => { console.error('FALLO records:', m); process.exit(1); };
+  for (const st of STAGES) { const m = MEDALLAS_TIEMPO[st.id]; if (!m || !(m.oro < m.plata && m.plata < m.bronce)) f('tiempos crecientes en E' + st.id); const x = MEDALLAS_TIEMPO[st.id];
+    if (medallaDeTiempo(st.id, x.oro) !== 'oro' || medallaDeTiempo(st.id, x.plata) !== 'plata' || medallaDeTiempo(st.id, x.bronce) !== 'bronce' || medallaDeTiempo(st.id, x.bronce + 1) !== null || medallaDeTiempo(st.id, 0) !== null) f('medallaDeTiempo en E' + st.id); }
+  if (medallaDeTiempo(1, MEDALLAS_TIEMPO[1].plata * 0.67, 0.67) !== 'plata') f('factor de la rápida'); console.log('OK: medallas de tiempo por etapa'); }

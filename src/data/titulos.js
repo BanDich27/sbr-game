@@ -15,6 +15,7 @@ export const TITULOS = [
   { id: 'explorador', texto: 'Explorador del Cadáver', ...logro('explorador') },
   { id: 'golden', texto: 'Maestro de la Rotación', ...logro('golden') },
   { id: 'guardian', texto: 'Guardián del Cadáver', ok: p => albumCompleto(p) },
+  { id: 'maestro_stand', texto: 'Maestro de Stand', ok: p => Object.values(p.maestria || {}).some(n => n >= 150) }, // Y8b: 150 usos útiles con un mismo Stand
   { id: 'pase10', texto: 'Veterano de temporada', ok: (p, mes) => nivelPase(p, mes) >= 10 },
   { id: 'pase20', texto: 'Rey de la temporada', ok: (p, mes) => nivelPase(p, mes) >= 20 },
 ];

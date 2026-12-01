@@ -68,7 +68,8 @@ export class StandSystem {
   activar(r, slot = 0) {
     if (!this.ready(r, slot) || (this.race.reglas?.id === 'sinStand' && r === this.race.racers[0])) return false; // U3: regla «Sin Stand»
     const ab = r.st.def, mv = movimientosDe(ab)[slot], ef0 = mv.efecto, race = this.race, p = race.racers.length ? r.t : 0;
-    const ef1 = slot === 3 && (r.maestria || 0) >= 3 && ef0.duracion ? { ...ef0, duracion: ef0.duracion * 1.5 } : ef0, ef = slot === 3 && this.comboN(r) >= 2 && ef1.duracion ? { ...ef1, duracion: ef1.duracion + 1 } : ef1; // Golden Spin: el definitivo dura +50 %
+    const ef00 = slot === 1 && (r.maestriaStand || 0) >= 2 && ef0.duracion ? { ...ef0, duracion: ef0.duracion * 1.2 } : ef0; // Y8b: maestría de Stand 2 = la Q dura +20 %
+    const ef1 = slot === 3 && (r.maestria || 0) >= 3 && ef00.duracion ? { ...ef00, duracion: ef00.duracion * 1.5 } : ef00, ef = slot === 3 && this.comboN(r) >= 2 && ef1.duracion ? { ...ef1, duracion: ef1.duracion + 1 } : ef1; // Golden Spin: el definitivo dura +50 %
     const cd = mv.cooldown * (tienePoder(race, r, 'brazo') ? 0.85 : 1) * (race.reglas?.id === 'dobleSpin' ? 0.5 : 1), cn = this.comboN(r), pot = (1 + 0.3 * (r.spin || 0)) * (cn >= 3 ? 1.3 : cn === 2 ? 1.15 : 1); this.lastV = undefined; // pot: potencia por Spin
     if (ef.tipo === 'projectile' && slot === 0 && ef.porAct && Math.min(4, 1 + Math.floor(p * 4)) === 4 && !race.racers.some(o => o !== r && o.t > r.t)) return false; // Tusk acto 4 siendo líder: sin objetivo, no se gasta nada
     if (r.fx.fantasma && ['projectile', 'melee', 'pull', 'swap'].includes(ef.tipo)) return false; // J6/QA-113: en fantasma no se ataca (sin gastar resistencia)

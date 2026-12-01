@@ -29,7 +29,7 @@ export function showChampion(camp, playerId, nuevos, { onNuevo, onMenu, fanfare 
     const b = new THREE.Mesh(new THREE.BoxGeometry(3, h, 3), toonMat(col)); b.position.set(x, h / 2, 0); addOutline(b, 0.03); scene.add(b);
     const dj = getRacer(gc[k].id), vj = gc[k].id === playerId ? varianteDe(playerId, perfilP.vestuario?.puesto?.[playerId]) : undefined; const m = buildRacer(vj ? { ...dj, variante: vj } : dj, { detalle: 'alto' }); m.position.set(x, h, 0); m.scale.setScalar(0.9); scene.add(m); modelos.push(m);
   });
-  const trofeo = buildTrofeo(); trofeo.material.userData.propio = true; trofeo.position.set(0, 0, 2.6); scene.add(trofeo); // R6: trofeo de bloques delante del escalón de oro
+  const trofeo = buildTrofeo(); trofeo.material.userData.propio = true; trofeo.scale.setScalar(0.62); trofeo.position.set(0, 0, 2.3); scene.add(trofeo); // R6: trofeo de bloques delante del escalón de oro (R7: más bajo que el escalón para no tapar al 2.º al girar la cámara)
   // Confeti: pool fijo de partículas que caen y se reciclan
   const N = 300, pos3 = new Float32Array(N * 3), col = new Float32Array(N * 3), vel = new Float32Array(N), c = new THREE.Color();
   for (let i = 0; i < N; i++) { pos3.set([(Math.random() - 0.5) * 20, Math.random() * 14, (Math.random() - 0.5) * 12], i * 3); vel[i] = 1.5 + Math.random() * 2; c.setHSL(Math.random(), 0.9, 0.55); col.set([c.r, c.g, c.b], i * 3); }

@@ -234,3 +234,10 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - 2026-12-01 MC12: LOD lejano del terreno conserva valles poco profundos (mínimo del entorno si < -3 no); el cenital de etapa entera sigue mostrando agua a trozos por precisión de profundidad a 3000 u (artefacto de la captura; a 320 u el río se ve continuo).
 - 2026-12-01 QA-156: la maestría de Stand cuenta usos útiles también en Arena y Carrera de jefes (solo se excluye Contrarreloj): son combates donde el Stand se usa de verdad; bloqueos/parry de la arena cuentan. QA-151: todos los tests de IA ya corren con tests/semilla.mjs (npm test).
 - 2026-12-01 N4a: el salto no estrecha el barranco (se mantiene el tajo de 24-28 u): rampa de tierra de 18 u en cada orilla, vuelo automático (vy ≤ 19, gravedad 12, sin rozamiento ni pendiente en el aire), aterrizar dentro del tajo = volver a la orilla de partida (−15 % resistencia, 1.5 s parado). Motivo: estrechar el tajo tocaba relieve, caras de roca y campo de flujo.
+
+## 2026-12-01 — MC-E cierre (E1, E5, E7) y R7 (Director)
+- E1: color del terreno de arena (oeste, junto al mar) a pradera costera seca tierra adentro en `colorVertice` (diseño de etapa: dunas → pradera costera).
+- E5: charcas de radio 17-30 (antes 12-22, apenas se veían), agua turbia más opaca y anillo de barro visible (R−1.5 a R+4) en `charcasBloque.js`; manchas oliva y de fango por ruido suave en el suelo. Siguen 8 charcas y el test de coherencia en verde.
+- E7: las afueras (trozos de terreno con z ≤ 0.25·largo) usan textura de hierba en vez de losas teñidas; el color pasa a adoquín en t 0.17-0.24. Manzanas de 16 u (4 plantas) en las filas con t < 0.3, mezcla 16/40 hasta 0.6 y 40/72 al final; el borde del mundo tiene arboleda y casas bajas con tejado cerca de la salida y crece hacia la meta. Coste: +1 material solo en E7.
+- R7: trofeo del campeón a escala 0.62 (más bajo que el escalón de oro) para que la cámara en órbita no tape al 2.º.
+- Nota de equipo: Director y Desarrollador comparten el árbol de trabajo; un `git add -A` del desarrollador (X5c) se llevó cambios del Director a medio hacer. El Director añade solo sus archivos por nombre.

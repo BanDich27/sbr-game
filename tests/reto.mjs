@@ -11,3 +11,12 @@ r = actualizarReto(r.retoDia, 20261201, 80, 'oro'); if (r.premio.dolares !== PRE
 r = actualizarReto(r.retoDia, 20261202, 100, null); if (r.retoDia.racha !== 2 || r.premio.dolares !== 0 || r.retoDia.medalla !== null) fail('día siguiente: racha 2, medalla reiniciada');
 r = actualizarReto(r.retoDia, 20261205, 100, 'bronce'); if (r.retoDia.racha !== 1) fail('se rompe la racha si falta un día');
 console.log('OK: reto del día');
+// QA: retoDia del perfil sobrevive a leerPerfil y se sanea (corrupto → null)
+{ const mem = {}; globalThis.localStorage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); } };
+  const { leerPerfil } = await import('../src/perfil.js');
+  mem.sbrPerfil = JSON.stringify({ v: 1, retoDia: { fecha: 20261201, mejor: 80, medalla: 'oro', racha: 3, ultima: 20261201 } });
+  const ok = leerPerfil().retoDia; if (!ok || ok.mejor !== 80 || ok.medalla !== 'oro' || ok.racha !== 3) fail('retoDia no se lee del perfil');
+  mem.sbrPerfil = JSON.stringify({ v: 1, retoDia: 'basura' }); if (leerPerfil().retoDia !== null) fail('retoDia corrupto (texto) debe ser null');
+  mem.sbrPerfil = JSON.stringify({ v: 1, retoDia: { fecha: 1, mejor: 'x', medalla: 'diamante', racha: -4 } }); const c = leerPerfil().retoDia; if (c.mejor !== 0 || c.medalla !== null || c.racha !== 0) fail('retoDia saneado');
+}
+console.log('OK: perfil.retoDia');

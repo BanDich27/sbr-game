@@ -671,3 +671,8 @@ Todas las etapas medidas quedan por debajo de 320 draw calls (objetivo de AA6/Y5
 - `npm run build`, `npm test`, `npm run e2e` y `npm run e2e:todo` en verde (sin errores de consola ni pageerror).
 - Tutorial CC5 (perfil nuevo, 390×844): arranca en la primera carrera, pasa a W/Shift/E y, sin ninguna pulsación, salta a los 5 s por paso (termina a los 15 s, nunca se cuelga). Rivales a 0,7 y restaurados con `/0,7` (exacto salvo error de coma flotante de 1 ulp).
 - Bugs: QA-201 (arreglado: medalla de rápida escalaba por 1500 en vez del largo real de la etapa) y QA-202 (tabla de resultados 451 px en 390 px de ancho).
+
+## Revisión QA (2026-12-01, DD1/DD2/DD3/DD6)
+- `npm run build` y `npm test` en verde. `npm run e2e:todo` no terminó (se quedó en Carrera rápida); se ejecutaron `E2E_MODO=reto,menu` (sin errores de consola, 35 botones del menú) y `npm run e2e` (campeonato) en sesiones anteriores.
+- Bug arreglado: QA-203 (`leerPerfil()` nunca devolvía `retoDia`: racha, mejor marca y medalla no persistían y el premio se repetía en cada carrera); test en `tests/reto.mjs`. Revisado: rivales del reto casi iguales por corredor, reto sin dificultad sugerida, sin contratos ni logros.
+- Bugs nuevos: QA-204 (carrera a medianoche cuenta para el día nuevo), QA-205 (garantías de la rápida sin cablear), QA-206 (menú 390×844 con solape inferior).

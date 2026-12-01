@@ -1,3 +1,4 @@
+import { PISTAS_CAMINO } from './pistaCamino.mjs'; /* N2: etapas con camino de antes de N2 */
 const { crearRelieve, CELDA } = await import('../src/race/relieve.js');
 const { STAGES } = await import('../src/data/stages.js'); const { Track } = await import('../src/race/track.js');
 const fail = m => { console.error('FALLO relieve:', m); process.exit(1); };
@@ -42,7 +43,7 @@ console.log('OK: acantilado con pared');
 {
   const { STAGES } = await import('../src/data/stages.js'), { Track } = await import('../src/race/track.js'), { crearRelieve } = await import('../src/race/relieve.js');
   const { construirSuperficies, construirRios, terrenoEn } = await import('../src/race/terrain.js');
-  const st = STAGES[4], tr = new Track(st), R = crearRelieve(st, tr), rio = (tr.rios ||= construirRios(st, tr))[0];
+  const st = PISTAS_CAMINO[4], tr = new Track(st), R = crearRelieve(st, tr), rio = (tr.rios ||= construirRios(st, tr))[0];
   const mx = (rio.ax + rio.bx) / 2 + (rio.bx - rio.ax) * 0.3, mz = (rio.az + rio.bz) / 2 + (rio.bz - rio.az) * 0.3;
   if (!(R.altura(mx, mz) < -1)) { console.error('FALLO relieve: lecho del río', R.altura(mx, mz)); process.exit(1); }
   const sup = construirSuperficies(st, tr);
@@ -54,7 +55,7 @@ console.log('OK: acantilado con pared');
   const { STAGES } = await import('../src/data/stages.js'), { Track } = await import('../src/race/track.js'), { crearRelieve } = await import('../src/race/relieve.js');
   const { construirRios, terrenoEn } = await import('../src/race/terrain.js'), { crearCampoMeta } = await import('../src/race/campoMeta.js');
   for (const id of [5]) {
-    const st = { ...STAGES.find(s => s.id === id), relieveFisico: true }, tr = new Track(st), R = crearRelieve(st, tr), rios = tr.rios ||= construirRios(st, tr), b = rios.puentes[0];
+    const st = { ...PISTAS_CAMINO.find(s => s.id === id), relieveFisico: true }, tr = new Track(st), R = crearRelieve(st, tr), rios = tr.rios ||= construirRios(st, tr), b = rios.puentes[0];
     if (!b) { console.error('FALLO relieve: etapa ' + id + ' sin puente'); process.exit(1); }
     const t = terrenoEn(st, rios, b.x, b.z, 999);
     if (t.tipo !== 'camino' || Math.abs(R.altura(b.x, b.z) - 0.6) > 0.05) { console.error('FALLO relieve: puente etapa ' + id, t.tipo, R.altura(b.x, b.z)); process.exit(1); }

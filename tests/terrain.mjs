@@ -1,3 +1,4 @@
+import { PISTAS_CAMINO } from './pistaCamino.mjs'; /* N2: etapas con camino de antes de N2 */
 import { PISTA_DESIERTO } from './pistaCamino.mjs';
 import { STAGES } from '../src/data/stages.js';
 import { Track } from '../src/race/track.js';
@@ -33,7 +34,7 @@ console.log('OK: terreno camino/agua/campo');
     if (terrenoEn(s, rs, sf[0].x, sf[0].z, 999, sf).tipo !== tipo) fail('punto dentro de la mancha = ' + tipo);
     if (terrenoEn(s, rs, sf[0].x + 5000, sf[0].z, 999, sf).tipo !== 'campo') fail('fuera = campo');
   }
-  const s5 = STAGES[4], t5 = new Track(s5), rs5 = construirRios(s5, t5), p5 = t5.pts[Math.round(0.25 * (t5.pts.length - 1))];
+  const s5 = PISTAS_CAMINO[4], t5 = new Track(s5), rs5 = construirRios(s5, t5), p5 = t5.pts[Math.round(0.25 * (t5.pts.length - 1))];
   if (terrenoEn(s5, rs5, p5.x, p5.z, 0).tipo !== 'vado') fail('vado en el cruce del camino');
   const s6 = STAGES[5], t6 = new Track(s6), sf6 = construirSuperficies(s6, t6).filter(f => !f.atajo);
   const r = new Racer(getRacer('johnny')); r.speed = 20; r.heading = 0; r.dirMov = 0; r.terreno = { tipo: 'hielo', vel: 1.05, resist: 0.9, agarre: 0.35 };

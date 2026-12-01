@@ -1,3 +1,4 @@
+import { ZONA_ICONO } from './zonaIconos.js';
 // S10: mapa de la etapa a pantalla completa (Tab). Reutiliza `proyector` del minimapa.
 import * as THREE from 'three';
 import { proyector, puntosMapa, dibujarBandas } from './minimap.js';
@@ -28,6 +29,7 @@ export function abrirMapa(ctx, onCerrar) {
     if (!vivo) return;
     g.clearRect(0, 0, W, H); g.drawImage(bg, 0, 0, W, H);
     for (const p of ctx.race().partes || []) if (!p.dueño) { const q = proj(p); g.fillStyle = '#ffd800'; g.font = 'bold 22px sans-serif'; g.fillText('◆', q[0] - 8, q[1] + 8); }
+    for (const z of ctx.race().zonas?.lista || []) { const q = proj(z), ic = ZONA_ICONO[z.tipo]; if (!ic) continue; g.fillStyle = z.estado === 'aviso' ? '#ff3030' : ic[1]; g.beginPath(); g.arc(q[0], q[1], 11, 0, 7); g.fill(); g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke(); g.font = '14px sans-serif'; g.fillStyle = '#fff'; g.fillText(ic[0], q[0] - 8, q[1] + 5); } // AA3: iconos por tipo
     if (stage.jefe && ctx.race().jefe?.estado !== 'derrotado') { const t = stage.jefeT ?? 0.5; track.pointAt(t, tmp); const q = proj(tmp); g.font = 'bold 24px sans-serif'; g.fillStyle = '#ff4060'; g.fillText('☠', q[0] - 10, q[1] + 8); }
     const pl = ctx.player();
     for (const r of ctx.race().racers) if (r !== pl && !r.eliminado) punto(r, 5, '#ff9a4a');

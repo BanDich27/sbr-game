@@ -18,3 +18,8 @@ console.log('OK: zonas de evento (aviso, golpe, esquiva, recarga)');
     for (const q of rc.zonas.lista) { n++; if (tr.relieve && (tr.relieve.muro(q.x, q.z) || !(tr.campo.restante(q.x, q.z) < 1e4))) fail(s.id + ': zona ' + q.tipo + ' en muro o inalcanzable'); if (terrenoEn(st2, tr.rios || [], q.x, q.z, 999).tipo === 'agua') fail(s.id + ': zona ' + q.tipo + ' en el agua'); } }
   if (n < 8) fail('pocas zonas: ' + n); console.log('OK: zonas con sentido en las 7 etapas (' + n + ')');
 }
+{ // AA3: cada tipo de zona tiene icono para minimapa y mapa grande
+  const { ZONA_ICONO } = await import('../src/ui/zonaIconos.js'); const { ZONAS: Z } = await import('../src/race/zonas.js');
+  for (const t of Object.keys(Z)) if (!ZONA_ICONO[t]) { console.error('FALLO zonas: sin icono para ' + t); process.exit(1); }
+  console.log('OK: icono por tipo de zona');
+}

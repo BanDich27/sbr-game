@@ -195,7 +195,7 @@ export class StandFx {
     // Señuelos (D4C «Otro yo»): doble translúcido del dueño que se desvanece y parpadea al final
     this.dobles ||= new Map();
     for (const q of SN) {
-      let d = this.dobles.get(q); if (!d) { d = doble(q.owner.def, 0x8090ff, 0.5); d.rotation.y = q.owner.heading; this.scene.add(d); this.extra.push(d); this.dobles.set(q, d); }
+      let d = this.dobles.get(q); if (!d) { d = doble(q.owner.def, 0x8090ff, 0.5); if (!q.owner.ai) d.userData.op *= 0.5; /* R3: el doble propio nace en el jinete y no debe taparlo */ d.rotation.y = q.owner.heading; this.scene.add(d); this.extra.push(d); this.dobles.set(q, d); }
       d.position.set(q.x, (q.owner.y ?? 0) + this.alt(q.x, q.z) + Math.sin(now * 2) * 0.05, q.z); if (d.material) d.material.opacity = d.userData.op * Math.min(1, q.t / 0.6) * (q.t < 1 ? 0.6 + 0.4 * Math.sin(now * 30) : 1);
     }
     for (const [q, d] of this.dobles) if (!SN.includes(q)) { this.scene.remove(d); d.material?.dispose(); this.extra.splice(this.extra.indexOf(d), 1); this.dobles.delete(q); }

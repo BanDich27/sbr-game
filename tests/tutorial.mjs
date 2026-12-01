@@ -11,4 +11,5 @@ if (siguienteConsejo({ ...base, pozoCerca: true, stamina: 0.2 }, []) !== 'pozo')
 if (siguienteConsejo({ ...base, pozoCerca: true, stamina: 0.9 }, []) !== null) fail('pozo con resistencia');
 for (const rol of ['melee', 'defensivo', 'apoyo', 'control']) if (/disparar|apuntar/.test(textoConsejo('stand', rol, false))) fail('consejo de E con disparo para rol ' + rol); // R2
 if (!/apuntar/.test(textoConsejo('stand', 'distancia', true))) fail('consejo de E de distancia');
+if (/disparar/.test(textoConsejo('stand', 'control', true))) fail('consejo de E de D4C con disparo'); // R3
 console.log('OK: tutorial');

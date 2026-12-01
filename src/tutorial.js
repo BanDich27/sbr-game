@@ -14,7 +14,12 @@ const STAND_ROL = {
   apoyo: 'E: tu Stand. No ataca: te cura, te da suerte y te enseña atajos.',
   control: 'E: tu Stand. Engaña al rival: cambia de sitio, esquiva o córtale el paso.',
 };
-export function textoConsejo(id, rol, apunta) { return id === 'stand' && !apunta && STAND_ROL[rol] ? STAND_ROL[rol] : CONSEJOS[id]; }
+// R3: E con mira pero sin disparo (D4C cambia de sitio, Oh! Lonesome Me lanza el lazo).
+const STAND_APUNTA = {
+  control: 'E: tu Stand. Mantén para elegir rival, suelta para cambiarte de sitio con él.',
+  melee: 'E: tu Stand. Mantén para apuntar el lazo, suelta para enganchar al rival.',
+};
+export function textoConsejo(id, rol, apunta) { if (id !== 'stand') return CONSEJOS[id]; return (apunta ? STAND_APUNTA[rol] : STAND_ROL[rol]) || CONSEJOS[id]; }
 // e: { tiempo, obstaculoBajo, rivalEnCono, standListo, usoE, rivalCerca, pozoCerca, stamina }
 export function siguienteConsejo(e, vistos = []) {
   const v = id => !vistos.includes(id);

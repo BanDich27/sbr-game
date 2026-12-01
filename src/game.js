@@ -167,7 +167,8 @@ function aviso(txt, prio = 1) { cola.pedir(txt, { prio, dur: 1.1, capa: 'secunda
 function pintaAvisos(dt) {
   const t = cola.paso(dt).secundario, grande = !!(hud.shout.textContent || hud.cnt.textContent);
   if (t) avisoEl.textContent = t;
-  avisoEl.style.opacity = t ? 1 : 0; avisoEl.style.top = grande ? 'calc(22% + 96px)' : '22%'; avisoEl.style.fontSize = grande ? '26px' : '40px';
+  avisoEl.style.opacity = t && race?.state !== 'resultados' ? 1 : 0; // R3: sin avisos sobre los resultados
+  avisoEl.style.top = grande ? 'calc(22% + 96px)' : '22%'; avisoEl.style.fontSize = grande ? '26px' : '40px';
 }
 // F7: bocadillos de rivalidad al adelantar / ser adelantado (frases cortas, canvas redibujado solo al activarse)
 const FRASES = { diego: ['¡Quítate de mi camino!', '¡Yo soy el mejor!'], gyro: ['¡Nyo ho ho!', '¡GO! GO!'], johnny: ['No me rendiré...', '¡Voy a ganar!'], valentine: ['Por mi nación.', 'Nada personal.'], default: ['¡Te alcanzaré!', '¡Adiós!', '¡Cuidado!'] };
@@ -481,6 +482,7 @@ function frame() {
   if (player.apuntando) tApunta += dt;
   guia.visible = !!player.apuntando; if (player.apuntando) { const a = player.aim ?? player.heading, L = 80 * (1 + 0.5 * Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8))); guia.position.set(player.x + Math.sin(a) * L / 2, 0.3 + player.suelo, player.z + Math.cos(a) * L / 2); guia.rotation.y = a; guia.scale.z = L; }
   const done = race.state === 'resultados';
+  if (done && consejoT > 0) { consejoT = 0; consejoEl.style.opacity = 0; } // R3: sin consejos sobre la tabla de resultados
   const ins = [done ? NOIN : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player, dt))];
   if (hitStop > 0) hitStop -= dt; else if (pres <= 0) race.update(dt, ins); // H9: pausa breve al acertar
   arenaFrame(dt);

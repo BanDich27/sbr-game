@@ -182,3 +182,4 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - Reloj de Mandom: torre junto al camino (ancho/2 + 9 u) mirando a los que llegan, en vez de disco flotante sobre la pista. `clock` guarda tangente y ancho.
 - Borde del mundo de interior: sierra de bloques instanciados (3 filas, color por etapa) en lugar de 4 cajas lisas; playa/ciudad siguen con el mar plano.
 - `window.__sbr` expone `scene` y `camera` solo con `?debug` para `scripts/captura-pick.mjs` (identificar objetos en capturas).
+- (2026-12-01) R1b: máx. 6 rivales (4 en baja) con modelo completo por cercanía; el resto usa el impostor horneado del mismo modelo. 591→451 draw calls en la salida de E7; objetivo 350 no alcanzado, el resto viene de ciudad y público (futuro: fusionar materiales por extremidad).

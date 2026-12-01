@@ -442,6 +442,8 @@ function frame() {
   actualizarFantasma(dt);
   fovPunch = Math.max(0, fovPunch - dt);
   const bubs = [];
+  const MAX_COMPLETOS = esBaja() ? 4 : 6; // R1b: solo los más cercanos llevan el modelo completo (~30 mallas); el resto, impostor (mismo modelo horneado, 2 mallas)
+  const completos = new Set(rivals.map(x => ({ x, d: Math.hypot(x.r.x - camera.position.x, x.r.z - camera.position.z) })).sort((a, b) => a.d - b.d).slice(0, MAX_COMPLETOS).map(o => o.x));
   for (const rv of rivals) {
     const { r, m, imp, bub } = rv;
     if (r.eliminado) { m.visible = imp.visible = false; bub.visible = false; continue; } // U4
@@ -458,7 +460,7 @@ function frame() {
     const dCam = Math.hypot(r.x - camera.position.x, r.z - camera.position.z);
     if (bub.visible && dCam < 6) bub.visible = false; // pegado a la cámara tapa el HUD
     if (bub.visible) bubs.push({ bub, dist: dCam }); // T10/QA-34: tope de 3 más cercanos tras el bucle
-    const lejos = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > (esBaja() ? 40 : 60); // G1b: LOD (impostor de 2 mallas)
+    const lejos = !completos.has(rv) || Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > (esBaja() ? 40 : 60); // G1b: LOD (impostor de 2 mallas)
     m.visible = !lejos && !r.fx.fantasma; imp.visible = lejos && !r.fx.fantasma; // J7b: el fantasma se ve solo como dobles de StandFx
      imp.position.set(r.x, r.y + r.suelo, r.z); imp.rotation.y = r.heading;
     if (lejos) continue;

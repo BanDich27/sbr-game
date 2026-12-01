@@ -31,7 +31,7 @@ export class Ambiente {
   _cascos(L, t) { const c = this.sfx.ctx; for (let i = 0; i < 4; i++) { const o = c.createOscillator(), g = c.createGain(), tt = t + i * 0.2; o.type = 'triangle'; o.frequency.setValueAtTime(180, tt); o.frequency.exponentialRampToValueAtTime(70, tt + 0.07); g.gain.setValueAtTime(L.vol, tt); g.gain.exponentialRampToValueAtTime(0.001, tt + 0.09); o.connect(g); g.connect(this.nodos.bus); o.start(tt); o.stop(tt + 0.1); } }
   // dt en s; velocidad en u/s; activo: carrera en marcha y sin pausa. Fundido de ~1 s al entrar/salir.
   update(dt, velocidad, activo) {
-    const c = this.sfx.ctx; if (!c) return; if (!this.nodos) this._crear(); if (!this.nodos) return;
+    const c = this.sfx.ctx; if (!c) return; if (!this.nodos && (activo || this.vol > 0)) this._crear(); if (!this.nodos) return; // QA-198: sin nodos hasta que haya carrera
     const t = c.currentTime, objetivo = activo ? 1 : 0; this.vol += Math.sign(objetivo - this.vol) * Math.min(Math.abs(objetivo - this.vol), dt); // 1 s
     this.nodos.bus.gain.setTargetAtTime(Math.min(0.15, this.vol * 0.15), t, 0.05);
     for (const r of this.nodos.ruido) if (r.L.porVel) r.f.frequency.setTargetAtTime(r.L.f + Math.max(0, velocidad) * 14, t, 0.2);

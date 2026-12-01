@@ -45,6 +45,11 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     const pa = a.tipoRuta === 'cima' ? (race.partes || []).filter(q => !q.dueño && Math.hypot(q.x - r.x, q.z - r.z) < 200).sort((u, v) => Math.hypot(u.x - r.x, u.z - r.z) - Math.hypot(v.x - r.x, v.z - r.z))[0] : null, pasObj = pa ? lat(pa.x, pa.z) : a.pasillo;
     for (let k = -4; k <= 4; k++) { const ang = r.heading + k * 0.35, px = r.x + Math.sin(ang) * 30, pz = r.z + Math.cos(ang) * 30; if (R?.muro(px, pz) || R?.muro(r.x + Math.sin(ang) * 15, r.z + Math.cos(ang) * 15)) continue; const c = C.restante(px, pz) + Math.abs(k) * 4 + (a.sesgo || 0) * k + pesoPasillo * Math.abs(lat(px, pz) - pasObj) + zonaCoste(race, px, pz, P); if (c < mc) { mc = c; mejor = [px, pz]; } }
     if (mejor) { tx = mejor[0]; tz = mejor[1]; }
+    if (track.sinCamino) { // N1c: sin camino se sigue el GRADIENTE del campo (centrado en los pasos estrechos); el sesgo de pasillo y la sonda anterior solo deciden cuando el gradiente es casi nulo
+      const e = 6, gx = C.restante(r.x + e, r.z) - C.restante(r.x - e, r.z), gz = C.restante(r.x, r.z + e) - C.restante(r.x, r.z - e);
+      let bx = -gx, bz = -gz; const bl = Math.hypot(bx, bz);
+      if (bl > 0.5) { bx /= bl; bz /= bl; const pp = pesoPasillo > 0 ? Math.max(-1, Math.min(1, (pasObj - (-r.x)) / 40)) * 0.35 : 0; /* pasillo: pequeño giro lateral */ bx += -pp; const l2 = Math.hypot(bx, bz) || 1; tx = r.x + bx / l2 * 30; tz = r.z + bz / l2 * 30; }
+    }
   }
   if (P.desvioPartes && race.partes) { const pa = race.partes.find(q => !q.dueño && Math.hypot(q.x - r.x, q.z - r.z) < (track.campo ? Math.max(P.desvioPartes, 200) : P.desvioPartes)); if (pa && (!track.relieve || [0.25, 0.5, 0.75, 1].every(k => !track.relieve.muro(r.x + (pa.x - r.x) * k, r.z + (pa.z - r.z) * k)))) { tx = pa.x; tz = pa.z; } } // Pocoloco va a por las partes
   if (r.st?.def?.rol === 'melee' && race.state === 'carrera' && r.st.cd <= 0 && !r.fx.stun) { // J3b: el melee se pega al rival más cercano (< 30 u) cuando tiene el golpe listo

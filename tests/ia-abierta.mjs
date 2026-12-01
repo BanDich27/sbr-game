@@ -14,7 +14,7 @@ for (const [st0, dif] of casos) { const st = { ...st0, relieveFisico: true };
     if (race.state === 'resultados') race.state = 'carrera';
     rs.forEach((r, k) => { if (!r.finished && r.speed < 1.5 && !r.fx.stun && race.state === 'carrera') { quieto[k] += 1 / 60; maxQuieto = Math.max(maxQuieto, quieto[k]); } else quieto[k] = 0; });
   }
-  if (rs.some(r => !r.finished)) fail(st.id + '/' + dif + ': no terminan ' + rs.filter(r => r.finished).length + '/4; t=' + rs.map(r => r.t.toFixed(2)).join(','));
+  if (rs.some(r => !r.finished)) fail(st.id + '/' + dif + ': no terminan ' + rs.filter(r => r.finished).length + '/4; t=' + rs.map(r => r.t.toFixed(2)).join(',') + ' ' + rs.filter(r => !r.finished).map(r => r.def.id + '@' + r.x.toFixed(0) + ',' + r.z.toFixed(0) + ' h' + (track.relieve?.altura(r.x, r.z) ?? 0).toFixed(1) + ' hd' + r.heading.toFixed(2) + ' v' + r.speed.toFixed(1)).join(' '));
   if (maxQuieto > 3.5) fail(st.id + '/' + dif + ': parado ' + maxQuieto.toFixed(1) + ' s');
   console.log('  etapa ' + st.id + ' ' + dif + ': terminan en ' + Math.max(...rs.map(r => r.time)).toFixed(0) + ' s, parada máx ' + maxQuieto.toFixed(1) + ' s');
 }
@@ -30,6 +30,6 @@ for (const [st0, dif] of casos) { const st = { ...st0, relieveFisico: true };
   const m = mu.reduce((a, b) => a + b, 0) / mu.length, sd = Math.sqrt(mu.reduce((a, b) => a + (b - m) ** 2, 0) / mu.length);
   console.log('  dispersión lateral E4: ' + sd.toFixed(1) + ' u (media ' + m.toFixed(1) + ')');
   if (!(sd >= (st.sinCamino ? 12 : 25))) fail('rivales en fila: dispersión ' + sd.toFixed(1)); // N1a: en la etapa sin camino la IA aún usa el pasillo antiguo; N1c lo sube
-  if (rs.some(r => !r.finished)) fail('dispersión: no terminan');
+  if (rs.some(r => !r.finished)) fail('dispersión: no terminan: ' + rs.filter(r => !r.finished).map(r => r.def.id + '@' + r.x.toFixed(0) + ',' + r.z.toFixed(0) + ' h' + (track.relieve.altura(r.x, r.z)).toFixed(1)).join(' '));
 }
 console.log('OK: IA en mapa abierto');

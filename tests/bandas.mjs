@@ -3,7 +3,7 @@ import { STAGES } from '../src/data/stages.js'; import { Track } from '../src/ra
 import { construirBandas, coordBanda, hueco, puentesDeBandas } from '../src/race/bandas.js'; import { construirRios, enPuente, terrenoEn, PUENTE_ALTO } from '../src/race/terrain.js';
 const fail = m => { console.error('FALLO bandas:', m); process.exit(1); };
 const st = STAGES.find(s => s.id === 4), tr = new Track(st), bandas = construirBandas(st, tr);
-if (bandas.length !== 1 || bandas[0].tipo !== 'barranco' || bandas[0].huecos.length !== 3) fail('bandas de la etapa 4');
+if (bandas.length < 1 || bandas[0].tipo !== 'barranco' || bandas[0].huecos.length !== 3) fail('bandas de la etapa 4');
 const b = bandas[0], c = coordBanda(b, 0, b.cz); if (Math.abs(c.v) > 1e-6 || Math.abs(c.u) > 1e-6) fail('coordBanda en el centro');
 if (!hueco(b, -150) || hueco(b, -80) || !hueco(b, -80, 70)) fail('hueco');
 const pu = puentesDeBandas(bandas); if (pu.length !== 3 || Math.abs(pu[0].largo - (b.ancho + 10)) > 1e-6) fail('puentes de bandas');
@@ -17,3 +17,14 @@ for (const h of b.huecos) { const [px, pz] = fondo(h.u); if (!(C.restante(px, pz
 if (!(C.salida < 1e4)) fail('no hay camino de la salida a la meta (campo infinito)');
 const sin = C.salida, directo = Math.hypot(0, st.largo); if (!(sin > directo - 1)) fail('el campo no rodea el barranco: ' + sin);
 console.log('OK: bandas (barranco con 3 puentes, campo conectado por los puentes; distancia salida→meta ' + sin.toFixed(0) + ' u)');
+// N1e: sierra con dos pasos (garganta llana y puerto en cuesta)
+{
+  const bs = construirBandas(st, tr), sr = bs.find(x => x.tipo === 'sierra'); if (!sr || sr.huecos.length !== 2) fail('sierra con 2 pasos');
+  const at = (u, v) => [sr.cx + sr.dx * u + sr.nx * v, sr.cz + sr.dz * u + sr.nz * v];
+  const [mx, mz] = at(0, 0); if (!(R.altura(mx, mz) > 25)) fail('la sierra no es alta: h=' + R.altura(mx, mz).toFixed(1)); { const [fx2, fz2] = at(0, -sr.fondo / 2 + 3); if (!R.muro(fx2, fz2)) fail('la ladera de la sierra no es muro'); }
+  const [gx, gz] = at(-100, 0); if (Math.abs(R.altura(gx, gz)) > 1.5 || R.muro(gx, gz)) fail('la garganta no es llana y libre: h=' + R.altura(gx, gz).toFixed(1));
+  const [px, pz] = at(120, 0); if (!(R.altura(px, pz) > 8) || R.muro(px, pz)) fail('el puerto no es una cuesta libre: h=' + R.altura(px, pz).toFixed(1) + ' muro=' + R.muro(px, pz));
+  for (const u of [-100, 120]) { const [qx, qz] = at(u, 0); if (!(C.restante(qx, qz) < 1e4)) fail('campo infinito en el paso u=' + u); }
+  let maxPend = 0; for (let v = -40; v < 40; v += 2) { const [a1, a2] = at(120, v), [b1, b2] = at(120, v + 2); maxPend = Math.max(maxPend, Math.abs(R.altura(b1, b2) - R.altura(a1, a2)) / 2); } if (maxPend > 1.2) fail('el puerto es demasiado empinado: ' + maxPend.toFixed(2));
+  console.log('OK: sierra con garganta y puerto (pendiente máx. del puerto ' + maxPend.toFixed(2) + ')');
+}

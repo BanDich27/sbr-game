@@ -47,7 +47,7 @@ export function crearCampoMeta(stage, track, relieve) {
     // N1d: los nodos de muro (∞) no contaminan la interpolación (un puente más estrecho que la rejilla seguía dando «infinito»): se promedian solo los nodos válidos
     const n0 = dist[k], n1 = dist[k + 1], n2 = dist[k + W], n3 = dist[k + W + 1], w0 = (1 - u) * (1 - v), w1 = u * (1 - v), w2 = (1 - u) * v, w3 = u * v; let sw = 0, sd = 0;
     if (Number.isFinite(n0) && n0 < 5e4) { sw += w0; sd += w0 * n0; } if (Number.isFinite(n1) && n1 < 5e4) { sw += w1; sd += w1 * n1; } if (Number.isFinite(n2) && n2 < 5e4) { sw += w2; sd += w2 * n2; } if (Number.isFinite(n3) && n3 < 5e4) { sw += w3; sd += w3 * n3; }
-    return sw > 1e-9 ? sd / sw : LEJOS;
+    return sw > 1e-9 ? sd / sw + 30 * (1 - sw) : LEJOS; // la fracción de peso en nodos de muro añade un recargo (repele de las paredes sin volver «infinitos» los puentes estrechos)
   };
   const p0 = pts[0];
   return { restante, salida: restante(p0.x, p0.z), W, H, dist, vel };

@@ -21,7 +21,7 @@ export function recolocar(r, track, seguro) {
   if (track.sinCamino && seguro) { // N1c: vuelve a la última posición segura mirando a la bajada del campo (mejor de 8 direcciones a 10 u, sin muros)
     let mh = 0, mc = Infinity; const C = track.campo, R = track.relieve;
     if (C) for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, px = seguro.x + Math.sin(a) * 10, pz = seguro.z + Math.cos(a) * 10; if (R?.muro(px, pz)) continue; const c = C.restante(px, pz); if (c < mc) { mc = c; mh = a; } }
-    r.x = seguro.x; r.z = seguro.z; r.heading = mh; r.speed = 0; if (r.ai) r.ai.pasillo = (Math.random() - 0.5) * 300; return; } // N1c: sin camino vuelve a la última posición segura y prueba otro pasillo
+    r.x = seguro.x; r.z = seguro.z; r.heading = mh; r.speed = 6; /* algo de velocidad para poder girar */ if (r.ai) r.ai.pasillo = (Math.random() - 0.5) * 300; return; } // N1c: sin camino vuelve a la última posición segura y prueba otro pasillo
   const p = track.pts[r.hint], q = track.pts[Math.min(track.pts.length - 1, r.hint + 1)];
   r.x = p.x; r.z = p.z; r.heading = Math.atan2(q.x - p.x, q.z - p.z); r.speed = 0;
 }

@@ -573,3 +573,7 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 ## Revisión QA (2026-12-01, AA1b ui-humo, N3f parrilla libre)
 - `npm run build` y `npm test` en verde (exit 0; incluye `tests/ui-humo.mjs`, que pasa sin ReferenceError en menú, ayuda, opciones, campeón, letreros/podio/mapa).
 - N3f revisado por código: la franja de salida solo aplica con `track.sinCamino` (no toca etapas con camino); añadido check en `tests/reparto.mjs` (ningún punto con |x| < 50 y z < salida + 60). Sin bugs nuevos; nota: la franja cubre 60 u por delante de la salida, la spec dice ~40 u (decisión aceptable, sin ticket).
+
+## Revisión QA (2026-12-01, N3d río helado/barro, QA-165/166, AA10 repetición)
+- `npm run build` y `npm test` en verde (exit 0; incluye `tests/bandas.mjs` con hielo, grieta y orilla de barro del río).
+- Revisado por código: `game.js` (galope sincronizado, repetición ≥ 1 s con guardas de `grab` nulo), `terrain.js`/`track.js` (grietas y hielo sin errores obvios); sin bugs nuevos. Nota: el galope automático solo se aplica en dispositivos táctiles (intencionado).

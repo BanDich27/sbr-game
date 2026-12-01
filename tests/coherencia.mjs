@@ -6,9 +6,9 @@ const res = {};
 for (const s0 of STAGES) {
   const st = { ...s0, relieveFisico: true }, tr = new Track(st); tr.bandas = construirBandas(st, tr); tr.rios = construirRios(st, tr); tr.relieve = crearRelieve(st, tr); tr.pozos = construirPozos(st, tr);
   const obs = generarObstaculos(st, tr), v = validarCoherencia(st, tr, obs); res[st.id] = v;
-  console.log('  etapa ' + st.id + ': ' + ['r1', 'r2', 'r3', 'r4', 'r5', 'r7'].map(k => k + '=' + v[k]).join(' ') + (v.detalle.r1[0] ? '  (ej. ' + v.detalle.r1[0] + ')' : ''));
+  console.log('  etapa ' + st.id + ': ' + ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7'].map(k => k + '=' + v[k]).join(' ') + (v.detalle.r1[0] ? '  (ej. ' + v.detalle.r1[0] + ')' : ''));
 }
 // Umbrales: recuento actual (MC1). Poner aquí el nuevo valor cuando una tarea MC lo reduzca.
-const LIMITE = { 1: { r2: 1, r5: 43 }, 2: { r2: 1, r5: 39 }, 3: { r2: 2, r5: 2 }, 4: { r2: 3, r5: 2 }, 5: { r2: 1, r5: 44 }, 6: { r5: 29 }, 7: { r2: 2, r5: 1 } };
-for (const id in res) for (const k of ['r1', 'r2', 'r3', 'r4', 'r5', 'r7']) if (res[id][k] > (LIMITE[id]?.[k] ?? 0)) fail('etapa ' + id + ' ' + k + ': ' + res[id][k] + ' > umbral ' + (LIMITE[id]?.[k] ?? 0) + '. Detalle: ' + res[id].detalle[k].slice(0, 3).join('; '));
+const LIMITE = { 2: { r2: 1 }, 3: { r2: 2 }, 4: { r2: 3 }, 7: { r2: 2 } };
+for (const id in res) for (const k of ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7']) if (res[id][k] > (LIMITE[id]?.[k] ?? 0)) fail('etapa ' + id + ' ' + k + ': ' + res[id][k] + ' > umbral ' + (LIMITE[id]?.[k] ?? 0) + '. Detalle: ' + res[id].detalle[k].slice(0, 3).join('; '));
 console.log('OK: coherencia de mapa dentro de umbral');

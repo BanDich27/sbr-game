@@ -1,5 +1,6 @@
 import { construirAtajos, manchasAtajo } from './atajos.js';
 import { construirBandas, puentesDeBandas } from './bandas.js';
+import { asentamientos } from './asentamientos.js';
 // Terreno por zonas (A2): camino (opcional, rápido), agua (ríos) y campo a través. Puro, sin Three.
 const CAMPO = { playa: { vel: 0.85, resist: 1.1 }, desierto: { vel: 0.8, resist: 1.3 }, montana: { vel: 0.75, resist: 1.4 }, llanura: { vel: 0.9, resist: 1.0 }, ciudad: { vel: 0.8, resist: 1.0 }, pantano: { vel: 0.8, resist: 1.1 }, invierno: { vel: 0.8, resist: 1.2 } };
 const CAMINO = { tipo: 'camino', vel: 1, resist: 1 };
@@ -84,6 +85,15 @@ export function terrenoEn(stage, rios, x, z, dist, superficies = []) {
 }
 // Pozos/oasis (F1): 2 por etapa, a 45-70 u del camino, deterministas. Pasar a < 8 u/s dentro del radio recarga resistencia.
 export function construirPozos(stage, track) {
+  if (stage.sinCamino) { // MC3: los pozos junto a un río (a 14 u de la orilla), alternando lados y tramos; sin ríos, junto a un barranco
+    const bs = (track.bandas ||= construirBandas(stage, track)), cand = bs.filter(b => b.tipo === 'rio'), R = track.relieve;
+    if (!cand.length && R) { const as = (track.asentamientos ||= asentamientos(stage, track)); if (as.length >= 2) return [as[0], as[as.length - 1]].map(q => ({ x: q.x + 14, z: q.z + 8, r: 9 })); } // sin ríos: junto a un asentamiento
+    if (cand.length) { const out = [];
+      for (let k = 0; k < 2; k++) { const b = cand[k % cand.length], W = (stage.anchoMapa || 440) / 2 - 40;
+        for (const [u, sg] of [[(k ? 1 : -1) * W * 0.55, 1], [(k ? 1 : -1) * W * 0.35, -1], [(k ? -1 : 1) * W * 0.5, 1], [0, -1]]) { const d = (b.ancho || 20) / 2 + 14, x = b.cx + b.dx * u + b.nx * d * sg, z = b.cz + b.dz * u + b.nz * d * sg;
+          if (R && (R.muro(x, z) || R.altura(x, z) < -8 || b.huecos.some(h => Math.abs(h.u - u) < h.ancho / 2 + 12))) continue; out.push({ x, z, r: 9 }); break; } }
+      if (out.length === 2) return out; }
+  }
   return [[0.3, 1, 55], [0.68, -1, 65]].map(([t, lado, off]) => {
     const i = Math.round(t * (track.pts.length - 1)), p = track.pts[i], q = track.pts[i + 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1;
     return { x: p.x - (q.z - p.z) / l * off * lado, z: p.z + (q.x - p.x) / l * off * lado, r: 9 };

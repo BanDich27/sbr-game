@@ -1,7 +1,7 @@
 // Obstáculos deterministas (B2). Puro, sin Three. Devuelve [{ tipo, x, z, r, bajo }] y una rejilla de consulta.
 import { asentamientos } from './asentamientos.js';
 import { repartoAbierto } from './reparto.js';
-import { carrosCalles, construirBandas } from './bandas.js';
+import { carrosCalles, construirBandas, coordBanda } from './bandas.js';
 import { terrenoEn } from './terrain.js';
 import { crearRelieve } from './relieve.js';
 import { crearCampoMeta } from './campoMeta.js';
@@ -51,6 +51,15 @@ export function generarObstaculos(stage, track, seed = stage.id) {
     }
   }
   if (track.relieve?.muro) for (let i = out.length - 1; i >= 0; i--) if (track.relieve.muro(out[i].x, out[i].z)) out.splice(i, 1); // QA-133: ninguno dentro de muros
+  if (stage.sinCamino && track.relieve) { // MC3: las rocas sueltas solo junto al relieve (≤ 80 u de una sierra o un barranco): si no, se recolocan allí o se quitan
+    const rel = (track.bandas ||= construirBandas(stage, track)).filter(b => b.tipo === 'sierra' || b.tipo === 'barranco'), W = (stage.anchoMapa || 440) / 2 - 20;
+    const cerca = (x, z) => rel.some(b => { const c = coordBanda(b, x, z); return Math.abs(c.v) <= (b.fondo || b.ancho || 20) / 2 + 70; });
+    for (let i = out.length - 1; i >= 0; i--) if (out[i].tipo === 'roca' && !cerca(out[i].x, out[i].z)) {
+      let ok = false; if (rel.length) for (let k = 0; k < 12 && !ok; k++) { const b = rel[Math.floor(rnd() * rel.length)], u = (rnd() * 2 - 1) * W, v = (rnd() < 0.5 ? -1 : 1) * ((b.fondo || b.ancho || 20) / 2 + 8 + rnd() * 55), x = b.cx + b.dx * u + b.nx * v, z = b.cz + b.dz * u + b.nz * v;
+        if (!track.relieve.muro(x, z) && terrenoEn(stage, track.rios || [], x, z, 999).tipo !== 'agua' && !b.huecos.some(h => Math.abs(h.u - u) < h.ancho / 2 + 10) && Math.hypot(x - track.pts[0].x, z - track.pts[0].z) > 60) { out[i].x = x; out[i].z = z; ok = true; } }
+      if (!ok) out.splice(i, 1);
+    }
+  }
   if (stage.sinCamino && track.relieve) { // MC5: los asentamientos son sólidos (quitan lo aleatorio que haya dentro de su radio)
     track.asentamientos ||= asentamientos(stage, track);
     for (const a of track.asentamientos) { for (let i = out.length - 1; i >= 0; i--) if (Math.hypot(out[i].x - a.x, out[i].z - a.z) < 22) out.splice(i, 1); for (const q of a.piezas) out.push({ tipo: 'roca_grande', x: q.x, z: q.z, r: q.r, bajo: false, oculto: true, pieza: q.tipo }); }

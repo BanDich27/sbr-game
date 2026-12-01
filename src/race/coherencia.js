@@ -2,9 +2,10 @@
 // → { r1..r5: número de violaciones, detalle: { reglaN: [texto] } }. Los umbrales de tests/coherencia.mjs solo pueden bajar.
 import { coordBanda, hueco } from './bandas.js';
 import { terrenoEn, enPuente } from './terrain.js';
+import { BIOMAS_DECOR } from '../data/biomasDecor.js';
 const espBanda = b => (b.fondo || b.ancho || 20) / 2;
 export function validarCoherencia(stage, track, obstaculos) {
-  const R = track.relieve, bandas = (track.bandas || []).filter(b => b.tipo !== 'bosque'), det = { r1: [], r2: [], r3: [], r4: [], r5: [], r7: [] }, p0 = track.pts[0];
+  const R = track.relieve, bandas = (track.bandas || []).filter(b => b.tipo !== 'bosque'), det = { r1: [], r2: [], r3: [], r4: [], r5: [], r6: [], r7: [] }, p0 = track.pts[0];
   const sobreHueco = (x, z) => bandas.some(b => { const c = coordBanda(b, x, z); return Math.abs(c.v) <= espBanda(b) + 8 && hueco(b, c.u, 8); });
   const objs = obstaculos.filter(o => !o.oculto);
   for (const o of objs) { // 1 apoyo: ni en muro, ni en agua, ni sobre un hueco
@@ -27,9 +28,10 @@ export function validarCoherencia(stage, track, obstaculos) {
     if (!sobre) det.r4.push('puente @' + p.x.toFixed(0) + ',' + p.z.toFixed(0) + ' sin río ni barranco debajo');
     for (const s of [-1, 1]) { const x = p.x + p.tx * s * (p.largo / 2 + 1), z = p.z + p.tz * s * (p.largo / 2 + 1); if (R.muro(x, z) && !enPuente(track.rios.puentes, x, z, 2.5)) det.r4.push('cabeza de puente en muro @' + x.toFixed(0) + ',' + z.toFixed(0)); }
   }
-  for (const w of track.pozos || []) { // 5 contexto: pozos a ≤ 60 u de un río (aún no hay asentamientos)
-    if (!bandas.some(b => b.tipo === 'rio' && Math.abs(coordBanda(b, w.x, w.z).v) <= b.ancho / 2 + 60)) det.r5.push('pozo lejos de un río @' + w.x.toFixed(0) + ',' + w.z.toFixed(0));
+  for (const w of track.pozos || []) { // 5 contexto: pozos a ≤ 60 u de un río o de un asentamiento
+    if (!bandas.some(b => b.tipo === 'rio' && Math.abs(coordBanda(b, w.x, w.z).v) <= b.ancho / 2 + 60) && !(track.asentamientos || []).some(q => Math.hypot(q.x - w.x, q.z - w.z) <= 60)) det.r5.push('pozo lejos de un río @' + w.x.toFixed(0) + ',' + w.z.toFixed(0));
   }
+  for (const o of objs) if (!(BIOMAS_DECOR[stage.decor] || []).includes(o.tipo)) det.r6.push(o.tipo + ' fuera de su bioma (' + stage.decor + ')'); // 6 bioma
   for (const o of objs) {
     if (o.tipo === 'carro' && stage.decor !== 'ciudad') det.r5.push('carro fuera de ciudad');
     if (o.tipo === 'roca' && !bandas.some(b => (b.tipo === 'sierra' || b.tipo === 'barranco') && Math.abs(coordBanda(b, o.x, o.z).v) <= espBanda(b) + 80)) det.r5.push('roca suelta lejos de relieve @' + o.x.toFixed(0) + ',' + o.z.toFixed(0));

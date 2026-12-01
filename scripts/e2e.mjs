@@ -44,7 +44,7 @@ async function probarCarrera(modo) {
   await page.waitForFunction(() => document.querySelector('#h-cnt')?.textContent.includes('YA'), null, { timeout: 90000 }); // carga + cuenta atrás (lenta con WebGL por software)
   await page.keyboard.down('KeyW');
   await page.keyboard.press('KeyE'); await page.keyboard.press('KeyQ');
-  await page.waitForFunction(() => window.__sbr.race().time > 3, null, { timeout: 120000 }); // R6: por tiempo de carrera, no de reloj (con WebGL por software va a ~4 FPS y 5 s reales eran < 1 s de carrera: la repetición no tenía muestras)
+  await page.waitForFunction(() => window.__sbr?.race?.().time > 3, null, { timeout: 120000 }).catch(e => { errores.push('carrera no arranca: ' + String(e.message).split('\n')[0]); }); // R6: por tiempo de carrera, no de reloj (con WebGL por software va a ~4 FPS y 5 s reales eran < 1 s de carrera: la repetición no tenía muestras)
   await page.keyboard.press('Tab');
   const abierto = await page.waitForFunction(() => [...document.querySelectorAll('canvas')].some(c => c.style.zIndex === '12'), null, { timeout: 8000 }).then(() => true, () => false); // QA-86: espera por condición
   if (!abierto) errores.push('el mapa (Tab) no se abre');

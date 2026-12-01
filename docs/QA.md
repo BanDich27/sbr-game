@@ -610,3 +610,8 @@ Antes (24 carreras E1+E4, semillas 1-12): distancia 11/24 (46 %). Ajuste: cooldo
 - `npm run build`, `npm test`, `npm run e2e` y `npm run e2e:todo` en verde (exit 0, sin errores de consola; QA-185 no reaparece). Sin imports rotos ni variables sin usar en `plazas.js`, `plazasBloque.js`, `obstacles.js` (rama plazas), `game.js` ni `coherencia.mjs`.
 - Árboles de plaza (r 1.3): a más de 60 u del borde de cualquier banda (no tapan calles ni huecos en E7), fuera de muros y sobre terreno plano; IA de E7 termina con 11 corredores en normal. QA-188 correcto: el radio máximo de charca es 1.305 × r, dentro del corte 1.35 × r.
 - Sin bugs nuevos; pendientes sin cambios: QA-186 y QA-187 (MC10).
+
+## Revisión QA (2026-12-01, MC12 valles de río en LOD lejano)
+- `npm run build`, `npm test` y `npm run e2e` en verde (exit 0). `buildTerreno` etapa 5: ~230 ms (27 trozos), etapa 7: ~100 ms (18 trozos), en node; el coste extra de MC12 es despreciable. Sin imports rotos ni variables sin usar en `terrenoBloque.js`, `relieve.js` ni `charcas.js`.
+- Grietas: el mínimo del LOD lejano aumenta el desfase con el borde cercano en la etapa 5 (157 muestras > 6 u frente a 29 antes; máx. 30.5 u): nuevo bug QA-189 (dev). Cenital e5 sin huecos visibles (no concluyente: desde arriba no se ven; falta captura a ras de suelo).
+- Sin cambios en `src/` por QA (no hay arreglo trivial). QA-186/187 ya cerrados en 033d261.

@@ -107,6 +107,9 @@ export class StandFx {
         r._dinoHasta = Math.max(r._dinoHasta || 0, now + Math.max(1.2, e.dur || 1.2));
         const a = this._anillo(); if (a) { a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(v.aura); } continue;
       }
+      if (r.st.id === 'twentieth_century_boy') { // R8: es una armadura que lleva Magent (la concha de abajo); sin figura fantasma gigante que tape la cámara
+        const a = this._anillo(); if (a) { a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(v.aura); } continue;
+      }
       const f = this.fig(r.st.id, v, r.st.act || 1); if (!(f.userData.t > 0.3)) { f.userData.t0 = 0; f.userData.opa = 1; } f.userData.t = Math.max(1.2, e.dur || 1.2); f.userData.racer = r;
       if (this.maestro?.has(r) && !f.userData.dorada) { f.userData.dorada = true; for (const [m] of f.userData.mats || []) if (m.emissive) { m.emissive.setHex(0xffc830); m.emissiveIntensity = 0.45; } } // Y8b/R5: maestría 3 = figura con brillo dorado
       const a = this._anillo(); if (a) { a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(v.aura); }

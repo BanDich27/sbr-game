@@ -4,7 +4,7 @@ export const CONSEJOS = {
   salto: '¡Espacio para saltar!',
   stand: 'E: tu Stand. Pulsa para disparar al rival más cercano.',
   moves: 'Q es tu segunda habilidad. F con el Spin lleno: definitivo.',
-  combate: 'V golpea, C bloquea, X + A/D esquiva.',
+  combate: 'Rival pegado: E o Q y tu Stand actúa solo.', // R8: V/C/X ya no existen en carrera (JS)
   pozo: 'Pasa despacio por el pozo para recuperar resistencia.',
 };
 // R2: el consejo de E depende del rol del Stand (apoyo y defensa no disparan; el melee pide pegarse).
@@ -19,7 +19,9 @@ const STAND_APUNTA = {
   control: 'E: tu Stand. Pulsa para cambiarte de sitio con el rival más cercano.',
   melee: 'E: tu Stand. Pulsa para enganchar al rival más cercano.',
 };
-export function textoConsejo(id, rol, apunta) { if (id !== 'stand') return CONSEJOS[id]; return (apunta ? STAND_APUNTA[rol] : STAND_ROL[rol]) || CONSEJOS[id]; }
+// R8: Stands cuyo E no encaja con el texto genérico de su rol.
+const STAND_ID = { cream_starter: 'E: tu Stand. Sella tus heridas y aguanta; Q deja una nube de carne.' };
+export function textoConsejo(id, rol, apunta, standId) { if (id !== 'stand') return CONSEJOS[id]; if (STAND_ID[standId]) return STAND_ID[standId]; return (apunta ? STAND_APUNTA[rol] : STAND_ROL[rol]) || CONSEJOS[id]; }
 // e: { tiempo, obstaculoBajo, rivalEnCono, standListo, usoE, rivalCerca, pozoCerca, stamina }
 export function siguienteConsejo(e, vistos = []) {
   const v = id => !vistos.includes(id);

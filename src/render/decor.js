@@ -17,13 +17,13 @@ const TIPOS = {
   invierno: [{ geo: () => pinoGeo(0x1f5a3a, 0x4a3220, true), vc: true, n: 100, y: 0, sc: [0.8, 1.3] }, { geo: () => rocaGeo(0x9aa4ae, true), vc: true, n: 60, y: 0, sc: [0.6, 1.6] }, { geo: () => montanaGeo(0xcfd8e0, true), vc: true, n: 10, y: 0, sc: [0.5, 0.8], dist: [60, 140] }],
   // O12: rascacielos grises al fondo + brownstones de ladrillo, farolas de gas y barriles junto al camino (color por vértice)
   // O24: rascacielos con fachada (3 alturas/colores) en vez de cajas grises lisas
-  ciudad: [{ geo: () => rascacieloGeo(18, 0x8a8a96), vc: true, n: 22, y: 0, sc: [0.9, 1.1], dist: [30, 76] }, { geo: () => rascacieloGeo(27, 0x9a8a78), vc: true, n: 20, y: 0, sc: [0.9, 1.1], dist: [30, 76] },
-    { geo: () => rascacieloGeo(37, 0x7a8492), vc: true, n: 18, y: 0, sc: [0.9, 1.15], dist: [34, 80] },
-    { geo: () => edificioGeo(0x9a4a32), vc: true, n: 40, y: 0, sc: [0.8, 1.1], dist: [6, 16] }, { geo: () => edificioGeo(0x7a5a4a), vc: true, n: 30, y: 0, sc: [0.8, 1.2], dist: [7, 20] },
+  ciudad: [{ geo: () => rascacieloGeo(18, 0x8a8a96), vc: true, n: 22, y: 0, sc: [0.9, 1.1], dist: [30, 76], edif: true }, { geo: () => rascacieloGeo(27, 0x9a8a78), vc: true, n: 20, y: 0, sc: [0.9, 1.1], dist: [30, 76], edif: true },
+    { geo: () => rascacieloGeo(37, 0x7a8492), vc: true, n: 18, y: 0, sc: [0.9, 1.15], dist: [34, 80], edif: true },
+    { geo: () => edificioGeo(0x9a4a32), vc: true, n: 40, y: 0, sc: [0.8, 1.1], dist: [6, 16], edif: true }, { geo: () => edificioGeo(0x7a5a4a), vc: true, n: 30, y: 0, sc: [0.8, 1.2], dist: [7, 20], edif: true },
     { geo: () => farolaGeo(), vc: true, n: 70, y: 0, sc: [1, 1], dist: [-2.5, -1.5] }, { geo: () => barrilGeo(), vc: true, n: 40, y: 0, sc: [0.9, 1.2], dist: [-1, 3] }],
 };
 export function buildDecor(stage, track) {
-  const grupo = new THREE.Group(), defs = TIPOS[stage.decor] || [];
+  const grupo = new THREE.Group(), defs = (TIPOS[stage.decor] || []).filter(d => !(d.edif && stage.relieve?.manzanas)); // M3c: en la ciudad abierta los edificios son las manzanas
   const m = new THREE.Matrix4(), p = new THREE.Vector3(), tan = new THREE.Vector3();
   let seed = 7 + stage.id; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const share = {}; // semilla compartida por grupo: mismas posiciones para las piezas de un mismo objeto

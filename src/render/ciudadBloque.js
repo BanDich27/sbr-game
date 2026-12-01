@@ -92,3 +92,40 @@ export const rascacieloGeo = (alto = 24, col = 0x8a8a96) => una(`rasc${alto}|${c
   }
   return hornearPiezas(P);
 });
+
+// M3c: manzanas edificadas de la Nueva York abierta (relieve.manzanas = [{x0,z0,x1,z1}], que son muro en la física).
+// Cada manzana = 2 × 2 edificios de fachada con textura de ventanas (12 tris cada uno), alturas 32-80 u y 3 colores:
+// 12 InstancedMesh (variantes altura × color). El tejado lleva color liso con cornisa oscura.
+const ALTOS = [32, 48, 64, 80], FACHADAS = [0x9a4a32, 0x8a8a96, 0xa89478];
+function fachadaTex(col, rx, ry) {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d'), base = new THREE.Color(col);
+  g.fillStyle = '#' + base.getHexString(); g.fillRect(0, 0, 64, 64);
+  g.fillStyle = '#' + base.clone().multiplyScalar(0.72).getHexString(); g.fillRect(0, 0, 4, 64); g.fillRect(60, 0, 4, 64); g.fillRect(0, 0, 64, 3); // pilares y cornisa por planta
+  for (let f = 0; f < 4; f++) for (let k = 0; k < 4; k++) { g.fillStyle = (f * 3 + k * 5 + col) % 7 < 2 ? '#f0d890' : '#34404e'; g.fillRect(7 + k * 14, 8 + f * 14, 8, 9); g.fillStyle = '#d8d0c0'; g.fillRect(6 + k * 14, 17 + f * 14, 10, 1); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return t;
+}
+export function buildManzanas(manzanas, semilla = 7) {
+  const grupo = new THREE.Group(); if (!manzanas?.length) return grupo;
+  let s = semilla; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const huecos = new Map(); // clave variante → [x, z, w, d]
+  for (const m of manzanas) {
+    const w = (m.x1 - m.x0) / 2, d = (m.z1 - m.z0) / 2;
+    for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) {
+      const v = Math.floor(rnd() * ALTOS.length) + '|' + Math.floor(rnd() * FACHADAS.length);
+      (huecos.get(v) || huecos.set(v, []).get(v)).push([m.x0 + w * (a + 0.5), m.z0 + d * (b + 0.5), w - 1.2, d - 1.2]);
+    }
+  }
+  const mt = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), e = new THREE.Vector3();
+  for (const [v, l] of huecos) {
+    const [ia, ic] = v.split('|').map(Number), alto = ALTOS[ia], col = FACHADAS[ic], ancho = l[0][2];
+    const lado = new THREE.MeshLambertMaterial({ color: 0xffffff, map: fachadaTex(col, Math.max(1, Math.round(ancho / 16)), alto / 16) });
+    if (!lado.map) lado.color.setHex(col);
+    const techo = new THREE.MeshLambertMaterial({ color: new THREE.Color(col).multiplyScalar(0.55) });
+    const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), [lado, lado, techo, techo, lado, lado], l.length);
+    l.forEach(([x, z, w, d], i) => { mt.compose(p.set(x, alto / 2, z), q, e.set(w, alto, d)); im.setMatrixAt(i, mt); });
+    im.computeBoundingSphere(); im.userData.manzanas = true; grupo.add(im);
+  }
+  grupo.userData.edificios = manzanas.length * 4;
+  return grupo;
+}

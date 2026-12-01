@@ -25,7 +25,8 @@ for (const s of STAGES.filter(s => s.abierto)) {
   const T = new Track(s), Rs = crearRelieve(s, T), e = s.id + ': ';
   if (Math.abs(Rs.altura(T.pts[0].x, T.pts[0].z)) > 1e-6 || Math.abs(Rs.altura(T.meta.x, T.meta.z)) > 1e-6) fail(e + 'salida y meta a altura 0');
   for (let t = 0.03; t < 0.97; t += 0.01) { const p = T.pointAt(t); if (Math.abs(Rs.altura(p.x, p.z)) > 3) fail(e + 'camino sin aplanar en t=' + t.toFixed(2)); if (Rs.muro(p.x, p.z)) fail(e + 'muro sobre el camino en t=' + t.toFixed(2)); }
-  if (s.embudo) { const a = T.pointAt(0.97), b = T.pointAt(0.972), l = Math.hypot(b.x - a.x, b.z - a.z), d = s.embudo.ancho / 2 + 25; if (!Rs.muro(a.x - (b.z - a.z) / l * d, a.z + (b.x - a.x) / l * d)) fail(e + 'embudo sin pared'); }
+  if (s.relieve?.manzanas && !(Rs.manzanas.length > 40)) fail(e + 'ciudad sin manzanas');
+  if (s.embudo && !s.relieve?.manzanas) { const a = T.pointAt(0.97), b = T.pointAt(0.972), l = Math.hypot(b.x - a.x, b.z - a.z), d = s.embudo.ancho / 2 + 25; if (!Rs.muro(a.x - (b.z - a.z) / l * d, a.z + (b.x - a.x) / l * d)) fail(e + 'embudo sin pared'); }
 }
 console.log('OK: relieve (' + ms + ' ms, celda ' + CELDA + ' u)');
 // QA-126: el acantilado (t 0.45-0.6, lado -1, off 60) tiene escalón de pared (muro) cruzándolo en perpendicular

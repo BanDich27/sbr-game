@@ -8,6 +8,7 @@ import { Race } from './race/race.js';
 import { Campeonato } from './race/stageRun.js';
 import { buildDecor, buildChevrones, escalarDecor } from './render/decor.js';
 import { buildTerreno, buildCaras, asentar } from './render/terrenoBloque.js';
+import { buildManzanas } from './render/ciudadBloque.js';
 import { crearRelieve } from './race/relieve.js';
 import { crearCampoMeta } from './race/campoMeta.js';
 import { StandFx } from './render/standFx.js';
@@ -100,7 +101,7 @@ const chev = buildChevrones(track); if (chev) scene.add(chev);
 const relieve = stage.abierto && stage.relieveFisico ? (track.relieve = crearRelieve(stage, track)) : null;
 const alt = (x, z) => relieve ? relieve.altura(x, z) : 0;
 const NIEBLA = relieve ? [120, 520, 80, 360] : [60, 260, 40, 180]; // near, far, near baja, far baja (M1d: 520 u en mapa abierto)
-if (relieve) { track.campo = crearCampoMeta(stage, track, relieve); ground.material = new THREE.MeshLambertMaterial({ color: stage.suelo }); ground.position.y = -8; scene.add(buildTerreno(stage, track, relieve)); { const caras = buildCaras(stage, track, relieve); if (caras) scene.add(caras); } for (const g of [trackG, obsG, decorG]) asentar(g, relieve); }
+if (relieve) { track.campo = crearCampoMeta(stage, track, relieve); ground.material = new THREE.MeshLambertMaterial({ color: stage.suelo }); ground.position.y = -8; scene.add(buildTerreno(stage, track, relieve)); { const caras = buildCaras(stage, track, relieve); if (caras) scene.add(caras); } if (relieve.manzanas?.length) scene.add(buildManzanas(relieve.manzanas, stage.id)); for (const g of [trackG, obsG, decorG]) asentar(g, relieve); }
 
 // Corredor jugador
 const def = getRacer(chosen);

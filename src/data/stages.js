@@ -58,6 +58,8 @@ export const STAGES = [
     puntos: [[0, 0], [0, 160], [20, 180], [160, 180], [180, 200], [180, 360], [160, 380], [40, 380],
       [20, 400], [20, 560], [40, 580], [200, 580], [220, 600], [220, 760], [240, 780], [360, 780]],
     suelo: 0xa29c92, cielo: 0xe0c0d0, pista: 0x4a4542,
+    abierto: true, relieveFisico: true, embudo: { desde: 0.9, ancho: 30 }, // M3c: cuadrícula de calles (cada calle es una ruta); llegada por la avenida final
+    relieve: { manzanas: { paso: 90, calle: 22 } },
     terreno: { resistencia: 1.0 }, rios: [{ t: 0.5, largo: 220, ancho: 10 }], decor: 'ciudad', peligro: null, jefe: 'd4c', jefeT: 0.75, eventos: [{ tipo: 'carruajes', zona: [0.3, 0.9] }],
   },
 ];

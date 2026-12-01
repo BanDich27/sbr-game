@@ -39,8 +39,26 @@ export function crearRelieve(stage, track) {
     const w = suave(Math.max(0, Math.min(1, (d - (ancho / 2 + 4)) / 24))); // aplanado junto al camino
     h *= w;
     if (Math.hypot(x - p0.x, z - p0.z) < 40 || Math.hypot(x - pm.x, z - pm.z) < 50) h = 0; // salida y meta a altura 0
-    if (emb && t >= emb.desde && d > emb.ancho / 2) { h += Math.min(30, (d - emb.ancho / 2) * 0.8); muro = true; } // embudo: paredes
+    if (emb && !cfg.manzanas && t >= emb.desde && d > emb.ancho / 2) { h += Math.min(30, (d - emb.ancho / 2) * 0.8); muro = true; } // embudo: paredes (en ciudad lo hacen las manzanas)
     alt[j * W + i] = h; mur[j * W + i] = muro ? 1 : 0;
+  }
+  // M3c: ciudad en cuadrícula (cfg.manzanas = { paso, calle }): calles cada `paso` u (ejes en múltiplos de paso) y manzanas
+  // edificadas entre ellas = muro. Una manzana que toque el camino (< ancho/2 + 6), la salida o la meta queda libre (plaza).
+  const manzanas = [];
+  if (cfg.manzanas) {
+    const { paso, calle } = cfg.manzanas, libre = ancho / 2 + 6;
+    for (let gz = Math.ceil(L.zMin / paso) * paso; gz + paso <= L.zMax; gz += paso) for (let gx = Math.ceil(L.xMin / paso) * paso; gx + paso <= L.xMax; gx += paso) {
+      const m = { x0: gx + calle / 2, z0: gz + calle / 2, x1: gx + paso - calle / 2, z1: gz + paso - calle / 2 };
+      let ok = true;
+      for (let a = 0; a <= 4 && ok; a++) for (let b = 0; b <= 4 && ok; b++) {
+        const x = m.x0 + (m.x1 - m.x0) * a / 4, z = m.z0 + (m.z1 - m.z0) * b / 4, c = cerca(x, z);
+        if (c.d < libre || (emb && c.t >= emb.desde - 0.03 && c.d < emb.ancho / 2 + 2) || Math.hypot(x - p0.x, z - p0.z) < 50 || Math.hypot(x - pm.x, z - pm.z) < 60) ok = false;
+      }
+      if (!ok) continue;
+      manzanas.push(m);
+      for (let j = Math.max(0, Math.ceil((m.z0 - L.zMin) / CELDA)); j <= Math.min(H - 1, Math.floor((m.z1 - L.zMin) / CELDA) - 1); j++)
+        for (let i = Math.max(0, Math.ceil((m.x0 - L.xMin) / CELDA)); i <= Math.min(W - 1, Math.floor((m.x1 - L.xMin) / CELDA) - 1); i++) mur[j * W + i] = 1;
+    }
   }
   // Acantilados/paredes: celdas con pendiente > 1 (45°) son muro.
   for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i, g = Math.max(Math.abs(alt[k + 1] - alt[k - 1]), Math.abs(alt[k + W] - alt[k - W])) / (2 * CELDA); if (g > 1) mur[k] = 1; }
@@ -49,5 +67,5 @@ export function crearRelieve(stage, track) {
   const muroEn = (x, z) => { const c = celda(x, z); if (c.i < 0 || c.j < 0 || c.i >= W || c.j >= H) return false; return mur[c.j * W + c.i] === 1; };
   // pendiente en la dirección de marcha `ang` (0 = +Z): Δh/Δd (+ = cuesta arriba).
   const pendiente = (x, z, ang) => { const sx = Math.sin(ang) * 2, sz = Math.cos(ang) * 2; return (altura(x + sx, z + sz) - altura(x - sx, z - sz)) / 4; };
-  return { altura, pendiente, muro: muroEn, W, H, ancho: W * CELDA };
+  return { altura, pendiente, muro: muroEn, W, H, ancho: W * CELDA, manzanas };
 }

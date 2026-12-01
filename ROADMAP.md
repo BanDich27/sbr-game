@@ -55,7 +55,7 @@ Specs: `fase15-sensacion.md` (X1-X4), `fase15-pantallas.md` (X5-X7), `fase15-mun
 - [x] [dev] X4b Retroceso visible del rival al recibir un golpe melee (giro de 15° del caballo y desplazamiento de 1,5 u en 0,2 s, solo visual o con impulso en lógica) → fase15-sensacion.md §X4
 - [x] [dev] X9 Música propia de Misisipi, Michigan y Nueva York (`musica.etapa` 0-6) y capa de tensión en el último 15 % / embudo + test → fase15-mundo.md §X9
 - [ ] [dev] X10 Draw calls de la salida (424 en E1 con 10 rivales): desglose por grupo en `?debug`, fusionar piezas rígidas de jinete/caballo, objetivo ≤ 320 → §X10
-- [ ] [dev] X11 HUD táctil horizontal sin solapes: barra E/Q/F/G e icono de rol fuera del minimapa, velocímetro fuera de la barra de resistencia; incluye QA-96 y QA-142 → fase15-r3.md §X11
+- [x] [dev] X11 (velocímetro a la derecha de la barra en horizontal; QA-96/142 siguen abiertas) HUD táctil horizontal sin solapes: barra E/Q/F/G e icono de rol fuera del minimapa, velocímetro fuera de la barra de resistencia; incluye QA-96 y QA-142 → fase15-r3.md §X11
 - [x] [dev] X12 Arco de salida que no tape el HUD en la cuenta y los primeros 2-3 s (adelantarlo, subirlo o fundir la pancarta de cerca) → fase15-r3.md §X12
 - [x] [dev] X13 (offsets del aviso relativos al alto; los textos 3D de rivales quedan para X13b) Textos de impacto («¡BAM!», «¡ZAS!», avisos de Spin) sin pisar el letrero grande del Stand, también a 390 px de alto → fase15-r3.md §X13
 - [x] [dev] X14 (vista previa encuadrada al jinete; la fila de botones inferior sigue requiriendo scroll en 720p) Menú 1280×720: última fila sin cortar y vista previa del jinete bien encuadrada (≥ 60 % del recuadro) → fase15-r3.md §X14

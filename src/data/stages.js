@@ -7,6 +7,8 @@ export const STAGES = [
     puntos: [[0, 0], [0, 120], [60, 230], [170, 290], [290, 300], [390, 360], [420, 470],
       [350, 570], [230, 600], [110, 650], [60, 760], [120, 860], [240, 900]],
     suelo: 0xe0b878, cielo: 0xf2c98a, pista: 0xc9a56a,
+    abierto: true, relieveFisico: true, embudo: { desde: 0.88, ancho: 70 }, // M3: dunas y acantilado costero; entrada final entre dunas altas
+    relieve: { colinas: [{ t: 0.18, lado: 1, off: 70, r: 35, h: 8 }, { t: 0.35, lado: -1, off: 80, r: 45, h: 10 }, { t: 0.55, lado: 1, off: 90, r: 40, h: 9 }, { t: 0.72, lado: -1, off: 75, r: 35, h: 8 }], acantilados: [{ t0: 0.4, t1: 0.55, lado: 1, off: 55, alto: 8 }] },
     terreno: { resistencia: 1.0 }, decor: 'playa', peligro: null,
   },
   {
@@ -23,6 +25,8 @@ export const STAGES = [
     puntos: [[0, 0], [0, 120], [90, 180], [110, 280], [20, 340], [0, 440], [100, 500], [130, 600],
       [40, 660], [20, 760], [110, 820], [150, 920], [80, 1000]],
     suelo: 0x5a8a4a, cielo: 0x9ac0e0, pista: 0x8a7a6a,
+    abierto: true, relieveFisico: true, embudo: { desde: 0.88, ancho: 50 }, // M3: puerto de montaña: picos, cortados y desfiladero final
+    relieve: { colinas: [{ t: 0.12, lado: -1, off: 70, r: 45, h: 26 }, { t: 0.33, lado: 1, off: 80, r: 50, h: 30 }, { t: 0.5, lado: -1, off: 85, r: 55, h: 28 }, { t: 0.68, lado: 1, off: 75, r: 45, h: 24 }], acantilados: [{ t0: 0.25, t1: 0.4, lado: -1, off: 50, alto: 14 }, { t0: 0.55, t1: 0.7, lado: 1, off: 55, alto: 12 }], barrancos: [{ t: 0.45, lado: 1, off: 60, largo: 70, ancho: 18, hondo: 7 }] },
     terreno: { resistencia: 1.1 }, rios: [{ t: 0.2, largo: 220, ancho: 10 }, { t: 0.75, largo: 220, ancho: 10 }], decor: 'montana', peligro: 'catch_the_rainbow', jefe: 'blackmore', jefeT: 0.6, zona: [0.35, 0.6],
   },
   {
@@ -37,12 +41,16 @@ export const STAGES = [
     id: 5, nombre: 'Etapa 5: Río Misisipi', ancho: 16, escala: 1.5,
     puntos: [[0, 0], [0, 140], [-50, 260], [-20, 380], [70, 470], [60, 600], [-40, 700], [-30, 820], [60, 900], [160, 940]],
     suelo: 0x5a7a3a, cielo: 0xb8d8c0, pista: 0x7a6a4a,
+    abierto: true, relieveFisico: true, embudo: { desde: 0.88, ancho: 70 }, // M3: ciénaga casi llana con zanjas y lomas; llegada entre terraplenes
+    relieve: { colinas: [{ t: 0.3, lado: 1, off: 70, r: 40, h: 6 }, { t: 0.65, lado: -1, off: 75, r: 45, h: 7 }], barrancos: [{ t: 0.2, lado: -1, off: 60, largo: 70, ancho: 18, hondo: 3 }, { t: 0.55, lado: 1, off: 65, largo: 80, ancho: 20, hondo: 3 }] },
     terreno: { resistencia: 1.1 }, rios: [{ t: 0.25, largo: 260, ancho: 18, vado: true }, { t: 0.5, largo: 260, ancho: 18 }, { t: 0.78, largo: 260, ancho: 18, vado: true }], superficies: [{ tipo: 'barro', t: 0.15, lado: 1, off: 30, r: 22 }, { tipo: 'barro', t: 0.38, lado: -1, off: 34, r: 26 }, { tipo: 'barro', t: 0.62, lado: 1, off: 32, r: 20 }, { tipo: 'barro', t: 0.88, lado: -1, off: 30, r: 24 }], decor: 'pantano', peligro: null,
   },
   {
     id: 6, nombre: 'Etapa 6: Lago Michigan', ancho: 14, escala: 1.5,
     puntos: [[0, 0], [0, 130], [70, 240], [200, 280], [310, 240], [390, 330], [380, 470], [290, 560], [160, 590], [60, 650], [40, 780], [100, 870]],
     suelo: 0xe8eef2, cielo: 0xcfe0f0, pista: 0xa8b4c0,
+    abierto: true, relieveFisico: true, embudo: { desde: 0.88, ancho: 60 }, // M3: colinas nevadas, cortado de hielo y paso final entre laderas
+    relieve: { colinas: [{ t: 0.15, lado: 1, off: 80, r: 50, h: 18 }, { t: 0.4, lado: -1, off: 85, r: 55, h: 20 }, { t: 0.62, lado: 1, off: 80, r: 45, h: 16 }, { t: 0.8, lado: -1, off: 70, r: 40, h: 14 }], acantilados: [{ t0: 0.3, t1: 0.45, lado: 1, off: 55, alto: 10 }] },
     terreno: { resistencia: 1.2 }, rios: [{ t: 0.4, largo: 240, ancho: 12 }], superficies: [{ tipo: 'hielo', t: 0.2, lado: -1, off: 28, r: 24 }, { tipo: 'hielo', t: 0.45, lado: 1, off: 32, r: 28 }, { tipo: 'hielo', t: 0.7, lado: -1, off: 30, r: 22 }], decor: 'invierno', peligro: null,
   },
   {

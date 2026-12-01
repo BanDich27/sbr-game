@@ -34,6 +34,13 @@ export function crearCampoMeta(stage, track, relieve) {
       const c2 = c + d * CELDA_C * f; if (c2 < dist[k2]) { dist[k2] = c2; mt.push(c2, k2); }
     }
   }
+  // M3: bolsas sin salida (celdas transitables rodeadas de muro en la rejilla de 8 u, frecuentes en montaña): en vez de ∞
+  // (t = 0 y la IA sin gradiente) reciben la distancia de la celda alcanzable más cercana + el trayecto ×2 cruzando lo que haga falta.
+  { const tmp = Float64Array.from(dist), mh = new Monton(); let hay = false;
+    for (let k = 0; k < W * H; k++) { if (Number.isFinite(dist[k])) mh.push(dist[k], k); else if (vel[k] > 0) hay = true; }
+    if (hay) { while (mh.n) { const [c, k] = mh.pop(); if (c > tmp[k]) continue; const i = k % W, j = (k / W) | 0;
+        for (const [di, dj, d] of D) { const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= W || jj >= H) continue; const k2 = jj * W + ii; if (Number.isFinite(dist[k2])) continue; const c2 = c + d * CELDA_C * 2; if (c2 < tmp[k2]) { tmp[k2] = c2; mh.push(c2, k2); } } }
+      for (let k = 0; k < W * H; k++) if (vel[k] > 0 && !Number.isFinite(dist[k])) dist[k] = tmp[k]; } }
   const restante = (x, z) => {
     const fx = (x - L.xMin) / CELDA_C, fz = (z - L.zMin) / CELDA_C, i = Math.floor(fx), j = Math.floor(fz); if (i < 0 || j < 0 || i >= W - 1 || j >= H - 1) return LEJOS;
     const u = fx - i, v = fz - j, k = j * W + i, g = q => (Number.isFinite(q) ? q : LEJOS);

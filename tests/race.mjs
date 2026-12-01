@@ -71,7 +71,7 @@ console.log('OK: regresiones de Racer, Track, colisiones, resultados y formato')
 
 // A1: progreso por distancia restante; un atajo fuera del camino da t coherente y la meta termina.
 {
-  const tr = new Track(STAGES[0]), rr = new Racer(getRacer('johnny')), rc = new Race(tr, [rr]);
+  const tr = new Track({ ...STAGES[0], abierto: false }), rr = new Racer(getRacer('johnny')), rc = new Race(tr, [rr]);
   const p = tr.pts[200]; rr.x = p.x + 30; rr.z = p.z; rr.hint = 200; rc.state = 'carrera';
   rr.update(1 / 60, { acel: 0, giro: 0, sprint: false }, tr);
   if (Math.abs(rr.t - 0.5) > 0.1 || !(rr.restante > 0)) { console.error('FALLO progreso en atajo', rr.t); process.exit(1); }

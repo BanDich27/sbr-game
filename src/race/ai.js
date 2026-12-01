@@ -29,7 +29,9 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     if (at >= 0) { a.tomar ||= {}; if (a.tomar[at] === undefined) a.tomar[at] = tomaAtajo(D0 === DIFICULTADES.dificil ? 'dificil' : D0 === DIFICULTADES.facil ? 'facil' : 'normal', r.stamina, Math.random()); if (a.tomar[at] && !(a.sinAtajoHasta > r.t)) { tx = track.atajos[at].b.x; tz = track.atajos[at].b.z; } }
   }
   if (a.sinCampo > 0) a.sinCampo -= dt;
-  if (track.campo && a.ruta !== 'atajo' && !(a.sinCampo > 0)) { // M2: mapa abierto: sigue el campo de distancias (mejor de 9 direcciones a 30 u; las paredes cuentan como ∞)
+  const cercaMeta = track.campo && Math.hypot(track.meta.x - r.x, track.meta.z - r.z) < 45;
+  if (cercaMeta) { const P = track.pts, N = P.length - 1, ex = P[N].x - P[N - 3].x, ez = P[N].z - P[N - 3].z, l = Math.hypot(ex, ez) || 1; tx = track.meta.x + ex / l * 15; tz = track.meta.z + ez / l * 15; } // M3: junto a la meta, directo a cruzar la línea (las sondas de muro chocaban con el fondo del embudo y daban media vuelta)
+  else if (track.campo && a.ruta !== 'atajo' && !(a.sinCampo > 0)) { // M2: mapa abierto: sigue el campo de distancias (mejor de 9 direcciones a 30 u; las paredes cuentan como ∞)
     const R = track.relieve, C = track.campo; let mejor = null, mc = Infinity;
     for (let k = -4; k <= 4; k++) { const ang = r.heading + k * 0.35, px = r.x + Math.sin(ang) * 30, pz = r.z + Math.cos(ang) * 30; if (R?.muro(px, pz) || R?.muro(r.x + Math.sin(ang) * 15, r.z + Math.cos(ang) * 15)) continue; const c = C.restante(px, pz) + Math.abs(k) * 4 + (a.sesgo || 0) * k; if (c < mc) { mc = c; mejor = [px, pz]; } }
     if (mejor) { tx = mejor[0]; tz = mejor[1]; }
@@ -50,6 +52,9 @@ export function aiInput(r, race, player, dt = 1 / 60) {
   a.atasco = r.speed < 1.5 && race.state === 'carrera' ? a.atasco + dt : 0;
   // QA-130: ni terminados, ni eliminados, ni aturdidos cuentan como parados
   a.parado = r.speed < 2 && race.state === 'carrera' && !r.finished && !r.eliminado && !r.fx.stun ? (a.parado || 0) + dt : 0;
+  if (track.campo && race.state === 'carrera' && !r.finished && !r.eliminado) { // M3: rebotando contra rocas lejos del camino (se mueve pero no avanza: < 6 u en 4 s) → vuelve al camino
+    if (!a.pRef || Math.hypot(r.x - a.pRef.x, r.z - a.pRef.z) > 6) a.pRef = { x: r.x, z: r.z, t: 0 }; else if ((a.pRef.t += dt) > 4) { recolocar(r, track); a.pRef = null; a.sinCampo = 3; }
+  }
   if (a.parado > 3 && track.campo) { recolocar(r, track); a.parado = 0; a.sinCampo = 3; } // M2: pegado a una pared > 3 s → vuelve al camino
   if (a.atasco > 2) { a.ruta = 'camino'; a.atasco = 0; a.sinCampo = 4; /* M2: tras un atasco vuelve al camino unos segundos */ a.sinAtajoHasta = r.t + 0.1; } // QA-82: atascada → abandona también el atajo de riesgo
   // QA-68: sin progreso real (rebotes contra obstáculos) durante 3 s => vuelve al camino aunque la velocidad no sea nula

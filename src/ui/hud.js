@@ -1,4 +1,5 @@
 import { anilloTactil } from './touch.js';
+import { registrarPartida } from '../dificultadSugerida.js';
 import { ROLES } from '../data/stands.js';
 import { puntosEquipo, BANDOS, bandoDe } from '../data/bandos.js';
 import { premioRacha, NOMBRES as NOMBRES_RACHA } from '../race/rachaAdelantos.js';
@@ -223,7 +224,7 @@ export class Hud {
           if (this.modo === 'semanal' && this.semanalOk !== undefined) a.perfil.semanal = this.semanalOk;
           if (this.modo === 'desafio' && this.desafioOk) { a.perfil.desafios[fechaHoy()] = true; }
           const lg = this.modo === 'contrarreloj' ? { perfil: a.perfil, nuevos: [] } : comprobarLogros(a.perfil, { puesto, finished: true, velMax: (pl.velMax || 0) * 3.6, aciertos: pl.aciertos || 0, mejorCombo: pl.mejorCombo || 0, partes: pl.partes || 0, jefes: pl.jefes || 0, modo: this.modo, dificultad: store.get('sbrDif') || 'normal' }, fechaHoy());
-          a.perfil = lg.perfil; // T3: contratos diarios (no progresan en Contrarreloj)
+          a.perfil = lg.perfil; if (this.modo === 'campeonato' || this.modo === 'eliminatoria' || this.modo === 'rapida') a.perfil = registrarPartida(a.perfil, puesto, store.get('sbrDif') || 'normal'); // BB6: historial para sugerir dificultad; T3: contratos diarios (no progresan en Contrarreloj)
           const ct = progresar(a.perfil.contratos, fechaHoy(), { puesto, finished: true, velMax: (pl.velMax || 0) * 3.6, aciertos: pl.aciertos || 0, mejorCombo: pl.mejorCombo || 0, partes: pl.partes || 0, jefes: pl.jefes || 0, usosE: pl.usosE || 0, modo: this.modo, dificultad: store.get('sbrDif') || 'normal' });
           a.perfil = { ...a.perfil, contratos: ct.estado, dolares: a.perfil.dolares + ct.premio.dolares, xp: a.perfil.xp + ct.premio.xp };
           const pz = sumarXpPase(a.perfil, mesDe(fechaHoy()), rec.xp + ct.premio.xp); a.perfil = pz.perfil; // V2: XP del mes para el pase

@@ -16,6 +16,7 @@ import { openOptions } from './optionsPanel.js';
 import { openControles } from './ayuda.js';
 import { STAGES } from '../data/stages.js';
 import { DIFICULTADES } from '../data/dificultad.js';
+import { sugerirDificultad, marcarSugerencia, limpiaPartidas } from '../dificultadSugerida.js';
 import { STANDS, TECNICAS, ROLES } from '../data/stands.js';
 import { buildRacer, animateRacer } from '../render/characters.js';
 import { EQUIPO, MAX_PUESTOS } from '../data/equipo.js';
@@ -82,8 +83,11 @@ export function showMenu(onStart, saved, onContinue) {
   };
   if (saved && onContinue) { const b = document.createElement('button'); b.id = 'cont'; b.style.cssText = 'grid-column:1/3;font-size:16px;padding:8px'; b.textContent = `Continuar campeonato (etapa ${saved.camp.etapaActual + 1})`; b.onclick = () => { renderer.setAnimationLoop(null); onContinue(saved); }; lista.appendChild(b); }
   RACERS.forEach(d => { const b = document.createElement('button'); b.className = 'r'; b.dataset.id = d.id; b.textContent = (libre(d.id) ? '' : '🔒 ') + d.nombre; b.title = libre(d.id) ? '' : 'Rango ' + ['Novato', 'Jinete', 'Veterano', 'As del galope', 'Campeón'][BLOQUEO[d.id].rango] + ' o $' + BLOQUEO[d.id].precio; b.onclick = () => pick(d); lista.appendChild(b); });
-  let dif = 'normal'; const difEl = el.querySelector('.dif');
+  const sug0 = sugerirDificultad(perfil, 'normal'); let dif = sug0 === 'facil' && limpiaPartidas(perfil.partidas).n === 0 ? 'facil' : 'normal'; const difEl = el.querySelector('.dif'); // BB6: perfil nuevo = Fácil por defecto
   Object.entries(DIFICULTADES).forEach(([k, v]) => { const b = document.createElement('button'); b.className = 'r'; b.style.margin = '0 4px'; b.textContent = v.nombre; b.onclick = () => { dif = k; [...difEl.children].forEach(c => c.classList.toggle('sel', c === b)); }; if (k === dif) b.classList.add('sel'); difEl.appendChild(b); });
+  { // BB6: sugerencia de dificultad (una sola vez por carrera nueva; un clic la aplica)
+    const s = sugerirDificultad(perfil, dif); if (s && limpiaPartidas(perfil.partidas).n > 0) { const sb = document.createElement('button'); sb.className = 'r'; sb.style.cssText = 'display:block;margin:6px auto;font-size:14px;border-color:#ffd34a'; sb.textContent = s === 'normal' ? '¿Listo para Normal?' : '¿Probamos Fácil?'; sb.onclick = () => { dif = s; [...difEl.children].forEach(c => c.classList.toggle('sel', c.textContent === DIFICULTADES[s].nombre)); sb.remove(); }; difEl.parentNode.insertBefore(sb, difEl); perfil = marcarSugerencia(perfil, s); guardarPerfil(perfil); }
+  }
   el.querySelector('#opc').onclick = () => openOptions(el, () => { // QA-13: las opciones visuales se aplican también en el menú
     document.body.classList.toggle('hud-grande', opts.hudGrande); document.body.classList.toggle('daltonico', !!opts.daltonico); document.body.style.setProperty('--hud-escala', (opts.hudEscala ?? 1) * (opts.hudGrande ? 1.3 : 1));
   });

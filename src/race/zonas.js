@@ -40,7 +40,7 @@ export class Zonas {
           for (const r of R) {
             if (r.finished || r.eliminado || Math.hypot(r.x - z.x, r.z - z.z) > z.r || Zonas.esquiva(r)) continue;
             if (z.cfg.stun) this.race.stands.add(r, { tipo: 'stun', restante: z.cfg.stun }); else this.race.stands.add(r, { tipo: 'speedMult', restante: z.cfg.dur, v: z.cfg.mult });
-            r.speed *= 0.5;
+            r.speed *= 0.5; r.zonaGolpes = (r.zonaGolpes || 0) + 1; // Z5: cuenta para el objetivo «sin zonas»
           }
         }
       } else if ((z.t -= dt) <= 0) z.estado = 'idle';

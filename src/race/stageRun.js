@@ -1,16 +1,19 @@
 import { puntosPorPuesto, STAGES } from '../data/stages.js';
+import { PREMIO_OBJETIVO } from './objetivos.js';
 // Campeonato: puntos y tiempo total acumulados entre etapas (lógica pura, serializable).
 export class Campeonato {
   constructor(ids, estado) {
     this.ids = ids; this.dificultad = 'normal'; this.etapaActual = 0; this.puntos = {}; this.tiempo = {};
     ids.forEach(i => { this.puntos[i] = 0; this.tiempo[i] = 0; });
     if (estado) Object.assign(this, estado);
+    this.semilla ??= Math.floor(Math.random() * 1e9); // Z5: semilla del campeonato (objetivos de etapa)
   }
   get terminado() { return this.etapaActual >= STAGES.length; }
   // resultados: [{id, finished, time}] ordenados por puesto. No muta: devuelve {puntos, tiempo}.
   calcular(resultados) {
     const puntos = { ...this.puntos }, tiempo = { ...this.tiempo }, ganador = resultados[0].time;
-    resultados.forEach((r, i) => { puntos[r.id] += puntosPorPuesto(i + 1) + 2 * (r.partes || 0) + (r.sprintPts || 0); tiempo[r.id] += r.finished ? r.time : ganador + 30; });
+    const final = this.etapaActual === STAGES.length - 1; // Z5: gran final, los puntos de puesto valen ×1,5
+    resultados.forEach((r, i) => { puntos[r.id] += Math.round(puntosPorPuesto(i + 1) * (final ? 1.5 : 1)) + 2 * (r.partes || 0) + (r.sprintPts || 0) + (r.objetivo ? PREMIO_OBJETIVO.puntos : 0); tiempo[r.id] += r.finished ? r.time : ganador + 30; });
     return { puntos, tiempo };
   }
   registrar(resultados) { Object.assign(this, this.calcular(resultados)); this.etapaActual++; }
@@ -19,5 +22,5 @@ export class Campeonato {
       .sort((a, b) => b.puntos - a.puntos || a.tiempoTotal - b.tiempoTotal);
   }
   vistaPrevia(resultados) { return this.general(this.calcular(resultados)); }
-  toJSON() { return { dificultad: this.dificultad, etapaActual: this.etapaActual, puntos: this.puntos, tiempo: this.tiempo, nemesis: this.nemesis }; }
+  toJSON() { return { semilla: this.semilla, dificultad: this.dificultad, etapaActual: this.etapaActual, puntos: this.puntos, tiempo: this.tiempo, nemesis: this.nemesis }; }
 }

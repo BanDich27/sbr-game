@@ -61,6 +61,7 @@ import { puertaSprint, materialSuelo, rampaGeo, RAMPA } from './render/escenario
 import { enRampa } from './race/rampas.js';
 import { store } from './storage.js';
 import { colaLetreros } from './ui/letreros.js';
+import { objetivoDe, cumple } from './race/objetivos.js';
 import { Arena, ARENA, etapaArena, salidasArena, limitarArena, rachaArena } from './race/arena.js';
 
 const chosen = store.get('sbrPlayer');
@@ -138,6 +139,16 @@ const arenaRival = modo === 'arena' ? (() => { const l = RACERS.filter(r => r.id
 const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || r.id === arenaRival || modo === 'eliminatoria' || (modo === 'relevos' && r.id !== 'ringo' && r.id !== 'blackmore') || (desafio && desafio.rivales.includes(r.id)) || (semanal && semanal.rivales.includes(r.id)))).map(d => { const r = new Racer(d); if (modo === 'relevos') r.bando = bandoDe(d.id); initAi(r, { dificultad: semanal?.regla.id === 'rivalesFuria' ? 'dificil' : camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(nombreCorto(d), d.id === nemId ? '#ff4040' : '#fff', d.id === nemId)); if (d.id === nemId) r.ai.dif *= 1.05; const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
 // F2: avisos grandes y temblor de cámara
 let arena = null, arenaPausa = 0, zonasG = null;
+// Z5: objetivo de etapa del campeonato (una línea bajo la posición, tachada al cumplirlo)
+const objEl = document.createElement('div'); objEl.style.cssText = 'position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:2;max-width:60vw;text-align:center;font:bold 14px sans-serif;color:#ffe070;text-shadow:0 0 4px #000;pointer-events:none;display:none'; document.body.appendChild(objEl);
+const objetivoEtapa = modo === 'campeonato' ? objetivoDe(camp.semilla, camp.etapaActual) : null;
+let objHecho = false;
+function pintaObjetivo() {
+  if (!objetivoEtapa) return; objEl.style.display = 'block';
+  const nem = nemId ? race.racers.find(x => x.def.id === nemId) : null, ok = cumple(objetivoEtapa, { sprintPts: player.sprintPts, sprintsOro: player.sprintsOro, stamina: player.stamina, partes: player.partes, aciertos: player.aciertos, zonaGolpes: player.zonaGolpes, delanteNemesis: !!nem && player.t > nem.t, finished: true }) && objetivoEtapa.id !== 'resistencia' && objetivoEtapa.id !== 'nemesis' && objetivoEtapa.id !== 'zonas';
+  if (ok && !objHecho) { objHecho = true; aviso('¡OBJETIVO CUMPLIDO!', 2); }
+  objEl.innerHTML = (objHecho ? '<s style="opacity:.6">' : '') + '🎯 ' + objetivoEtapa.texto + (objHecho ? '</s> ✔' : '');
+}
 const arenaEl = document.createElement('div'); arenaEl.style.cssText = 'position:fixed;top:72px;left:50%;transform:translateX(-50%);width:min(560px,70vw);z-index:2;pointer-events:none;font:700 14px sans-serif;color:#fff;text-shadow:0 0 4px #000;display:none'; document.body.appendChild(arenaEl);
 function arenaColocar() { race?.stands?.limpiarFinal(); const [a, b] = salidasArena(); [[player, a], [rivals[0].r, b]].forEach(([r, s]) => { r.x = s.x; r.z = s.z; r.heading = s.heading; r.speed = 0; }); }
 function arenaHud() {
@@ -354,7 +365,7 @@ const presCard = document.createElement('div'); presCard.style.cssText = 'positi
 const presLook = new THREE.Vector3(); let presLista = [];
 let pres = 0, presK = -1, slowT = 0, slowHecho = false;
 function start() {
-  cola.limpiar(); duelo = estadoDuelo(); avisoSprint = [false, false]; sfx.musica.intenso = false; if (retos.length) { retos = crearRetos(stage, track); }
+  cola.limpiar(); objHecho = false; duelo = estadoDuelo(); avisoSprint = [false, false]; sfx.musica.intenso = false; if (retos.length) { retos = crearRetos(stage, track); }
   charla.reset();
   rivals.forEach(x => { x.cdFrase = 0; });
   consejoT = 0; consejoEl.style.opacity = 0;
@@ -609,7 +620,7 @@ function frame() {
   if (lluviaFx) { lluviaAcc += dt * (opts.reducirDestellos ? 60 : esBaja() ? 120 : 240); /* QA-79: tasa por segundo, no por frame */ for (; lluviaAcc >= 1; lluviaAcc--) lluviaFx.emit(camera.position.x + (Math.random() - 0.5) * 50, camera.position.z + (Math.random() - 0.5) * 50, 0, 16 + alt(camera.position.x, camera.position.z) + Math.random() * 6); lluviaFx.update(dt, camera.position); }
   viento.update(dt, camera.position); dust.update(dt, camera.position); chispas.update(dt, camera.position); dustCampo.update(dt, camera.position); splash.update(dt, camera.position);
   if (race.hazards.aviso && race.hazards.avisado !== race.hazards.nAvisos) { race.hazards.avisado = race.hazards.nAvisos; { aviso(race.hazards.aviso === 'estampida' ? '¡ESTAMPIDA!' : race.hazards.aviso === 'tren' ? '¡TREN!' : '¡CARRUAJES!'); if (race.hazards.aviso === 'tren') { sfx.beep(520, 0.5, 0.2, 'sawtooth'); sfx.retardo(() => sfx.beep(390, 0.7, 0.2, 'sawtooth'), 450); } } }
-  hz?.userData.update?.(race.clock || 0); zonasG?.userData.update?.(race.clock || 0); fx.camara = camera; fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
+  hz?.userData.update?.(race.clock || 0); zonasG?.userData.update?.(race.clock || 0); pintaObjetivo(); fx.camara = camera; fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
   hud.update(race, player, dt, camera); if (pres > 0) hud.cnt.textContent = ''; pintaAvisos(dt); // Q1: sin «4» de cuenta durante la presentación
   renderer.render(scene, camera);
 }

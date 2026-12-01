@@ -14,7 +14,8 @@ import { sumarXpPase, mesDe } from '../pase.js';
 import { abrev } from './etiquetas.js';
 import { registrarTramo } from '../race/carreraJefes.js';
 import { progresar } from '../contratos.js';
-import { estadoNemesis, registrarFinal } from '../race/nemesis.js';
+import { estadoNemesis, registrarFinal, nemesisDe } from '../race/nemesis.js';
+import { objetivoDe, cumple as cumpleObjetivo, PREMIO_OBJETIVO } from '../race/objetivos.js';
 import { medallaDePuesto, registrarTiempoModo, actualizarRecords, leerRecords, guardarRecords } from '../records.js';
 import { showChampion } from './champion.js';
 import { store, save } from '../storage.js';
@@ -166,7 +167,11 @@ export class Hud {
       this.table.innerHTML = race.results().map((r, i, arr) =>
         `<tr><td>${r.finished ? 1 + arr.filter(o => o.finished && o.time < r.time).length : i + 1}º</td><td>${r.def.nombre}${r.def.id === store.get('sbrPlayer') && tituloJ ? '<br><small style="color:#ffd34a">«' + tituloJ + '»</small>' : ''}${r.def.id === store.get('sbrPlayer') && r.finished ? ' ' + ({ oro: '🥇', plata: '🥈', bronce: '🥉' }[medallaDePuesto(1 + arr.filter(o => o.finished && o.time < r.time).length)] || '') : ''}</td><td>${r.eliminado ? 'ELIMINADO' : r.finished ? fmt(r.time) : r.estimado ? '≈' + fmt(r.time) : '—'}</td></tr>`).join('');
       const nom = id => race.racers.find(r => r.def.id === id).def.nombre;
-      this.lastRes = race.results().map(r => ({ id: r.def.id, finished: (r.finished || !!r.estimado) && !r.eliminado, time: r.time, partes: r.partes || 0, sprintPts: r.sprintPts || 0 }));
+      { // Z5: objetivo de etapa del campeonato (solo el jugador)
+        const rr = race.results(), pl0 = rr.find(r => !r.ai) || rr[0], nem = this.modo === 'campeonato' ? nemesisDe(camp.nemesis) : null, iP = rr.indexOf(pl0), iN = nem ? rr.findIndex(r => r.def.id === nem) : -1;
+        this.objetivoOk = this.modo === 'campeonato' && cumpleObjetivo(objetivoDe(camp.semilla, camp.etapaActual), { sprintPts: pl0.sprintPts, sprintsOro: pl0.sprintsOro, stamina: pl0.stamina, partes: pl0.partes, aciertos: pl0.aciertos, zonaGolpes: pl0.zonaGolpes, delanteNemesis: iN >= 0 && iP < iN, finished: pl0.finished });
+        this.lastRes = rr.map(r => ({ id: r.def.id, finished: (r.finished || !!r.estimado) && !r.eliminado, time: r.time, partes: r.partes || 0, sprintPts: r.sprintPts || 0, objetivo: r === pl0 && this.objetivoOk }));
+      }
       const ult = this.camp.etapaActual >= 4, camp0 = this.modo === 'campeonato', gc = camp0 ? this.camp.vistaPrevia(this.lastRes) : [];
       if (camp0) this.gc.innerHTML = `<h2>${ult ? 'Ganador del Steel Ball Run: ' + nom(gc[0].id) : 'Clasificación general'}</h2><table>` +
         gc.map((g, i) => `<tr><td>${i + 1}º</td><td>${nom(g.id)}</td><td>${g.puntos} pts</td><td>${fmt(g.tiempoTotal)}</td></tr>`).join('') + '</table>';
@@ -198,6 +203,7 @@ export class Hud {
             else rec = { dolares: Math.round(rec.dolares / 2), xp: Math.round(rec.xp / 2) };
             extraTxt = '<br>' + (ok ? '¡DESAFÍO CUMPLIDO!' : 'Desafío fallido') + ' · ' + d.condicion.texto; this.desafioOk = ok;
           }
+          if (this.objetivoOk) { rec = { dolares: rec.dolares + PREMIO_OBJETIVO.dolares, xp: rec.xp }; extraTxt += '<br>¡OBJETIVO CUMPLIDO! +' + PREMIO_OBJETIVO.puntos + ' pts · +$' + PREMIO_OBJETIVO.dolares; } // Z5
           if (this.modo === 'eliminatoria') rec = { dolares: Math.round(rec.dolares * 1.5), xp: Math.round(rec.xp * 1.5) }; // U4: gana como una victoria ×1.5
           if (this.modo === 'semanal') { // U3: premio una vez por semana si se termina en el podio
             const sem = semanaDe(fechaHoy()), ya = leerPerfil().semanal === sem, ok = puesto <= 3;

@@ -19,7 +19,7 @@ import { Sfx } from './audio.js';
 import { setupTouch } from './ui/touch.js';
 import { Dust } from './render/dust.js';
 import { decidirCalidad } from './calidad.js';
-import { siguienteConsejo, CONSEJOS } from './tutorial.js';
+import { siguienteConsejo, textoConsejo } from './tutorial.js';
 import { Charla } from './ui/charla.js';
 import { elegirPresentados } from './presentacion.js';
 import { STANDS } from './data/stands.js';
@@ -338,7 +338,7 @@ function consejos(dt) {
     usoE: race.stands.nPlayer > 0, rivalCerca: race.racers.some(o => o !== player && !o.eliminado && Math.hypot(o.x - player.x, o.z - player.z) < 4), pozoCerca: !!track.pozos?.some(w => Math.hypot(player.x - w.x, player.z - w.z) < 30), stamina: player.stamina };
   const id = siguienteConsejo(e, consejosVistos); if (!id) return;
   consejosVistos.push(id); try { localStorage.setItem('sbrConsejos', JSON.stringify(consejosVistos)); } catch {}
-  consejoEl.textContent = CONSEJOS[id]; consejoEl.style.opacity = 1; consejoT = 3.5;
+  consejoEl.textContent = textoConsejo(id, player.st?.def?.rol || STANDS[player.def.stand]?.rol, apuntable()); consejoEl.style.opacity = 1; consejoT = 3.5;
 }
 const presCard = document.createElement('div'); presCard.style.cssText = 'position:fixed;bottom:12%;left:50%;transform:translateX(-50%);min-width:240px;padding:10px 20px;background:#000c;color:#fff;font:bold 22px sans-serif;border:4px solid #ffd34a;border-radius:10px;z-index:7;text-align:center;display:none;pointer-events:none'; document.body.appendChild(presCard);
 const presLook = new THREE.Vector3(); let presLista = [];

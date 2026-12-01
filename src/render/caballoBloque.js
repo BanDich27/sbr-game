@@ -91,10 +91,16 @@ export function caballoBloque(cb) {
   B(cabeza, 0.14, 0.12, 0.16, crin, 0, 0.27, 0.12, -0.3); // tupé
   // Cola: 3 tramos encadenados
   const cola = piv(cuerpo, 0, 1.36, -1.04); let seg = cola; const colas = [];
-  [[0.13, 0.3, 0.14], [0.17, 0.36, 0.2], [0.2, larga ? 0.5 : 0.4, 0.26]].forEach(([g, l, a], i) => { // P4: se ensancha hacia la punta (mechón), no un palo
+  [[0.13, 0.3, 0.14], [0.18, 0.34, 0.2]].forEach(([g, l, a], i) => { // P4: se ensancha hacia la punta (mechón), no un palo
     B(seg, g, a, l, crin, 0, 0, -l / 2); colas.push(seg);
-    if (i < 2) seg = piv(seg, 0, 0, -l + 0.02);
+    seg = piv(seg, 0, 0, -l + 0.02);
   });
+  // R2: la punta son 3 mechones en abanico de largos distintos (de lejos ya no es una barra rígida)
+  const lp = larga ? 0.52 : 0.42, osc = mezcla(crin, 0x000000, 0.25);
+  [[-0.07, 0.3, 1, crin], [0, -0.02, 0.85, osc], [0.07, -0.3, 0.7, crin]].forEach(([x, ry, k, col]) => {
+    B(seg, 0.1, 0.18, lp * k, col, x, 0, -lp * k / 2 + 0.02, -0.12 * k, ry * 0.5);
+  });
+  colas.push(seg);
   // Patas: muslo + caña con casco (calcetines blancos o cañas negras del bayo)
   const caña = cb.calcetines ? 0xf4f0e8 : cb.patasNegras ? 0x1c1814 : c;
   const patas = [[1, 0.68, true], [-1, 0.68, true], [1, -0.66, false], [-1, -0.66, false]].map(([s, z, del]) => {
@@ -144,7 +150,8 @@ export function animarCaballoBloque(h, rel, dt, est) {
   // Cola: cae en reposo, se levanta con la velocidad y ondea con inercia
   const levanta = Math.min(1, rel * 1.4);
   S.cola.forEach((sg, i) => {
-    sg.rotation.x = i === 0 ? -1.15 + levanta * 0.6 + Math.sin(w) * 0.1 * levanta : -0.14 + Math.sin(w - i * 0.9) * 0.16 * levanta; // P4: al galope ondea hacia atrás y abajo, nunca tiesa en horizontal
-    sg.rotation.y = Math.sin(S.t * (quieto ? 1.3 : 5) - i * 0.7) * (quieto ? 0.18 : 0.12);
+    // R2: curva creciente hacia la punta (látigo) con onda desfasada por tramo; nunca tres tramos alineados
+    sg.rotation.x = i === 0 ? -1.15 + levanta * 0.7 + Math.sin(w) * 0.12 * levanta : -0.22 * i - 0.08 + Math.sin(w - i * 1.1) * 0.26 * levanta;
+    sg.rotation.y = Math.sin(S.t * (quieto ? 1.3 : 5) - i * 0.9) * (quieto ? 0.18 : 0.16) * (1 + i * 0.4);
   });
 }

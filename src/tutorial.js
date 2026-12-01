@@ -7,6 +7,14 @@ export const CONSEJOS = {
   combate: 'V golpea, C bloquea, X + A/D esquiva.',
   pozo: 'Pasa despacio por el pozo para recuperar resistencia.',
 };
+// R2: el consejo de E depende del rol del Stand (apoyo y defensa no disparan; el melee pide pegarse).
+const STAND_ROL = {
+  melee: 'E: tu Stand. Pégate al rival y pulsa para golpearle de cerca.',
+  defensivo: 'E: tu Stand. Úsalo cuando te ataquen: aguanta y devuelve el golpe.',
+  apoyo: 'E: tu Stand. No ataca: te cura, te da suerte y te enseña atajos.',
+  control: 'E: tu Stand. Engaña al rival: cambia de sitio, esquiva o córtale el paso.',
+};
+export function textoConsejo(id, rol, apunta) { return id === 'stand' && !apunta && STAND_ROL[rol] ? STAND_ROL[rol] : CONSEJOS[id]; }
 // e: { tiempo, obstaculoBajo, rivalEnCono, standListo, usoE, rivalCerca, pozoCerca, stamina }
 export function siguienteConsejo(e, vistos = []) {
   const v = id => !vistos.includes(id);

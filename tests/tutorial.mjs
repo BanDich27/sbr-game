@@ -1,4 +1,4 @@
-import { siguienteConsejo } from '../src/tutorial.js';
+import { siguienteConsejo, textoConsejo } from '../src/tutorial.js';
 const fail = m => { console.error('FALLO tutorial:', m); process.exit(1); };
 const base = { tiempo: 0, obstaculoBajo: false, rivalEnCono: false, standListo: false, usoE: false, rivalCerca: false, pozoCerca: false, stamina: 1 };
 if (siguienteConsejo(base, []) !== null) fail('consejo sin causa');
@@ -9,4 +9,6 @@ if (siguienteConsejo({ ...base, rivalEnCono: true, standListo: true }, []) !== '
 if (siguienteConsejo({ ...base, rivalEnCono: true }, []) !== null) fail('stand sin listo');
 if (siguienteConsejo({ ...base, pozoCerca: true, stamina: 0.2 }, []) !== 'pozo') fail('pozo');
 if (siguienteConsejo({ ...base, pozoCerca: true, stamina: 0.9 }, []) !== null) fail('pozo con resistencia');
+for (const rol of ['melee', 'defensivo', 'apoyo', 'control']) if (/disparar|apuntar/.test(textoConsejo('stand', rol, false))) fail('consejo de E con disparo para rol ' + rol); // R2
+if (!/apuntar/.test(textoConsejo('stand', 'distancia', true))) fail('consejo de E de distancia');
 console.log('OK: tutorial');

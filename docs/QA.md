@@ -627,3 +627,8 @@ Antes (24 carreras E1+E4, semillas 1-12): distancia 11/24 (46 %). Ajuste: cooldo
 ## Revisión QA (2026-12-01, MC11b + QA-191/192 + X5c)
 - `npm run build` y `npm test` en verde (exit 0); `tests/ia-abierta.mjs` termina todas las etapas, E7 normal en 100 s con parada máx. 3.0 s (límite 3.5): las 2 casas de afueras no bloquean carriles. `npm run e2e` campeonato en verde en la 2.ª ejecución y en HEAD aislado; `e2e:todo` falló en las dos pasadas («el mapa (Tab) no se abre», «la repetición no se inicia») mientras otro agente corría `captura-pos.mjs` en la misma máquina: fallo de tiempos, no reproducido.
 - Bug nuevo QA-193 (media, X5c): las tarjetas de premios quedan fuera de la ventana (y≈683-867 a 1280x720; y=491 a 844x390) y solapan los botones de resultados; antes de X5c el bloque cabía. Captura de resultados a 844x390 sin scroll horizontal (sw = cw = 844). Sin cambios en `src/` por QA.
+
+## Revisión QA (2026-12-01, R7a + MC13)
+- `npm run build`, `npm test`, `npm run e2e` y `npm run e2e:todo` en verde (exit 0, sin errores de consola). Sin imports rotos ni variables sin usar en `hud.js`, `touch.js`, `terrenoBloque.js` ni `track.js`.
+- Bug QA-194 (media, regresión de R7a): en táctil se ocultan los círculos de habilidad y `touch.js` no tiene anillo de recarga; el jugador táctil no ve la recarga de Q/F/Stand. Sin cambios en `src/` por QA (requiere decidir el diseño).
+- MC13 en cenital (E3 y E6): el agua se lee en su sitio y el torrente de E3 cruza la ladera sin cortes evidentes; el hielo de E6 tiene poco contraste sobre la nieve. Altura del agua a ras de suelo no concluyente desde la cenital.

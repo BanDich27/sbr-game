@@ -57,7 +57,8 @@ import { initAi, aiInput } from './race/ai.js';
 import { RACERS } from './data/racers.js';
 import { buildRacer, animateRacer, impostor } from './render/characters.js';
 import { jefeBloque } from './render/jefesBloque.js';
-import { puertaSprint, materialSuelo, rampaGeo } from './render/escenarioBloque.js';
+import { puertaSprint, materialSuelo, rampaGeo, RAMPA } from './render/escenarioBloque.js';
+import { enRampa } from './race/rampas.js';
 import { store } from './storage.js';
 import { Arena, ARENA, etapaArena, salidasArena, limitarArena, rachaArena } from './race/arena.js';
 
@@ -137,7 +138,7 @@ const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || r
 // F2: avisos grandes y temblor de cámara
 let arena = null, arenaPausa = 0;
 const arenaEl = document.createElement('div'); arenaEl.style.cssText = 'position:fixed;top:72px;left:50%;transform:translateX(-50%);width:min(560px,70vw);z-index:2;pointer-events:none;font:700 14px sans-serif;color:#fff;text-shadow:0 0 4px #000;display:none'; document.body.appendChild(arenaEl);
-function arenaColocar() { const [a, b] = salidasArena(); [[player, a], [rivals[0].r, b]].forEach(([r, s]) => { r.x = s.x; r.z = s.z; r.heading = s.heading; r.speed = 0; }); }
+function arenaColocar() { race?.stands?.limpiarFinal(); const [a, b] = salidasArena(); [[player, a], [rivals[0].r, b]].forEach(([r, s]) => { r.x = s.x; r.z = s.z; r.heading = s.heading; r.speed = 0; }); }
 function arenaHud() {
   if (!arena) return; arenaEl.style.display = 'block';
   const barra = (v, col) => '<div style="flex:1;height:14px;background:#0008;border:2px solid #000"><div style="width:' + Math.round(v / ARENA.vida * 100) + '%;height:100%;background:' + col + '"></div></div>';
@@ -234,6 +235,8 @@ const input = { acel: 0, giro: 0, sprint: false, stand: false };
 const sfx = new Sfx();
 const dust = new Dust(scene, stage.suelo), dustCampo = new Dust(scene, new THREE.Color(stage.suelo).multiplyScalar(0.85).getHex(), 60), splash = new Dust(scene, 0xcfe8ff, 60, 2.4); // P1: polvo por terreno y salpicaduras
 const polvo = (r) => { if ((opts.reducirDestellos || esBaja()) && Math.random() < 0.5) return; const t = r.terreno?.tipo; if (t === 'agua') { if (r.speed > 4) { splash.emit(r.x, r.z, r.heading, 0.2 + r.suelo, 0.8); splash.emit(r.x, r.z, r.heading, 0.2 + r.suelo, -0.8); } } else (t === 'campo' ? dustCampo : dust).emit(r.x, r.z, r.heading, 0.3 + r.suelo); };
+// W5b: altura visual de la cuña bajo un corredor en suelo (el jinete sube por la rampa en vez de atravesarla)
+const yRampa = r => { if (r.y > 0 || !race?.rampas?.length) return 0; for (const q of race.rampas) { const k = enRampa(q, r.x, r.z); if (k >= 0) return k * RAMPA.alto; } return 0; };
 const MAT_RAMPA = new THREE.MeshLambertMaterial({ vertexColors: true }); let rampaMeshes = []; // W5
 let partesMesh = [], jefeMesh = null; const cloneMeshes = [];
 // H11: fantasma del mejor tiempo (contrarreloj): muestreo a 5 Hz en localStorage `sbrFantasma` { [etapa]: { t, p: [[x, z, heading]...] } }
@@ -472,7 +475,7 @@ function frame() {
   fovPunch = Math.max(0, fovPunch - dt);
   const bubs = [];
   const MAX_COMPLETOS = esBaja() ? 4 : 6; // R1b: solo los más cercanos llevan el modelo completo (~30 mallas); el resto, impostor (mismo modelo horneado, 2 mallas)
-  const completos = new Set(); // QA-13: histéresis: un rival con modelo completo lo conserva mientras esté a < 85 % de la distancia del último que cabe (evita parpadeos entre puestos 6-7)
+  const completos = new Set(); // QA-13: histéresis: un rival solo asciende a modelo completo si está a < 85 % de la distancia de corte y lo conserva hasta el 100 % (evita parpadeos entre puestos 6-7)
   { const ds = rivals.map(x => ({ x, d: Math.hypot(x.r.x - camera.position.x, x.r.z - camera.position.z) })).sort((a, b) => a.d - b.d), corte = ds[Math.min(MAX_COMPLETOS, ds.length) - 1]?.d ?? 0;
     for (const o of ds) if (completos.size < MAX_COMPLETOS && (o.x.imp?.visible ? o.d <= corte * 0.85 : o.d <= corte)) completos.add(o.x); }
   for (const rv of rivals) {
@@ -495,7 +498,7 @@ function frame() {
     m.visible = !lejos && !r.fx.fantasma; imp.visible = lejos && !r.fx.fantasma; // J7b: el fantasma se ve solo como dobles de StandFx
      imp.position.set(r.x, r.y + r.suelo, r.z); imp.rotation.y = r.heading;
     if (lejos) continue;
-    m.position.set(r.x, r.y + r.suelo, r.z); m.rotation.y = r.heading;
+    m.position.set(r.x, r.y + r.suelo + yRampa(r), r.z); m.rotation.y = r.heading;
     m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed, dt, 0, 14 + 8 * r.def.stats.velocidad, estadoAnim(r));
     m.children[m.children.length - 1].visible = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 14 && (m.children[m.children.length - 1].userData.nem || Math.hypot(r.x - player.x, r.z - player.z) < 60);
   }
@@ -507,7 +510,7 @@ function frame() {
     const salida = race.state === 'cuenta' || race.time < 2, orden3 = it.map((_, i) => i).sort((a, b) => it[a].dist - it[b].dist).slice(0, salida || esBaja() ? 3 : 5); // T10/V13: tope de etiquetas (3 en baja o en la salida)
     pos.forEach((p, i) => { if (salida && !tg[i].userData.nem) p.oculta = true; else if (!orden3.includes(i) && !tg[i].userData.nem) p.oculta = true; tg[i].visible = !p.oculta; tg[i].position.y = 5 + p.dy * wpp * it[i].dist; });
   }
-  rider.visible = !player.fx.fantasma; rider.position.set(player.x, player.y + (player.suelo || 0), player.z); rider.rotation.y = player.heading + (player.giroVis || 0);
+  rider.visible = !player.fx.fantasma; rider.position.set(player.x, player.y + (player.suelo || 0) + yRampa(player), player.z); rider.rotation.y = player.heading + (player.giroVis || 0);
   sprintK += ((player.sprinting ? 1 : 0) - sprintK) * 0.08;
   if (!orbita) { camYaw *= Math.max(0, 1 - dt * 6); camPitch *= Math.max(0, 1 - dt * 6); }
   const vk = Math.min(1, Math.max(0, player.speed) / player.maxSpeed(true)), pc = paramsCamara(opts.camara, vk, sprintK), dist = pc.dist, ya = player.heading + camYaw + Math.PI, hzd = Math.cos(camPitch) * dist;

@@ -517,3 +517,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm run build` y `npm test` en verde (exit 0; solo el aviso de chunk >500 kB ya conocido). Revisado `src/race/zonas.js`, `buildZonas`, evento `zona` en `game.js`/`standFx.js` y `new Race` sin `stage.zonas` (cubierto por `|| []`, sin errores).
 - Coste por frame despreciable (solo recorre zonas y corredores; sin asignaciones en el bucle). Tope de `speedMult` a 1,35 correcto y el comentario ya no rompe el bloque.
 - Bugs [dev]: QA-152 (baja, `zonasG` no se retira ni libera al reiniciar, a diferencia de `hz`) y QA-153 (nit, `tests/zonas.mjs` solo cubre la etapa 1).
+
+## Revisión QA (2026-12-01, Y6 figuras translúcidas, Y8 maestría de Stand, Y9 polvo)
+- `npm run build` en verde; `npm test` en verde en 2 de 3 ejecuciones (una caída intermitente en `tests/ai.mjs` etapa 7, QA-157). Corregido solo el doble import de `perfil.js` en `src/ui/menu.js`.
+- Bug alta-media: `leerPerfil()` no conserva `maestria` (QA-154), así que la maestría de Stand no progresa; `usosUtiles` no se reinicia al reiniciar (QA-155) y Arena/Jefes otorgan maestría (QA-156, decisión).
+- Y6 (figuras cerca de cámara) y Y9 (umbral 6 u en `dust.js`) revisados por lectura: sin errores obvios ni imports rotos.

@@ -58,6 +58,7 @@ import { RACERS } from './data/racers.js';
 import { buildRacer, animateRacer, impostor } from './render/characters.js';
 import { jefeBloque } from './render/jefesBloque.js';
 import { puertaSprint, materialSuelo, rampaGeo, RAMPA } from './render/escenarioBloque.js';
+import { lineaBanderas } from './render/sinCaminoBloque.js';
 import { enRampa } from './race/rampas.js';
 import { store } from './storage.js';
 import { colaLetreros } from './ui/letreros.js';
@@ -115,10 +116,7 @@ const perfil = leerPerfil(); player.mods = modsDePerfil(perfil); player.maestria
 const capa = CABALLOS[perfil.cuadra?.puesto]?.pelaje; // O11: el caballo de la cuadra se ve con su capa
 // V4: puertas de los sprints (O18: puerta de bloques, render/escenarioBloque.js)
 if (modo !== 'arena') SPRINT_T.forEach(T => { const p = track.pointAt(T), q = track.pointAt(Math.min(1, T + 0.002)), g = puertaSprint(stage.ancho); g.position.set(p.x, 0, p.z); g.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); scene.add(g); });
-if (modo !== 'arena' && track.sinCamino) SPRINT_T.forEach(T => { // N1g: línea de sprint de lado a lado: banderines cada 16 u (1 InstancedMesh)
-  const W = stage.anchoMapa, n = Math.floor(W / 16) + 1, im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.4, 4, 0.4), new THREE.MeshLambertMaterial({ color: 0xffd34a }), n), mm = new THREE.Matrix4(), z = T * stage.largo;
-  for (let k = 0; k < n; k++) { mm.makeTranslation(-W / 2 + k * 16, 2, z); im.setMatrixAt(k, mm); } im.frustumCulled = false; scene.add(im);
-});
+if (modo !== 'arena' && track.sinCamino) SPRINT_T.forEach(T => scene.add(lineaBanderas('sprint', stage.anchoMapa, 16, 14, alt, T * stage.largo))); // N1g/N1o: línea de sprint de lado a lado: mástiles con banderín (1 InstancedMesh)
 let avisoSprint = [false, false];
 // U2: retos de habilidad (solo Exploración): meshes sencillos (esferas = aros, postes = banderines)
 let retos = modo === 'exploracion' ? crearRetos(stage, track) : [];

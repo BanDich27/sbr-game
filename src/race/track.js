@@ -1,6 +1,7 @@
 import { arcoSalida, arcoMetaGigante, lineaSalida, materialCamino } from '../render/escenarioBloque.js';
 import * as THREE from 'three';
 import { buildMeta } from '../render/meta.js';
+import { buildVados, lineaBanderas } from '../render/sinCaminoBloque.js';
 import { construirRios, construirPozos } from './terrain.js';
 
 const N = 400;
@@ -99,7 +100,7 @@ export class Track {
       if (emb) { const P = this.pts, N = P.length - 1; q.set(this.meta.x, 0, this.meta.z); tan.set(P[N].x - P[N - 3].x, 0, P[N].z - P[N - 3].z).normalize(); }
       const arch = emb ? arcoMetaGigante(this.stage, emb.ancho) : arcoSalida(this.stage, this.ancho, { meta: t > 0.5, linea: t > 0.5 });
       arch.position.copy(q); arch.position.y = 0; arch.rotation.y = Math.atan2(tan.x, tan.z);
-      if (t < 0.5) { const ln = lineaSalida(this.sinCamino ? this.stage.anchoMapa : this.ancho); ln.position.copy(arch.position); ln.rotation.y = arch.rotation.y; g.add(ln); arch.position.addScaledVector(tan, 14); } // X12: el arco de salida queda 14 u por delante de la parrilla: no tapa el HUD durante la cuenta
+      if (t < 0.5) { const ln = lineaSalida(this.sinCamino ? this.stage.anchoMapa : this.ancho); ln.position.copy(arch.position); ln.rotation.y = arch.rotation.y; g.add(ln); if (this.sinCamino) g.add(lineaBanderas('salida', this.stage.anchoMapa, 14, 22)); arch.position.addScaledVector(tan, 14); } // N1o: mástiles con bandera a cuadros de lado a lado // X12: el arco de salida queda 14 u por delante de la parrilla: no tapa el HUD durante la cuenta
       g.add(arch);
     }
     // Borde natural del mundo: mar (playa/ciudad) o acantilados (resto)
@@ -126,6 +127,7 @@ export class Track {
       w.rotation.x = -Math.PI / 2; w.rotation.z = Math.atan2(r.bx - r.ax, r.bz - r.az) + Math.PI;
       w.position.set((r.ax + r.bx) / 2, 0.03, (r.az + r.bz) / 2); g.add(w);
     }
+    if (this.sinCamino) { const v = buildVados(this); if (v) g.add(v); } // N1o: pisaderas y espuma en los vados
     return g;
   }
 }

@@ -566,3 +566,6 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm run build` y `npm test` en verde (exit 0, 156 comprobaciones OK). `E2E_MODO=campeonato,final,menu node scripts/e2e.mjs` OK: sin errores de consola ni de página, 33 botones de menú probados.
 - Etapa 4 (`MODO=rapida ETAPA=3`): capturas de sprint, barranco con puentes, río con vado y mapa grande (Tab) sin errores de página; IA termina en las 7 etapas sin atascos (`tests/ia-abierta.mjs`, tiempos 100-149 s). `stage.obstaculos` ausente sigue sin romper nada (`buildBandas` usa `|| []`).
 - Bugs nuevos [dev]: QA-178 (mapa grande sin fondo opaco, baja-media), QA-179 (bosque de la etapa 4 no visible en la captura de t=0.8, sin verificar).
+
+## N1o assets sin camino (Director, 2026-12-01)
+- Draw calls etapa 4 (`ETAPA=3 node scripts/captura-pos.mjs`): salida 314 → 205; junto al barranco 157 → 94 (los puentes eran ~24 mallas cada uno; ahora 1 malla para todos). Vados +1, banderas +1 por línea.

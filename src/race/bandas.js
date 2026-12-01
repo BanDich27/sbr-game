@@ -16,6 +16,6 @@ export const hueco = (b, u, margen = 0) => b.huecos.find(h => Math.abs(u - h.u) 
 // Puentes de barranco y río en el mismo formato que construirPuentes: rectángulo {x, z, tx, tz, largo, ancho}; eje largo = normal de la banda.
 export function puentesDeBandas(bandas) {
   const out = [];
-  for (const b of bandas) if (b.tipo === 'barranco' || b.tipo === 'rio') for (const h of b.huecos) if (h.tipo === 'puente') out.push({ x: b.cx + b.dx * h.u, z: b.cz + b.dz * h.u, tx: b.nx, tz: b.nz, largo: (b.ancho || 20) + 10, ancho: h.ancho });
+  for (const b of bandas) if (b.tipo === 'barranco' || b.tipo === 'rio') for (const h of b.huecos) if (h.tipo === 'puente') out.push({ x: b.cx + b.dx * h.u, z: b.cz + b.dz * h.u, tx: b.nx, tz: b.nz, largo: (b.ancho || 20) + 10, ancho: h.ancho, hondo: b.tipo === 'barranco' ? b.hondo : 1.5 }); // N1o: hondo = hasta dónde bajan los pilares
   return out;
 }

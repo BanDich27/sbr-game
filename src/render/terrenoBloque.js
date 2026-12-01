@@ -8,7 +8,7 @@ import { materialSuelo, pinoGeo } from './escenarioBloque.js';
 
 export const TROZO = 200, LOD_LEJOS = 300;
 const TONOS = [0.86, 0.94, 1.02, 1.1];
-const ROCA = { desierto: 0xa86a44, invierno: 0x9aa4ae, montana: 0x80848c }, TIERRA = 0x8a6a40, NIEVE = 0xf2f6fa;
+const ROCA = { desierto: 0xa86a44, invierno: 0x9aa4ae, montana: 0x80848c, llanura: 0xa08a6a, pantano: 0x7a7058 }, TIERRA = 0x8a6a40, NIEVE = 0xf2f6fa;
 const hash = (i, j) => { let h = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 function ruido(x, z, c) { const fx = x / c, fz = z / c, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
   return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; }
@@ -98,10 +98,15 @@ export function buildCaras(stage, track, R) {
   celdas.forEach(([x, z, lo, hi], i) => {
     const r = hash(Math.round(x), Math.round(z)), top = hi + r * 0.25, bot = lo - 1.5, w = CELDA * (1.02 + r * 0.16);
     m.compose(p.set(x, (top + bot) / 2, z), q, e.set(w, top - bot, w)); im.setMatrixAt(i, m);
-    const estrato = [0.82, 1, 0.9][((Math.floor(hi / 3) % 3) + 3) % 3] * (0.94 + 0.12 * hash(Math.round(z), Math.round(x)));
+    const estrato = [0.72, 1, 0.86][((Math.floor(hi / 3) % 3) + 3) % 3] * (0.94 + 0.12 * hash(Math.round(z), Math.round(x)));
     im.setColorAt(i, c.copy(roca).multiplyScalar(estrato));
   });
   im.castShadow = false; im.receiveShadow = true; im.computeBoundingSphere(); im.userData.caras = celdas.length;
+  if (stage.decor === 'invierno') { // N1o: losa de nieve encima de cada cara de roca (cimas y bordes de gargantas/puertos)
+    const nv = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: NIEVE }), celdas.length);
+    celdas.forEach(([x, z, lo, hi], i) => { const r = hash(Math.round(x), Math.round(z)), w = CELDA * (1.08 + r * 0.16); m.compose(p.set(x, hi + r * 0.25 + 0.2, z), q, e.set(w, 0.5, w)); nv.setMatrixAt(i, m); });
+    nv.computeBoundingSphere(); im.add(nv);
+  }
   if (bosqueIm) im.add(bosqueIm);
   return im;
 }
@@ -146,16 +151,5 @@ export function asentar(grupo, R, dy = 0.1, ocultarEnMuro = false) {
   }
 }
 
-// QA-134: puentes de tablas con barandillas y postes (horneados en 3 mallas por puente). Los tableros están a PUENTE_ALTO sobre y = 0 (R.altura ya los pone ahí).
-export function buildPuentes(puentes) {
-  const g = new THREE.Group(), tabla = new THREE.MeshLambertMaterial({ color: 0x8a6a40 }), viga = new THREE.MeshLambertMaterial({ color: 0x5a3a20 });
-  for (const b of puentes || []) {
-    const rot = Math.atan2(b.tx, b.tz), add = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.y = rot; g.add(m); };
-    const loc = (u, v, y) => [b.x + b.tx * u - b.tz * v, y, b.z + b.tz * u + b.tx * v]; // u a lo largo (tangente), v transversal
-    const P = (w, h, d, mat, u, v, y) => add(w, h, d, mat, ...loc(u, v, y));
-    P(b.ancho, 0.3, b.largo, tabla, 0, 0, 0.45); // tablero: cara superior a 0.6
-    for (const v of [-b.ancho / 2 + 0.15, b.ancho / 2 - 0.15]) { P(0.25, 0.25, b.largo, viga, 0, v, 1.5); for (let u = -b.largo / 2 + 1; u <= b.largo / 2; u += 4) P(0.35, 1.2, 0.35, viga, u, v, 1.2); }
-    for (const u of [-b.largo / 2 + 2, 0, b.largo / 2 - 2]) P(b.ancho + 0.4, 0.2, 0.6, viga, u, 0, -0.2); // vigas bajo el tablero
-  }
-  return g;
-}
+// QA-134/N1o: puentes (tablas, barandillas, torres con cuerdas y pilares hasta el fondo) horneados en una sola malla: render/sinCaminoBloque.js
+export { buildPuentes } from './sinCaminoBloque.js';

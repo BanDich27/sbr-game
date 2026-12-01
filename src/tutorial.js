@@ -31,3 +31,8 @@ export function siguienteConsejo(e, vistos = []) {
   if (v('pozo') && e.pozoCerca && e.stamina < 0.4) return 'pozo';
   return null;
 }
+
+// JS8: banda de arranque con los 4 controles esenciales (teclas remapeadas). Puro.
+export function textoArranque(teclas = {}, nombre = c => String(c).replace(/^Key/, '').replace('ShiftLeft', 'Shift').replace('Space', 'Espacio')) {
+  return ['W galopa', nombre(teclas.sprint || 'ShiftLeft') + ' esprinta', nombre(teclas.salto || 'Space') + ' salta', nombre(teclas.stand || 'KeyE') + ' Stand'];
+}

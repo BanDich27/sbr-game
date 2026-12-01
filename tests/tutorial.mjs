@@ -13,3 +13,9 @@ for (const rol of ['melee', 'defensivo', 'apoyo', 'control']) if (/disparar|apun
 if (!/Pulsa.*dispar/.test(textoConsejo('stand', 'distancia', true))) fail('consejo de E de distancia');
 if (/disparar/.test(textoConsejo('stand', 'control', true))) fail('consejo de E de D4C con disparo'); // R3
 console.log('OK: tutorial');
+{ // JS8: textoArranque con teclas por defecto y remapeadas
+  const { textoArranque } = await import('../src/tutorial.js'); const a = textoArranque({}), b = textoArranque({ sprint: 'KeyZ', salto: 'KeyX', stand: 'KeyC' });
+  if (a.length !== 4 || a[1] !== 'Shift esprinta' || a[2] !== 'Espacio salta' || a[3] !== 'E Stand') fail('textoArranque por defecto: ' + a.join('|'));
+  if (b[1] !== 'Z esprinta' || b[2] !== 'X salta' || b[3] !== 'C Stand') fail('textoArranque remapeado: ' + b.join('|'));
+  console.log('OK: textoArranque');
+}

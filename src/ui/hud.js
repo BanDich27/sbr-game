@@ -56,6 +56,7 @@ export class Hud {
       this.spin.style.bottom = 'calc(176px / var(--hud-escala,1))'; this.spin.style.left = '8px'; this.spin.style.width = '200px';
     }
     this.modo = store.get('sbrModo') || 'campeonato';
+    addEventListener('keydown', e => { if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat && getComputedStyle(this.el.querySelector('#h-res')).display !== 'none' && document.activeElement?.tagName !== 'BUTTON' && !document.querySelector('[data-modal]')) { e.preventDefault(); this.next.click(); } }); // JS8: «Siguiente» con Enter/Espacio
     this.next.onclick = () => {
       if (this.modo !== 'campeonato') { // H11: contrarreloj / exploración: guarda el récord y vuelve al menú
         const id0 = store.get('sbrPlayer'), mi0 = this.lastRes.find(r => r.id === id0);

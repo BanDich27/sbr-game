@@ -20,7 +20,7 @@ import { Sfx } from './audio.js';
 import { setupTouch, mostrarTactilArena } from './ui/touch.js';
 import { Dust } from './render/dust.js';
 import { decidirCalidad } from './calidad.js';
-import { siguienteConsejo, textoConsejo } from './tutorial.js';
+import { siguienteConsejo, textoConsejo, textoArranque } from './tutorial.js';
 import { Charla } from './ui/charla.js';
 import { elegirPresentados } from './presentacion.js';
 import { STANDS } from './data/stands.js';
@@ -360,6 +360,7 @@ function consejos(dt) {
 }
 const presCard = document.createElement('div'); presCard.style.cssText = 'position:fixed;bottom:12%;left:50%;transform:translateX(-50%);min-width:240px;padding:10px 20px;background:#000c;color:#fff;font:bold 22px sans-serif;border:4px solid #ffd34a;border-radius:10px;z-index:7;text-align:center;display:none;pointer-events:none'; document.body.appendChild(presCard);
 const presLook = new THREE.Vector3(); let presLista = [];
+const arranqueEl = document.createElement('div'); document.body.appendChild(arranqueEl); arranqueEl.style.cssText = 'position:fixed;bottom:26%;left:0;right:0;display:flex;gap:10px;justify-content:center;z-index:3;pointer-events:none;opacity:0;transition:opacity .3s;font:bold 18px sans-serif;color:#fff;text-shadow:0 0 6px #000'; arranqueEl.innerHTML = textoArranque(opts.teclas).map(t => '<span style="background:#000a;border:2px solid #fff;border-radius:10px;padding:6px 12px">' + t + '</span>').join('');
 let pres = 0, presK = -1, slowT = 0, slowHecho = false;
 function start() {
   cola.limpiar(); objHecho = false; finalAvisado = false; duelo = estadoDuelo(); avisoSprint = [false, false]; sfx.musica.intenso = false; if (retos.length) { retos = crearRetos(stage, track); }
@@ -566,6 +567,7 @@ function frame() {
     if (pres <= 0) { presCard.style.display = 'none'; hud.mira.style.display = ''; }
   } else if (presCard.style.display !== 'none') { presCard.style.display = 'none'; hud.mira.style.display = ''; }
   sea.position.y = 0.02 + Math.sin(clock.elapsedTime * 1.5) * 0.05;
+  arranqueEl.style.opacity = race.state === 'cuenta' && pres <= 0 && modo !== 'arena' ? 1 : 0; // JS8: banda de controles durante la cuenta atrás
   const cnt = race.state === 'cuenta' ? Math.ceil(race.count) : 0;
   if (cnt !== lastCnt) { if (cnt > 0) sfx.evento('cuenta'); else if (!yaHecho) { sfx.evento('ya'); yaHecho = true; } lastCnt = cnt; }
   if (player.finished && !metaHecho) { metaHecho = true; guardarFantasma(); sfx.evento('meta'); celeb?.celebrar(true); const mejor = mejorTiempo(leerRecords(), modo, store.get('sbrDif'), camp.etapaActual + 1)?.t; if ((modo === 'campeonato' || modo === 'contrarreloj') && (mejor === undefined || player.time < mejor)) recordT = setTimeout(() => aviso('¡RÉCORD!'), 700); }

@@ -499,3 +499,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, `npm run build` y `npm test` en verde (exit 0; solo el aviso de chunk >500 kB ya conocido). Tests `audio` y `partes-abiertas` en OK (21 partes en 7 etapas abiertas, deterministas, fuera de muro/agua y alcanzables).
 - Revisado: `construirPartes` solo se llama desde `Race` (tras crear relieve y campo; no lo usan Stands/Hazards/Jefe en el constructor). Etapas cerradas siguen por la rama antigua. Sin errores de imports ni de variables.
 - Bugs: QA-144 (media, música de X9 desplazada una etapa respecto a su nombre) y QA-145 (nit, entrada sobrante en `PATRONES`).
+
+## Revisión QA (2026-12-01, X4b retroceso, X12 arco de salida, X13 avisos, X14 menú, QA-141/143, QA-144/145)
+- `npm run build` y `npm test` en verde (exit 0; solo el aviso de chunk >500 kB ya conocido). Revisado `Musica`: 7 etapas ↔ 7 escalas/patrones (sin índices fuera de rango).
+- Corregido: QA-141 había quitado la regla `#hud.arena #h-tabla`, pero `minimap.js` sí crea ese elemento, así que en la Arena la tabla volvía a verse; regla restaurada. Comentario de `Musica.iniciar` (ids 1..5 → 1..7).
+- Bugs: QA-146 (media, X12: la línea de salida pintada va con el arco y queda ~14 u por delante de la parrilla) y QA-147 (nit, un frame de desplazamiento negativo en `retroceso`). Arena, X13 y X14 sin verificar en navegador.

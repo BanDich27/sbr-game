@@ -84,7 +84,7 @@ export const intensidad = progreso => Math.max(0, Math.min(1, ((progreso || 0) -
 export class Musica {
   constructor(sfx) { this.sfx = sfx; this.bus = null; this.id = null; this.paso = 0; this.sig = 0; this.bpm = 120; this.vel = 0; this.progreso = 0; this.etapa = 0; this.activa = false; this.intenso = false; }
   aplicar() { if (this.bus) this.bus.gain.value = opts.silencio ? 0 : (opts.musica ?? 0.5); }
-  // etapa: id 1..5 de la etapa; llamar tras sfx.start()
+  // etapa: id 1..7 de la etapa; llamar tras sfx.start()
   iniciar(etapa) {
     const c = this.sfx.ctx; this.etapa = Math.max(0, Math.min(PATRONES.length - 1, (etapa || 1) - 1)); if (!c || this.id) return;
     this.bus ||= (() => { const g = c.createGain(); g.connect(this.sfx.master); return g; })(); this.aplicar();

@@ -556,3 +556,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm run build` y `npm test` en verde (exit 0). `E2E_MODO=final,menu node scripts/e2e.mjs` OK: sin errores de consola ni de página, 4 FPS, menú con 33 botones probados.
 - Revisado: tabla general (`vistaPrevia` no muta, `prev` = general previa porque `registrar()` ocurre al pulsar continuar), gran final ×1,5 y `nemesisDe(undefined)` sin error. Nuevo check en `tests/qa.mjs` para estas reglas.
 - Bugs [dev]: QA-177 (baja-media: el objetivo en vertical no se revierte al girar a horizontal en `pintaObjetivo()`).
+
+## Revisión QA (2026-12-01, N1a/N1b/N1c sin camino)
+- `npm run build` y `npm test` en verde (exit 0; incluye `tests/sinCamino.mjs`). `E2E_MODO=campeonato,final,menu node scripts/e2e.mjs` OK: sin errores de consola ni de página. Captura de etapa 4 (`MODO=rapida ETAPA=3`) sin errores: eje recto, meta y HUD correctos.
+- Revisado por código: `buildMesh` no crea cinta ni postes sin camino, `cruzaMeta`/`parrilla` 6×2, retos/atajos/rampas/hazards/jefes usan `pointAt` sobre el eje recto sin excepciones; `recolocar` cae al `track.pts` si no hay `seguro`. Sin bugs nuevos [dev].
+- Limitación: `captura-pos.mjs` con `MODO=campeonato` ignora `ETAPA` (la campaña siempre empieza en la etapa 1); usar `MODO=rapida ETAPA=n` para una etapa concreta.

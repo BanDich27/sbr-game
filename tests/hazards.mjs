@@ -1,3 +1,4 @@
+import { PISTA_DESIERTO } from './pistaCamino.mjs';
 import * as THREE from 'three';
 import { STAGES } from '../src/data/stages.js';
 import { getRacer } from '../src/data/racers.js';
@@ -19,8 +20,8 @@ for (let i = 0; i < 700; i++) race.update(1 / 60, [NO, NO]);
 a.t = 0.55; race.update(1 / 60, [NO, NO]);
 if (!race.hazards.hecho || a.t > 0.5) fail('Mandom no rebobina');
 // Desprendimientos (F6a, etapa 2): 24 rocas dentro de la zona [0.55, 0.8], sobre el camino (a <= ancho/2 del eje)
-track = new Track(STAGES[1]); race = new Race(track, [new Racer(getRacer('gyro'))]);
-const [z0, z1] = STAGES[1].zona, half = track.ancho / 2, P2 = new THREE.Vector3();
+track = new Track(PISTA_DESIERTO); race = new Race(track, [new Racer(getRacer('gyro'))]);
+const [z0, z1] = PISTA_DESIERTO.zona, half = track.ancho / 2, P2 = new THREE.Vector3();
 if (race.hazards.tipo !== 'desprendimientos') fail('etapa 2 sin desprendimientos');
 if (race.hazards.drops.length !== 24) fail('desprendimientos: ' + race.hazards.drops.length + ' rocas (esperadas 24)');
 for (const d of race.hazards.drops) {

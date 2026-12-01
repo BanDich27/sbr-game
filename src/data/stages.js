@@ -17,13 +17,17 @@ export const STAGES = [
   },
   {
     id: 2, nombre: 'Etapa 2: Desierto de Arizona', ancho: 14, escala: 1.5,
-    zonas: [{ tipo: 'desprendimiento', t: 0.4, lado: -1, off: 55 }, { tipo: 'desprendimiento', t: 0.7, lado: 1, off: 50 }, { tipo: 'tormentaArena', t: 0.55, lado: 1, off: 70 }], // Y3
+    zonas: [{ tipo: 'desprendimiento', t: 0.4, lado: -1, off: 55 }, { tipo: 'desprendimiento', t: 0.65, lado: 1, off: 50 }, { tipo: 'tormentaArena', t: 0.62, lado: -1, off: 90 }], // Y3 (N2: fuera de la sierra y del cañón)
     puntos: [[0, 0], [0, 220], [-70, 400], [10, 540], [150, 600], [290, 570], [390, 660],
       [370, 820], [240, 900], [180, 1020]],
     suelo: 0xd9824a, cielo: 0xffb070, pista: 0xb86a3a,
-    abierto: true, relieveFisico: true, embudo: { desde: 0.86, ancho: 60 }, // M3: cañón final entre mesas
-    relieve: { colinas: [{ t: 0.12, lado: -1, off: 80, r: 40, h: 20 }, { t: 0.3, lado: 1, off: 95, r: 55, h: 24 }, { t: 0.62, lado: -1, off: 85, r: 45, h: 18 }, { t: 0.75, lado: 1, off: 110, r: 60, h: 26 }], acantilados: [{ t0: 0.2, t1: 0.34, lado: 1, off: 55, alto: 12 }, { t0: 0.66, t1: 0.8, lado: -1, off: 60, alto: 10 }], barrancos: [{ t: 0.5, lado: 1, off: 70, largo: 80, ancho: 20, hondo: 6 }] },
-    terreno: { resistencia: 1.3 }, rios: [{ t: 0.4, largo: 220, ancho: 10 }], decor: 'desierto', peligro: 'desprendimientos', zona: [0.55, 0.8], jefe: 'sandman', jefeT: 0.45,
+    abierto: true, relieveFisico: true, sinCamino: true, largo: 1500, anchoMapa: 440, embudo: { desde: 0.86, ancho: 60 }, // N2: sin camino; cañón con 3 puentes, cordillera de mesas con garganta y puerto, segundo cañón y bosque de cactus; llegada por un cañón entre mesas
+    obstaculos: [{ tipo: 'barranco', t: 0.25, giro: 0.12, ancho: 28, hondo: 14, puentes: [{ x: -140, ancho: 12 }, { x: 10, ancho: 10 }, { x: 150, ancho: 12 }] },
+      { tipo: 'bosque', t: 0.38, x: 90, r: 50 },
+      { tipo: 'sierra', t: 0.52, giro: -0.08, fondo: 60, alto: 26, pasos: [{ x: -60, ancho: 24, alto: 0 }, { x: 120, ancho: 40, alto: 12 }] },
+      { tipo: 'barranco', t: 0.72, giro: 0, ancho: 24, hondo: 10, puentes: [{ x: -100, ancho: 12 }, { x: 90, ancho: 12 }] }],
+    relieve: { colinas: [{ t: 0.12, lado: -1, off: 80, r: 40, h: 20 }, { t: 0.4, lado: -1, off: 95, r: 55, h: 22 }, { t: 0.62, lado: -1, off: 85, r: 45, h: 18 }, { t: 0.8, lado: 1, off: 110, r: 60, h: 24 }] },
+    terreno: { resistencia: 1.3 }, decor: 'desierto', peligro: 'desprendimientos', zona: [0.55, 0.8], jefe: 'sandman', jefeT: 0.45,
   },
   {
     id: 3, nombre: 'Etapa 3: Montañas Rocosas', ancho: 12, escala: 1.5,

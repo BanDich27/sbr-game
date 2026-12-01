@@ -1,8 +1,9 @@
+import { PISTA_DESIERTO } from './pistaCamino.mjs';
 import { STAGES } from '../src/data/stages.js';
 import { Track } from '../src/race/track.js';
 import { terrenoEn, construirRios } from '../src/race/terrain.js';
 const fail = m => { console.error('FALLO terreno:', m); process.exit(1); };
-const st = STAGES[1], tr = new Track(st), rios = construirRios(st, tr);
+const st = PISTA_DESIERTO, tr = new Track(st), rios = construirRios(st, tr);
 if (rios.length !== 1) fail('rios');
 const i = Math.round(0.4 * 400), p = tr.pts[i];
 if (terrenoEn(st, rios, p.x, p.z, 0).tipo !== 'camino') fail('el puente (camino) tiene prioridad');

@@ -129,7 +129,7 @@ export function asentar(grupo, R, dy = 0.1, ocultarEnMuro = false) {
       for (let i = 0; i < o.count; i++) {
         o.getMatrixAt(i, _m); _v.setFromMatrixPosition(_m);
         const e = _m.elements, sx = Math.hypot(e[0], e[1], e[2]), sz = Math.hypot(e[8], e[9], e[10]), r = Math.max(hx * sx, hz * sz);
-        if (ocultarEnMuro && r > 3 && R.muro && R.muro(_v.x, _v.z)) { for (let k = 0; k < 11; k++) if (k !== 3 && k !== 7) e[k] = 0; }
+        if (ocultarEnMuro && r > 3 && R.muro && [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([dx, dz]) => R.muro(_v.x + dx, _v.z + dz))) { /* N2: ni con parte de la huella en un muro */ for (let k = 0; k < 11; k++) if (k !== 3 && k !== 7) e[k] = 0; }
         else e[13] += alturaHuella(R, _v.x, _v.z, r);
         o.setMatrixAt(i, _m);
       }

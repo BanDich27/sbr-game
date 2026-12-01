@@ -86,7 +86,7 @@ if (modo === 'campeonato') store.set('sbrCamp', JSON.stringify(camp.toJSON())); 
 const nemId = modo === 'campeonato' ? nemesisDe(camp.nemesis) : null;
 const desafio = modo === 'desafio' ? desafioDe(fechaHoy(), chosen) : null; // H13
 const semanal = modo === 'semanal' ? desafioSemanal(fechaHoy(), chosen) : null; // U3
-const esReto = modo === 'rapida' && (() => { try { return sessionStorage.getItem('sbrReto') === '1'; } catch { return false; } })(), retoInfo = esReto ? retoDelDia(fechaHoy(), RACERS.map(r => r.id), chosen) : null; // DD1: Reto del día (rápida con la semilla de la fecha)
+const esReto = modo === 'rapida' && (() => { try { return sessionStorage.getItem('sbrReto') === '1'; } catch { return false; } })(), retoInfo = esReto ? retoDelDia(fechaHoy(), RACERS.map(r => r.id), chosen) : null; if (esReto) { try { sessionStorage.setItem('sbrRetoFecha', String(fechaHoy())); } catch {} } /* QA-204: el día del reto es el de la salida */ // DD1: Reto del día (rápida con la semilla de la fecha)
 if (modo === 'jefes') camp.etapaActual = ORDEN_JEFES[estadoJefes((() => { try { return JSON.parse(store.get('sbrJefes')); } catch { return null; } })()).i % ORDEN_JEFES.length]; // T8
 else if (modo !== 'campeonato') camp.etapaActual = retoInfo ? retoInfo.etapa : semanal ? semanal.etapa : desafio ? desafio.etapa : Math.min(STAGES.length - 1, Math.max(0, +store.get('sbrEtapa') || 0));
 const semillaRapida = retoInfo ? retoInfo.semilla : (() => { try { const v = +sessionStorage.getItem('sbrSemRapida'); if (v) return v; const n = 1 + Math.floor(Math.random() * 1e9); sessionStorage.setItem('sbrSemRapida', String(n)); return n; } catch { return 1; } })(); // CC1

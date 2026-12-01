@@ -228,7 +228,7 @@ export class Hud {
           if (this.modo === 'rapida') rec = premioRapido(rec); // CC1: ×0.4 de una etapa
           if ((this.modo === 'contrarreloj' || this.modo === 'rapida') && mi?.finished) { // CC7: medalla de tiempo (la rápida escala por el largo del tramo)
             const sid = race.track.stage.id, fac = race.track.stage.largo && race.track.stage.rapida ? race.track.stage.largo / (STAGES.find(s => s.id === sid)?.largo || 1500) : 1, md = medallaDeTiempo(sid, mi.time, fac), M = MEDALLAS_TIEMPO[sid];
-            if (this.modo === 'rapida' && esRetoDia()) { const ra = actualizarReto(leerPerfil().retoDia, fechaHoy(), mi.time, md); this._retoDia = ra.retoDia; rec = { dolares: rec.dolares + ra.premio.dolares, xp: rec.xp + ra.premio.xp }; extraTxt += '<br>Reto del día · racha ' + ra.retoDia.racha + (ra.nuevaMedalla ? ' · ¡medalla nueva! +$' + ra.premio.dolares : ''); } // DD1
+            if (this.modo === 'rapida' && esRetoDia()) { const ra = actualizarReto(leerPerfil().retoDia, (() => { try { return +sessionStorage.getItem('sbrRetoFecha') || fechaHoy(); } catch { return fechaHoy(); } })(), mi.time, md); this._retoDia = ra.retoDia; rec = { dolares: rec.dolares + ra.premio.dolares, xp: rec.xp + ra.premio.xp }; extraTxt += '<br>Reto del día · racha ' + ra.retoDia.racha + (ra.nuevaMedalla ? ' · ¡medalla nueva! +$' + ra.premio.dolares : ''); } // DD1
             extraTxt += md ? '<br>' + ESTRELLAS[md] + ' Medalla de ' + md : (M ? '<br>Medalla de bronce a ' + Math.round(M.bronce * fac) + ' s' : '');
           }
           if (this.modo === 'contrarreloj') rec = { dolares: 0, xp: 0 }; // sin premio: solo récord y fantasma

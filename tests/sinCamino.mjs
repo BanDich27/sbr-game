@@ -21,3 +21,16 @@ const R = crearRelieve(st, tr); let hmax = 0, hmin = 0; for (let z = 100; z < st
 if (hmax - hmin < 1) fail('el eje es un pasillo llano (' + hmin.toFixed(1) + '..' + hmax.toFixed(1) + ')');
 tr.relieve = R; const obs = generarObstaculos(st, tr); if (!obs.some(o => Math.abs(o.x) < 10 && o.z > 60 && o.z < st.largo - 60)) fail('sin obstáculos cerca del eje');
 console.log('OK: etapa 4 sin camino (eje recto, límites, parrilla, meta, sin pasillo ni bonificación)');
+// N1g: sprints por cruce de plano (z = T·largo), rampas fuera de bandas/agua y con x variada, gotas a lo ancho
+{
+  const { crearSprints, actualizarSprints, SPRINT_T } = await import('../src/race/sprints.js'), { generarRampas } = await import('../src/race/rampas.js'), { Hazards } = await import('../src/race/hazards.js');
+  const prog = r => r.z / st.largo, a = { def: { id: 'a' }, z: 400, x: 150, t: 0.1 }, b = { def: { id: 'b' }, z: 400, x: -150, t: 0.9 }, e = crearSprints();
+  actualizarSprints(e, [a, b], prog); a.z = SPRINT_T[0] * st.largo + 1; b.z = SPRINT_T[0] * st.largo + 5; const ev = actualizarSprints(e, [a, b], prog);
+  if (ev.length !== 2 || ev[0].racer !== b || ev[0].puesto !== 1) fail('sprints por plano: ' + JSON.stringify(ev.map(x => x.racer.def.id + x.puesto)));
+  const tr2 = new Track(st); tr2.relieve = R; tr2.campo = (await import('../src/race/campoMeta.js')).crearCampoMeta(st, tr2, R); const rampas = generarRampas(st, tr2);
+  if (rampas.length < 2) fail('rampas: ' + rampas.length); for (const q of rampas) { if (R.muro(q.x, q.z) || Math.abs(q.x) > 160) fail('rampa mal colocada ' + q.x.toFixed(0)); if (terrenoEn(st, tr2.rios || [], q.x, q.z, 999).tipo === 'agua') fail('rampa en el agua'); }
+  if (!(new Set(rampas.map(q => Math.round(q.x / 20))).size > 1)) fail('rampas todas en el mismo x');
+  const race = { track: tr2, racers: [], stands: { events: [] } }; const hz = new Hazards(race);
+  if (!(hz.drops.length === 0 || (Math.max(...hz.drops.map(d => d.x)) - Math.min(...hz.drops.map(d => d.x))) > 80)) fail('gotas concentradas en el eje');
+  console.log('OK: sprints por plano, rampas repartidas (' + rampas.map(q => q.x.toFixed(0)).join(',') + ')');
+}

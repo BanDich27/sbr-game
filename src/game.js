@@ -115,6 +115,10 @@ const perfil = leerPerfil(); player.mods = modsDePerfil(perfil); player.maestria
 const capa = CABALLOS[perfil.cuadra?.puesto]?.pelaje; // O11: el caballo de la cuadra se ve con su capa
 // V4: puertas de los sprints (O18: puerta de bloques, render/escenarioBloque.js)
 if (modo !== 'arena') SPRINT_T.forEach(T => { const p = track.pointAt(T), q = track.pointAt(Math.min(1, T + 0.002)), g = puertaSprint(stage.ancho); g.position.set(p.x, 0, p.z); g.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); scene.add(g); });
+if (modo !== 'arena' && track.sinCamino) SPRINT_T.forEach(T => { // N1g: línea de sprint de lado a lado: banderines cada 16 u (1 InstancedMesh)
+  const W = stage.anchoMapa, n = Math.floor(W / 16) + 1, im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.4, 4, 0.4), new THREE.MeshLambertMaterial({ color: 0xffd34a }), n), mm = new THREE.Matrix4(), z = T * stage.largo;
+  for (let k = 0; k < n; k++) { mm.makeTranslation(-W / 2 + k * 16, 2, z); im.setMatrixAt(k, mm); } im.frustumCulled = false; scene.add(im);
+});
 let avisoSprint = [false, false];
 // U2: retos de habilidad (solo Exploración): meshes sencillos (esferas = aros, postes = banderines)
 let retos = modo === 'exploracion' ? crearRetos(stage, track) : [];
@@ -577,7 +581,7 @@ function frame() {
   if (player.finished && !metaHecho) { metaHecho = true; guardarFantasma(); sfx.evento('meta'); celeb?.celebrar(true); const mejor = mejorTiempo(leerRecords(), modo, store.get('sbrDif'), camp.etapaActual + 1)?.t; if ((modo === 'campeonato' || modo === 'contrarreloj') && (mejor === undefined || player.time < mejor)) recordT = setTimeout(() => aviso('¡RÉCORD!'), 700); }
   if (player.stamina < 0.2 && lastStam >= 0.2) sfx.evento('cansancio');
   lastStam = player.stamina;
-  if (race.state === 'carrera') SPRINT_T.forEach((T, i) => { if (!avisoSprint[i] && player.t >= T - 300 / track.length && player.t < T) { avisoSprint[i] = true; aviso('SPRINT a 300 m', 1); } }); // V4
+  if (race.state === 'carrera') SPRINT_T.forEach((T, i) => { const pp = track.sinCamino ? player.z / stage.largo : player.t; if (!avisoSprint[i] && pp >= T - 300 / track.length && pp < T) { avisoSprint[i] = true; aviso('SPRINT a 300 m', 1); } }); // V4
   if (retos.length && race.state === 'carrera') frameRetos(dt);
   if (santoPulse) { santoPulse = false; if (race.state === 'carrera' && !paused) activarSanto(race, player); }
   if (race.elim && race.state === 'carrera') { // U4: «Vivos N/total» y aviso de peligro

@@ -13,6 +13,16 @@ export function generarRampas(stage, track) {
     if (out.length >= n) break;
     if (SPRINT_T.some(s => Math.abs(s - t) < 0.04) || at.some(a => t > a.desde - 0.03 && t < a.hasta + 0.03) || out.some(o => Math.abs(o.t - t) < 0.12)) continue;
     const p = track.pointAt(t), q = track.pointAt(Math.min(1, t + 0.004)), h = Math.atan2(q.x - p.x, q.z - p.z), fx = Math.sin(h), fz = Math.cos(h);
+    if (track.sinCamino) { // N1g: x determinista en ±150 sobre suelo llano, sin muros, agua ni bosque (varios intentos)
+      const R = track.relieve; let ok = null;
+      for (let k = 0; k < 12 && !ok; k++) {
+        const x = Math.sin((t * 977 + k * 131.3) * 12.9898) * 150, z = p.z + (k % 3 - 1) * 12; let bueno = true;
+        for (const [dx, dz] of [[0, 0], [R_LARGO / 2, 0], [-R_LARGO / 2, 0], [0, R_LARGO / 2], [0, -R_LARGO / 2], [R_ANCHO, 0], [-R_ANCHO, 0]]) { const px = x + dx, pz = z + dz, ty = terrenoEn(stage, track.rios, px, pz, 999).tipo; if (ty === 'agua' || ty === 'bosque' || ty === 'puente' || R?.muro(px, pz) || (R && Math.abs(R.altura(px, pz) - R.altura(x, z)) > 1.2)) bueno = false; }
+        if (bueno) ok = { x, z };
+      }
+      if (ok) out.push({ x: ok.x, z: ok.z, heading: 0, t });
+      continue;
+    }
     const libre = [-1, 0, 1].every(k => [-1, 0, 1].every(w => terrenoEn(stage, track.rios, p.x + fx * k * R_LARGO / 2 + fz * w * R_ANCHO / 2, p.z + fz * k * R_LARGO / 2 - fx * w * R_ANCHO / 2, 999).tipo !== 'agua')); // QA-107: también a lo ancho
     if (libre) out.push({ x: p.x, z: p.z, heading: h, t });
   }

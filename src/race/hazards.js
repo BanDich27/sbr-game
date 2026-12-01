@@ -9,7 +9,7 @@ export class Hazards {
     if (this.tipo === 'catch_the_rainbow' || this.tipo === 'desprendimientos') { // F6: gotas (montaña) o rocas caídas (desierto)
       let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       for (let i = 0, n = this.tipo === 'desprendimientos' ? 24 : 40; i < n; i++) {
-        const t = this.zona[0] + rnd() * (this.zona[1] - this.zona[0]), off = (rnd() - 0.5) * race.track.ancho;
+        const t = this.zona[0] + rnd() * (this.zona[1] - this.zona[0]), off = (rnd() - 0.5) * (race.track.sinCamino ? race.track.stage.anchoMapa - 80 : race.track.ancho); // N1g: gotas/rocas por todo el ancho
         race.track.pointAt(t, P); race.track.tangentAt(t, T);
         this.drops.push({ x: P.x - T.z * off, z: P.z + T.x * off, cd: 0 });
       }
@@ -35,10 +35,10 @@ export class Hazards {
   lanzaEstampida() {
     const tr = this.race.track, [a, b] = this.ev.zona; let seed = 97 + this.estampidas * 13; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const n = 8 + Math.floor(rnd() * 5), tm = (a + b) / 2, dir = this.estampidas % 2 ? -1 : 1; this.aviso = 'estampida'; this.nAvisos = (this.nAvisos || 0) + 1;
-    tr.pointAt(tm, P); tr.tangentAt(tm, T);
+    tr.pointAt(tm, P); tr.tangentAt(tm, T); const cxE = tr.sinCamino ? (rnd() - 0.5) * 280 : 0; // N1g: sin camino la manada cruza por un punto cualquiera del ancho
     for (let i = 0; i < n; i++) {
       const along = (rnd() - 0.5) * 60, lat = -dir * (40 + rnd() * 10);
-      this.moviles.push({ tipo: 'bisonte', x: P.x + T.x * along - T.z * lat, z: P.z + T.z * along + T.x * lat, vx: -T.z * 9 * dir, vz: T.x * 9 * dir, r: 1.8, vida: 11 });
+      this.moviles.push({ tipo: 'bisonte', x: cxE + P.x + T.x * along - T.z * lat, z: P.z + T.z * along + T.x * lat, vx: -T.z * 9 * dir, vz: T.x * 9 * dir, r: 1.8, vida: 11 });
     }
     this.estampidas++; this.proxima = this.tiempo + 25;
   }

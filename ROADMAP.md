@@ -3,6 +3,20 @@ Cada tarea lleva etiqueta de rol: `[dev]` Sonnet, `[opus]` Director, `[qa]` Haik
 Las tareas hechas de las fases 1-7 están archivadas en `docs/historial-roadmap.md`. Specs en `docs/specs/` (lee `arquitectura.md` primero).
 Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fidelidad visual y modelos CC0 (los assets 3D son siempre `[opus]`).
 
+## Fase 23: «Una más» todos los días (Director 2026-12-01, tras R10; ordenado por valor) — VA DESPUÉS DE CC6
+Spec: `docs/specs/fase23.md`. Ninguna tarea añade teclas.
+- [ ] DD1 [dev] Reto del día = Carrera rápida con semilla del día (sustituye a «Desafío diario» en el menú), mejor marca y medalla en el botón, racha → §DD1
+- [ ] DD2 [dev] Fantasma de tu mejor marca en la rápida/reto (grabación a 10 Hz, jinete translúcido, «Fantasma +2.3 s») → §DD2
+- [ ] DD3 [dev] Algo pasa siempre en la rápida: 1 evento garantizado a mitad y 1 atajo con riesgo señalizado → §DD3
+- [ ] DD4 [dev] Resultados en una sola pantalla (≤ 3 tarjetas, «Detalles ▸», «Te faltan…» a la vista) + tarjeta «¡Nuevo: …!» con imagen → §DD4
+- [ ] DD5 [dev] ¿Quién me ha dado? Etiqueta del Stand sobre el rival que lo usa cerca y aviso «Diego: Mordisco» → §DD5
+- [ ] DD6 [dev] Brújula clara («🦴 Parte del Santo ↗ 149 m» en píldora) y paso del tutorial que no tapa el caballo en vertical → §DD6
+- [ ] DD7 [dev] Ahorro de batería en táctil: tope 30 FPS en carrera, 20 en menú/resultados, sin render con pausa/pestaña oculta → §DD7
+- [ ] DD8 [dev] Música que acompaña: capas al ir 1.º, definitiva y final; ducking en avisos grandes → §DD8
+- [ ] DD9 [dev] Accesibilidad: colores accesibles con formas (roles, medallas, minimapa) y «reducir movimiento» → §DD9
+- [ ] DD10 [dev] Bugs/deudas: R7b, MC2b y la recarga/cuenta atrás tras «¡YA!» vista en R10 → §DD10
+- [ ] [opus] R11 Revisión visual tras DD2-DD5 (fantasma, etiquetas de Stand, resultados en una pantalla) a 390×844 y 1280×720.
+
 ## Fase 22: Una carrera corta, clara y con premio (Director 2026-12-01, tras R9; ordenado por valor) — VA DESPUÉS DE BB4
 Spec: `docs/specs/fase22.md`. Ninguna tarea añade teclas.
 - [x] CC1 [dev] Carrera rápida de 90 s: modo `rapida` (6 corredores, tramo ~1 000 m, etapa al azar), primero en el menú, «Otra» en resultados → §CC1
@@ -15,7 +29,7 @@ Spec: `docs/specs/fase22.md`. Ninguna tarea añade teclas.
 - [ ] CC6b [dev] Medir `CALIDAD=auto node scripts/perf-movil.mjs 1,7 20` frente a `CALIDAD=alta` SIN otros procesos pesados en la máquina (la medición del 2026-12-01 con el Director sacando capturas dio 1.6 FPS frente a 2.7: ruido de CPU) y anotar la tabla en docs/QA.md; si la media móvil de FPS (0.05 por frame) reacciona demasiado lento a < 5 FPS, usar el tiempo real en `pasoResolucion`.
 - [x] CC7 [dev] Medallas por tiempo en cada etapa (Contrarreloj y Carrera rápida) → §CC7
 - [x] CC9 [dev] Dificultad adaptativa suave dentro del campeonato (±8 % máx.) → §CC9
-- [ ] [opus] R10 Revisión visual tras CC1-CC4 (menú con Carrera rápida, píldora de objetivo, resultados con recompensa) a 390×844 y 1280×720.
+- [x] [opus] R10 (hecho 2026-12-01: `scripts/captura-rapida.mjs` = perfil nuevo → rápida → tutorial → meta → resultados a 390×844 y 1280×720; arco de salida ancho en mapas sin camino (la parrilla atravesaba el público), pancarta sin estirar, podio de tres cuartos, «Te faltan…» antes de las estadísticas, racha diaria que pisaba el título en móvil, ayuda del menú con E/Q/F reales; resultados que piden desplazar, Stands rivales ilegibles, «↗◆» críptico → Fase 23) Revisión visual tras CC1-CC4.
 
 ## Fase 21: Que se entienda, que se sienta y que vaya fluido (Director 2026-12-01, tras R8; ordenado por valor) — VA ANTES QUE LO QUE QUEDE DE LA FASE 20
 Spec: `docs/specs/fase21.md`. Capturas de R8 en `capturas/r8/` y `ETAPA=n node scripts/captura-salto.mjs`.

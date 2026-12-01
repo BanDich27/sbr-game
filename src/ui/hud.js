@@ -33,7 +33,7 @@ const css = `#hud{z-index:1;position:fixed;inset:0;pointer-events:none;color:#ff
 #h-mira{left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #ccc;border-radius:50%;opacity:.8}#h-mira.on{border-color:#f33;opacity:1}#h-fijo{display:none;color:#f33;font-size:16px;transform:translate(-50%,-100%)}
 #h-cnt{top:35%;left:0;right:0;text-align:center;font-size:90px}
 #h-res{inset:0;overflow:auto;display:none;background:#000b;pointer-events:auto;text-align:center;padding-top:60px}
-@media (max-height:500px){.h-mini{width:84px!important;height:84px!important}}#hud.arena #h-meta,#hud.arena #h-pos,#hud.arena #h-tabla{display:none!important}#hud.fin>*:not(#h-res){display:none!important}body.fin-carrera [data-touch]{display:none!important}#h-res .tbl{max-height:52vh;overflow:auto}#h-res table{margin:8px auto;font-size:20px}#h-res td{padding:3px 18px}#h-res button{font:inherit;margin:8px;padding:8px 18px;cursor:pointer}`;
+@media (max-height:500px){.h-mini{width:84px!important;height:84px!important}}#hud.arena #h-meta,#hud.arena #h-pos,#hud.arena #h-tabla{display:none!important}#hud.fin>*:not(#h-res){display:none!important}body.fin-carrera [data-touch]{display:none!important}#h-res .tbl{max-height:52vh;overflow:auto}#h-btns{position:sticky;bottom:0;background:#000c;padding:4px 0;z-index:3}#h-res button{margin:4px!important;padding:6px 14px!important}#h-res table{margin:8px auto;font-size:20px}#h-res td{padding:3px 18px}#h-res button{font:inherit;margin:8px;padding:8px 18px;cursor:pointer}`;
 export class Hud {
   constructor(stageName, onRepeat, camp, track) {
     this.camp = camp;
@@ -42,7 +42,7 @@ export class Hud {
     this.el = document.createElement('div'); this.el.id = 'hud'; if (store.get('sbrModo') === 'arena') this.el.classList.add('arena'); // X3: sin meta/posición/clasificación en la Arena
     this.el.innerHTML = `<div id="h-st">${stageName}</div><div id="h-t"></div><div id="h-pos"></div>
 <div id="h-vel"></div><div id="h-bar"><i></i></div><div id="h-meta"><span>▲</span> <em></em></div><div id="h-mira"></div><div id="h-fijo">◆<br><small></small></div><div id="h-cnt"></div><div id="h-st2"><span></span><b></b></div><div id="h-shout"></div>
-<div id="h-res"><h1 style="margin:0 0 6px">Resultados</h1><img id="h-podio" alt="" style="display:none;margin:0 auto;max-width:min(360px,90vw);height:auto"><div class="tbl"><table></table></div><div id="h-gc"></div><button id="h-rep">Repetir</button><button id="h-next">Siguiente etapa</button><button id="h-menu">Menú</button></div>`;
+<div id="h-res"><h1 style="margin:0 0 6px">Resultados</h1><img id="h-podio" alt="" style="display:none;margin:0 auto;max-width:min(360px,90vw);height:auto"><div class="tbl"><table></table></div><div id="h-gc"></div><div id="h-btns"><button id="h-rep">Repetir</button><button id="h-next">Siguiente etapa</button><button id="h-menu">Menú</button></div></div>`;
     document.body.appendChild(this.el);
     this.map = track ? new Minimap(track, this.el) : null;
     const q = id => this.el.querySelector(id);
@@ -168,8 +168,8 @@ export class Hud {
         `<tr><td>${r.finished ? 1 + arr.filter(o => o.finished && o.time < r.time).length : i + 1}º</td><td>${r.def.nombre}${r.def.id === store.get('sbrPlayer') && tituloJ ? '<br><small style="color:#ffd34a">«' + tituloJ + '»</small>' : ''}${r.def.id === store.get('sbrPlayer') && r.finished ? ' ' + ({ oro: '🥇', plata: '🥈', bronce: '🥉' }[medallaDePuesto(1 + arr.filter(o => o.finished && o.time < r.time).length)] || '') : ''}</td><td>${r.eliminado ? 'ELIMINADO' : r.finished ? fmt(r.time) : r.estimado ? '≈' + fmt(r.time) : '—'}</td></tr>`).join('');
       const nom = id => race.racers.find(r => r.def.id === id).def.nombre;
       { // Z5: objetivo de etapa del campeonato (solo el jugador)
-        const rr = race.results(), pl0 = rr.find(r => !r.ai) || rr[0], nem = this.modo === 'campeonato' ? nemesisDe(camp.nemesis) : null, iP = rr.indexOf(pl0), iN = nem ? rr.findIndex(r => r.def.id === nem) : -1;
-        this.objetivoOk = this.modo === 'campeonato' && cumpleObjetivo(objetivoDe(camp.semilla, camp.etapaActual), { sprintPts: pl0.sprintPts, sprintsOro: pl0.sprintsOro, stamina: pl0.stamina, partes: pl0.partes, aciertos: pl0.aciertos, zonaGolpes: pl0.zonaGolpes, delanteNemesis: iN >= 0 && iP < iN, finished: pl0.finished });
+        const rr = race.results(), pl0 = rr.find(r => !r.ai) || rr[0], nem = this.modo === 'campeonato' ? nemesisDe(this.camp.nemesis) : null, iP = rr.indexOf(pl0), iN = nem ? rr.findIndex(r => r.def.id === nem) : -1;
+        this.objetivoOk = this.modo === 'campeonato' && cumpleObjetivo(objetivoDe(this.camp.semilla, this.camp.etapaActual), { sprintPts: pl0.sprintPts, sprintsOro: pl0.sprintsOro, stamina: pl0.stamina, partes: pl0.partes, aciertos: pl0.aciertos, zonaGolpes: pl0.zonaGolpes, delanteNemesis: iN >= 0 && iP < iN, finished: pl0.finished });
         this.lastRes = rr.map(r => ({ id: r.def.id, finished: (r.finished || !!r.estimado) && !r.eliminado, time: r.time, partes: r.partes || 0, sprintPts: r.sprintPts || 0, objetivo: r === pl0 && this.objetivoOk }));
       }
       const ult = this.camp.etapaActual >= 4, camp0 = this.modo === 'campeonato', gc = camp0 ? this.camp.vistaPrevia(this.lastRes) : [];

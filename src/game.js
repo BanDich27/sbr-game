@@ -145,7 +145,7 @@ const objEl = document.createElement('div'); objEl.style.cssText = 'position:fix
 const objetivoEtapa = modo === 'campeonato' ? objetivoDe(camp.semilla, camp.etapaActual) : null;
 let objHecho = false;
 function pintaObjetivo() {
-  if (!objetivoEtapa) return; objEl.style.display = 'block';
+  if (!objetivoEtapa) return; if (race.state === 'resultados') { objEl.style.display = 'none'; return; } objEl.style.display = 'block';
   const nem = nemId ? race.racers.find(x => x.def.id === nemId) : null, ok = cumple(objetivoEtapa, { sprintPts: player.sprintPts, sprintsOro: player.sprintsOro, stamina: player.stamina, partes: player.partes, aciertos: player.aciertos, zonaGolpes: player.zonaGolpes, delanteNemesis: !!nem && player.t > nem.t, finished: true }) && objetivoEtapa.id !== 'resistencia' && objetivoEtapa.id !== 'nemesis' && objetivoEtapa.id !== 'zonas';
   if (ok && !objHecho) { objHecho = true; aviso('¡OBJETIVO CUMPLIDO!', 2); }
   objEl.innerHTML = (objHecho ? '<s style="opacity:.6">' : '') + '🎯 ' + objetivoEtapa.texto + (objHecho ? '</s> ✔' : '');

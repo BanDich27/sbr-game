@@ -9,7 +9,7 @@ export function cajasTactiles(ancho, alto, zurdo = false, { arena = false, manua
   const m = medidaTactil(alto), paso = m + 8;
   return Object.entries({ ...CELDAS_TACTILES, ...(manual ? CELDAS_MANUAL : {}), ...(arena ? CELDAS_ARENA : {}) }).map(([n, [lado, c, r]]) => { const d = (lado === 'D') !== !!zurdo; return { n, x: d ? ancho - 8 - c * paso - m : 8 + c * paso, y: alto - 8 - r * paso - m, w: m, h: m }; });
 }
-export function setupTouch(keys, onStand, onReset, onSalto, onMov, onGolpe, onDash, onSanto) {
+export function setupTouch(keys, onStand, onSalto, onMov, onGolpe, onDash) { // JS4: sin botones H ni R (Santo y recolocación son automáticos)
   if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) return;
   const MED = medidaTactil(innerHeight), PASO = MED + 8, css = `position:fixed;z-index:5;box-sizing:border-box;width:${MED}px;height:${MED}px;border-radius:50%;border:3px solid #fff;background:#0007;color:#fff;font:bold 20px sans-serif;touch-action:none;user-select:none;`;
   const mk = (txt, pos, down, up) => {
@@ -28,7 +28,7 @@ export function setupTouch(keys, onStand, onReset, onSalto, onMov, onGolpe, onDa
   mk('»', R(1, 0), ...hold('ShiftLeft'));
   if (onSalto) mk('⤒', R(2, 0), onSalto, () => {});
   mk('E', R(0, 1), onStand, () => {});
-  if (onMov) { mk('Q', R(1, 1), () => onMov(1), () => {}); mk('★', R(2, 1) + ';border-color:#ffd700;color:#ffd700', () => onMov(3), () => {}); document.body.lastChild.id = 'tq-g'; document.body.lastChild.style.visibility = 'hidden'; }
+  if (onMov) { mk('Q', R(1, 1), () => onMov(1), () => {}); mk('★', R(2, 1) + ';border-color:#ffd700;color:#ffd700', () => onMov(3), () => {}); document.body.lastChild.id = 'tq-ult'; document.body.lastChild.style.visibility = 'hidden'; }
   mk('🗺', R(2, 2) + ';font-size:22px', () => dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab', bubbles: true })), () => {}); // QA-39: mapa grande
   // JS4/JS6: combate solo en la Arena (ocultos fuera de ella; game.js llama a mostrarTactilArena)
   if (onGolpe) mk('👊', L(0, 1), onGolpe, () => {});

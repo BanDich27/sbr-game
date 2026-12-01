@@ -4,7 +4,7 @@ export const DEFECTO = { zurdo: false, autoGalope: true, vibracion: true, volume
 export const TECLAS = { stand: 'KeyE', mov2: 'KeyQ', ult: 'KeyF', salto: 'Space', sprint: 'ShiftLeft' };
 export const ACCIONES = { stand: 'Stand / habilidad 1', mov2: 'Habilidad 2', ult: 'Definitivo', salto: 'Saltar', sprint: 'Esprintar' };
 // Válidas: cadenas de código, sin repetidos y sin pisar teclas fijas del juego; si no, valores por defecto.
-const RESERVADAS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyP', 'Escape', 'KeyM', 'KeyR', 'KeyH', 'KeyV', 'KeyX', 'KeyC', 'Tab'];
+const RESERVADAS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyP', 'Escape', 'KeyM', 'KeyR', 'KeyV', 'KeyX', 'KeyC', 'Tab'];
 export function limpiaTeclas(t) { // JS1: 5 teclas de juego (E, Q, F, Espacio, Shift)
   const r = { ...TECLAS }; if (!t || typeof t !== 'object' || Array.isArray(t)) return r;
   if (t.ult === 'KeyG') t = { ...t, ult: 'KeyF' }; // JS1: migración (G sin efecto, la definitiva pasa a F; mov3 se ignora)

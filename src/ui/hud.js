@@ -144,7 +144,7 @@ export class Hud {
     { // H2: barra de Spin; llena brilla y avisa del definitivo (G)
       const sp = player.spin || 0, llena = sp >= 1 && !!ab?.definitivo;
       this.spin.firstChild.style.width = sp * 100 + '%'; this.spin.lastChild.textContent = llena ? nombreTecla(opts.teclas?.ult || 'KeyF') + ': DEFINITIVO' : 'SPIN';
-      this.spin.classList.toggle('llena', llena && !opts.reducirDestellos); const tg = document.getElementById('tq-g'); if (tg) tg.style.visibility = sp >= 1 ? 'visible' : 'hidden';
+      this.spin.classList.toggle('llena', llena && !opts.reducirDestellos); const tg = document.getElementById('tq-ult'); if (tg) tg.style.visibility = sp >= 1 ? 'visible' : 'hidden';
       est(this.spin, 'boxShadow', llena ? '0 0 10px 2px #ffd700' : 'none'); est(this.spin.firstChild, 'background', (player.maestria || 0) >= 3 ? '#ffd700' : 'linear-gradient(90deg,#b8860b,#ffd700,#fff6b0)'); // Golden Spin: barra dorada pura
       est(this.spin, 'display', ab ? 'block' : 'none');
     }

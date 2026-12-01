@@ -217,7 +217,7 @@ function nameTag(txt, col = '#fff', nem = false) {
 }
 
 const keys = {};
-let santoPulse = false, standPulse = false, resetPulse = false, movPulse = 0, golpePulse = false, dashPulse = null;
+let standPulse = false, resetPulse = false, movPulse = 0, golpePulse = false, dashPulse = null;
 const apuntable = () => ['projectile', 'pull', 'swap'].includes(player.st?.def?.efecto?.tipo) && race?.state === 'carrera';
 let tApunta = 0;
 const cc = e => canonTecla(e.code, opts.teclas) ?? ''; // T9: tecla canónica según el remapeo
@@ -238,7 +238,7 @@ function avisoProyectil(dt) {
   if (alertaCd <= 0) { sfx.evento('alerta'); alertaCd = 0.8; }
 }
 addEventListener('keyup', e => { keys[cc(e)] = false; keys[e.code] = false; }); // QA-32: libera también la tecla física
-setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; }, () => { saltoPulse = true; }, n => { movPulse = n === 1 ? qDe(player.st?.def) : n === 3 ? 3 : 0; }, () => { golpePulse = true; }, () => { dashPulse = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); }, () => { santoPulse = true; });
+setupTouch(keys, () => { standPulse = true; }, () => { saltoPulse = true; }, n => { movPulse = n === 1 ? qDe(player.st?.def) : n === 3 ? 3 : 0; }, () => { golpePulse = true; }, () => { dashPulse = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); });
 mostrarTactilArena(modo === 'arena'); // JS4: 👊 🛡 ⇆ solo en la Arena
 const clearKeys = () => { for (const k in keys) keys[k] = false; if (opts.autoGalope !== false && ('ontouchstart' in window || navigator.maxTouchPoints > 0)) keys.KeyW = true; }; // QA-164: el galope automático sobrevive a blur/visibilitychange
 addEventListener('blur', clearKeys);
@@ -488,7 +488,7 @@ function frame() {
   const dt0 = Math.min(clock.getDelta(), 0.05), dt = dt0 * (slowT > 0 ? 0.3 : 1); if (slowT > 0) slowT -= dt0; // P6: cámara lenta en finales ajustados
   if (replay) { frameReplay(dt0); return; }
   repBtn.style.display = race.state === 'resultados' && grab && duracionOk(grab) && !paused ? 'block' : 'none';
-  if (paused) { santoPulse = false; standPulse = resetPulse = saltoPulse = golpePulse = false; movPulse = 0; dashPulse = null; renderer.render(scene, camera); return; } // QA-31: sin pulsos en cola durante la pausa
+  if (paused) { standPulse = resetPulse = saltoPulse = golpePulse = false; movPulse = 0; dashPulse = null; renderer.render(scene, camera); return; } // QA-31: sin pulsos en cola durante la pausa
   input.acel = keys.KeyW || keys.ArrowUp ? 1 : keys.KeyS || keys.ArrowDown ? -1 : 0;
   input.giro = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
   input.salto = saltoPulse; saltoPulse = false;

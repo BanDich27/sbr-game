@@ -615,7 +615,9 @@ function frame() {
   { // F6b: tormenta de arena en el desierto (etapa 2): la niebla se cierra y se tiñe de arena entre t 0.12 y 0.3
     const baja = esBaja(), dentro = stage.id === 2 && player.t > 0.12 && player.t < 0.3, k = Math.min(1, dt * 1.5);
     const noct = semanal?.regla.id === 'nocturna', nTar = noct ? 12 : dentro ? 8 : baja ? NIEBLA[2] : NIEBLA[0], fTar = noct ? 70 : dentro ? 75 : baja ? NIEBLA[3] : NIEBLA[1]; // QA-59
-    scene.fog.near += (nTar - scene.fog.near) * k; scene.fog.far += (fTar - scene.fog.far) * k;
+    const enZona = !noct && (race.zonas?.lista || []).some(z => (z.tipo === 'tormentaArena' || z.tipo === 'ventisca') && Math.hypot(player.x - z.x, player.z - z.z) < z.r); // AA3b: niebla local dentro de la tormenta/ventisca
+    const nT = enZona ? Math.min(nTar, 14) : nTar, fT = enZona ? Math.min(fTar, 85) : fTar;
+    scene.fog.near += (nT - scene.fog.near) * k; scene.fog.far += (fT - scene.fog.far) * k;
     if (stage.id === 2 && dentro && race.state === 'carrera' && !opts.reducirDestellos) player.heading += derivaViento(dt, true, opts.reducirDestellos); // S5: viento lateral de la tormenta (se contrarresta girando)
     if (stage.id === 2) { scene.fog.color.lerp(dentro ? tormentaCol : cieloCol, k); if (dentro && !tormentaAviso) { tormentaAviso = true; aviso('¡TORMENTA DE ARENA!'); } if (!dentro && player.t < 0.1) tormentaAviso = false; if (scene.background?.isColor) scene.background.copy(scene.fog.color); }
   }

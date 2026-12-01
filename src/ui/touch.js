@@ -1,8 +1,15 @@
 import { opts } from '../options.js';
 // Controles táctiles: botones en pantalla que simulan teclas. Solo en dispositivos con pantalla táctil.
+// Z8b: medidas de los botones: ≥ 56 px (≥ 50 px con alto < 500) y hueco de 8 px. Cada botón = [lado 'D'|'I', columna, fila]; `zurdo` espeja los lados.
+export const CELDAS_TACTILES = { '◀': ['I', 0, 0], '▶': ['I', 1, 0], '▲': ['D', 0, 0], '»': ['D', 1, 0], '⤒': ['D', 2, 0], E: ['D', 0, 1], Q: ['D', 1, 1], F: ['D', 2, 1], G: ['D', 0, 2], H: ['D', 2, 2], '🗺': ['D', 2, 3], R: ['D', 1, 2], '👊': ['I', 0, 1], '🛡': ['I', 1, 1], '⇆': ['I', 0, 2] };
+export const medidaTactil = alto => (alto < 500 ? 50 : 56);
+export function cajasTactiles(ancho, alto, zurdo = false) {
+  const m = medidaTactil(alto), paso = m + 8;
+  return Object.entries(CELDAS_TACTILES).map(([n, [lado, c, r]]) => { const d = (lado === 'D') !== !!zurdo; return { n, x: d ? ancho - 8 - c * paso - m : 8 + c * paso, y: alto - 8 - r * paso - m, w: m, h: m }; });
+}
 export function setupTouch(keys, onStand, onReset, onSalto, onMov, onGolpe, onDash, onSanto) {
   if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) return;
-  const css = 'position:fixed;z-index:5;box-sizing:border-box;width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:#0007;color:#fff;font:bold 20px sans-serif;touch-action:none;user-select:none;';
+  const MED = medidaTactil(innerHeight), PASO = MED + 8, css = `position:fixed;z-index:5;box-sizing:border-box;width:${MED}px;height:${MED}px;border-radius:50%;border:3px solid #fff;background:#0007;color:#fff;font:bold 20px sans-serif;touch-action:none;user-select:none;`;
   const mk = (txt, pos, down, up) => {
     const b = document.createElement('div'); b.textContent = txt; b.dataset.touch = '1'; b.style.cssText = css + pos;
     b.addEventListener('touchstart', e => { e.preventDefault(); down(); }, { passive: false });
@@ -12,7 +19,7 @@ export function setupTouch(keys, onStand, onReset, onSalto, onMov, onGolpe, onDa
   };
   const hold = code => [() => (keys[code] = true), () => (keys[code] = false)];
   // Rejilla de 52 px con 8 px de hueco: derecha 3 columnas × 3 filas; izquierda: giro abajo y combate encima (sin solapes a 360×640)
-  const zurdo = !!opts.zurdo, R0 = (c, r) => `right:${8 + c * 60}px;bottom:${8 + r * 60}px`, L0 = (c, r) => `left:${8 + c * 60}px;bottom:${8 + r * 60}px`, R = zurdo ? L0 : R0, L = zurdo ? R0 : L0; // Z8: «zurdo» espeja el diseño
+  const zurdo = !!opts.zurdo, R0 = (c, r) => `right:${8 + c * PASO}px;bottom:${8 + r * PASO}px`, L0 = (c, r) => `left:${8 + c * PASO}px;bottom:${8 + r * PASO}px`, R = zurdo ? L0 : R0, L = zurdo ? R0 : L0; // Z8: «zurdo» espeja el diseño
   if (opts.autoGalope !== false) keys.KeyW = true; // Z8: galope automático (el jugador solo gira y usa habilidades)
   mk('◀', L(0, 0), ...hold('KeyA')); mk('▶', L(1, 0), ...hold('KeyD'));
   mk('▲', R(0, 0), () => (keys.KeyW = true), () => (keys.KeyW = opts.autoGalope !== false)); mk('»', R(1, 0), ...hold('ShiftLeft'));
@@ -24,5 +31,5 @@ export function setupTouch(keys, onStand, onReset, onSalto, onMov, onGolpe, onDa
   if (onReset) mk('R', R(1, 2), onReset, () => {});
   if (onGolpe) mk('👊', L(0, 1), onGolpe, () => {});
   mk('🛡', L(1, 1), () => (keys.KeyC = true), () => (keys.KeyC = false));
-  if (onDash) mk('⇆', L(2, 1), onDash, () => {});
+  if (onDash) mk('⇆', L(0, 2), onDash, () => {});
 }

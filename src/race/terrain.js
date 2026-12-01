@@ -1,3 +1,4 @@
+import { charcas, dentroCharca } from './charcas.js';
 import { construirAtajos, manchasAtajo } from './atajos.js';
 import { construirBandas, puentesDeBandas, dentroBosque } from './bandas.js';
 import { asentamientos } from './asentamientos.js';
@@ -7,14 +8,15 @@ const CAMINO = { tipo: 'camino', vel: 1, resist: 1 };
 const BARRO = { tipo: 'barro', vel: 0.8, resist: 1.3 }, HIELO = { tipo: 'hielo', vel: 1.05, resist: 0.9, agarre: 0.35 }, VADO = { tipo: 'vado', vel: 0.75, resist: 1.2 };
 const HIELO_RIO = { ...HIELO, agarre: 0.7 }; // N3d: hielo del río, más agarre que el de superficie para que la IA lo cruce
 const BARRO_ATAJO = { tipo: 'barro', vel: 0.92, resist: 1.15 }; // QA-83: barro ligero en los atajos
-const AGUA = { tipo: 'agua', vel: 0.55, resist: 1.6 }, BOSQUE = { tipo: 'bosque', vel: 0.85, resist: 1.1 };
+const AGUA_CHARCA = { tipo: 'agua', vel: 0.7, resist: 1.3 }, AGUA = { tipo: 'agua', vel: 0.55, resist: 1.6 }, BOSQUE = { tipo: 'bosque', vel: 0.85, resist: 1.1 };
 // Ríos: stage.rios = [{ t, largo, ancho }] -> segmento perpendicular al camino en la fracción t, ±largo.
 export function construirRios(stage, track) {
   const rios = construirRiosBase(stage, track); track.bandas ||= construirBandas(stage, track);
   for (const b of track.bandas) if (b.tipo === 'rio') { // N1f: río de banda = segmento de borde a borde del mapa (con vados por u)
     const W = (stage.anchoMapa || 440) / 2 + 20; rios.push({ ax: b.cx - b.dx * W, az: b.cz - b.dz * W, bx: b.cx + b.dx * W, bz: b.cz + b.dz * W, ancho: b.ancho, vado: false, banda: b, vados: b.huecos.filter(h => h.tipo === 'vado') });
   }
-  rios.bosques = track.bandas.filter(b => b.tipo === 'bosque'); rios.puentes = [...construirPuentes(stage, track), ...puentesDeBandas(track.bandas)]; return rios; // N1d: también los puentes de las bandas; QA-134: los puentes viajan con la lista de ríos (terrenoEn, relieve y campoMeta ya la reciben)
+  rios.bosques = track.bandas.filter(b => b.tipo === 'bosque'); rios.charcas = charcas(stage, track); // MC10
+  rios.puentes = [...construirPuentes(stage, track), ...puentesDeBandas(track.bandas)]; return rios; // N1d: también los puentes de las bandas; QA-134: los puentes viajan con la lista de ríos (terrenoEn, relieve y campoMeta ya la reciben)
 }
 // Puentes: stage.puentes = [{ t, lado, off, largo, ancho }] → rectángulo {x, z, tx, tz, largo, ancho} centrado a `off` u del camino sobre el río de ese t; eje largo = tangente del camino.
 export const PUENTE_ALTO = 0.6;
@@ -78,6 +80,7 @@ export function terrenoEn(stage, rios, x, z, dist, superficies = []) {
     return AGUA;
   }
   for (const s of rios) if (s.banda?.barro && distSeg(x, z, s) <= s.ancho / 2 + 6) return BARRO; // N3d: orillas de barro (franja de 6 u)
+  if (rios.charcas?.length) for (const c of rios.charcas) { if (dentroCharca(c, x, z)) return AGUA_CHARCA; if (dentroCharca(c, x, z, 4)) return BARRO; } // MC10: agua estancada (lenta) con orilla de barro de 4 u
   if (rios.bosques) for (const b of rios.bosques) if (dentroBosque(b, x, z)) return BOSQUE; // N1f: bosque (lento, no impide el paso entre árboles)
   for (const f of superficies) if (Math.hypot(x - f.x, z - f.z) <= f.r) return f.tipo === 'hielo' ? HIELO : f.atajo ? BARRO_ATAJO : BARRO;
   const base = { tipo: 'campo', ...(stage.terreno.campo || CAMPO[stage.decor] || CAMPO.llanura) };

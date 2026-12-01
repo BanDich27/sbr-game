@@ -12,3 +12,15 @@ for (const s0 of STAGES) {
 const LIMITE = {};
 for (const id in res) for (const k of ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7']) if (res[id][k] > (LIMITE[id]?.[k] ?? 0)) fail('etapa ' + id + ' ' + k + ': ' + res[id][k] + ' > umbral ' + (LIMITE[id]?.[k] ?? 0) + '. Detalle: ' + res[id].detalle[k].slice(0, 3).join('; '));
 console.log('OK: coherencia de mapa dentro de umbral');
+// MC10: charcas del pantano
+{ const { charcas, radioCharca, dentroCharca } = await import('../src/race/charcas.js'); const { Track } = await import('../src/race/track.js'); const { crearRelieve } = await import('../src/race/relieve.js'); const { coordBanda } = await import('../src/race/bandas.js'); const { terrenoEn } = await import('../src/race/terrain.js'); const { STAGES } = await import('../src/data/stages.js');
+  const st = STAGES[4], tr = new Track(st); tr.relieve = crearRelieve(st, tr); const cs = tr.rios.charcas;
+  if (cs.length < 6 || cs.length > 10) fail('charcas 6-10: ' + cs.length);
+  for (const c of cs) {
+    const rs = Array.from({ length: 16 }, (_, i) => radioCharca(c, i / 16 * 6.283)), v = (Math.max(...rs) - Math.min(...rs)) / c.r; if (v < 0.25) fail('contorno de charca casi circular ' + v.toFixed(2));
+    for (const b of tr.bandas) if (b.tipo !== 'bosque') for (const h of b.huecos) { const hx = b.cx + b.dx * h.u, hz = b.cz + b.dz * h.u; if (Math.hypot(hx - c.cx, hz - c.cz) < 30 + c.r) fail('charca a < 30 u de un hueco'); }
+    if (terrenoEn(st, tr.rios, c.cx, c.cz, 999).tipo !== 'agua') fail('el centro de la charca no es agua');
+    if (!dentroCharca(c, c.cx + radioCharca(c, 0) + 2, c.cz, 4) || terrenoEn(st, tr.rios, c.cx + radioCharca(c, 0) + 2, c.cz, 999).tipo !== 'barro') fail('orilla de barro de 4 u');
+    if (tr.relieve.altura(c.cx, c.cz) > tr.relieve.altura(c.cx + c.r * 1.8, c.cz) - 0.5 && tr.relieve.altura(c.cx, c.cz) > -0.5) fail('lecho hundido');
+  }
+  console.log('OK: charcas del pantano (' + cs.length + ')'); }

@@ -1,6 +1,7 @@
 // M1a: relieve puro del mapa abierto (sin Three en la API; usa Track para el marco del camino). Spec: docs/specs/mapa-abierto.md §1.
 // crearRelieve(stage, track) → { altura(x,z), pendiente(x,z,ang), muro(x,z), reg } con rejilla cacheada de CELDA u.
 import { construirRios, enPuente, PUENTE_ALTO } from './terrain.js';
+import { radioCharca } from './charcas.js';
 import { construirBandas, coordBanda, hueco } from './bandas.js';
 export const CELDA = 4;
 const AMP = { playa: 2, desierto: 6, montana: 22, llanura: 5, pantano: 0.6, invierno: 14, ciudad: 0 };
@@ -62,6 +63,7 @@ export function crearRelieve(stage, track) {
       if (av < hw + 2) muro = true; // el tajo y 2 u de borde son pared (no transitables ni saltables); los puentes lo anulan después
       if (av < hw - 2) h = -b.hondo; else if (av < hw) h = -b.hondo * (1 - (av - (hw - 2)) / 2); else if (av < hw + 20) h *= suave((av - hw) / 20);
     }
+    if (rios.charcas?.length) for (const c of rios.charcas) { const R = radioCharca(c, Math.atan2(z - c.cz, x - c.cx)), d = Math.hypot(x - c.cx, z - c.cz); if (d < R + 3) h -= 1.4 * (1 - suave(Math.max(0, Math.min(1, (d - R * 0.55) / (R * 0.45 + 3))))); } // MC10: lecho de las charcas (−1.4 u, bordes suaves)
     if (rios.puentes?.length && enPuente(rios.puentes, x, z, 2.5)) h = PUENTE_ALTO; // QA-134: tablero del puente
     { const d0 = Math.hypot(x - p0.x, z - p0.z), dm = Math.hypot(x - pm.x, z - pm.z); if (d0 < 40 || dm < 50) h = 0; else if (track.sinCamino && (d0 < 80 || dm < 100)) h *= suave(Math.min(1, (d0 - 40) / 40)) * suave(Math.min(1, (dm - 50) / 50)); } // salida y meta a altura 0 (N2: sin camino, con rampa suave: sin escalón alrededor de la meta)
     if (emb && !cfg.manzanas && track.sinCamino) { // N1c: embudo en cuña (las paredes se cierran en diagonal en el 6 % siguiente a `desde`: sin esquina contra la que clavarse)

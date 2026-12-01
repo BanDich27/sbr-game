@@ -10,7 +10,7 @@ export function validarCoherencia(stage, track, obstaculos) {
   const objs = obstaculos.filter(o => !o.oculto);
   for (const o of objs) { // 1 apoyo: ni en muro, ni en agua, ni sobre un hueco
     if (R.muro(o.x, o.z)) det.r1.push(o.tipo + ' en muro @' + o.x.toFixed(0) + ',' + o.z.toFixed(0));
-    else if (terrenoEn(stage, track.rios || [], o.x, o.z, 999).tipo === 'agua') det.r1.push(o.tipo + ' en agua @' + o.x.toFixed(0) + ',' + o.z.toFixed(0));
+    else if (!o.enAgua && terrenoEn(stage, track.rios || [], o.x, o.z, 999).tipo === 'agua') det.r1.push(o.tipo + ' en agua @' + o.x.toFixed(0) + ',' + o.z.toFixed(0));
     else if (sobreHueco(o.x, o.z)) det.r1.push(o.tipo + ' sobre un hueco @' + o.x.toFixed(0) + ',' + o.z.toFixed(0));
   }
   for (let i = 0; i < objs.length; i++) { // 2 sin solapes y nada a < 40 u de la salida

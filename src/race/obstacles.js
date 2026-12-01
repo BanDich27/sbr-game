@@ -71,6 +71,10 @@ export function generarObstaculos(stage, track, seed = stage.id) {
       if (!ok) out.splice(i, 1);
     }
   }
+  if (stage.sinCamino && track.rios?.charcas?.length) for (const c of track.rios.charcas) { // MC10: cipreses dentro de la charca (enAgua) y ninguna otra cosa dentro
+    for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && Math.hypot(out[i].x - c.cx, out[i].z - c.cz) < c.r * 1.35 + out[i].r + 5) out.splice(i, 1);
+    const n = 3 + Math.floor(rnd() * 3); for (let j = 0; j < n; j++) { const a = j / n * 6.28 + rnd() * 0.8, d = c.r * (0.25 + rnd() * 0.35); out.push({ tipo: 'arbol', x: c.cx + Math.cos(a) * d, z: c.cz + Math.sin(a) * d, r: 1.1, bajo: false, enAgua: true }); }
+  }
   if (stage.sinCamino) for (let i = out.length - 1; i > 0; i--) for (let j = 0; j < i; j++) if (!out[i].oculto && !out[j].oculto && Math.hypot(out[i].x - out[j].x, out[i].z - out[j].z) < (out[i].r + out[j].r) * 0.8) { out.splice(i, 1); break; } // MC1/regla 2: sin objetos solapados
   if (stage.sinCamino && track.relieve) { // MC5: los asentamientos son sólidos (quitan lo aleatorio que haya dentro de su radio)
     track.asentamientos ||= asentamientos(stage, track);

@@ -23,6 +23,12 @@ const TIPOS = {
     { geo: () => edificioGeo(0x9a4a32), vc: true, n: 40, y: 0, sc: [0.8, 1.1], dist: [6, 16], edif: true }, { geo: () => edificioGeo(0x7a5a4a), vc: true, n: 30, y: 0, sc: [0.8, 1.2], dist: [7, 20], edif: true },
     { geo: () => farolaGeo(), vc: true, n: 70, y: 0, sc: [1, 1], dist: [-2.5, -1.5] }, { geo: () => barrilGeo(), vc: true, n: 40, y: 0, sc: [0.9, 1.2], dist: [-1, 3] }],
 };
+// N3a: el decorado grande (mesas, graneros, molinos, montañas) de las etapas sin camino es sólido: se registra en track.decorGrande (obstáculos no saltables, sin dibujo propio).
+function grandeSolido(track, geo, sc, x, z, m) {
+  if (m.elements[0] === 0) return; // escala 0 (oculto)
+  if (!geo.boundingBox) geo.computeBoundingBox(); const bb = geo.boundingBox, r = Math.max(bb.max.x, -bb.min.x, bb.max.z, -bb.min.z) * sc;
+  if (r > 4) (track.decorGrande ||= []).push({ tipo: 'roca_grande', x, z, r: r * 0.85, bajo: false, oculto: true });
+}
 export function buildDecor(stage, track) {
   const grupo = new THREE.Group(), defs = (TIPOS[stage.decor] || []).filter(d => !(d.edif && (stage.relieve?.manzanas || stage.sinCamino))); // M3c: en la ciudad abierta los edificios son las manzanas
   const m = new THREE.Matrix4(), p = new THREE.Vector3(), tan = new THREE.Vector3();
@@ -55,6 +61,7 @@ export function buildDecor(stage, track) {
       else { m.makeScale(c.sc, c.sc, c.sc); m.setPosition(x, d.y * c.sc, z); }
       if ((stage.relieve?.manzanas && track.relieve?.muro(x, z)) || (stage.arena && Math.hypot(x, z) < 48)) m.makeScale(0, 0, 0); // sin decorado dentro de manzanas ni en la arena // M1j: nada dentro de una manzana
       im.setMatrixAt(i, m);
+      if (stage.sinCamino && !d.alt && !d.edif) grandeSolido(track, im.geometry, c.sc, x, z, m); // N3a
     }
     im.userData.n = N; grupo.add(im);
   }

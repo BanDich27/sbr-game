@@ -25,11 +25,36 @@ export function buildHazards(h, alt = () => 0) { // M1d: `alt(x, z)` = altura de
     h.drops.forEach((d, i) => { m.makeTranslation(d.x, (h.tipo === 'desprendimientos' ? 0.8 : 1.6) + alt(d.x, d.z), d.z); im.setMatrixAt(i, m); });
     g.add(im); return g;
   }
-  if (h.clock) {
-    const mat = new THREE.MeshLambertMaterial({ color: 0xdadada });
-    const face = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 1, 20), mat); face.rotation.x = Math.PI / 2; face.position.set(h.clock.x, 12 + alt(h.clock.x, h.clock.z), h.clock.z);
-    const hand = new THREE.Mesh(new THREE.BoxGeometry(0.6, 5, 0.4), new THREE.MeshLambertMaterial({ color: 0x222222 })); hand.position.set(h.clock.x, 14 + alt(h.clock.x, h.clock.z), h.clock.z - 0.8);
-    g.add(face, hand); return g;
+  if (h.clock) { // R1: torre del reloj de Mandom junto al camino (antes un disco gris flotando sobre la pista), esfera mirando a los que llegan
+    const c = h.clock, tx = c.tx ?? 0, tz = c.tz ?? 1, off = (c.ancho ?? 14) / 2 + 9, x = c.x - tz * off, z = c.z + tx * off;
+    const torre = new THREE.Group(), H = 16, L = (col) => new THREE.MeshLambertMaterial({ color: col });
+    const parte = (geo, col, px, py, pz) => { const m = new THREE.Mesh(geo, L(col)); m.position.set(px, py, pz); torre.add(m); return m; };
+    parte(new THREE.BoxGeometry(6, 2, 6), 0x6e6356, 0, 1, 0); parte(new THREE.BoxGeometry(4.4, H, 4.4), 0x9a8a74, 0, H / 2, 0);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) parte(new THREE.BoxGeometry(0.5, H, 0.5), 0x6a4a2a, sx * 2.3, H / 2, sz * 2.3); // esquinas de madera
+    parte(new THREE.BoxGeometry(9, 9, 3.2), 0x6a4a2a, 0, H + 4.5, 0);
+    parte(new THREE.ConeGeometry(7, 5, 4).rotateY(Math.PI / 4), 0x8a2a2a, 0, H + 11.5, 0);
+    const esfera = relojTex(), manos = [];
+    for (const lado of [1, -1]) {
+      const f = new THREE.Mesh(new THREE.CircleGeometry(3.6, 24), new THREE.MeshLambertMaterial({ map: esfera })); f.position.set(0, H + 4.5, lado * 1.62); if (lado < 0) f.rotation.y = Math.PI; torre.add(f);
+      const aro = parte(new THREE.TorusGeometry(3.75, 0.3, 6, 24), 0xc9a43a, 0, H + 4.5, lado * 1.65); aro.rotation.y = lado < 0 ? Math.PI : 0;
+      for (const [lg, an, v] of [[3, 0.32, 1], [2, 0.45, 1 / 12]]) { const piv = new THREE.Group(); piv.position.set(0, H + 4.5, lado * 1.75); piv.rotation.y = lado < 0 ? Math.PI : 0;
+        const m = new THREE.Mesh(new THREE.BoxGeometry(an, lg, 0.12).translate(0, lg / 2 - 0.3, 0), L(0x1a1a1a)); piv.add(m); torre.add(piv); manos.push([m, v]); }
+    }
+    torre.position.set(x, alt(x, z), z); torre.rotation.y = Math.atan2(tx, tz) + Math.PI; g.add(torre);
+    g.userData.update = t => manos.forEach(([m, v]) => { m.rotation.z = t * v * 1.2; }); // agujas hacia atrás (rebobinar)
+    return g;
   }
   return h.ev ? g : null;
+}
+
+let _relojTex; // esfera de reloj dibujada (marcas de minutos, números de horas y «6» rojo: Mandom rebobina 6 s)
+function relojTex() {
+  if (_relojTex) return _relojTex;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
+  g.fillStyle = '#f4ead2'; g.fillRect(0, 0, 256, 256); g.translate(128, 128);
+  for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30, r0 = i % 5 ? 112 : 100; g.strokeStyle = '#2a2420'; g.lineWidth = i % 5 ? 3 : 7; g.beginPath(); g.moveTo(Math.sin(a) * r0, -Math.cos(a) * r0); g.lineTo(Math.sin(a) * 122, -Math.cos(a) * 122); g.stroke(); }
+  g.font = 'bold 30px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let h = 1; h <= 12; h++) { const a = h * Math.PI / 6; g.fillStyle = h === 6 ? '#c0182a' : '#2a2420'; g.fillText(String(h), Math.sin(a) * 78, -Math.cos(a) * 78); }
+  g.fillStyle = '#c9a43a'; g.beginPath(); g.arc(0, 0, 10, 0, Math.PI * 2); g.fill();
+  _relojTex = new THREE.CanvasTexture(cv); _relojTex.colorSpace = THREE.SRGBColorSpace; return _relojTex;
 }

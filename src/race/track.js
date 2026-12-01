@@ -102,9 +102,9 @@ export class Track {
     const L = this.limites, mar = ['playa', 'ciudad'].includes(this.stage.decor), grosor = 400, alto = mar ? 0.3 : 45;
     const matB = mar ? new THREE.MeshLambertMaterial({ color: 0x2f8fd0 }) : new THREE.MeshLambertMaterial({ color: 0x6b5a48 });
     const cx = (L.xMin + L.xMax) / 2, cz = (L.zMin + L.zMax) / 2, w = L.xMax - L.xMin, h = L.zMax - L.zMin;
-    for (const [bx, bz, sx, sz] of [[cx, L.zMin - grosor / 2, w + 2 * grosor, grosor], [cx, L.zMax + grosor / 2, w + 2 * grosor, grosor], [L.xMin - grosor / 2, cz, grosor, h], [L.xMax + grosor / 2, cz, grosor, h]]) {
+    if (mar) for (const [bx, bz, sx, sz] of [[cx, L.zMin - grosor / 2, w + 2 * grosor, grosor], [cx, L.zMax + grosor / 2, w + 2 * grosor, grosor], [L.xMin - grosor / 2, cz, grosor, h], [L.xMax + grosor / 2, cz, grosor, h]]) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(sx, alto, sz), matB); m.position.set(bx, alto / 2, bz); g.add(m);
-    }
+    } else g.add(sierraBorde(L, this.stage.decor)); // R1: sierra escalonada de bloques (antes 4 cajas lisas de 45 u: una losa gris sin forma al fondo)
     // Oasis: disco de agua con borde
     this.pozos ||= construirPozos(this.stage, this);
     for (const w of this.pozos) {
@@ -124,4 +124,24 @@ export class Track {
     }
     return g;
   }
+}
+
+// R1: borde del mundo como sierra de bloques de alturas variadas en 3 filas (1 InstancedMesh, color por etapa y por fila).
+const SIERRA = { desierto: [0xb4623a, 0x9a4f2c, 0xc98a5a], montana: [0x6f6f78, 0x5a5a64, 0xeef2f6], invierno: [0x7a7f88, 0x666b74, 0xf2f6fa], llanura: [0x6f8a44, 0x5a7238, 0x8aa05a], pantano: [0x4f6a3a, 0x3f5630, 0x6a7a48] };
+function sierraBorde(L, decor) {
+  const pal = SIERRA[decor] || [0x6b5a48, 0x5a4a3a, 0x7a6a58], paso = 46, items = [];
+  let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const lados = [[L.xMin, L.zMin, L.xMax, L.zMin, 0, -1], [L.xMax, L.zMin, L.xMax, L.zMax, 1, 0], [L.xMax, L.zMax, L.xMin, L.zMax, 0, 1], [L.xMin, L.zMax, L.xMin, L.zMin, -1, 0]];
+  for (const [ax, az, bx, bz, nx, nz] of lados) {
+    const lg = Math.hypot(bx - ax, bz - az), n = Math.ceil(lg / paso) + 2;
+    for (let i = -1; i < n; i++) for (let f = 0; f < 3; f++) {
+      const k = (i + (f === 1 ? 0.5 : 0)) / (n - 2), x = ax + (bx - ax) * k, z = az + (bz - az) * k, fuera = 20 + f * 55 + rnd() * 15;
+      const alto = (f === 0 ? 18 : f === 1 ? 40 : 70) * (0.6 + rnd() * 0.8), ancho = paso * (1.1 + rnd() * 0.5), fondo = 50 + rnd() * 30;
+      items.push({ x: x + nx * fuera, z: z + nz * fuera, alto, ancho, fondo, giro: Math.atan2(nx, nz) + (rnd() - 0.5) * 0.35, col: pal[f === 2 && alto > 70 ? 2 : f % 2] });
+    }
+  }
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshLambertMaterial({ color: 0xffffff }), items.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3(), c = new THREE.Color();
+  items.forEach((b, i) => { q.setFromEuler(e.set(0, b.giro, 0)); m.compose(p.set(b.x, -2, b.z), q, sc.set(b.ancho, b.alto, b.fondo)); im.setMatrixAt(i, m); im.setColorAt(i, c.setHex(b.col).multiplyScalar(0.9 + rnd() * 0.2)); });
+  im.name = 'sierraBorde'; return im;
 }

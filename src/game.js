@@ -136,7 +136,7 @@ const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || m
 const avisoEl = document.createElement('div'); document.body.appendChild(avisoEl);
 avisoEl.style.cssText = 'position:fixed;top:22%;left:0;right:0;text-align:center;font:900 40px sans-serif;color:#ffe070;-webkit-text-stroke:2px #000;text-shadow:0 0 10px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s';
 const now2 = () => performance.now() / 1000; let recordT = 0, lastAviso = 0, avisoT = 0, shake = 0, tropPrev = 0;
-const vivosEl = document.createElement('div'); vivosEl.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:6;font:bold 20px sans-serif;color:#fff;text-shadow:0 0 6px #000;display:none;pointer-events:none'; document.body.appendChild(vivosEl);
+const vivosEl = document.createElement('div'); vivosEl.style.cssText = 'position:fixed;top:48px;left:50%;transform:translateX(-50%);z-index:6;font:bold 20px sans-serif;color:#fff;text-shadow:0 0 6px #000;display:none;pointer-events:none'; document.body.appendChild(vivosEl);
 let avisoP = 0, avisoT0 = -1e9; // S1: un aviso de menor prioridad no pisa a otro que lleva < 0.6 s visible
 function aviso(txt, prio = 1) { const n = performance.now(); if (n - avisoT0 < 600 && prio < avisoP) return; avisoP = prio; avisoT0 = n; avisoEl.textContent = txt; avisoEl.style.opacity = 1; clearTimeout(avisoT); avisoT = setTimeout(() => { avisoEl.style.opacity = 0; }, 1100); }
 // F7: bocadillos de rivalidad al adelantar / ser adelantado (frases cortas, canvas redibujado solo al activarse)
@@ -405,7 +405,7 @@ const repBtn = Object.assign(document.createElement('button'), { textContent: '�
 const repBanner = document.createElement('div'); repBanner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:30;display:none;background:#000a;color:#fff;font:bold 22px sans-serif;text-align:center;padding:6px;cursor:pointer'; repBanner.textContent = '● REPETICIÓN · clic o Esc para saltar'; document.body.appendChild(repBanner);
 function finRepeticion() { if (!replay) return; replay = null; repBanner.style.display = 'none'; hud.el.style.display = ''; pb.style.display = 'flex'; document.body.style.cursor = ''; }
 function iniciarRepeticion() { if (!grab || grab.len < 20 || replay) return; const [t0, t1] = rango(grab); replay = { t: Math.max(t0, t1 - 8), t0, t1, e: 0 }; hud.el.style.display = 'none'; repBanner.style.display = 'block'; repBtn.style.display = 'none'; consejoEl.style.opacity = 0; pb.style.display = 'none'; }
-if (DEBUG) window.__sbr = { race: () => race, player, track, iniciarRepeticion, start: () => start(), replay: () => replay }; // solo con ?debug (pruebas e2e)
+if (DEBUG) window.__sbr = { race: () => race, player, track, iniciarRepeticion, start: () => start(), replay: () => replay, scene, camera }; // solo con ?debug (pruebas e2e)
 repBtn.onclick = iniciarRepeticion; repBanner.onclick = finRepeticion;
 addEventListener('keydown', e => { if (replay && e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); finRepeticion(); } }, true);
 function frameReplay(dt0) {

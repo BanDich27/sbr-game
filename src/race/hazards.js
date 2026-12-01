@@ -14,7 +14,7 @@ export class Hazards {
         this.drops.push({ x: P.x - T.z * off, z: P.z + T.x * off, cd: 0 });
       }
     }
-    if (this.tipo === 'mandom') { race.track.pointAt((this.zona[0] + this.zona[1]) / 2, P); this.clock = { x: P.x, z: P.z }; }
+    if (this.tipo === 'mandom') { const tm = (this.zona[0] + this.zona[1]) / 2; race.track.pointAt(tm, P); race.track.tangentAt(tm, T); this.clock = { x: P.x, z: P.z, tx: T.x, tz: T.z, ancho: race.track.ancho || 14 }; }
   }
   // F6b: carruajes en sentido contrario (tc decrece de zona[1] a zona[0] y vuelve a empezar).
   iniciaCarruajes() {

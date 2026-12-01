@@ -233,7 +233,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[cc(e)] = false; keys[e.code] = false; }); // QA-32: libera también la tecla física
 setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; }, () => { saltoPulse = true; }, n => { movPulse = n; }, () => { golpePulse = true; }, () => { dashPulse = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); }, () => { santoPulse = true; });
-const clearKeys = () => { for (const k in keys) keys[k] = false; };
+const clearKeys = () => { for (const k in keys) keys[k] = false; if (opts.autoGalope !== false && ('ontouchstart' in window || navigator.maxTouchPoints > 0)) keys.KeyW = true; }; // QA-164: el galope automático sobrevive a blur/visibilitychange
 addEventListener('blur', clearKeys);
 document.addEventListener('visibilitychange', clearKeys);
 let saltoPulse = false;

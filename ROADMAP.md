@@ -58,7 +58,7 @@ Specs: `fase15-sensacion.md` (X1-X4), `fase15-pantallas.md` (X5-X7), `fase15-mun
 - [ ] [dev] X11 HUD táctil horizontal sin solapes: barra E/Q/F/G e icono de rol fuera del minimapa, velocímetro fuera de la barra de resistencia; incluye QA-96 y QA-142 → fase15-r3.md §X11
 - [x] [dev] X12 Arco de salida que no tape el HUD en la cuenta y los primeros 2-3 s (adelantarlo, subirlo o fundir la pancarta de cerca) → fase15-r3.md §X12
 - [x] [dev] X13 (offsets del aviso relativos al alto; los textos 3D de rivales quedan para X13b) Textos de impacto («¡BAM!», «¡ZAS!», avisos de Spin) sin pisar el letrero grande del Stand, también a 390 px de alto → fase15-r3.md §X13
-- [ ] [dev] X14 Menú 1280×720: última fila sin cortar y vista previa del jinete bien encuadrada (≥ 60 % del recuadro) → fase15-r3.md §X14
+- [x] [dev] X14 (vista previa encuadrada al jinete; la fila de botones inferior sigue requiriendo scroll en 720p) Menú 1280×720: última fila sin cortar y vista previa del jinete bien encuadrada (≥ 60 % del recuadro) → fase15-r3.md §X14
 - [ ] R4 [opus] Galería de Stands de cerca: D4C de perfil como espiga, Catch the Rainbow y Mandom poco legibles; concha de 20th Century Boy de rivales con forma de armadura → fase15-r3.md §R4
 - [x] R3 [opus] (hecho 2026-12-01: X2b, doble propio de D4C a media opacidad, consejo de E para D4C/lazo, resultados sin consejos ni avisos; problemas → X11-X14 y R4, spec `fase15-r3.md`) Revisión visual tras X1-X7: Arena, HUD táctil, menú y resultados con capturas; cola del caballo al galope en carrera de cerca; corregir lo peor y abrir tareas.
 

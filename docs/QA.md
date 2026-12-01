@@ -569,3 +569,7 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 
 ## N1o assets sin camino (Director, 2026-12-01)
 - Draw calls etapa 4 (`ETAPA=3 node scripts/captura-pos.mjs`): salida 314 → 205; junto al barranco 157 → 94 (los puentes eran ~24 mallas cada uno; ahora 1 malla para todos). Vados +1, banderas +1 por línea.
+
+## Revisión QA (2026-12-01, AA1b ui-humo, N3f parrilla libre)
+- `npm run build` y `npm test` en verde (exit 0; incluye `tests/ui-humo.mjs`, que pasa sin ReferenceError en menú, ayuda, opciones, campeón, letreros/podio/mapa).
+- N3f revisado por código: la franja de salida solo aplica con `track.sinCamino` (no toca etapas con camino); añadido check en `tests/reparto.mjs` (ningún punto con |x| < 50 y z < salida + 60). Sin bugs nuevos; nota: la franja cubre 60 u por delante de la salida, la spec dice ~40 u (decisión aceptable, sin ticket).

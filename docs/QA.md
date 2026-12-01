@@ -632,3 +632,6 @@ Antes (24 carreras E1+E4, semillas 1-12): distancia 11/24 (46 %). Ajuste: cooldo
 - `npm run build`, `npm test`, `npm run e2e` y `npm run e2e:todo` en verde (exit 0, sin errores de consola). Sin imports rotos ni variables sin usar en `hud.js`, `touch.js`, `terrenoBloque.js` ni `track.js`.
 - Bug QA-194 (media, regresión de R7a): en táctil se ocultan los círculos de habilidad y `touch.js` no tiene anillo de recarga; el jugador táctil no ve la recarga de Q/F/Stand. Sin cambios en `src/` por QA (requiere decidir el diseño).
 - MC13 en cenital (E3 y E6): el agua se lee en su sitio y el torrente de E3 cruza la ladera sin cortes evidentes; el hielo de E6 tiene poco contraste sobre la nieve. Altura del agua a ras de suelo no concluyente desde la cenital.
+- 2026-12-01 (db3fd3e N4a2, IA del barranco / separación de sólidos): `npm run build` y `npm test` en verde (salida 0); `npm run e2e` en verde (campeonato, 5 FPS, sin errores de consola). Sin imports rotos ni variables sin usar en lo nuevo.
+- Carreras de comprobación con 4 semillas nuevas en E1-E7 (11 corredores, 400 s): todos terminan en ≤ 137 s, sin corredores atrapados ni lentos; ningún bug nuevo apuntado.
+- Test nuevo `tests/puentes-salida.mjs` (en `npm test`): ningún sólido cierra la salida ni la entrada de puentes/vados (37 huecos, holgura mínima 7.1 u).

@@ -19,7 +19,7 @@ import { MATERIAL_MOVIL } from './render/modelos.js';
 import { Sfx } from './audio.js';
 import { setupTouch, mostrarTactilArena } from './ui/touch.js';
 import { Dust } from './render/dust.js';
-import { decidirCalidad, pasoResolucion, estadoResolucion, NIVELES_RESOLUCION } from './calidad.js';
+import { decidirCalidad, pasoResolucion, estadoResolucion, NIVELES_RESOLUCION, debeDibujar, TOPE_FPS } from './calidad.js';
 import { siguienteConsejo, textoConsejo, textoArranque } from './tutorial.js';
 import { Charla } from './ui/charla.js';
 import { elegirPresentados } from './presentacion.js';
@@ -354,7 +354,7 @@ const pb = Object.assign(document.createElement('div'), { textContent: 'II' });
 pb.style.cssText = 'position:fixed;top:178px;right:12px;z-index:6;width:40px;height:40px;border-radius:50%;border:2px solid #fff;color:#fff;background:#0007;font:bold 16px sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none';
 pb.dataset.touch = '1'; pb.onclick = () => pausar(true); // Z7: el botón de pausa se oculta en resultados (body.fin-carrera [data-touch]) document.body.appendChild(pb);
 const stHud = document.createElement('style'); stHud.textContent = '#hud{zoom:var(--hud-escala,1)}body.daltonico #h-mira{border-color:#ff0 !important;box-shadow:0 0 0 2px #000}body.daltonico #h-mira.on{border-color:#fff !important;box-shadow:0 0 0 3px #000,0 0 0 5px #ff0}'; document.head.appendChild(stHud);
-const DEBUG = location.search.includes('debug');
+const DEBUG = location.search.includes('debug'), DEBUG_SIN_TOPE = location.search.includes('sintope');
 const dbg = document.createElement('div'); dbg.style.cssText = 'position:fixed;bottom:4px;left:50%;transform:translateX(-50%);color:#0f0;font:12px monospace;z-index:9;background:#0008;padding:2px 6px';
 if (DEBUG) { document.body.appendChild(dbg); renderer.info.autoReset = false; }
 let fpsN = 0, fpsT = 0, sprintK = 0, bajaAuto = (() => { try { return sessionStorage.getItem('sbrBajaAuto') === '1'; } catch { return false; } })(), fpsMed = 60, calEst = { bajo: 0, hecho: false }, resEst = estadoResolucion(), esTactil = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
@@ -430,7 +430,7 @@ function start() {
       return; }
     if (t === 'impacto' && r === player && e?.por && e.por !== player && e.por.st?.def) { chico(textoGolpe(e.por.def.nombre, e.por.st.def.nombre)); } // DD5: ¿quién me ha dado?
     if (t === 'jefeAviso') { aviso(e.texto, 2); return; }
-    if (t === 'definitivo') { if (r === player) aviso('¡DEFINITIVO! ' + e.nombre, 2); return; }
+    if (t === 'definitivo') { if (r === player) { aviso('¡DEFINITIVO! ' + e.nombre, 2); sfx.musica.evento('definitivo'); } return; }
     if (t === 'jefe') {
       if (e.fase === 'inicio') { aviso('¡ENCUENTRO DE STAND! ' + JEFES[e.id].nombre + ' · ' + JEFES[e.id].stand); jefeMesh ||= crearJefeMesh(race.jefe); }
       else { aviso('¡JEFE DERROTADO! +$300'); const pm = race.partes[race.partes.length - 1]; const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(pm.x, 2.2, pm.z); scene.add(m); partesMesh.push(m); }
@@ -525,7 +525,9 @@ function frameReplay(dt0) {
   else camera.position.set(track.meta.x + 14 * Math.cos(ph), 3, track.meta.z - 14 * Math.sin(ph)); // frente al arco de meta
   camera.position.y += alt(px, pz); camera.lookAt(px, 1.8 + alt(px, pz), pz); renderer.render(scene, camera);
 }
+let ultimoDibujo = 0, eraPrimero = false, ultPrimero = -99;
 function frame() {
+  if (esTactil && opts.ahorro !== false && !DEBUG_SIN_TOPE) { const ahora = performance.now(), tope = race?.state === 'carrera' && !paused ? TOPE_FPS.carrera : TOPE_FPS.menu; if (!debeDibujar(ultimoDibujo, ahora, tope)) return; ultimoDibujo = ahora; } // DD7: ahorro de batería en táctil (30 FPS en carrera, 20 en resultados/pausa)
   const dt0 = Math.min(clock.getDelta(), 0.05), dt = dt0 * (slowT > 0 ? 0.3 : 1); if (slowT > 0) slowT -= dt0; // P6: cámara lenta en finales ajustados
   if (replay) { frameReplay(dt0); return; }
   repBtn.style.display = race.state === 'resultados' && grab && duracionOk(grab) && !paused ? 'block' : 'none';
@@ -655,6 +657,11 @@ function frame() {
   if (DEBUG) { window.__perf = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; renderer.info.reset(); /* BB4: autoReset=false: se lee y se pone a cero una vez por frame (suma todas las render() del frame anterior) */ fpsN++; fpsT += dt; if (fpsT >= 0.5) { dbg.textContent = `${Math.round(fpsN / fpsT)} FPS · ${window.__perf.calls} draw calls · ${window.__perf.tris} tris`; fpsN = 0; fpsT = 0; } }
   sfx.update(player.speed, race.state === 'carrera' && !paused, race.stands.nPlayer, player.t, stage.id);
   ambiente.update(dt, player.speed, race.state === 'carrera' && !paused && !replay && !player.finished); // BB7
+  { // DD8: la música acompaña: ducking en avisos grandes, arpegio final y acorde al ponerse 1.º
+    sfx.musica.contexto({ progreso: player.t, rapida: modo === 'rapida', aviso: !!(hud.shout.textContent || avisoEl.style.opacity === '1') });
+    const primero = race.state === 'carrera' && race.time > 5 && race.racers.every(x => x === player || x.eliminado || x.t <= player.t);
+    if (primero && !eraPrimero && race.time - ultPrimero > 12) { ultPrimero = race.time; sfx.musica.evento('primero'); } eraPrimero = primero;
+  }
   dustAcc += dt; if (dustAcc > 0.05) { dustAcc = 0; if (player.speed > 8 || (player.terreno?.tipo === 'agua' && player.speed > 4)) polvo(player); for (const { r } of rivals) if ((r.speed > 8 || (r.terreno?.tipo === 'agua' && r.speed > 4)) && Math.random() < 0.3) polvo(r); }
   track.monumento?.userData.update(performance.now() / 1000);
   celeb?.update(dt, performance.now() / 1000);

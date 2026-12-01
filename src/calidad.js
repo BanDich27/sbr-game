@@ -17,3 +17,7 @@ export function pasoResolucion(estado, fps, dt, { bajar = 40, segBajar = 3, subi
   if (estado.alto >= segSubir && estado.nivel > 0) { estado.nivel--; estado.bajo = 0; estado.alto = 0; return NIVELES_RESOLUCION[estado.nivel]; }
   return null;
 }
+
+// DD7: ahorro de batería. ¿toca dibujar este frame? ultimo/ahora en ms; fpsTope Hz. Puro.
+export const TOPE_FPS = { carrera: 30, menu: 20 };
+export const debeDibujar = (ultimo, ahora, fpsTope) => !fpsTope || ahora - ultimo >= 1000 / fpsTope - 2; // −2 ms de margen por el reloj de rAF

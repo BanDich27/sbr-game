@@ -16,6 +16,7 @@ import { openOptions } from './optionsPanel.js';
 import { openControles } from './ayuda.js';
 import { STAGES } from '../data/stages.js';
 import { DIFICULTADES } from '../data/dificultad.js';
+import { debeDibujar, TOPE_FPS } from '../calidad.js';
 import { medallaDeTiempo, ESTRELLAS } from '../data/medallasTiempo.js';
 import { sugerirDificultad, marcarSugerencia, limpiaPartidas } from '../dificultadSugerida.js';
 import { STANDS, TECNICAS, ROLES } from '../data/stands.js';
@@ -195,7 +196,8 @@ export function showMenu(onStart, saved, onContinue) {
     };
   }
   pick(sel);
-  renderer.setAnimationLoop(t => { model.rotation.y = t / 1200; animateRacer(model, t / 150, 12); renderer.render(scene, cam); });
+  let ultMenu = 0; const tactilMenu = ('ontouchstart' in window) || navigator.maxTouchPoints > 0; // DD7: el menú 3D a 20 FPS en táctil (ahorro de batería)
+  renderer.setAnimationLoop(t => { if (tactilMenu && opts.ahorro !== false && !debeDibujar(ultMenu, t, TOPE_FPS.menu)) return; ultMenu = t; model.rotation.y = t / 1200; animateRacer(model, t / 150, 12); renderer.render(scene, cam); });
   // H11: modos extra
   let modo = limpiaPartidas(perfil.partidas).n === 0 ? 'rapida' : 'campeonato', etapaSel = 0; const mEl = document.createElement('div'); mEl.style.cssText = 'margin-top:10px'; mEl.className = 'modos'; difEl.before(mEl);
   const eEl = document.createElement('select'); eEl.style.cssText = 'margin:6px 4px;padding:4px;display:none'; STAGES.forEach((st, i) => { const t = mejorTiempo(leerRecords(), 'contrarreloj', dif, st.id)?.t, md = t ? medallaDeTiempo(st.id, t) : null; eEl.add(new Option(st.nombre + (md ? ' ' + ESTRELLAS[md] : ''), i)); }); // CC7: medalla del mejor tiempo en Contrarreloj eEl.onchange = () => { etapaSel = +eEl.value; }; mEl.after(eEl);

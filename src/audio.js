@@ -85,9 +85,22 @@ const ESCALAS = [
 const PATRONES = [[0, 0, 4, 0, 3, 0, 5, 4], [0, 2, 4, 0, 3, 1, 5, 4], [0, 0, 3, 0, 5, 0, 3, 2], [0, 4, 2, 4, 0, 4, 5, 3], [0, 0, 3, 0, 2, 0, 4, 3], [0, 2, 0, 3, 0, 4, 3, 0], [0, 4, 2, 4, 5, 4, 2, 4]];
 // Tensión del tramo final: 0 hasta el 85 % de la etapa y sube a 1 en la meta.
 export const intensidad = progreso => Math.max(0, Math.min(1, ((progreso || 0) - 0.85) / 0.15));
+// DD8: capas de la música según el estado (puro). estado: { progreso 0..1, rapida, aviso (aviso grande en pantalla) } → { arpegio, ducking (factor de volumen) }.
+export function capasMusica(estado = {}) {
+  const umbral = estado.rapida ? 0.75 : 0.8; // en la rápida el arpegio final entra antes (25 % finales)
+  return { arpegio: (estado.progreso || 0) > umbral, ducking: estado.aviso ? 0.5 : 1 }; // ducking −6 dB durante los avisos grandes
+}
 export class Musica {
   constructor(sfx) { this.sfx = sfx; this.bus = null; this.id = null; this.paso = 0; this.sig = 0; this.bpm = 120; this.vel = 0; this.progreso = 0; this.etapa = 0; this.activa = false; this.intenso = false; }
-  aplicar() { if (this.bus) this.bus.gain.value = opts.silencio ? 0 : (opts.musica ?? 0.5); }
+  aplicar() { if (this.bus) this.bus.gain.value = opts.silencio ? 0 : (opts.musica ?? 0.5) * (this.duck ?? 1); }
+  // DD8: contexto de la carrera cada frame: ducking suave (0.6 s) y arpegio según la fase
+  contexto(estado) { this.capas = capasMusica(estado); const d = this.capas.ducking; if (this.bus && d !== this.duck) { this.duck = d; const c = this.sfx.ctx; if (c) this.bus.gain.setTargetAtTime(opts.silencio ? 0 : (opts.musica ?? 0.5) * d, c.currentTime, 0.2); } }
+  // DD8: acorde breve al ponerse 1.º y golpe de platillo al usar la definitiva
+  evento(tipo) {
+    const c = this.sfx.ctx; if (!c || !this.bus) return; const t = c.currentTime, E = ESCALAS[this.etapa];
+    if (tipo === 'primero') for (const m of [1, 1.25, 1.5]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = E.raiz * 2 * m; g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.7); o.connect(g); g.connect(this.bus); o.start(t); o.stop(t + 0.75); }
+    if (tipo === 'definitivo') { const len = Math.floor(c.sampleRate * 0.9), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); src.buffer = buf; f.type = 'highpass'; f.frequency.setValueAtTime(6000, t); f.frequency.exponentialRampToValueAtTime(900, t + 1); g.gain.value = 0.35; src.connect(f); f.connect(g); g.connect(this.bus); src.start(t); }
+  }
   // etapa: id 1..7 de la etapa; llamar tras sfx.start()
   iniciar(etapa) {
     const c = this.sfx.ctx; this.etapa = Math.max(0, Math.min(PATRONES.length - 1, (etapa || 1) - 1)); if (!c || this.id) return;
@@ -116,6 +129,6 @@ export class Musica {
     osc('triangle', grado(PATRONES[this.etapa][p % 8]), 0.3, 0.22);
     if (this.intenso) osc('sawtooth', grado(5 + (p % 3)) * 2, 0.06, 0.1); // T6: capa extra en el duelo final
     if (intensidad(this.progreso) > 0) { if (p % 2 === 0) { const o = osc('sine', 55, 0.35 * intensidad(this.progreso) + 0.1, 0.12); o.frequency.exponentialRampToValueAtTime(38, t + 0.12); } if (p === 0) osc('sawtooth', E.raiz, 0.08, 0.5); } // X9: tensión final: bombo en negras y nota pedal grave
-    if (this.progreso > 0.8) osc('square', grado(7 + ((p * 2) % 5)) * 2, 0.05, 0.12);
+    if (this.capas ? this.capas.arpegio : this.progreso > 0.8) osc('square', grado(7 + ((p * 2) % 5)) * 2, 0.05, 0.12);
   }
 }

@@ -57,3 +57,7 @@ console.log('OK: música con AudioContext falso (un intervalo, parar corta notas
   const m = new Musica({ ctx: null }); for (const e of [1, 2, 3, 4, 5, 6, 7]) { m.etapa = -1; m.iniciar(e); } // sin ctx: no-op
   console.log('OK: música de 7 etapas e intensidad final');
 }
+// DD8: capas de la música por estado (puro)
+{ const { capasMusica } = await import('../src/audio.js'); const f = m => { console.error('FALLO audio DD8:', m); process.exit(1); };
+  if (capasMusica({ progreso: 0.5 }).arpegio || !capasMusica({ progreso: 0.85 }).arpegio || capasMusica({ progreso: 0.77 }).arpegio) f('arpegio al 80 % (normal)'); if (!capasMusica({ progreso: 0.77, rapida: true }).arpegio || capasMusica({ progreso: 0.7, rapida: true }).arpegio) f('arpegio al 75 % (rápida)');
+  if (capasMusica({}).ducking !== 1 || capasMusica({ aviso: true }).ducking !== 0.5) f('ducking −6 dB'); console.log('OK: capas de la música'); }

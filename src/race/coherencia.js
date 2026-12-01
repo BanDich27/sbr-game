@@ -4,7 +4,7 @@ import { coordBanda, hueco } from './bandas.js';
 import { terrenoEn, enPuente } from './terrain.js';
 const espBanda = b => (b.fondo || b.ancho || 20) / 2;
 export function validarCoherencia(stage, track, obstaculos) {
-  const R = track.relieve, bandas = (track.bandas || []).filter(b => b.tipo !== 'bosque'), det = { r1: [], r2: [], r3: [], r4: [], r5: [] }, p0 = track.pts[0];
+  const R = track.relieve, bandas = (track.bandas || []).filter(b => b.tipo !== 'bosque'), det = { r1: [], r2: [], r3: [], r4: [], r5: [], r7: [] }, p0 = track.pts[0];
   const sobreHueco = (x, z) => bandas.some(b => { const c = coordBanda(b, x, z); return Math.abs(c.v) <= espBanda(b) + 8 && hueco(b, c.u, 8); });
   const objs = obstaculos.filter(o => !o.oculto);
   for (const o of objs) { // 1 apoyo: ni en muro, ni en agua, ni sobre un hueco
@@ -33,6 +33,10 @@ export function validarCoherencia(stage, track, obstaculos) {
   for (const o of objs) {
     if (o.tipo === 'carro' && stage.decor !== 'ciudad') det.r5.push('carro fuera de ciudad');
     if (o.tipo === 'roca' && !bandas.some(b => (b.tipo === 'sierra' || b.tipo === 'barranco') && Math.abs(coordBanda(b, o.x, o.z).v) <= espBanda(b) + 80)) det.r5.push('roca suelta lejos de relieve @' + o.x.toFixed(0) + ',' + o.z.toFixed(0));
+  }
+  for (const b of bandas) { // 7 asentamientos: cada banda con huecos tiene uno a 25-70 u de un hueco, en suelo llano
+    if (!b.huecos.length) continue;
+    if (!(track.asentamientos || []).some(a => a.banda === b && a.distHueco >= 25 && a.distHueco <= 70)) det.r7.push(b.tipo + '@' + b.cz.toFixed(0) + ' sin asentamiento');
   }
   const n = {}; for (const k in det) n[k] = det[k].length; return { ...n, detalle: det };
 }

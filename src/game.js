@@ -320,7 +320,7 @@ addEventListener('blur', () => { cerrarMapa(); pausar(true); }); // QA-37
 document.addEventListener('visibilitychange', () => { if (document.hidden) { cerrarMapa(); pausar(true); } });
 const pb = Object.assign(document.createElement('div'), { textContent: 'II' });
 pb.style.cssText = 'position:fixed;top:178px;right:12px;z-index:6;width:40px;height:40px;border-radius:50%;border:2px solid #fff;color:#fff;background:#0007;font:bold 16px sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none';
-pb.onclick = () => pausar(true); document.body.appendChild(pb);
+pb.dataset.touch = '1'; pb.onclick = () => pausar(true); // Z7: el botón de pausa se oculta en resultados (body.fin-carrera [data-touch]) document.body.appendChild(pb);
 const stHud = document.createElement('style'); stHud.textContent = '#hud{zoom:var(--hud-escala,1)}body.daltonico #h-mira{border-color:#ff0 !important;box-shadow:0 0 0 2px #000}body.daltonico #h-mira.on{border-color:#fff !important;box-shadow:0 0 0 3px #000,0 0 0 5px #ff0}'; document.head.appendChild(stHud);
 const DEBUG = location.search.includes('debug');
 const dbg = document.createElement('div'); dbg.style.cssText = 'position:fixed;bottom:4px;left:50%;transform:translateX(-50%);color:#0f0;font:12px monospace;z-index:9;background:#0008;padding:2px 6px';
@@ -394,7 +394,7 @@ function start() {
     if (r === player && (t === 'bloqueo' || t === 'parry')) player.usosUtiles = (player.usosUtiles || 0) + 1; // Y8
     if (e?.por === player && (t === 'impacto' || t === 'golpe')) player.usosUtiles = (player.usosUtiles || 0) + 1;
     if (t === 'esquiva') { if (r === player) aviso('¡ESQUIVA!'); return; }
-    if (t === 'zona') { const z = e.zona, d = Math.hypot(z.x - player.x, z.z - player.z); if (e.fase === 'aviso' && d < 70) aviso({ desprendimiento: '¡ROCAS!', bandidos: '¡BANDIDOS!', rayos: '¡RAYOS!' }[z.tipo], 2); if (e.fase === 'golpe' && d < 80) sfx.evento('impacto'); return; } // Y3
+    if (t === 'zona') { const z = e.zona, d = Math.hypot(z.x - player.x, z.z - player.z); if (e.fase === 'aviso' && d < 70 && race.state === 'carrera' && race.time > 3) aviso({ desprendimiento: '¡ROCAS!', bandidos: '¡BANDIDOS!', rayos: '¡RAYOS!' }[z.tipo], 2); if (e.fase === 'golpe' && d < 80) sfx.evento('impacto'); return; } // Y3
     if (t === 'santo') { aviso(r === player ? '¡CADÁVER SANTO!' : '¡' + r.def.nombre + ': CADÁVER SANTO!', 2); if (r === player) { sfx.beep(660, 0.3, 0.25, 'sawtooth'); if (!opts.reducirDestellos) shake = 0.3; } return; }
     if (t === 'rampa' && r === player) { sfx.beep(330, 0.1, 0.15, 'triangle'); return; } // QA-108
     if (t === 'giro') { if (r === player) { aviso('¡GIRO DE ACERO! +10% Spin', 2); sfx.beep(990, 0.12, 0.2, 'triangle'); } else flotar('¡GIRO!', r, '#40e0ff'); return; } // W5

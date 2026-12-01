@@ -590,3 +590,7 @@ Por etapa (r1 apoyo, r2 solapes, r3 agua continua, r4 puentes, r5 contexto): E1 
 - Bug [dev] QA-180 (media): el apuntado automático nunca se aplica en `game.js` `frame()`: `standPulse`/`movPulse` se resetean antes de comprobarlos, así que E dispara recto. Tests no lo cubren (solo la función pura).
 - Bugs [dev] QA-181 (texto de ayuda de distancia sigue diciendo «mantén E») y QA-182 (id `tq-g` del botón F). La IA (`race/ai.js`) sigue usando sus slots sin romperse (código revisado, sin cambios en ese archivo).
 - e2e (`E2E_MODO=campeonato,eliminatoria,arena,jefes,menu`) NO terminó: en swiftshader fue muy lento (campeonato y eliminatoria arrancaron, sin resultado final tras ~2 min por modo) y el límite de 900 s lo corta. Pendiente de repetir por modo.
+
+## Revisión QA (2026-12-01, JS4/JS5/JS6/JS9/JS10 + MC1/MC2a, QA-180 arreglado)
+- `npm run build` y `npm test` en verde (exit 0, incl. `tests/coherencia.mjs`). e2e en verde por modo, uno cada vez (<300 s cada uno): campeonato, arena, eliminatoria, jefes y menu (33 botones); sin errores de consola.
+- Código: botón ★ tiene id `tq-g` (correcto, pero nombre antiguo: QA-182 sigue abierto); táctil solo muestra 👊🛡⇆ en Arena. Huérfanos: `santoPulse` y el parámetro `onSanto`/`onReset` de `setupTouch` no se usan (nuevo QA-183); `KeyH` reservada sin uso.

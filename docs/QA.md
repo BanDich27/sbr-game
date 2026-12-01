@@ -1,5 +1,11 @@
 # QA log
 
+## Revisión QA (2026-12-01, QA-127 lecho/barro, M3d bosque en embudos, QA-133 verificado)
+- `npm ci`, `npm run build` y `npm test` en verde (exit 0). Sin imports circulares (terrain→atajos, relieve→terrain, obstacles→reparto→terrain). QA-133 verificado: 0 obstáculos en muro en etapas 1–7.
+- `buildCaras` medido: etapa 4 57 ms, etapa 5 54 ms (20 k y 15 k llamadas a `restante`, aceptable como coste de carga). Test de tiempo añadido a `tests/terrenoBloque.mjs`.
+- Bugs nuevos: QA-135 (barro de barrancos desfasado hasta 4.3 u por usar índice de `pts` en vez de `pointAt`), QA-136 (en ciudad las arboledas se rellenan con coches). Lecho de ríos y barro sin verificar en navegador.
+
+## Revisión QA (2026-12-01, QA-132 asentado, M1f reparto abierto)
 ## Revisión QA (2026-12-01, QA-132 asentado, M1f reparto abierto)
 - `npm run build` y `npm test` en verde (exit 0). Revisado QA-132 (`terrenoBloque.js` asentar/alturaHuella) y M1f (`reparto.js`, `obstacles.js`, `decor.js`, `tests/reparto.mjs`): sin imports rotos ni errores obvios; `repartoAbierto` determinista y fuera de muro/agua.
 - Bug nuevo: QA-133 (media): las arboledas de M1f no comprueban muro ni agua; 5–10 % de árboles caen dentro de muros en etapas 3–6 (medido). Tarea [dev] abierta en "Bugs (QA)".

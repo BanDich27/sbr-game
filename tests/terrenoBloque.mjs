@@ -41,3 +41,8 @@ console.log('OK: caras de roca (' + caras.count + ' bloques, ' + caras.count * 1
   if (s5.embudo && ['llanura', 'pantano'].includes(s5.decor) && !(arb && arb.count > 20)) fail('M3d: sin árboles en el embudo de la etapa 5');
   console.log('OK: embudo con bosque (' + (arb ? arb.count : 0) + ' árboles)');
 }
+{ // QA-135 / M3d: buildCaras con bosque de embudo no debe ser lento (medido ~55 ms en etapas 4 y 5)
+  const { buildCaras } = await import('../src/render/terrenoBloque.js');
+  for (const id of [4, 5]) { const s = STAGES.find(x => x.id === id), t = new Track(s), r = crearRelieve(s, t); const t0 = performance.now(); buildCaras(s, t, r); const ms = performance.now() - t0; if (ms > 400) fail('buildCaras etapa ' + id + ': ' + ms.toFixed(0) + ' ms'); }
+  console.log('OK: buildCaras con bosque de embudo (etapas 4 y 5 < 400 ms)');
+}

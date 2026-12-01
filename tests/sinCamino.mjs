@@ -13,4 +13,11 @@ for (const [x, z] of xs) if (x < L.xMin || x > L.xMax || z < L.zMin || z > 0) fa
 for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) if (Math.hypot(xs[i][0] - xs[j][0], xs[i][1] - xs[j][1]) < 3) fail('parrilla con solapes');
 const emb = st.embudo.ancho / 2;
 if (!cruzaMeta(tr, emb - 1, st.largo + 1) || !cruzaMeta(tr, -(emb - 1), st.largo + 1) || cruzaMeta(tr, emb + 20, st.largo + 1) || cruzaMeta(tr, 0, st.largo - 5)) fail('cruzaMeta');
-console.log('OK: etapa 4 sin camino (eje recto, límites, parrilla, meta)');
+// N1b: ningún punto da bonificación de camino; no hay pasillo llano en el eje; obstáculos y decorado cerca del eje
+const { terrenoEn } = await import('../src/race/terrain.js'), { crearRelieve } = await import('../src/race/relieve.js'), { generarObstaculos } = await import('../src/race/obstacles.js');
+let sd = 12345; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+for (let i = 0; i < 200; i++) { const x = (rnd() - 0.5) * st.anchoMapa, z = rnd() * st.largo, d = Math.abs(x); if (terrenoEn(st, tr.rios || [], x, z, d, []).tipo === 'camino') fail('terrenoEn devuelve camino en ' + x.toFixed(0) + ',' + z.toFixed(0)); }
+const R = crearRelieve(st, tr); let hmax = 0, hmin = 0; for (let z = 100; z < st.largo - 100; z += 10) { const h = R.altura(0, z); hmax = Math.max(hmax, h); hmin = Math.min(hmin, h); }
+if (hmax - hmin < 1) fail('el eje es un pasillo llano (' + hmin.toFixed(1) + '..' + hmax.toFixed(1) + ')');
+tr.relieve = R; const obs = generarObstaculos(st, tr); if (!obs.some(o => Math.abs(o.x) < 10 && o.z > 60 && o.z < st.largo - 60)) fail('sin obstáculos cerca del eje');
+console.log('OK: etapa 4 sin camino (eje recto, límites, parrilla, meta, sin pasillo ni bonificación)');

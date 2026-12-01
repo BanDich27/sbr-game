@@ -62,11 +62,13 @@ function construirSuperficiesBase(stage, track) {
   })];
 }
 export function terrenoEn(stage, rios, x, z, dist, superficies = []) {
+  if (stage.sinCamino) dist = 999; // N1b: no hay camino: nunca CAMINO ni VADO por «estar en la pista»
   if (dist <= stage.ancho / 2) { for (const s of rios) if (s.vado && distSeg(x, z, s) <= s.ancho / 2) return VADO; return CAMINO; }
   if (enPuente(rios.puentes, x, z)) return CAMINO; // sobre el tablero
   for (const s of rios) if (distSeg(x, z, s) <= s.ancho / 2) return AGUA;
   for (const f of superficies) if (Math.hypot(x - f.x, z - f.z) <= f.r) return f.tipo === 'hielo' ? HIELO : f.atajo ? BARRO_ATAJO : BARRO;
-  return { tipo: 'campo', ...(stage.terreno.campo || CAMPO[stage.decor] || CAMPO.llanura) };
+  const base = { tipo: 'campo', ...(stage.terreno.campo || CAMPO[stage.decor] || CAMPO.llanura) };
+  return stage.sinCamino ? { ...base, vel: 1 } : base; // N1b: el campo abierto va a velocidad 1; lo lento es explícito (agua, barro, bosque, cuesta)
 }
 // Pozos/oasis (F1): 2 por etapa, a 45-70 u del camino, deterministas. Pasar a < 8 u/s dentro del radio recarga resistencia.
 export function construirPozos(stage, track) {

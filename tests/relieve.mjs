@@ -1,7 +1,8 @@
 const { crearRelieve, CELDA } = await import('../src/race/relieve.js');
 const { STAGES } = await import('../src/data/stages.js'); const { Track } = await import('../src/race/track.js');
 const fail = m => { console.error('FALLO relieve:', m); process.exit(1); };
-const st = STAGES.find(s => s.id === 4); if (!st || st.id !== 4) fail('etapa 4 con abierto');
+const st = { ...STAGES.find(s => s.id === 4), sinCamino: false }; // N1b: trazado antiguo sintético (la etapa 4 real ya no tiene camino; ver sinCamino.mjs)
+ if (!st || st.id !== 4) fail('etapa 4 con abierto');
 const tr = new Track(st); const t0 = Date.now(); const R = crearRelieve(st, tr); const ms = Date.now() - t0;
 if (ms > 8000) fail('crear el relieve tarda ' + ms + ' ms');
 const p0 = tr.pts[0], pm = tr.meta;
@@ -21,7 +22,7 @@ const a = R.altura(cx, cz); let ok = false; for (let ang = 0; ang < 6.28; ang +=
 if (R.altura(1e6, 1e6) !== 0 || R.muro(1e6, 1e6)) fail('fuera de rejilla');
 // el resto de etapas no cambian
 // M3: cada etapa abierta: salida/meta a 0, camino aplanado y sin muros, paredes del embudo
-for (const s of STAGES.filter(s => s.abierto)) {
+for (const s of STAGES.filter(s => s.abierto && !s.sinCamino)) { // N1b: las etapas sin camino no tienen pasillo aplanado
   const T = new Track(s), Rs = crearRelieve(s, T), e = s.id + ': ';
   if (Math.abs(Rs.altura(T.pts[0].x, T.pts[0].z)) > 1e-6 || Math.abs(Rs.altura(T.meta.x, T.meta.z)) > 1e-6) fail(e + 'salida y meta a altura 0');
   for (let t = 0.03; t < 0.97; t += 0.01) { const p = T.pointAt(t); if (Math.abs(Rs.altura(p.x, p.z)) > 3) fail(e + 'camino sin aplanar en t=' + t.toFixed(2)); if (Rs.muro(p.x, p.z)) fail(e + 'muro sobre el camino en t=' + t.toFixed(2)); }

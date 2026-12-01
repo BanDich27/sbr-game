@@ -17,7 +17,8 @@ export class Recovery {
   reset() { this.atasc = this.contra = 0; }
 }
 // Recoloca en el punto de pista más cercano mirando a la tangente, parado.
-export function recolocar(r, track) {
+export function recolocar(r, track, seguro) {
+  if (track.sinCamino && seguro) { r.x = seguro.x; r.z = seguro.z; r.heading = 0; r.speed = 0; if (r.ai) r.ai.pasillo = (Math.random() - 0.5) * 300; return; } // N1c: sin camino vuelve a la última posición segura y prueba otro pasillo
   const p = track.pts[r.hint], q = track.pts[Math.min(track.pts.length - 1, r.hint + 1)];
   r.x = p.x; r.z = p.z; r.heading = Math.atan2(q.x - p.x, q.z - p.z); r.speed = 0;
 }

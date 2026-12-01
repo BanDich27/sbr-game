@@ -1,6 +1,8 @@
 // Obstáculos deterministas (B2). Puro, sin Three. Devuelve [{ tipo, x, z, r, bajo }] y una rejilla de consulta.
 import { repartoAbierto } from './reparto.js';
 import { terrenoEn } from './terrain.js';
+import { crearRelieve } from './relieve.js';
+import { crearCampoMeta } from './campoMeta.js';
 const TIPOS = {
   playa: [['roca', 1.2, true], ['tronco', 1.0, true], ['roca_grande', 2.3, false]],
   desierto: [['cactus', 0.9, false], ['roca', 1.2, true], ['roca_grande', 2.4, false]],
@@ -13,11 +15,12 @@ const TIPOS = {
 function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 export function generarObstaculos(stage, track, seed = stage.id) {
   if (stage.arena) { const v = []; v.decor = stage.decor; return v; } // W7: la arena está despejada
+  if (stage.sinCamino && stage.abierto && stage.relieveFisico && !track.relieve) { track.relieve = crearRelieve(stage, track); track.campo = crearCampoMeta(stage, track, track.relieve); } // N1b: todo se reparte por el relieve
   const rnd = mulberry32(seed * 7919), tipos = TIPOS[stage.decor] || TIPOS.llanura, bajos = tipos.filter(t => t[2]), out = [];
   const N = track.pts.length - 1, paso = Math.max(1, Math.round(20 / (track.length / N)));
   const ok = (x, z) => Math.hypot(x - track.pts[0].x, z - track.pts[0].z) >= 40 && Math.hypot(x - track.meta.x, z - track.meta.z) >= track.radioMeta + 10;
   let accCamino = 0;
-  for (let i = 4; i < N - 2; i += paso) {
+  if (!stage.sinCamino) for (let i = 4; i < N - 2; i += paso) { // N1b: sin camino no hay obstáculos «a los lados del eje»: todo por repartoAbierto
     const p = track.pts[i], q = track.pts[i + 1], tx = q.x - p.x, tz = q.z - p.z, l = Math.hypot(tx, tz) || 1, nx = -tz / l, nz = tx / l;
     for (let k = 0; k < 2; k++) { // campo a través: a los lados del camino
       const lado = rnd() < 0.5 ? -1 : 1, off = lado * (track.ancho / 2 + 4 + rnd() * 110), [tipo, r, bajo] = tipos[Math.floor(rnd() * tipos.length)];
@@ -34,9 +37,9 @@ export function generarObstaculos(stage, track, seed = stage.id) {
   }
   if (stage.abierto && track.relieve) { // M1f: obstáculos por todo el campo abierto y arboledas (corros de árboles no saltables)
     const fijos = tipos.filter(t => !t[2]);
-    for (const q of repartoAbierto(stage, track, track.relieve, 40, seed + 1)) { const [tipo, r, bajo] = tipos[Math.floor(rnd() * tipos.length)]; out.push({ tipo, x: q.x, z: q.z, r: r * (0.85 + rnd() * 0.3), bajo }); }
+    for (const q of repartoAbierto(stage, track, track.relieve, stage.sinCamino ? 160 : 40, seed + 1)) { const [tipo, r, bajo] = tipos[Math.floor(rnd() * tipos.length)]; out.push({ tipo, x: q.x, z: q.z, r: r * (0.85 + rnd() * 0.3), bajo }); }
     const arbol = tipos.find(t => t[0] === 'arbol'); // QA-136: sin tipo árbol (ciudad) no hay arboledas
-    if (arbol) for (const q of repartoAbierto(stage, track, track.relieve, 12, seed + 2)) for (let j = 0; j < 5; j++) { const a = j / 5 * Math.PI * 2 + rnd(), x = q.x + Math.cos(a) * 4, z = q.z + Math.sin(a) * 4; if (track.relieve.muro(x, z) || terrenoEn(stage, track.rios || [], x, z, 999).tipo === 'agua') continue; out.push({ tipo: arbol[0], x, z, r: arbol[1], bajo: false }); } // QA-133: sin muro ni agua
+    if (arbol) for (const q of repartoAbierto(stage, track, track.relieve, stage.sinCamino ? 0 : 12, seed + 2)) for (let j = 0; j < 5; j++) { const a = j / 5 * Math.PI * 2 + rnd(), x = q.x + Math.cos(a) * 4, z = q.z + Math.sin(a) * 4; if (track.relieve.muro(x, z) || terrenoEn(stage, track.rios || [], x, z, 999).tipo === 'agua') continue; out.push({ tipo: arbol[0], x, z, r: arbol[1], bajo: false }); } // QA-133: sin muro ni agua
   }
   if (track.relieve?.muro) for (let i = out.length - 1; i >= 0; i--) if (track.relieve.muro(out[i].x, out[i].z)) out.splice(i, 1); // QA-133: ninguno dentro de muros
   out.decor = stage.decor; // solo visual: tono de las rocas por etapa (obstaclesFx)

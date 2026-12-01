@@ -100,8 +100,9 @@ export class Racer {
     track.rios ||= construirRios(track.stage, track);
     track.superficies ||= construirSuperficies(track.stage, track);
     this.terreno = terrenoEn(track.stage, track.rios, this.x, this.z, n.dist, track.superficies);
+    if (track.clima?.lluvia && track.sinCamino && this.terreno.tipo === 'campo') this.terreno = { ...this.terreno, vel: this.terreno.vel * LLUVIA.velCamino }; // N1b: la lluvia embarra todo el campo
     if (track.clima?.lluvia && this.terreno.tipo === 'camino') this.terreno = { ...this.terreno, vel: LLUVIA.velCamino }; // V6: el camino se embarra
-    if (track.reglas?.id === 'campoTraves' && this.terreno.tipo === 'camino') this.terreno = { tipo: 'barro', vel: 0.8, resist: 1.3 }; // U3
-    this.offTrack = this.terreno.tipo !== 'camino';
+    if (track.reglas?.id === 'campoTraves' && !track.sinCamino && this.terreno.tipo === 'camino') this.terreno = { tipo: 'barro', vel: 0.8, resist: 1.3 }; // U3
+    this.offTrack = !track.sinCamino && this.terreno.tipo !== 'camino'; // N1b: sin camino no hay pista de la que salirse
   }
 }

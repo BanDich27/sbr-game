@@ -12,7 +12,7 @@ export function crearCampoMeta(stage, track, relieve) {
   const L = track.limites, W = Math.ceil((L.xMax - L.xMin) / CELDA_C) + 1, H = Math.ceil((L.zMax - L.zMin) / CELDA_C) + 1;
   track.rios ||= construirRios(stage, track);
   const vel = new Float32Array(W * H), camino = new Uint8Array(W * H), pts = track.pts, mitad = track.ancho / 2 + 1;
-  for (let i = 0; i < pts.length; i++) { // cinta del camino: celdas a menos de ancho/2 de algún punto
+  if (!track.sinCamino) for (let i = 0; i < pts.length; i++) { // cinta del camino (N1b: sin camino no se marca): celdas a menos de ancho/2 de algún punto
     const r = Math.ceil(mitad / CELDA_C) + 1, ci = Math.round((pts[i].x - L.xMin) / CELDA_C), cj = Math.round((pts[i].z - L.zMin) / CELDA_C);
     for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { const ii = ci + di, jj = cj + dj; if (ii < 0 || jj < 0 || ii >= W || jj >= H) continue; if (Math.hypot(L.xMin + ii * CELDA_C - pts[i].x, L.zMin + jj * CELDA_C - pts[i].z) <= mitad) camino[jj * W + ii] = 1; }
   }

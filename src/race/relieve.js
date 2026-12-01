@@ -39,7 +39,7 @@ export function crearRelieve(stage, track) {
     }
     for (const b of barrancos) { const rx = x - b.x, rz = z - b.z, u = rx * b.dx + rz * b.dz, v = Math.abs(-rx * b.dz + rz * b.dx); if (Math.abs(u) < b.largo / 2 && v < b.ancho / 2) h -= b.hondo * (1 - (v / (b.ancho / 2)) ** 2); }
     const { d, t } = cerca(x, z);
-    const w = suave(Math.max(0, Math.min(1, (d - (ancho / 2 + 4)) / 24))); // aplanado junto al camino
+    const w = track.sinCamino ? 1 : suave(Math.max(0, Math.min(1, (d - (ancho / 2 + 4)) / 24))); // aplanado junto al camino (N1b: sin camino no hay pasillo llano)
     h *= w;
     if (rios.length) { // lecho: hundimiento suave a −1.5 dentro del ancho del río (+4 u de orilla), sin tocar la calzada (d ≤ ancho/2 + 2)
       let k = 0; for (const r of rios) k = Math.max(k, 1 - suave(Math.max(0, Math.min(1, (dRio(x, z, r) - r.ancho / 2) / 8))));

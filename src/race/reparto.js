@@ -9,7 +9,7 @@ export function repartoAbierto(stage, track, R, n, seed = stage.id) {
     for (let a = 0; a < 20; a++) {
       const x = L.xMin + 40 + rnd() * (L.xMax - L.xMin - 80), z = L.zMin + 40 + rnd() * (L.zMax - L.zMin - 80);
       const d = track.restante(x, z, 0, true).dist;
-      if (d < track.ancho / 2 + 8) continue;
+      if (!track.sinCamino && d < track.ancho / 2 + 8) continue; // N1b: sin camino no se excluye el eje
       if (R && R.muro && R.muro(x, z)) continue;
       if (terrenoEn(stage, track.rios || [], x, z, d).tipo === 'agua') continue;
       if (Math.hypot(x - p0.x, z - p0.z) < 40 || Math.hypot(x - track.meta.x, z - track.meta.z) < track.radioMeta + 20) continue;

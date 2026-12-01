@@ -7,6 +7,7 @@ import { Race } from '../src/race/race.js';
 for (const st of STAGES) {
   const track = new Track(st);
   if (track.length < (track.sinCamino ? 1400 : 1700) || track.length > 2600) { console.error('FALLO longitud etapa', st.id, track.length); process.exit(1); }
+  if (track.sinCamino) { console.log('etapa', st.id, '(sin camino: la simulación la cubre ia-abierta.mjs)'); continue; } // N1b: un bot que sigue el eje choca con obstáculos repartidos por todo el mapa
   const r = new Racer(getRacer('johnny')), race = new Race(track, [r]);
   for (let i = 0; i < 60 * 300 && race.state !== 'resultados'; i++) {
     const q = track.pts[Math.min(400, r.hint + 6)];

@@ -27,12 +27,13 @@ export function buildDecor(stage, track) {
   const grupo = new THREE.Group(), defs = (TIPOS[stage.decor] || []).filter(d => !(d.edif && stage.relieve?.manzanas)); // M3c: en la ciudad abierta los edificios son las manzanas
   const m = new THREE.Matrix4(), p = new THREE.Vector3(), tan = new THREE.Vector3();
   let seed = 7 + stage.id; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const share = {}; // semilla compartida por grupo: mismas posiciones para las piezas de un mismo objeto
+  let puntosSin0 = null; const gruposSin = {}, share = {}; // semilla compartida por grupo: mismas posiciones para las piezas de un mismo objeto
   for (const d of defs) {
     // M1f: en mapa abierto, 60 % más de instancias repartidas por todo el campo
     const extra = stage.abierto && track.relieve && !d.alt && !d.edif && d.dist && d.dist[0] >= 0 ? repartoAbierto(stage, track, track.relieve, Math.round(d.n * 0.6), stage.id * 31 + defs.indexOf(d)) : [], N = d.n + extra.length;
     const im = new THREE.InstancedMesh(typeof d.geo === 'function' ? d.geo() : d.geo, d.vc ? (lamVC ||= new THREE.MeshLambertMaterial({ vertexColors: true })) : lam(d.color), N);
     for (let i = d.n; i < N; i++) { const sc = d.sc ? d.sc[0] + rnd() * (d.sc[1] - d.sc[0]) : 0.8 + rnd() * 0.6; m.makeScale(sc, sc, sc); m.setPosition(extra[i - d.n].x, d.y * sc, extra[i - d.n].z); im.setMatrixAt(i, m); }
+    const puntosSin = puntosSin0 ||= []; if (stage.sinCamino && track.relieve && !d.alt) puntosSin[defs.indexOf(d)] = repartoAbierto(stage, track, track.relieve, d.n, stage.id * 53 + defs.indexOf(d)); // N1b
     for (let i = 0; i < d.n; i++) {
       const key = d.g ? d.g + i : null;
       let c = key && share[key];
@@ -43,8 +44,13 @@ export function buildDecor(stage, track) {
         c = { t: rnd(), side: rnd() < 0.5 ? 1 : -1, off: track.ancho / 2 + 4 + ex + (d.alt ? 6 : 0), sc, alt };
         if (key) share[key] = c;
       }
-      track.pointAt(c.t, p); track.tangentAt(c.t, tan);
-      const x = p.x - tan.z * c.off * c.side + (d.dx || 0), z = p.z + tan.x * c.off * c.side;
+      let x, z;
+      if (stage.sinCamino && track.relieve && !d.alt) {
+        let q; if (d.g) { gruposSin[key] ||= repartoAbierto(stage, track, track.relieve, 1, stage.id * 97 + i * 13 + d.g.length)[0]; q = gruposSin[key]; } else q = puntosSin[defs.indexOf(d)]?.[i];
+        if (q) { x = q.x + (d.dx || 0); z = q.z; }
+      } // N1b: sin camino el decorado se reparte por todo el mapa
+      if (x === undefined) { track.pointAt(c.t, p); track.tangentAt(c.t, tan);
+      x = p.x - tan.z * c.off * c.side + (d.dx || 0); z = p.z + tan.x * c.off * c.side; }
       if (d.alt) { m.makeScale(1, c.alt, 1); m.setPosition(x, c.alt / 2 * (d.ventana ? 0.999 : 1), z); }
       else { m.makeScale(c.sc, c.sc, c.sc); m.setPosition(x, d.y * c.sc, z); }
       if ((stage.relieve?.manzanas && track.relieve?.muro(x, z)) || (stage.arena && Math.hypot(x, z) < 48)) m.makeScale(0, 0, 0); // sin decorado dentro de manzanas ni en la arena // M1j: nada dentro de una manzana

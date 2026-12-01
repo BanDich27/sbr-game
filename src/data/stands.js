@@ -29,6 +29,7 @@ export const STANDS = {
     visual: { color: 0x3a98b8, aura: 0xa0f0ff, forma: 'dinosaurio' },
   },
   oh_lonesome_me: {
+    q: 1, // JS1: Q = Lazo
     nombre: 'Oh! Lonesome Me', nombreE: 'Desmontar', rol: 'melee', usuario: 'mountain_tim', tipo: 'activo', cooldown: 9,
     efecto: { tipo: 'melee', alcance: 9, cono: 0.9, stun: 1.2 },
     visual: { color: 0xc08a40, aura: 0xffe0a0, forma: 'cuerda_troceada' },
@@ -39,6 +40,7 @@ export const STANDS = {
     visual: { color: 0xd8b038, aura: 0xffc0e0, forma: 'spray_carne' },
   },
   hey_ya: {
+    q: 1, // JS1: Q = Mira esa piedra
     nombre: 'Hey Ya!', nombreE: '¡Tú puedes!', rol: 'apoyo', usuario: 'pocoloco', tipo: 'activo', cooldown: 10,
     // Suerte: aleatorio con sesgo positivo. Pasivo: +probabilidad de bonificaciones.
     efecto: { tipo: 'speedMult', opciones: [1.15, 1.3, 1.6], pesos: [0.5, 0.35, 0.15], duracion: 3 },

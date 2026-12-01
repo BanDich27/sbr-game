@@ -2,6 +2,7 @@ import { ROLES } from '../data/stands.js';
 import { puntosEquipo, BANDOS, bandoDe } from '../data/bandos.js';
 import { premioRacha, NOMBRES as NOMBRES_RACHA } from '../race/rachaAdelantos.js';
 import { opts, nombreTecla } from '../options.js';
+import { qDe } from '../stands/standSystem.js';
 // P9: escribe estilo/texto solo si cambia (evita reflows por frame)
 const est = (el, k, v) => { const c = (el._c ||= {}); if (c[k] !== v) { c[k] = v; el.style[k] = v; } };
 const txt = (el, v) => { if (el._t !== v) { el._t = v; el.textContent = v; } };
@@ -141,17 +142,17 @@ export class Hud {
     }
     { // H2: barra de Spin; llena brilla y avisa del definitivo (G)
       const sp = player.spin || 0, llena = sp >= 1 && !!ab?.definitivo;
-      this.spin.firstChild.style.width = sp * 100 + '%'; this.spin.lastChild.textContent = llena ? 'G: DEFINITIVO' : 'SPIN';
+      this.spin.firstChild.style.width = sp * 100 + '%'; this.spin.lastChild.textContent = llena ? nombreTecla(opts.teclas?.ult || 'KeyF') + ': DEFINITIVO' : 'SPIN';
       this.spin.classList.toggle('llena', llena && !opts.reducirDestellos); const tg = document.getElementById('tq-g'); if (tg) tg.style.visibility = sp >= 1 ? 'visible' : 'hidden';
       est(this.spin, 'boxShadow', llena ? '0 0 10px 2px #ffd700' : 'none'); est(this.spin.firstChild, 'background', (player.maestria || 0) >= 3 ? '#ffd700' : 'linear-gradient(90deg,#b8860b,#ffd700,#fff6b0)'); // Golden Spin: barra dorada pura
       est(this.spin, 'display', ab ? 'block' : 'none');
     }
-    [1, 2, 3].forEach(sl => { // H1/H3: casillas Q/F/G con su cooldown (G: barra de Spin)
-      const d = this.movs[sl - 1], mv = sl === 3 ? ab?.definitivo : ab?.extra?.[sl - 1];
+    [1, 2, 3].forEach(sl => { // H1/H3/JS1: casillas Q (la elegida del Stand) y F (definitiva, barra de Spin); la casilla 2 ya no se usa
+      const d = this.movs[sl - 1], qs = qDe(ab), mv = sl === 3 ? ab?.definitivo : sl === 1 ? ab?.extra?.[qs - 1] : null, slot = sl === 1 ? qs : sl;
       est(d, 'display', mv ? 'block' : 'none'); est(d.lab, 'display', mv ? 'block' : 'none'); if (!mv) return; txt(d.lab, abrev(mv.nombre, 9)); // V10: subetiqueta fuera del círculo
-      const cd = sl === 3 ? 1 - Math.min(1, player.spin || 0) : st.cds[sl], antes = d.dataset.cd > 0; d.dataset.cd = cd; est(d, 'borderColor', sl === 3 ? '#ffd700' : '#fff');
+      const cd = sl === 3 ? 1 - Math.min(1, player.spin || 0) : st.cds[slot], antes = d.dataset.cd > 0; d.dataset.cd = cd; est(d, 'borderColor', sl === 3 ? '#ffd700' : '#fff');
       est(d, 'background', ab.visual ? '#' + ab.visual.color.toString(16).padStart(6, '0') : '#888');
-      txt(d.children[0], ['', nombreTecla(opts.teclas?.mov2 || 'KeyQ'), nombreTecla(opts.teclas?.mov3 || 'KeyF'), nombreTecla(opts.teclas?.ult || 'KeyG')][sl]); est(d.children[1], 'height', sl === 3 ? `${Math.round(cd * 100)}%` : `${Math.round(Math.min(100, cd / (mv.cooldown || 1) * 100))}%`); txt(d.children[2], '');
+      txt(d.children[0], ['', nombreTecla(opts.teclas?.mov2 || 'KeyQ'), '', nombreTecla(opts.teclas?.ult || 'KeyF')][sl]); est(d.children[1], 'height', sl === 3 ? `${Math.round(cd * 100)}%` : `${Math.round(Math.min(100, cd / (mv.cooldown || 1) * 100))}%`); txt(d.children[2], '');
       est(d, 'transform', antes && cd <= 0 ? 'scale(1.15)' : 'scale(1)');
     });
     { // H9: letrero gigante con zoom-in y color del Stand

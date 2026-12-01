@@ -3,7 +3,7 @@ export const CONSEJOS = {
   sprint: 'Mantén Shift para esprintar. Púlsalo al compás de la pisada para gastar menos.',
   salto: '¡Espacio para saltar!',
   stand: 'E: tu Stand. Mantén para apuntar, suelta para disparar.',
-  moves: 'Q y F son más movimientos. G con el Spin lleno: definitivo.',
+  moves: 'Q es tu segunda habilidad. F con el Spin lleno: definitivo.',
   combate: 'V golpea, C bloquea, X + A/D esquiva.',
   pozo: 'Pasa despacio por el pozo para recuperar resistencia.',
 };

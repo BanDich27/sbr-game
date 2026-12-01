@@ -1,12 +1,13 @@
 // Opciones del jugador (localStorage 'sbrOpts'). Valores por defecto si falta o está corrupto.
-export const DEFECTO = { zurdo: false, autoGalope: true, vibracion: true, volumen: 0.7, silencio: false, calidad: 'auto', camara: 'normal', reducirDestellos: false, hudGrande: false, musica: 0.5, consejos: true, daltonico: false, hudEscala: 1, teclas: { stand: 'KeyE', mov2: 'KeyQ', mov3: 'KeyF', ult: 'KeyG', salto: 'Space', sprint: 'ShiftLeft' } };
+export const DEFECTO = { zurdo: false, autoGalope: true, vibracion: true, volumen: 0.7, silencio: false, calidad: 'auto', camara: 'normal', reducirDestellos: false, hudGrande: false, musica: 0.5, consejos: true, daltonico: false, hudEscala: 1, teclas: { stand: 'KeyE', mov2: 'KeyQ', ult: 'KeyF', salto: 'Space', sprint: 'ShiftLeft' } };
 // T9: remapeo. Acciones → código de tecla por defecto.
-export const TECLAS = { stand: 'KeyE', mov2: 'KeyQ', mov3: 'KeyF', ult: 'KeyG', salto: 'Space', sprint: 'ShiftLeft' };
-export const ACCIONES = { stand: 'Stand / habilidad 1', mov2: 'Movimiento 2', mov3: 'Movimiento 3', ult: 'Definitivo', salto: 'Saltar', sprint: 'Esprintar' };
+export const TECLAS = { stand: 'KeyE', mov2: 'KeyQ', ult: 'KeyF', salto: 'Space', sprint: 'ShiftLeft' };
+export const ACCIONES = { stand: 'Stand / habilidad 1', mov2: 'Habilidad 2', ult: 'Definitivo', salto: 'Saltar', sprint: 'Esprintar' };
 // Válidas: cadenas de código, sin repetidos y sin pisar teclas fijas del juego; si no, valores por defecto.
 const RESERVADAS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyP', 'Escape', 'KeyM', 'KeyR', 'KeyH', 'KeyV', 'KeyX', 'KeyC', 'Tab'];
-export function limpiaTeclas(t) {
+export function limpiaTeclas(t) { // JS1: 5 teclas de juego (E, Q, F, Espacio, Shift)
   const r = { ...TECLAS }; if (!t || typeof t !== 'object' || Array.isArray(t)) return r;
+  if (t.ult === 'KeyG') t = { ...t, ult: 'KeyF' }; // JS1: migración (G sin efecto, la definitiva pasa a F; mov3 se ignora)
   const usadas = new Set();
   for (const k of Object.keys(TECLAS)) { const v = t[k]; if (typeof v === 'string' && /^[A-Za-z0-9]{1,16}$/.test(v) && !RESERVADAS.includes(v)) r[k] = v; }
   for (const k of Object.keys(TECLAS)) { if (usadas.has(r[k])) return { ...TECLAS }; usadas.add(r[k]); }

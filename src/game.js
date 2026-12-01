@@ -29,7 +29,7 @@ import { DIFICULTADES } from './data/dificultad.js';
 import { buildObstacles } from './render/obstaclesFx.js';
 import { generarObstaculos, Rejilla } from './race/obstacles.js';
 import { Recovery, recolocar } from './race/recovery.js';
-import { ganarSpin } from './stands/standSystem.js';
+import { ganarSpin, qDe } from './stands/standSystem.js';
 import { openControles } from './ui/ayuda.js';
 import { desafioDe, desafioSemanal, fechaHoy } from './desafio.js';
 import { JEFES } from './race/jefes.js';
@@ -222,7 +222,7 @@ const apuntable = () => ['projectile', 'pull', 'swap'].includes(player.st?.def?.
 let tApunta = 0;
 const cc = e => canonTecla(e.code, opts.teclas) ?? ''; // T9: tecla canónica según el remapeo
 addEventListener('keyup', e => { if (cc(e) === 'KeyE' && player.apuntando) { player.apuntando = false; player.carga = Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8)); if (race?.state === 'carrera' && race.stands.ready(player, 0)) standPulse = true; } });
-addEventListener('keydown', e => { if (race?.state === 'carrera' && !paused && !e.repeat) { if (cc(e) === 'KeyV') golpePulse = true; if (cc(e) === 'KeyX') dashPulse = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0); } if (['KeyQ', 'KeyF', 'KeyG'].includes(cc(e)) && !e.repeat && race?.state === 'carrera') movPulse = { KeyQ: 1, KeyF: 2, KeyG: 3 }[cc(e)]; if (cc(e) === 'KeyE' && !e.repeat) { if (apuntable()) { player.apuntando = true; tApunta = 0; } else standPulse = true; } if (cc(e) === 'KeyH' && !e.repeat) santoPulse = true; if (cc(e) === 'KeyR' && !e.repeat) resetPulse = true; if (cc(e) === 'Space' && !e.repeat && race?.state === 'carrera' && document.activeElement?.tagName !== 'BUTTON') { saltoPulse = true; e.preventDefault(); } keys[cc(e)] = true; });
+addEventListener('keydown', e => { if (race?.state === 'carrera' && !paused && !e.repeat) { if (cc(e) === 'KeyV') golpePulse = true; if (cc(e) === 'KeyX') dashPulse = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0); } if (['KeyQ', 'KeyF'].includes(cc(e)) && !e.repeat && race?.state === 'carrera') movPulse = cc(e) === 'KeyQ' ? qDe(player.st?.def) : 3; /* JS1: Q = habilidad elegida, F = definitiva */ if (cc(e) === 'KeyE' && !e.repeat) { if (apuntable()) { player.apuntando = true; tApunta = 0; } else standPulse = true; } if (cc(e) === 'KeyH' && !e.repeat) santoPulse = true; if (cc(e) === 'KeyR' && !e.repeat) resetPulse = true; if (cc(e) === 'Space' && !e.repeat && race?.state === 'carrera' && document.activeElement?.tagName !== 'BUTTON') { saltoPulse = true; e.preventDefault(); } keys[cc(e)] = true; });
 // C6: aviso de proyectil entrante (borde de pantalla en el lado de procedencia + sonido corto)
 const alertaEl = document.createElement('div'); document.body.appendChild(alertaEl);
 alertaEl.style.cssText = 'position:fixed;top:0;bottom:0;width:18%;pointer-events:none;z-index:1;opacity:0;transition:opacity .15s';
@@ -251,7 +251,7 @@ addEventListener('keydown', e => {
   ritmoEl.style.opacity = 1; clearTimeout(ritmoT); ritmoT = setTimeout(() => { ritmoEl.style.opacity = 0; }, 500);
 });
 addEventListener('keyup', e => { keys[cc(e)] = false; keys[e.code] = false; }); // QA-32: libera también la tecla física
-setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; }, () => { saltoPulse = true; }, n => { movPulse = n; }, () => { golpePulse = true; }, () => { dashPulse = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); }, () => { santoPulse = true; });
+setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; }, () => { saltoPulse = true; }, n => { movPulse = n === 1 ? qDe(player.st?.def) : n === 3 ? 3 : 0; }, () => { golpePulse = true; }, () => { dashPulse = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); }, () => { santoPulse = true; });
 const clearKeys = () => { for (const k in keys) keys[k] = false; if (opts.autoGalope !== false && ('ontouchstart' in window || navigator.maxTouchPoints > 0)) keys.KeyW = true; }; // QA-164: el galope automático sobrevive a blur/visibilitychange
 addEventListener('blur', clearKeys);
 document.addEventListener('visibilitychange', clearKeys);

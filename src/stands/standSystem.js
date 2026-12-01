@@ -16,6 +16,9 @@ export function movimientosDe(ab) {
   if (!ab) return [null, null, null, null];
   return [ab.tipo === 'activo' ? { nombre: ab.nombreE || ab.nombre, cooldown: ab.cooldown, efecto: ab.efecto } : null, ab.extra?.[0] || null, ab.extra?.[1] || null, ab.definitivo || null];
 }
+// JS1: esquema de 3 teclas: E = movimiento 1, Q = el elegido del Stand (`q`, por defecto el 2.º extra), F = definitiva.
+export const qDe = ab => ab?.q ?? 2;
+export const movimientosJugables = ab => { const m = movimientosDe(ab); return [m[0], m[qDe(ab)], m[3]]; };
 // H2: barra de Spin 0..1 (la maestría multiplica lo ganado)
 export function ganarSpin(r, v) {
   if (!r || r.spin === undefined) return;

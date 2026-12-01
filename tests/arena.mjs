@@ -1,0 +1,28 @@
+// W7: asaltos de la Arena de Stands (lógica pura).
+import { Arena, ARENA, rachaArena } from '../src/race/arena.js';
+const fail = m => { console.error('FALLO arena:', m); process.exit(1); };
+const J = { id: 'j' }, R = { id: 'r' };
+// KO: el jugador gana 2 asaltos por KO → partida terminada con premio
+{
+  const a = new Arena(J, R); let res = null;
+  for (let ronda = 0; ronda < 2; ronda++) {
+    for (let i = 0; i < 20 && !res; i++) { a.procesar([{ tipo: 'impacto', racer: R, por: J, melee: true }]); res = a.update(1 / 60); }
+    if (!res || res.fin !== 'ko' || res.ganadorAsalto !== J) fail('KO del asalto ' + (ronda + 1));
+    if (ronda === 0) { if (res.partidaTerminada) fail('terminó tras 1 asalto'); a.siguienteAsalto(); if (a.vida.get(R) !== ARENA.vida) fail('vida no restaurada'); res = null; }
+  }
+  if (!res.partidaTerminada || a.ganador !== J || a.premio().dolares !== 300 || a.premio().xp !== 60) fail('premio/ganador');
+}
+// Tiempo: gana el de más vida; empate no puntúa; el rival gana 2-1
+{
+  const a = new Arena(J, R), tick = () => { let r = null; for (let i = 0; i < 60 * 61 && !r; i++) r = a.update(1 / 60); return r; };
+  a.procesar([{ tipo: 'golpe', racer: J, por: R }]); let r = tick(); if (r.fin !== 'tiempo' || r.ganadorAsalto !== R) fail('asalto por tiempo');
+  a.siguienteAsalto(); r = tick(); if (r.ganadorAsalto !== null || r.partidaTerminada) fail('empate no puntúa');
+  a.siguienteAsalto(); a.procesar([{ tipo: 'golpe', racer: J, por: R }]); r = tick(); if (!r.partidaTerminada || a.ganador !== R || a.premio().dolares !== 0) fail('victoria del rival');
+}
+// Ignora daño propio, de terceros y fuera de asalto
+{
+  const a = new Arena(J, R); a.procesar([{ tipo: 'golpe', racer: J, por: J }, { tipo: 'golpe', racer: { id: 'x' }, por: J }]);
+  if (a.vida.get(J) !== ARENA.vida) fail('daño indebido');
+}
+if (rachaArena(2, true) !== 3 || rachaArena(2, false) !== 0) fail('racha');
+console.log('OK: arena de Stands (asaltos, KO, tiempo, premio)');

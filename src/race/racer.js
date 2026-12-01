@@ -26,6 +26,7 @@ export class Racer {
     if (this.pend) m *= this.pend > 0 ? Math.max(0.55, 1 - 0.9 * this.pend) : Math.min(1.12, 1 - 0.4 * this.pend); // M1b: cuestas
     if (!(this.terreno.tipo === 'campo' && this.def.tecnica?.startsWith('carrera'))) m *= this.terreno.vel;
     if (this.fx) m *= this.fx.speedMult * this.fx.rebufo;
+    if (this.ayuda) m *= this.ayuda; // JS12: ayuda al jugador muy atrasado
     if (this.cb.bloqueo) m *= 0.85;
     return m;
   }

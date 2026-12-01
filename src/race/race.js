@@ -1,4 +1,5 @@
 // Orquesta la carrera: cuenta atrás, tiempos, posiciones y fin.
+import { ayudaAtrasado } from './dificultadProgresiva.js';
 import { Hazards } from './hazards.js';
 import { controlar } from './eliminatoria.js';
 import { crearRelieve } from './relieve.js';
@@ -56,6 +57,7 @@ export class Race {
     if (this.state === 'carrera') {
       this.time += dt;
       const vet = TECNICAS.veterano.efecto;
+      if (this.ayudaJugador) this.racers[0].ayuda = ayudaAtrasado(this.racers[0], this.racers, this.track.length); // JS12: rebufo suave al jugador muy atrasado
       this.racers.forEach(r => { r.velMax = Math.max(r.velMax || 0, r.speed);
         const vet1 = r.def.tecnica === 'veterano' && this.racers.some(o => o !== r && o.t > r.t && (o.t - r.t) * this.track.length < vet.distancia) ? vet.rebufoMult : 1;
         r.draftDe = null;

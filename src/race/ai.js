@@ -1,3 +1,4 @@
+import { factorEtapa } from './dificultadProgresiva.js';
 import { qDe } from '../stands/standSystem.js';
 import * as THREE from 'three';
 import { DIFICULTADES } from '../data/dificultad.js';
@@ -11,7 +12,7 @@ const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
 export function initAi(r, opts = { dificultad: 'normal', etapa: 0 }) {
   const D = DIFICULTADES[opts.dificultad] || DIFICULTADES.normal, [lo, hi] = D.ritmo;
   r.maestria = D.maestria ?? 0; // H2b: maestría del Spin de la IA según dificultad
-  r.ai = { carril: (Math.random() - 0.5) * 8, carrilObj: 0, dif: lo + Math.random() * (hi - lo) + (opts.etapa || 0) * D.rampaEtapa, giro: 0, nombre: r.def.nombre, D, ruta: Math.random() < 0.4 ? 'atajo' : 'camino', atasco: 0 };
+  r.ai = { carril: (Math.random() - 0.5) * 8, carrilObj: 0, dif: (lo + Math.random() * (hi - lo) + (opts.etapa || 0) * D.rampaEtapa) * (opts.progresivo ? factorEtapa(opts.etapa || 0) : 1), /* JS12 */ giro: 0, nombre: r.def.nombre, D, ruta: Math.random() < 0.4 ? 'atajo' : 'camino', atasco: 0 };
 }
 // Y3b: coste extra de pisar una zona de evento (la IA la rodea, salvo los temerarios: salto siempre / agresividad > 1)
 function zonaCoste(race, x, z, P) { if (!race.zonas || P.salto || (P.agresividad || 1) > 1.2) return 0; for (const q of race.zonas.lista) if (Math.hypot(x - q.x, z - q.z) < q.r + 2) return 45; return 0; }

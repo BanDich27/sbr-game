@@ -1,5 +1,10 @@
 # QA log
 
+## Revisión QA (2026-12-01, QA-132 asentado, M1f reparto abierto)
+- `npm run build` y `npm test` en verde (exit 0). Revisado QA-132 (`terrenoBloque.js` asentar/alturaHuella) y M1f (`reparto.js`, `obstacles.js`, `decor.js`, `tests/reparto.mjs`): sin imports rotos ni errores obvios; `repartoAbierto` determinista y fuera de muro/agua.
+- Bug nuevo: QA-133 (media): las arboledas de M1f no comprueban muro ni agua; 5–10 % de árboles caen dentro de muros en etapas 3–6 (medido). Tarea [dev] abierta en "Bugs (QA)".
+- Sin verificar en navegador (captura de la etapa 4 y FPS con `?debug` pendientes de M1f).
+
 ## Revisión QA (2026-11-30, J4/J1/J2/J6 roles de Stands, QA-109 a QA-118)
 - `npm ci`, `npm run build` y `npm test` en verde (exit 0). Sin cambios de código ni tests: la revisión solo añade bugs en "Bugs (QA)".
 - Bugs verificados con scripts sobre `src/` (no en navegador): reflejo sin fin (QA-109), fantasma congelado tras terminar (QA-111, alta), lazo sobre eliminado (QA-112), coste de fantasma (QA-113) y Armadura de IA muerta (QA-114). Spec sin implementar: raptor +30 % alcance, G +50 % stun, señuelo en IA (QA-115/116).

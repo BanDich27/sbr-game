@@ -497,7 +497,7 @@ function frame() {
     if (bub.visible) bubs.push({ bub, dist: dCam }); // T10/QA-34: tope de 3 más cercanos tras el bucle
     const lejos = !completos.has(rv) || Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > (esBaja() ? 40 : 60); // G1b: LOD (impostor de 2 mallas)
     m.visible = !lejos && !r.fx.fantasma; imp.visible = lejos && !r.fx.fantasma; // J7b: el fantasma se ve solo como dobles de StandFx
-     imp.position.set(r.x, r.y + r.suelo, r.z); imp.rotation.y = r.heading;
+     imp.position.set(r.x, r.y + r.suelo + yRampa(r), r.z); imp.rotation.y = r.heading;
     if (lejos) continue;
     m.position.set(r.x, r.y + r.suelo + yRampa(r), r.z); m.rotation.y = r.heading;
     m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed, dt, 0, 14 + 8 * r.def.stats.velocidad, estadoAnim(r));

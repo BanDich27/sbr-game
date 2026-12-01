@@ -393,6 +393,7 @@ function start() {
     if (t === 'fallo') { if (r === player) sfx.evento('fallo'); return; }
     if (r === player && (t === 'bloqueo' || t === 'parry')) player.usosUtiles = (player.usosUtiles || 0) + 1; // Y8
     if (e?.por === player && (t === 'impacto' || t === 'golpe')) player.usosUtiles = (player.usosUtiles || 0) + 1;
+    if (opts.vibracion !== false && 'ontouchstart' in window && navigator.vibrate) { if (r === player && (t === 'golpe' || t === 'impacto')) navigator.vibrate(30); else if (e?.por === player && e?.melee && t === 'impacto') navigator.vibrate(60); } // Z8
     if (t === 'esquiva') { if (r === player) aviso('¡ESQUIVA!'); return; }
     if (t === 'zona') { const z = e.zona, d = Math.hypot(z.x - player.x, z.z - player.z); if (e.fase === 'aviso' && d < 70 && race.state === 'carrera' && race.time > 3) aviso({ desprendimiento: '¡ROCAS!', bandidos: '¡BANDIDOS!', rayos: '¡RAYOS!' }[z.tipo], 2); if (e.fase === 'aviso' && d < 90) sfx.evento('zona_aviso'); if (e.fase === 'golpe' && d < 90) sfx.evento({ desprendimiento: 'zona_rocas', bandidos: 'zona_lazo', rayos: 'zona_rayo' }[z.tipo]); return; } // Y3/Z4
     if (t === 'santo') { aviso(r === player ? '¡CADÁVER SANTO!' : '¡' + r.def.nombre + ': CADÁVER SANTO!', 2); if (r === player) { sfx.beep(660, 0.3, 0.25, 'sawtooth'); if (!opts.reducirDestellos) shake = 0.3; } return; }

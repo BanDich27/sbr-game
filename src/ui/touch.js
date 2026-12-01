@@ -1,3 +1,4 @@
+import { opts } from '../options.js';
 // Controles táctiles: botones en pantalla que simulan teclas. Solo en dispositivos con pantalla táctil.
 export function setupTouch(keys, onStand, onReset, onSalto, onMov, onGolpe, onDash, onSanto) {
   if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) return;
@@ -11,9 +12,10 @@ export function setupTouch(keys, onStand, onReset, onSalto, onMov, onGolpe, onDa
   };
   const hold = code => [() => (keys[code] = true), () => (keys[code] = false)];
   // Rejilla de 52 px con 8 px de hueco: derecha 3 columnas × 3 filas; izquierda: giro abajo y combate encima (sin solapes a 360×640)
-  const R = (c, r) => `right:${8 + c * 60}px;bottom:${8 + r * 60}px`, L = (c, r) => `left:${8 + c * 60}px;bottom:${8 + r * 60}px`;
+  const zurdo = !!opts.zurdo, R0 = (c, r) => `right:${8 + c * 60}px;bottom:${8 + r * 60}px`, L0 = (c, r) => `left:${8 + c * 60}px;bottom:${8 + r * 60}px`, R = zurdo ? L0 : R0, L = zurdo ? R0 : L0; // Z8: «zurdo» espeja el diseño
+  if (opts.autoGalope !== false) keys.KeyW = true; // Z8: galope automático (el jugador solo gira y usa habilidades)
   mk('◀', L(0, 0), ...hold('KeyA')); mk('▶', L(1, 0), ...hold('KeyD'));
-  mk('▲', R(0, 0), ...hold('KeyW')); mk('»', R(1, 0), ...hold('ShiftLeft'));
+  mk('▲', R(0, 0), () => (keys.KeyW = true), () => (keys.KeyW = opts.autoGalope !== false)); mk('»', R(1, 0), ...hold('ShiftLeft'));
   if (onSalto) mk('⤒', R(2, 0), onSalto, () => {});
   mk('E', R(0, 1), onStand, () => {});
   if (onMov) { mk('Q', R(1, 1), () => onMov(1), () => {}); mk('F', R(2, 1), () => onMov(2), () => {}); mk('G', R(0, 2) + ';border-color:#ffd700;color:#ffd700', () => onMov(3), () => {}); document.body.lastChild.id = 'tq-g'; document.body.lastChild.style.visibility = 'hidden'; }

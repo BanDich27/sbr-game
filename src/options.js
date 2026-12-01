@@ -1,5 +1,5 @@
 // Opciones del jugador (localStorage 'sbrOpts'). Valores por defecto si falta o está corrupto.
-export const DEFECTO = { volumen: 0.7, silencio: false, calidad: 'auto', camara: 'normal', reducirDestellos: false, hudGrande: false, musica: 0.5, consejos: true, daltonico: false, hudEscala: 1, teclas: { stand: 'KeyE', mov2: 'KeyQ', mov3: 'KeyF', ult: 'KeyG', salto: 'Space', sprint: 'ShiftLeft' } };
+export const DEFECTO = { zurdo: false, autoGalope: true, vibracion: true, volumen: 0.7, silencio: false, calidad: 'auto', camara: 'normal', reducirDestellos: false, hudGrande: false, musica: 0.5, consejos: true, daltonico: false, hudEscala: 1, teclas: { stand: 'KeyE', mov2: 'KeyQ', mov3: 'KeyF', ult: 'KeyG', salto: 'Space', sprint: 'ShiftLeft' } };
 // T9: remapeo. Acciones → código de tecla por defecto.
 export const TECLAS = { stand: 'KeyE', mov2: 'KeyQ', mov3: 'KeyF', ult: 'KeyG', salto: 'Space', sprint: 'ShiftLeft' };
 export const ACCIONES = { stand: 'Stand / habilidad 1', mov2: 'Movimiento 2', mov3: 'Movimiento 3', ult: 'Definitivo', salto: 'Saltar', sprint: 'Esprintar' };
@@ -28,7 +28,7 @@ export function leerOpciones(storage = globalThis.localStorage) {
       volumen: typeof o.volumen === 'number' ? Math.min(1, Math.max(0, o.volumen)) : DEFECTO.volumen,
       silencio: !!o.silencio, calidad: o.calidad === 'baja' ? 'baja' : o.calidad === 'alta' ? 'alta' : 'auto',
       camara: ['cerca', 'lejos'].includes(o.camara) ? o.camara : 'normal', reducirDestellos: !!o.reducirDestellos, hudGrande: !!o.hudGrande, consejos: o.consejos !== false, daltonico: !!o.daltonico, hudEscala: typeof o.hudEscala === 'number' ? Math.min(1.4, Math.max(0.8, o.hudEscala)) : 1, musica: typeof o.musica === 'number' ? Math.min(1, Math.max(0, o.musica)) : DEFECTO.musica,
-    teclas: limpiaTeclas(o.teclas) };
+    zurdo: !!o.zurdo, autoGalope: o.autoGalope !== false, vibracion: o.vibracion !== false, teclas: limpiaTeclas(o.teclas) };
   } catch { return { ...DEFECTO, teclas: { ...TECLAS } }; }
 }
 export function guardarOpciones(o, storage = globalThis.localStorage) { try { storage.setItem('sbrOpts', JSON.stringify(o)); } catch {} }

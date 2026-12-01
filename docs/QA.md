@@ -469,3 +469,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, `npm run build` y `npm test` en verde (test exit 0; build sin errores, solo aviso de chunk >500 kB ya conocido).
 - Revisado: `terrain.js` usa `track.pointAt` con el mismo marco que relieve (OK); `obstacles.js` guarda `arbol` undefined (OK); `decor.js` oculta instancias dentro de manzanas con escala 0 (OK, `track.relieve` en scope). Sin bugs nuevos. Comentario obsoleto de `ciudadBloque.js` (alturas 32-80, «12 InstancedMesh») corregido a 40/72.
 - Sin verificar en navegador (no se ejecutó e2e en esta pasada).
+
+## Revisión QA (2026-12-01, R1a pasillo IA, R1b LOD rivales, R1c opacidad baliza)
+- `npm run build` y `npm test` en verde (exit 0). Test `ia-abierta` pasa: dispersión lateral E4 67.1 u (≥ 15), sin paradas.
+- Medido `aiInput` con 11 rivales (node, E4/E7): media 0.13–0.17 ms por frame, picos ~2 ms por las 9 llamadas `restante(…, true)` del `lat()`; aceptable, vigilar si crece el nº de rivales.
+- Bugs: QA-13 (popping del impostor al cambiar de rango, sin histéresis). Sin verificar en navegador.

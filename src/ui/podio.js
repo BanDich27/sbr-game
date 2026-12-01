@@ -17,7 +17,7 @@ export function podioImagen(ids, ancho = 360, alto = 170) {
     });
     cam.position.set(0, 3.8, 8.6); cam.lookAt(0, 2.9, 0); renderer.render(scene, cam);
     const url = cv.toDataURL('image/png');
-    scene.traverse(o => { if (!o.geometry?.userData?.compartida) o.geometry?.dispose(); }); renderer.dispose(); renderer.forceContextLoss?.();
+    scene.traverse(o => { if (!o.geometry?.userData?.compartida) o.geometry?.dispose(); if (o.material?.map && !o.material.map.userData?.cacheada) o.material.map.dispose?.(); }); renderer.dispose(); renderer.forceContextLoss?.();
     return url;
   } catch { return null; }
 }

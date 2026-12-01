@@ -23,7 +23,7 @@ export function dibujarBandas(g, proj, track, k = 1) {
 export function proyectar(pts, w, h, margen) { const f = proyector(pts, w, h, margen); return pts.map(f); }
 export class Minimap {
   constructor(track, parent) {
-    this.track = track; const S = innerWidth < 600 ? 120 : 160; this.S = S; this.frame = 0;
+    this.track = track; const S = innerHeight < 500 ? 84 : innerWidth < 600 ? 120 : 160; this.S = S; this.frame = 0;
     this.cv = Object.assign(document.createElement('canvas'), { width: S, height: S });
     this.cv.className = 'h-mini'; this.cv.style.cssText = 'position:absolute;top:40px;left:12px;pointer-events:none;opacity:.9';
     parent.appendChild(this.cv); this.ctx = this.cv.getContext('2d');

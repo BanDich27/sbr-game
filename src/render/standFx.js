@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { toonMesh } from './toon.js';
-import { FIGURAS, fantasma, setOpacidad } from './standFiguras.js';
+import { FIGURAS, fantasma, setOpacidad, conchaVeinte } from './standFiguras.js';
 import { impostor } from './characters.js';
 export { FIGURAS };
 // Efectos visuales de Stands con identidad propia (spec stand-fx-v2.md). Pools fijos: sin mallas nuevas por frame.
@@ -165,11 +165,11 @@ export class StandFx {
         const on = r.st.efectos.some(e => e.tipo === 'invuln');
         let c = this.conchas[r.def.id];
         if (on && !c) {
-          c = toonMesh(cyl(0.9, 0.7, 2.6, 8), 0x5a6ea8, false); // X2b: concha azul acero (armadura del Stand)
-          if (!r.ai) { c.material = c.material.clone(); c.material.transparent = true; c.material.opacity = 0.28; c.material.depthWrite = false; } // la del jugador no tapa la cámara
+          c = conchaVeinte(); // R4: armadura con casco y antenas (X2b: la del jugador translúcida para no tapar la cámara)
+          if (!r.ai) c.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.transparent = true; m.material.opacity = 0.28; m.material.depthWrite = false; m.material.userData.propio = true; } });
           this.scene.add(c); this.extra.push(c); this.conchas[r.def.id] = c;
         }
-        if (c) { c.visible = on; c.position.set(r.x, 2.9 + (r.suelo || 0), r.z); c.rotation.y = r.heading; }
+        if (c) { c.visible = on; c.position.set(r.x, 1.7 + (r.suelo || 0), r.z); c.rotation.y = r.heading; }
       }
     }
     this._rol(dt, now);

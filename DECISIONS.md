@@ -191,3 +191,4 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - (2026-12-01) X7: solución simple por CSS (media max-height 500 px: minimapa 84 px) en vez de cajasHud(); sin test de cajas.
 - (2026-12-01) X8: partes abiertas por puntuación (altura + puente) con campo de meta alcanzable; construirPartes se llama tras crear relieve/campo en Race.
 - (2026-12-01) X10: MAX_COMPLETOS 6→4 (3 en baja): 424→356 draw calls en la salida de E1; impostor = mismo modelo horneado.
+- (2026-12-01) R4 (Director): la concha de 20th Century Boy pasa de cilindro a `conchaVeinte()` (armadura con casco y antenas fusionada en 1 malla, sin coste extra de draw calls); Mandom se modela como masa de placas sin jinete (la ficha lo muestra sobre Ringo) para que no queden piezas sueltas flotando.

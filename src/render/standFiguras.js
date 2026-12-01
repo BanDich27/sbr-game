@@ -108,11 +108,14 @@ function tusk4() {
 const CELESTE = 0x9cd6ee, CEL_O = 0x5a90c0, ROSA_D = 0xe880b8;
 function d4c() {
   const g = humanoideBloque(CELESTE, { col2: 0x90c4dc, pose: 'jarras', alto: 4.4, ancho: 0.88, ojos: ROSA_D }), U = g.userData, c = U.cabeza, p = U.pecho;
-  for (const s of [-1, 1]) { // orejas: rectas, juntas en la base y abiertas, con punta en pico y cuentas rosas por el borde
-    const o = piv(c, s * 0.13, 0.26, -0.04); o.rotation.z = -s * 0.16; o.rotation.x = -0.12;
-    B(o, 0.2, 0.5, 0.16, CELESTE, 0, 0.25, 0); B(o, 0.16, 0.6, 0.13, CELESTE, 0, 0.78, 0); B(o, 0.11, 0.4, 0.1, CELESTE, 0, 1.26, 0); pico(o, 0.07, 0.36, CELESTE, 0, 1.63, 0);
-    B(o, 0.06, 1.3, 0.04, CEL_O, 0, 0.75, 0.07); cuentas(o, [s * 0.1, 0.1, 0.05], [s * 0.05, 1.6, 0.03], 10, 0.055, ROSA_D);
+  for (const s of [-1, 1]) { // orejas (R4): hojas anchas y planas de perfil, que salen de la nuca hacia atrás y se curvan arriba; cuentas rosas por el borde delantero
+    const o = piv(c, s * 0.13, 0.22, -0.1); o.rotation.z = -s * 0.14; o.rotation.x = -0.42;
+    B(o, 0.2, 0.46, 0.4, CELESTE, 0, 0.22, 0); const o2 = piv(o, 0, 0.44, 0); o2.rotation.x = 0.22; // segundo tramo más vertical
+    B(o2, 0.17, 0.5, 0.32, CELESTE, 0, 0.25, 0); B(o2, 0.13, 0.36, 0.22, CELESTE, 0, 0.68, -0.02); pico(o2, 0.1, 0.32, CELESTE, 0, 1.0, -0.03);
+    B(o, 0.04, 0.44, 0.22, CEL_O, s * 0.09, 0.24, 0); B(o2, 0.04, 0.8, 0.16, CEL_O, s * 0.075, 0.4, 0); // surco interior de la oreja
+    cuentas(o, [0, 0.02, 0.21], [0, 0.44, 0.17], 4, 0.06, ROSA_D); cuentas(o2, [0, 0.02, 0.17], [0, 1.0, 0.04], 6, 0.055, ROSA_D);
   }
+  B(c, 0.46, 0.3, 0.22, CELESTE, 0, 0.2, -0.05); // frente abombada que une las orejas a la cabeza (de perfil ya no es una espiga)
   B(c, 0.4, 0.24, 0.03, 0xc4e8f4, 0, -0.15, 0.29); for (let i = -1; i <= 1; i++) B(c, 0.025, 0.2, 0.03, CEL_O, i * 0.1, -0.16, 0.3); for (const s of [-1, 1]) { B(c, 0.2, 0.05, 0.03, CEL_O, s * 0.15, 0.13, 0.29, 0, 0, s * 0.3); B(c, 0.06, 0.62, 0.03, CEL_O, s * 0.31, -0.02, 0.27); } // máscara con rejilla y borde
   for (const s of [-1, 1]) { bola(p, 0.27, 0.24, 0.27, ROSA_D, s * 0.5, 0.72, 0); cuentas(p, [s * 0.52, 0.5, 0.18], [s * 0.2, 0.04, 0.22], 8, 0.05, ROSA_D); }
   const cruz = (x, y, k) => { B(p, 0.1 * k, 0.32 * k, 0.03, CEL_O, x, y, 0.215); B(p, 0.3 * k, 0.1 * k, 0.03, CEL_O, x, y + 0.04 * k, 0.215); };
@@ -185,6 +188,22 @@ function twentieth() { // P7: casco redondo con capucha granate, ojos ovalados, 
   fusionar(g); U.offset = [0, 0, 0]; return g;
 }
 
+// R4: concha de la Armadura de 20th Century Boy alrededor del jinete (standFx). Origen a ras de caballo; tronco-barril con bandas turquesa,
+// casco azul con las dos antenas y ojos ovalados, hombreras-caja con remaches. Una sola malla tras fusionar (1 draw call).
+export function conchaVeinte() {
+  const g = new THREE.Group(), LILA20 = 0x5c6ee0, REM = 0x1e2870;
+  B(g, 1.3, 1.5, 1.1, AZUL20, 0, 0.75, 0); B(g, 1.1, 0.3, 0.95, GRANATE, 0, 1.6, 0); // tronco y cuello granate
+  for (let i = 0; i < 3; i++) B(g, 1.34, 0.08, 1.14, TURQ, 0, 0.3 + i * 0.4, 0);
+  bola(g, 0.6, 0.55, 0.55, AZUL20, 0, 2.05, 0); B(g, 0.7, 0.18, 0.1, NEGRO, 0, 1.85, 0.5); // casco y visera oscura
+  for (const s of [-1, 1]) {
+    const o = bola(g, 0.11, 0.18, 0.05, TURQ, s * 0.2, 2.08, 0.52); o.rotation.z = -s * 0.55;
+    const a = piv(g, s * 0.25, 2.45, 0); a.rotation.z = -s * 0.32; B(a, 0.16, 1.0, 0.16, AZUL20, 0, 0.5, 0); pico(a, 0.1, 0.5, AZUL20, 0, 1.25, 0);
+    B(g, 0.6, 0.85, 0.95, LILA20, s * 0.95, 1.2, 0); bola(g, 0.3, 0.18, 0.47, LILA20, s * 0.95, 1.63, 0);
+    for (let f = 0; f < 4; f++) for (const z of [-0.3, 0, 0.3]) B(g, 0.08, 0.08, 0.08, REM, s * 1.26, 0.9 + f * 0.2, z);
+  }
+  fusionar(g); return g;
+}
+
 // ---- Scary Monsters: velociraptor azul turquesa, rayas azul marino, rejilla dorada en el vientre, corona de púas doradas y garras amarillas
 function scaryMonsters() {
   const g = new THREE.Group();
@@ -245,33 +264,41 @@ function heyYa() {
 }
 
 // ---- Mandom: reloj con agujas doradas, saco rosa con remaches y tubos rosas (Stand de Ringo, pasivo)
-function mandom() { // P7 (ficha): joroba de red con tachuelas doradas, tubos rosas y una larga aguja de reloj dorada con marcas cuadradas (sin esfera)
-  const g = new THREE.Group(), TUBO = 0xc0607a, SACO = 0xa04a78, RED = 0x6a2a50, OROM = 0xe8b830;
-  bola(g, 0.5, 0.56, 0.42, SACO, -0.55, 2.25, -0.25);
-  for (let f = -2; f <= 2; f++) for (let i = -2; i <= 2; i++) { const x = i * 0.17, y = f * 0.19, k = 1 - (x * x / 0.25 + y * y / 0.31); if (k <= 0.05) continue;
-    bola(g, 0.05, 0.05, 0.05, 0xd0a040, -0.55 + x, 2.25 + y, -0.25 + 0.42 * Math.sqrt(k) + 0.01); }
-  for (const s of [-1, 1]) for (let i = -1; i <= 1; i++) B(g, 0.03, 0.7, 0.03, RED, -0.55 + i * 0.2, 2.25, 0.14 - Math.abs(i) * 0.08, 0, 0, s * 0.6); // red
-  for (let i = 0; i < 7; i++) { const lado = i % 2 ? 1 : -1, r = 0.26 + (i % 3) * 0.1, x = lado * (0.45 + (i % 4) * 0.14), y = 1.0 + i * 0.22;
-    arco(g, r, 0.05, Math.PI * 1.15, TUBO, x, y, -0.1 + (i % 2) * 0.15, 0, i * 0.5, lado > 0 ? -1.4 : 1.1); }
-  const aguja = piv(g, 0.15, 1.35, 0.35); aguja.rotation.z = -0.5; // aguja larga en diagonal con su eje
-  B(aguja, 0.07, 2.3, 0.04, OROM, 0, 0.55, 0); B(aguja, 0.03, 2.2, 0.05, 0xfff0a0, 0, 0.55, 0.01); disco(aguja, 0.13, 0.05, OROM, 0, 0, 0.02, Math.PI / 2); disco(aguja, 0.07, 0.07, 0xfff0a0, 0, 0, 0.03, Math.PI / 2);
-  B(g, 0.2, 0.2, 0.04, OROM, -0.15, 2.55, 0.32, 0, 0, 0); B(g, 0.12, 0.12, 0.05, 0xfff0a0, -0.15, 2.55, 0.33); pico(g, 0.12, 0.18, OROM, -0.15, 2.82, 0.32, Math.PI); // marca «60» y triángulo
-  B(g, 0.2, 0.2, 0.04, OROM, 0.75, 2.3, 0.32, 0, 0, 0); B(g, 0.12, 0.12, 0.05, 0xfff0a0, 0.75, 2.3, 0.33); // marca «5»
+function mandom() { // R4 (ficha): masa encorvada de placas de armadura rosas atravesada por tubos que entran por argollas doradas, joroba de red con tachuelas sobre el hombro y la aguja de reloj dorada cruzando en diagonal con marcas cuadradas y triángulo
+  const g = new THREE.Group(), TUBO = 0xc0607a, PLACA = 0xb86890, PLACA_O = 0x8a4068, SACO = 0xa04a78, RED = 0x6a2a50, OROM = 0xe8b830, ORO_C = 0xfff0a0, ARG = 0xc09838;
+  // cuerpo: placas apiladas en forma de torso encorvado (hombros anchos, cintura estrecha)
+  B(g, 0.9, 0.6, 0.6, PLACA, 0, 1.15, -0.05, 0.15); B(g, 1.25, 0.6, 0.7, PLACA, 0, 1.7, -0.1, 0.25); B(g, 1.5, 0.5, 0.75, PLACA, 0, 2.2, -0.2, 0.35);
+  for (const [x, y, z, w, h, r] of [[-0.45, 1.15, 0.27, 0.36, 0.42, 0.1], [0.42, 1.2, 0.27, 0.34, 0.4, -0.1], [-0.5, 1.75, 0.3, 0.42, 0.46, 0.15], [0.5, 1.7, 0.3, 0.4, 0.46, -0.12], [0.1, 2.25, 0.2, 0.5, 0.36, 0.05]])
+    { B(g, w, h, 0.08, PLACA_O, x, y, z, 0.15, 0, r); B(g, w * 0.7, h * 0.6, 0.06, PLACA, x, y, z + 0.05, 0.15, 0, r); } // placas cuadradas en relieve
+  for (const s of [-1, 1]) { B(g, 0.5, 0.42, 0.6, PLACA, s * 0.9, 2.15, -0.15, 0.2, 0, -s * 0.35); B(g, 0.3, 0.9, 0.34, PLACA_O, s * 0.95, 1.55, 0.05, 0.2, 0, -s * 0.15); } // hombreras y brazos de placas
+  // joroba de red con tachuelas doradas sobre el hombro izquierdo
+  const jx = -0.6, jy = 2.65, jz = -0.25; bola(g, 0.55, 0.5, 0.45, SACO, jx, jy, jz);
+  for (let f = -2; f <= 2; f++) for (let i = -2; i <= 2; i++) { const x = i * 0.18, y = f * 0.17, k = 1 - (x * x / 0.3 + y * y / 0.25); if (k <= 0.05) continue;
+    bola(g, 0.055, 0.055, 0.055, 0xd8a840, jx + x, jy + y, jz + 0.45 * Math.sqrt(k) + 0.01); }
+  for (const s of [-1, 1]) for (let i = -1; i <= 1; i++) B(g, 0.035, 0.8, 0.03, RED, jx + i * 0.22, jy, jz + 0.42 - Math.abs(i) * 0.1, 0, 0, s * 0.65); // red en rombos
+  // tubos: salen de argollas en las placas y dan la vuelta al cuerpo
+  for (let i = 0; i < 8; i++) { const lado = i % 2 ? 1 : -1, r = 0.28 + (i % 3) * 0.08, x = lado * (0.55 + (i % 3) * 0.12), y = 1.0 + i * 0.2, z = 0.32 - (i % 3) * 0.1;
+    arco(g, r, 0.055, Math.PI * 1.25, TUBO, x, y, z, 0.3, lado * 0.6, lado > 0 ? -1.3 : 1.0); B(g, 0.12, 0.08, 0.12, ARG, x - lado * r * 0.6, y - r * 0.4, z + 0.02, 0, 0, R45); }
+  // aguja de reloj: cruza el pecho en diagonal, con su eje dorado y las marcas «60» (cuadrado + triángulo) y «5»
+  const aguja = piv(g, 0.1, 1.25, 0.5); aguja.rotation.z = -0.5;
+  B(aguja, 0.09, 2.5, 0.05, OROM, 0, 0.7, 0); B(aguja, 0.04, 2.4, 0.06, ORO_C, 0, 0.7, 0.01); pico(aguja, 0.07, 0.2, OROM, 0, 2.03, 0); disco(aguja, 0.16, 0.06, OROM, 0, 0, 0.02, Math.PI / 2); disco(aguja, 0.08, 0.08, ORO_C, 0, 0, 0.04, Math.PI / 2);
+  B(g, 0.24, 0.24, 0.05, OROM, -0.22, 2.45, 0.42); B(g, 0.14, 0.14, 0.06, ORO_C, -0.22, 2.45, 0.43); pico(g, 0.14, 0.2, OROM, -0.22, 2.74, 0.42, Math.PI); // «60»
+  B(g, 0.24, 0.24, 0.05, OROM, 0.55, 2.3, 0.35); B(g, 0.14, 0.14, 0.06, ORO_C, 0.55, 2.3, 0.36); // «5»
   fusionar(g); return g;
 }
 
 // ---- Catch the Rainbow: capucha y gabardina morado oscuro con ojales dorados, máscara-calavera blanca con franjas arcoíris y rizo rubio arriba; pantalón con lunares
 function catchTheRainbow() {
   const g = new THREE.Group(), CAPA = 0x2e2860, CAPA_O = 0x1c1840, BLANCO = 0xe8e8f0, PANT = 0xd0d0dc;
-  for (const s of [-1, 1]) { B(g, 0.26, 0.9, 0.28, PANT, s * 0.18, 0.55, 0); B(g, 0.28, 0.14, 0.38, 0x7a7a8a, s * 0.18, 0.07, 0.04); for (const [y, z] of [[0.3, 0.15], [0.6, 0.15], [0.85, 0.15]]) { B(g, 0.11, 0.11, 0.02, 0x8a7050, s * 0.18 + (y > 0.5 ? 0.05 : -0.05), y, z); B(g, 0.02, 0.11, 0.11, 0x8a7050, s * 0.31, y + 0.12, 0); } }
+  for (const s of [-1, 1]) { B(g, 0.26, 0.9, 0.28, PANT, s * 0.18, 0.55, 0); B(g, 0.28, 0.14, 0.38, 0x7a7a8a, s * 0.18, 0.07, 0.04); for (const [y, z] of [[0.3, 0.15], [0.6, 0.15], [0.85, 0.15]]) { disco(g, 0.06, 0.03, 0x8a7050, s * 0.18 + (y > 0.5 ? 0.05 : -0.05), y, z, Math.PI / 2); disco(g, 0.06, 0.03, 0x8a7050, s * 0.32, y + 0.12, 0, 0, 0, Math.PI / 2); } }
   B(g, 0.9, 0.5, 0.52, CAPA, 0, 1.15, 0); B(g, 0.8, 0.5, 0.48, CAPA, 0, 1.6, 0); B(g, 0.84, 0.36, 0.5, CAPA, 0, 2.02, 0); B(g, 0.06, 1.2, 0.03, CAPA_O, 0, 1.4, 0.26);
-  for (let f = 0; f < 5; f++) for (const s of [-1, 1]) B(g, 0.06, 0.06, 0.03, 0xd8b048, s * 0.14, 1.0 + f * 0.24, 0.27);
+  for (let f = 0; f < 5; f++) for (const s of [-1, 1]) { disco(g, 0.05, 0.03, 0xd8b048, s * 0.14, 1.0 + f * 0.24, 0.27, Math.PI / 2); disco(g, 0.025, 0.04, CAPA_O, s * 0.14, 1.0 + f * 0.24, 0.275, Math.PI / 2); } // ojales dorados
   for (const s of [-1, 1]) { B(g, 0.26, 0.6, 0.3, CAPA, s * 0.52, 1.8, 0); B(g, 0.22, 0.4, 0.24, 0x8a8a96, s * 0.56, 1.36, 0.08); for (let i = 0; i < 4; i++) B(g, 0.04, 0.18, 0.04, 0xe0a878, s * 0.5 + (i - 1.5) * 0.05, 1.08, 0.14); }
   B(g, 0.68, 0.7, 0.62, CAPA, 0, 2.5, -0.04); B(g, 0.58, 0.18, 0.52, CAPA_O, 0, 2.88, -0.06); // capucha
   // P7: máscara-calavera redondeada (cráneo + mandíbula) con cuencas grandes y franjas arcoíris en diagonal sobre la boca
-  bola(g, 0.25, 0.25, 0.14, BLANCO, 0, 2.54, 0.24); B(g, 0.3, 0.2, 0.1, BLANCO, 0, 2.33, 0.29);
-  for (const s of [-1, 1]) bola(g, 0.075, 0.085, 0.03, NEGRO, s * 0.1, 2.56, 0.36); B(g, 0.05, 0.06, 0.03, NEGRO, 0, 2.45, 0.37);
-  [0xf05050, 0xf0d040, 0x50c060, 0x50b0f0, 0xe070c0].forEach((c, i) => B(g, 0.055, 0.2, 0.03, c, -0.11 + i * 0.055, 2.33, 0.345, 0, 0, 0.35));
+  bola(g, 0.3, 0.3, 0.16, BLANCO, 0, 2.56, 0.26); B(g, 0.38, 0.24, 0.1, BLANCO, 0, 2.3, 0.3); // R4: calavera más grande para que se lea de lejos
+  for (const s of [-1, 1]) bola(g, 0.095, 0.1, 0.03, NEGRO, s * 0.12, 2.6, 0.4); B(g, 0.06, 0.07, 0.03, NEGRO, 0, 2.47, 0.41);
+  [0xe070c0, 0x50c060, 0xf0d040, 0x50b0f0].forEach((c, i) => B(g, 0.36, 0.045, 0.03, c, 0, 2.38 - i * 0.05, 0.36)); // franjas arcoíris horizontales sobre la boca
   for (let i = 0; i < 5; i++) B(g, 0.22, 0.7 - (i % 2) * 0.25, 0.06, i % 2 ? CAPA_O : CAPA, -0.4 + i * 0.2, 0.75, -0.3 - (i % 2) * 0.04, 0.25, 0, (i - 2) * 0.12); // faldones de la gabardina al viento
   let y = 2.96, x = 0; for (let i = 0; i < 5; i++) { B(g, 0.16 - i * 0.02, 0.18, 0.16 - i * 0.02, 0xe8d8a0, x, y, -0.04, 0, 0, 0.4 - i * 0.25); x += Math.sin(0.4 - i * 0.4) * 0.12; y += 0.15; } B(g, 0.12, 0.08, 0.12, 0xa08030, 0, 2.94, -0.04);
   for (let i = 0; i < 10; i++) bola(g, 0.06, 0.08, 0.06, 0x9ad8ff, Math.sin(i * 2.4) * 1.0, 0.6 + (i * 0.37) % 2.6, Math.cos(i * 2.4) * 0.7); // gotas de lluvia suspendidas

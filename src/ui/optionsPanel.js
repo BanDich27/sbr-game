@@ -10,7 +10,7 @@ export function openOptions(parent, onChange, onClose) {
 <label>Cámara <select id="o-cam"><option value="cerca">Cerca</option><option value="normal">Normal</option><option value="lejos">Lejos</option></select></label>
 <label>Calidad <select id="o-cal"><option value="auto">Automática</option><option value="alta">Alta</option><option value="baja">Baja (más fluido)</option></select> <small>(el antialias requiere recargar)</small></label>
 <label><input id="o-fla" type="checkbox"> Reducir destellos</label>
-<label><input id="o-zur" type="checkbox"> Zurdo (táctil)</label><label><input id="o-gal" type="checkbox"> Galope automático (táctil)</label><label><input id="o-vib" type="checkbox"> Vibración (táctil)</label>
+<label><input id="o-zur" type="checkbox"> Zurdo (táctil, se aplica al recargar)</label><label><input id="o-gal" type="checkbox"> Galope automático (táctil)</label><label><input id="o-vib" type="checkbox"> Vibración (táctil)</label>
 <label><input id="o-hud" type="checkbox"> HUD grande</label>
 <label><input id="o-con" type="checkbox"> Mostrar consejos</label>
 <label><input id="o-dal" type="checkbox"> Modo daltónico</label>

@@ -58,7 +58,7 @@ import { RACERS } from './data/racers.js';
 import { buildRacer, animateRacer, impostor } from './render/characters.js';
 import { jefeBloque } from './render/jefesBloque.js';
 import { puertaSprint, materialSuelo, rampaGeo, RAMPA } from './render/escenarioBloque.js';
-import { lineaBanderas } from './render/sinCaminoBloque.js';
+import { lineaBanderas, buildCalles, buildBalizas } from './render/sinCaminoBloque.js';
 import { enRampa } from './race/rampas.js';
 import { store } from './storage.js';
 import { colaLetreros } from './ui/letreros.js';
@@ -107,7 +107,7 @@ const chev = buildChevrones(track); if (chev) scene.add(chev);
 // M1d: mapa abierto con relieve: terreno 3D por trozos en vez del plano; todo lo construido a y = 0 se asienta en el suelo
 const alt = (x, z) => relieve ? relieve.altura(x, z) : 0;
 const NIEBLA = relieve ? [120, 520, 80, 360] : [60, 260, 40, 180]; // near, far, near baja, far baja (M1d: 520 u en mapa abierto)
-if (relieve) { track.campo = crearCampoMeta(stage, track, relieve); ground.material = new THREE.MeshLambertMaterial({ color: stage.suelo }); ground.position.y = -8; scene.add(buildTerreno(stage, track, relieve)); { const caras = buildCaras(stage, track, relieve); if (caras) scene.add(caras); } if (relieve.manzanas?.length) scene.add(buildManzanas(relieve.manzanas, stage.id)); asentar(trackG, relieve); asentar(obsG, relieve); asentar(decorG, relieve, 0.1, true); if (track.rios?.puentes?.length) scene.add(buildPuentes(track.rios.puentes)); }
+if (relieve) { track.campo = crearCampoMeta(stage, track, relieve); ground.material = new THREE.MeshLambertMaterial({ color: stage.suelo }); ground.position.y = -8; scene.add(buildTerreno(stage, track, relieve)); { const caras = buildCaras(stage, track, relieve); if (caras) scene.add(caras); } if (relieve.manzanas?.length) scene.add(buildManzanas(relieve.manzanas, stage.id)); asentar(trackG, relieve); asentar(obsG, relieve); asentar(decorG, relieve, 0.1, true); if (track.rios?.puentes?.length) scene.add(buildPuentes(track.rios.puentes)); if (track.sinCamino) for (const o of [buildCalles(stage, track, alt), buildBalizas(stage, track, alt)]) if (o) scene.add(o); } // N3g/N3h: calles de NY y balizas de huecos
 
 // Corredor jugador
 const def = getRacer(chosen);
@@ -300,6 +300,7 @@ const viento = new Dust(scene, 0xffffff, 30, 1.2, { raya: true }); let lluviaAcc
 // Pausa y opciones
 let paused = false, pausaEl = null;
 const aplicarOpciones = () => {
+  if ('ontouchstart' in window || navigator.maxTouchPoints > 0) keys.KeyW = opts.autoGalope !== false; // QA-165: el galope automático se aplica al momento
   escalarDecor(decorG, esBaja());
   renderer.setPixelRatio(esBaja() ? 1 : Math.min(devicePixelRatio || 1, 2));
   renderer.setSize(innerWidth, innerHeight); if (!(stage.id === 2 && player && player.t > 0.12 && player.t < 0.3) && semanal?.regla.id !== 'nocturna') { scene.fog.near = esBaja() ? NIEBLA[2] : NIEBLA[0]; scene.fog.far = esBaja() ? NIEBLA[3] : NIEBLA[1]; } // en plena tormenta lo gestiona frame

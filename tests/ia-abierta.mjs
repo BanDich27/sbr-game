@@ -1,4 +1,5 @@
 // M2: la IA termina la etapa abierta (mapa con relieve y campo de distancias) y no se queda contra una pared > 3 s.
+import { coordBanda } from '../src/race/bandas.js';
 import { STAGES } from '../src/data/stages.js'; import { RACERS } from '../src/data/racers.js'; import { Track } from '../src/race/track.js';
 import { Racer } from '../src/race/racer.js'; import { Race } from '../src/race/race.js'; import { initAi, aiInput } from '../src/race/ai.js'; import { crearRelieve } from '../src/race/relieve.js'; import { crearCampoMeta } from '../src/race/campoMeta.js';
 let seed = 777; Math.random = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -8,13 +9,16 @@ const casos = [...['facil', 'normal', 'dificil'].map(d => [STAGES.find(s => s.id
 for (const [st0, dif] of casos) { const st = { ...st0, relieveFisico: true };
   const track = new Track(st), rs = RACERS.slice(0, dif === 'normal' && st.sinCamino ? 11 : 4).map(d => new Racer(d)); rs.forEach(r => initAi(r, { dificultad: dif, etapa: st.id - 1 })); // N2: en normal, los 11 corredores en cada etapa sin camino
   const race = new Race(track, rs); if (!track.campo || !track.relieve) fail('Race no creó relieve/campo');
+  const cruces = new Map(), vPrev = new Map(); // N4e: hueco por el que cruza cada corredor cada banda
   const quieto = rs.map(() => 0), NO = { acel: 0, giro: 0, sprint: false }; let maxQuieto = 0;
   for (let i = 0; i < 60 * 400 && rs.some(r => !r.finished); i++) {
     race.update(1 / 60, rs.map(r => race.state === 'cuenta' ? NO : aiInput(r, race, rs[0])));
     if (race.state === 'resultados') race.state = 'carrera';
+    if (st.sinCamino && dif === 'normal') for (const b of track.bandas) { if (b.tipo === 'bosque' || b.huecos.length < 2) continue; for (const r of rs) { const c = coordBanda(b, r.x, r.z), key = r.def.id + b.cz, pv = vPrev.get(key); vPrev.set(key, c.v); if (pv !== undefined && pv < 0 && c.v >= 0) { let bi = 0, bd = Infinity; b.huecos.forEach((h, j) => { if (Math.abs(h.u - c.u) < bd) { bd = Math.abs(h.u - c.u); bi = j; } }); (cruces.get(b) || cruces.set(b, new Set()).get(b)).add(bi); } } }
     rs.forEach((r, k) => { if (!r.finished && r.speed < 1.5 && !r.fx.stun && race.state === 'carrera') { quieto[k] += 1 / 60; maxQuieto = Math.max(maxQuieto, quieto[k]); } else quieto[k] = 0; });
   }
   if (rs.some(r => !r.finished)) fail(st.id + '/' + dif + ': no terminan ' + rs.filter(r => r.finished).length + '/' + rs.length + '; t=' + rs.map(r => r.t.toFixed(2)).join(',') + ' ' + rs.filter(r => !r.finished).map(r => r.def.id + '@' + r.x.toFixed(0) + ',' + r.z.toFixed(0) + ' h' + (track.relieve?.altura(r.x, r.z) ?? 0).toFixed(1) + ' hd' + r.heading.toFixed(2) + ' v' + r.speed.toFixed(1)).join(' '));
+  if (st.sinCamino && dif === 'normal') { const rep = track.bandas.filter(b => b.tipo !== 'bosque' && b.huecos.length >= 2).map(b => b.tipo + '@' + b.cz + ':' + (cruces.get(b)?.size || 0)); console.log('    huecos distintos por banda: ' + rep.join(' ')); const unicas = track.bandas.filter(b => b.tipo !== 'bosque' && b.huecos.length >= 2 && (cruces.get(b)?.size || 0) < 2); if (unicas.length > 1) fail(st.id + '/normal: todos cruzan por el mismo hueco en ' + unicas.map(b => b.tipo + '@' + b.cz).join(', ') + ' (se tolera una banda; la primera manzana de Nueva York tiene una calle frente a la salida)'); } // N4e: rutas distintas
   if (maxQuieto > 3.5) fail(st.id + '/' + dif + ': parado ' + maxQuieto.toFixed(1) + ' s');
   if (st.sinCamino && Math.max(...rs.map(r => r.time)) > 240) fail(st.id + '/' + dif + ': el último tarda ' + Math.max(...rs.map(r => r.time)).toFixed(0) + ' s (> 240)'); // N2: spec sin-camino §6
   console.log('  etapa ' + st.id + ' ' + dif + ': terminan en ' + Math.max(...rs.map(r => r.time)).toFixed(0) + ' s, parada máx ' + maxQuieto.toFixed(1) + ' s');

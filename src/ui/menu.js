@@ -152,6 +152,7 @@ export function showMenu(onStart, saved, onContinue) {
         const bucle = t => { cab.rotation.y = (t - t0) / 1500; animarCaballoBloque(cab, 0, (t - tp) / 1000, null); tp = t; if (!cont.isConnected) { liberarVista(); return; } rend.render(sc, cm); vista.raf = requestAnimationFrame(bucle); }; // QA-58
         vista = { rend, raf, cab }; vista.raf = requestAnimationFrame(bucle);
       };
+      let pest = 0;
       const pinta = () => {
         dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Establo · $' + perfil.dolares + '</h2>' + Object.entries(MEJORAS).map(([k, n]) => {
           const nv = perfil.mejoras[k], max = nv >= MAX_MEJORA, c = costeMejora(nv);
@@ -169,6 +170,13 @@ export function showMenu(onStart, saved, onContinue) {
           const bloq = tr === 'dorado' && !tengo && rangoDe(perfil.xp).nivel < RANGO_DORADO, ok = tengo || (!bloq && perfil.dolares >= PRECIOS[tr]);
           return '<div style="font-size:14px">' + cu(v.camisa) + cu(v.pantalon) + ' ' + NOMBRE_TRAJE[tr] + (bloq ? ' 🔒 rango ' + RANGO_DORADO : '') + ' <button class="r" data-t="' + tr + '"' + (pu || !ok ? ' disabled' : '') + '>' + (pu ? 'Puesto' : tengo ? 'Poner' : 'Comprar $' + PRECIOS[tr]) + '</button></div>';
         }).join('') + '<button class="r cerrar">Cerrar</button>';
+        { // AA9: pestañas en el mismo panel (Mejoras / Equipo / Caballos y título / Vestuario) con el saldo siempre arriba
+          const kids = [...dlg.children], cerrar = kids.pop(), cab = kids.shift(), grupos = [{ n: 'Mejoras', els: [] }]; // cab = h2 con el saldo
+          for (const k of kids) { if (k.tagName === 'H3') grupos.push({ n: /^Equipo/.test(k.textContent) ? 'Equipo' : /^Vestuario/.test(k.textContent) ? 'Vestuario' : 'Cuadra', els: [] }); grupos[grupos.length - 1].els.push(k); }
+          const barra = document.createElement('div'); barra.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;justify-content:center';
+          grupos.forEach((g, i) => { const bt2 = document.createElement('button'); bt2.className = 'r'; bt2.textContent = g.n; bt2.style.opacity = i === pest ? 1 : 0.6; bt2.onclick = () => { pest = i; pinta(); }; barra.appendChild(bt2); g.els.forEach(e => { e.style.display = i === pest ? '' : 'none'; }); });
+          cab.after(barra);
+        }
         { const st = dlg.querySelector('#sel-tit'); if (st) st.onchange = () => { const r = elegirTitulo(perfil, st.value, mesDe(fechaHoy())); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); } }; }
         mostrarCaballo(dlg, vistaId || perfil.cuadra.puesto);
         dlg.querySelectorAll('span[data-v]').forEach(sp => { sp.onclick = () => { vistaId = sp.dataset.v; mostrarCaballo(dlg, vistaId); }; });

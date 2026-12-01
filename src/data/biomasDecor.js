@@ -6,5 +6,5 @@ export const BIOMAS_DECOR = {
   llanura: ['valla', 'arbol', 'roca'],
   pantano: ['tronco', 'arbol', 'roca'],
   invierno: ['roca', 'tronco', 'valla', 'arbol'],
-  ciudad: ['carro', 'valla'],
+  ciudad: ['carro', 'valla', 'arbol'],
 };

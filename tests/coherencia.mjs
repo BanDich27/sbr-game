@@ -24,3 +24,10 @@ console.log('OK: coherencia de mapa dentro de umbral');
     if (tr.relieve.altura(c.cx, c.cz) > tr.relieve.altura(c.cx + c.r * 1.8, c.cz) - 0.5 && tr.relieve.altura(c.cx, c.cz) > -0.5) fail('lecho hundido');
   }
   console.log('OK: charcas del pantano (' + cs.length + ')'); }
+// MC11: plazas de la ciudad
+{ const { plazas } = await import('../src/race/plazas.js'); const { Track } = await import('../src/race/track.js'); const { STAGES } = await import('../src/data/stages.js'); const { coordBanda } = await import('../src/race/bandas.js'); const { generarObstaculos } = await import('../src/race/obstacles.js');
+  const st = STAGES[6], tr = new Track(st); tr.relieve = (await import('../src/race/relieve.js')).crearRelieve(st, tr); const ps = plazas(st, tr);
+  if (ps.length < 3) fail('plazas de la ciudad: ' + ps.length);
+  for (const p of ps) for (const b of tr.bandas) if (Math.abs(coordBanda(b, p.x, p.z).v) < (b.fondo || b.ancho || 20) / 2 + p.r) fail('plaza sobre una banda');
+  const obs = generarObstaculos(st, tr, 1); for (const p of ps) if (obs.filter(o => o.tipo === 'arbol' && Math.hypot(o.x - p.x, o.z - p.z) < p.r).length !== 4) fail('4 árboles por plaza');
+  console.log('OK: plazas de la ciudad (' + ps.length + ')'); }

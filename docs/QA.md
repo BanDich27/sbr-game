@@ -512,3 +512,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - 2026-12-01 (Y1/Y2/Y4/Y4b, ejecución QA): `npm ci`, build y `npm test` en verde en 3 de 3 ejecuciones (exit 0 cada una); no se reprodujo el fallo flaky. Sin imports rotos ni variables sin definir en `racer.js`, `ai.js`, `standSystem.js`, `combate.js` ni `racers.js`.
 - Bugs [dev] apuntados: QA-150 (media, los bonos de velocidad Y1 se apilan sin tope porque cada acierto añade un `speedMult` nuevo) y QA-151 (baja, tests con carreras sin semilla y umbrales de tiempo como posible origen del flaky). Sin cambios en `src/` ni en tests.
 - Fuentes de aleatoriedad revisadas: `src/race/ai.js` (`Math.random`, ya con semilla en `balance`, `dificultad` e `ia-abierta`); el resto de tests de carrera sigue sin semilla. El pasillo de Y2 ya es determinista (hash del id).
+
+## Revisión QA (2026-12-01, QA-150 tope de bonos, Y3 zonas de evento)
+- `npm run build` y `npm test` en verde (exit 0; solo el aviso de chunk >500 kB ya conocido). Revisado `src/race/zonas.js`, `buildZonas`, evento `zona` en `game.js`/`standFx.js` y `new Race` sin `stage.zonas` (cubierto por `|| []`, sin errores).
+- Coste por frame despreciable (solo recorre zonas y corredores; sin asignaciones en el bucle). Tope de `speedMult` a 1,35 correcto y el comentario ya no rompe el bloque.
+- Bugs [dev]: QA-152 (baja, `zonasG` no se retira ni libera al reiniciar, a diferencia de `hz`) y QA-153 (nit, `tests/zonas.mjs` solo cubre la etapa 1).

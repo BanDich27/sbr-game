@@ -105,6 +105,12 @@ export function buildZonas(zonas, alt = () => 0) {
     } else if (z.tipo === 'bandidos') {
       P.push(...bandido(-2.4, 0, 0.3, 0x6a2020, true), ...bandido(0, 1.4, 0, 0x2a3a5a, false), ...bandido(2.4, 0, -0.3, 0x5a5a3a, true));
       P.push([0.2, 1.1, 0.2, 4.6, 0.55, -1.5, 0x6a4a2a], [0.2, 1.1, 0.2, 6.4, 0.55, -1.5, 0x6a4a2a], [2.2, 0.14, 0.1, 5.5, 0.9, -1.5, 0x8a6a4a]); // poste de atar
+    } else if (z.tipo === 'estampida') { // Z3/QA-171: manada de bloques marrones
+      for (let i = 0; i < 6; i++) P.push([1.6, 1.4, 2.8, -6 + i * 2.4, 0.9, (i % 2) * 3 - 1.5, 0x4a2e1a], [0.8, 0.8, 0.8, -6 + i * 2.4, 1.7, (i % 2) * 3 - 0.2, 0x2a1a10]);
+    } else if (z.tipo === 'tormentaArena' || z.tipo === 'ventisca') { // remolinos de cajas translúcidas
+      const c = z.tipo === 'ventisca' ? 0xeaf4ff : 0xd8b070; for (let i = 0; i < 8; i++) { const a = i * 0.8, r = z.r * 0.5 * (i % 3 + 1) / 3; P.push([3, 6 + (i % 3) * 3, 3, Math.cos(a) * r, 3 + (i % 3) * 1.5, Math.sin(a) * r, c]); }
+    } else if (z.tipo === 'carruaje') {
+      P.push([2.4, 1.6, 5, 0, 1.4, 0, 0x1e1a1a], [2.6, 0.5, 5.4, 0, 2.4, 0, 0x6a2020], [0.5, 1.4, 0.5, -1.4, 0.7, 2, 0x3a2a1a], [0.5, 1.4, 0.5, 1.4, 0.7, 2, 0x3a2a1a], [0.5, 1.4, 0.5, -1.4, 0.7, -2, 0x3a2a1a], [0.5, 1.4, 0.5, 1.4, 0.7, -2, 0x3a2a1a]);
     } else {
       P.push([0.5, 4, 0.5, 0, 2, 0, 0x2a2420, 0, 0.12], [0.24, 1.6, 0.24, 0.5, 3.4, 0, 0x2a2420, 0, -0.8], [0.2, 1.2, 0.2, -0.5, 2.8, 0, 0x2a2420, 0, 0.9]); // árbol quemado
       const N = []; for (let i = 0; i < 9; i++) { const a = i * 2.4, r = (i % 3) * 3.5, w = 6 + (i % 2) * 3; N.push([w, 2.2 + (i % 3), w * 0.8, Math.cos(a) * r, 28 + (i % 2) * 1.5, Math.sin(a) * r, [0x3a3a48, 0x2a2a36, 0x4a4a5a][i % 3], i * 0.7]); }

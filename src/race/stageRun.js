@@ -7,6 +7,8 @@ export class Campeonato {
     this.ids = ids; this.dificultad = 'normal'; this.etapaActual = 0; this.puntos = {}; this.tiempo = {};
     ids.forEach(i => { this.puntos[i] = 0; this.tiempo[i] = 0; });
     if (estado) Object.assign(this, estado);
+    if (!this.puntos || typeof this.puntos !== 'object') this.puntos = {}; if (!this.tiempo || typeof this.tiempo !== 'object') this.tiempo = {}; // QA-170: estados guardados antiguos o corruptos
+    ids.forEach(i => { if (!Number.isFinite(this.puntos[i])) this.puntos[i] = 0; if (!Number.isFinite(this.tiempo[i])) this.tiempo[i] = 0; }); if (!Number.isInteger(this.etapaActual) || this.etapaActual < 0) this.etapaActual = 0;
     this.semilla ??= Math.floor(Math.random() * 1e9); // Z5: semilla del campeonato (objetivos de etapa)
   }
   get terminado() { return this.etapaActual >= STAGES.length; }

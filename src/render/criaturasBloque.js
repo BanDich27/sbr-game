@@ -1,6 +1,7 @@
 // O13/O14 (estilo bloque, directiva 2026-11-30): criaturas de bloques por código que sustituyen a los GLB Quaternius
 // (raptor de Scary Monsters y bisonte de la estampida). Mismas reglas que bloque.js: cajas limpias, color liso, fusionadas.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { B, piv, fusionar, mesh, tex, matTex } from './bloque.js';
 import { hornearPiezas } from './ciudadBloque.js';
 
@@ -100,17 +101,27 @@ export function raptorDiego({ montado = false, pelo = 0xf0d070, casco = 0x5ab0b8
       for (const s of [-1, 1]) { decalD(cab, 0.36, 0.13, dio, s * 0.265, 0.29, 0.06, s * Math.PI / 2);
         B(cab, 0.025, 0.24, 0.025, 0x2a2a2a, s * 0.27, 0.08, -0.02); B(cab, 0.04, 0.12, 0.09, 0xc8c8b0, s * 0.275, -0.08, -0.02); }
       // púas doradas de Scary Monsters asomando por detrás del casco
-      for (let i = 0; i < 5; i++) { const a = -0.9 + i * 0.45, pz = piv(cab, Math.sin(a) * 0.2, 0.34, -0.16); pz.rotation.set(-0.8, 0, -a * 0.9); B(pz, 0.03, 0.26, 0.03, ORO, 0, 0.13, 0); B(pz, 0.07, 0.07, 0.07, 0xf0c020, 0, 0.27, 0); }
+      for (let i = 0; i < 5; i++) { const a = -0.9 + i * 0.45, e = new THREE.Euler(-0.8, 0, -a * 0.9), o = new THREE.Vector3(Math.sin(a) * 0.2, 0.34, -0.16);
+        const p1 = new THREE.Vector3(0, 0.13, 0).applyEuler(e).add(o), p2 = new THREE.Vector3(0, 0.27, 0).applyEuler(e).add(o);
+        B(cab, 0.03, 0.26, 0.03, ORO, p1.x, p1.y, p1.z, e.x, e.y, e.z); B(cab, 0.07, 0.07, 0.07, 0xf0c020, p2.x, p2.y, p2.z, e.x, e.y, e.z); }
       // melena rubia lisa: mechones sobre la frente, a los lados hasta la mandíbula y por la nuca
       for (let i = 0; i < 4; i++) B(cab, 0.09, 0.12, 0.05, pelo, -0.15 + i * 0.1, 0.14 - (i % 2) * 0.03, 0.44, 0, 0, -0.3);
       for (const s of [-1, 1]) { B(cab, 0.07, 0.36, 0.34, pelo, s * 0.25, -0.02, -0.02); B(cab, 0.07, 0.2, 0.08, pelo, s * 0.25, -0.16, 0.18, 0, 0, s * 0.1); }
       for (let i = 0; i < 5; i++) B(cab, 0.1, 0.42 + (i % 2) * 0.1, 0.06, pelo, -0.2 + i * 0.1, -0.08 - (i % 2) * 0.05, -0.19, 0.35);
+      fusionarTex(r); fusionarTex(cab);
     } });
+}
+// Une las mallas texturizadas hermanas que comparten material (rejilla del torso, letreros «DIO»): menos draw calls.
+function fusionarTex(n) {
+  const por = new Map(); for (const c of n.children) if (c.isMesh && !c.children.length && c.material.map) { if (!por.has(c.material.map)) por.set(c.material.map, []); por.get(c.material.map).push(c); }
+  for (const ms of por.values()) { if (ms.length < 2) continue;
+    const gs = ms.map(c => { c.updateMatrix(); const g = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone(); g.applyMatrix4(c.matrix); return g; });
+    const mg = mergeGeometries(gs); gs.forEach(g => g.dispose()); if (!mg) continue; ms.forEach(c => n.remove(c)); n.add(new THREE.Mesh(mg, ms[0].material)); }
 }
 
 // Raptor para el modelo del corredor (Diego transformado). Origen = el de `rider` (0,4 sobre las caderas del jinete).
 export function raptorJinete(montado, d = null) {
-  const g = d ? raptorDiego({ montado, pelo: d.look.pelo, casco: d.look.acento }) : raptorBloque({ montado });
+  const g = d?.look ? raptorDiego({ montado, pelo: d.look.pelo, casco: d.look.acento }) : raptorDiego({ montado });
   g.position.set(0, montado ? -0.32 : -0.18, montado ? -0.3 : 0); g.scale.setScalar(montado ? 0.74 : 0.95); // montado: algo atrás, sin tapar la cabeza del caballo
   g.visible = false; return g;
 }

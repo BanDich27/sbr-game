@@ -11,7 +11,8 @@ Spec: `docs/specs/fase22.md`. Ninguna tarea añade teclas.
 - [x] CC4 [dev] Recompensa visible: $ y XP animados, tarjeta «¡Nuevo: …!», «Te faltan N podios para …» (`siguienteDesbloqueo`) → §CC4
 - [x] CC5 [dev] Tutorial jugable de 10 s en la primera carrera (W → Shift → E, rivales al 70 %) → §CC5
 - [x] CC8 [dev] Pulido de avisos: «Recargando»/«Falta Spin» pequeño, avisos de cruce/sprint/racha nunca en grande → §CC8
-- [ ] CC6 [dev] Resolución dinámica en táctil + sombras solo cerca (tras la tabla de BB4) → §CC6
+- [x] CC6 [dev] (hecho: resolución dinámica; sombras solo cerca no aplica, no hay sombras proyectadas; medición pendiente → CC6b) Resolución dinámica en táctil + sombras solo cerca (tras la tabla de BB4) → §CC6
+- [ ] CC6b [dev] Medir `CALIDAD=auto node scripts/perf-movil.mjs 1,7 20` frente a `CALIDAD=alta` SIN otros procesos pesados en la máquina (la medición del 2026-12-01 con el Director sacando capturas dio 1.6 FPS frente a 2.7: ruido de CPU) y anotar la tabla en docs/QA.md; si la media móvil de FPS (0.05 por frame) reacciona demasiado lento a < 5 FPS, usar el tiempo real en `pasoResolucion`.
 - [x] CC7 [dev] Medallas por tiempo en cada etapa (Contrarreloj y Carrera rápida) → §CC7
 - [x] CC9 [dev] Dificultad adaptativa suave dentro del campeonato (±8 % máx.) → §CC9
 - [ ] [opus] R10 Revisión visual tras CC1-CC4 (menú con Carrera rápida, píldora de objetivo, resultados con recompensa) a 390×844 y 1280×720.

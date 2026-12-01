@@ -13,7 +13,7 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), page = await ctx.newPage();
     const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await page.addInitScript(([et]) => { sessionStorage.setItem('sbrPlayer', 'johnny'); sessionStorage.setItem('sbrModo', 'eliminatoria'); sessionStorage.setItem('sbrEtapa', String(et - 1)); }, [+e]);
-    await page.addInitScript(() => { addEventListener('blur', ev => ev.stopImmediatePropagation(), true); localStorage.setItem('sbrOpts', JSON.stringify({ calidad: 'alta' })); }); // calidad fija: la automática recarga la página al bajar
+    await page.addInitScript(cal => { addEventListener('blur', ev => ev.stopImmediatePropagation(), true); localStorage.setItem('sbrOpts', JSON.stringify({ calidad: cal })); }, process.env.CALIDAD || 'alta'); // calidad fija 'alta' por defecto (la automática puede recargar la página); CALIDAD=auto mide la resolución dinámica
     await page.goto(base + '?debug&sinpres');
     await page.waitForFunction(() => document.querySelector('#h-cnt')?.textContent.includes('YA'), null, { timeout: 240000 });
     await page.keyboard.down('KeyW');

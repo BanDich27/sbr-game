@@ -19,7 +19,7 @@ import { MATERIAL_MOVIL } from './render/modelos.js';
 import { Sfx } from './audio.js';
 import { setupTouch, mostrarTactilArena } from './ui/touch.js';
 import { Dust } from './render/dust.js';
-import { decidirCalidad } from './calidad.js';
+import { decidirCalidad, pasoResolucion, estadoResolucion, NIVELES_RESOLUCION } from './calidad.js';
 import { siguienteConsejo, textoConsejo, textoArranque } from './tutorial.js';
 import { Charla } from './ui/charla.js';
 import { elegirPresentados } from './presentacion.js';
@@ -352,7 +352,7 @@ const stHud = document.createElement('style'); stHud.textContent = '#hud{zoom:va
 const DEBUG = location.search.includes('debug');
 const dbg = document.createElement('div'); dbg.style.cssText = 'position:fixed;bottom:4px;left:50%;transform:translateX(-50%);color:#0f0;font:12px monospace;z-index:9;background:#0008;padding:2px 6px';
 if (DEBUG) { document.body.appendChild(dbg); renderer.info.autoReset = false; }
-let fpsN = 0, fpsT = 0, sprintK = 0, bajaAuto = (() => { try { return sessionStorage.getItem('sbrBajaAuto') === '1'; } catch { return false; } })(), fpsMed = 60, calEst = { bajo: 0, hecho: false };
+let fpsN = 0, fpsT = 0, sprintK = 0, bajaAuto = (() => { try { return sessionStorage.getItem('sbrBajaAuto') === '1'; } catch { return false; } })(), fpsMed = 60, calEst = { bajo: 0, hecho: false }, resEst = estadoResolucion(), esTactil = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 const esBaja = () => opts.calidad === 'baja' || (opts.calidad === 'auto' && bajaAuto); // P8: 'auto' baja sola si los FPS caen
 const rec = new Recovery();
 const msg = Object.assign(document.createElement('div'), {});
@@ -640,7 +640,8 @@ function frame() {
   } else msg.textContent = '';
   resetPulse = false;
   fpsMed += (1 / Math.max(dt0, 1e-3) - fpsMed) * 0.05; // media móvil de FPS
-  if (opts.calidad === 'auto' && race.state === 'carrera' && pres <= 0 && decidirCalidad(calEst, fpsMed, dt0)) { bajaAuto = true; try { sessionStorage.setItem('sbrBajaAuto', '1'); } catch {} aplicarOpciones(); aviso('Calidad reducida para ir más fluido'); }
+  if (esTactil && opts.calidad === 'auto' && !bajaAuto && race.state === 'carrera' && pres <= 0) { const px = pasoResolucion(resEst, fpsMed, dt0); if (px !== null) { renderer.setPixelRatio(Math.min(devicePixelRatio || 1, px)); renderer.setSize(innerWidth, innerHeight); } } // CC6: primero baja la resolución (2 → 1.5 → 1.25 → 1)
+  if (opts.calidad === 'auto' && race.state === 'carrera' && pres <= 0 && (!esTactil || resEst.nivel >= NIVELES_RESOLUCION.length - 1) && decidirCalidad(calEst, fpsMed, dt0)) { bajaAuto = true; try { sessionStorage.setItem('sbrBajaAuto', '1'); } catch {} aplicarOpciones(); aviso('Calidad reducida para ir más fluido'); }
   if (DEBUG) { window.__perf = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; renderer.info.reset(); /* BB4: autoReset=false: se lee y se pone a cero una vez por frame (suma todas las render() del frame anterior) */ fpsN++; fpsT += dt; if (fpsT >= 0.5) { dbg.textContent = `${Math.round(fpsN / fpsT)} FPS · ${window.__perf.calls} draw calls · ${window.__perf.tris} tris`; fpsN = 0; fpsT = 0; } }
   sfx.update(player.speed, race.state === 'carrera' && !paused, race.stands.nPlayer, player.t, stage.id);
   ambiente.update(dt, player.speed, race.state === 'carrera' && !paused && !replay && !player.finished); // BB7

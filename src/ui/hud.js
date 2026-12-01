@@ -19,6 +19,7 @@ import { medallaDePuesto, registrarTiempoModo, actualizarRecords, leerRecords, g
 import { showChampion } from './champion.js';
 import { store, save } from '../storage.js';
 import { Minimap } from './minimap.js';
+import { podioImagen } from './podio.js';
 import { fmt } from '../race/race.js';
 const css = `#hud{z-index:1;position:fixed;inset:0;pointer-events:none;color:#fff;font:bold 18px sans-serif;text-shadow:0 0 4px #000}
 #hud>div{position:absolute}#h-st{top:10px;left:12px}#h-t{top:10px;right:12px;font-size:26px}
@@ -40,7 +41,7 @@ export class Hud {
     this.el = document.createElement('div'); this.el.id = 'hud'; if (store.get('sbrModo') === 'arena') this.el.classList.add('arena'); // X3: sin meta/posición/clasificación en la Arena
     this.el.innerHTML = `<div id="h-st">${stageName}</div><div id="h-t"></div><div id="h-pos"></div>
 <div id="h-vel"></div><div id="h-bar"><i></i></div><div id="h-meta"><span>▲</span> <em></em></div><div id="h-mira"></div><div id="h-fijo">◆<br><small></small></div><div id="h-cnt"></div><div id="h-st2"><span></span><b></b></div><div id="h-shout"></div>
-<div id="h-res"><h1 style="margin:0 0 6px">Resultados</h1><div class="tbl"><table></table></div><div id="h-gc"></div><button id="h-rep">Repetir</button><button id="h-next">Siguiente etapa</button><button id="h-menu">Menú</button></div>`;
+<div id="h-res"><h1 style="margin:0 0 6px">Resultados</h1><img id="h-podio" alt="" style="display:none;margin:0 auto;max-width:min(360px,90vw);height:auto"><div class="tbl"><table></table></div><div id="h-gc"></div><button id="h-rep">Repetir</button><button id="h-next">Siguiente etapa</button><button id="h-menu">Menú</button></div>`;
     document.body.appendChild(this.el);
     this.map = track ? new Minimap(track, this.el) : null;
     const q = id => this.el.querySelector(id);
@@ -160,7 +161,7 @@ export class Hud {
       }
     }
     if (race.state === 'resultados' && !this.shown) {
-      this.shown = true; this.res.style.display = 'block'; this.el.classList.add('fin'); document.body.classList.add('fin-carrera'); // X5: resultados sin barra de habilidades ni controles táctiles
+      this.shown = true; this.res.style.display = 'block'; { const im = this.res.querySelector('#h-podio'), top = race.results().filter(r => !r.eliminado).slice(0, 3).map(r => r.def.id); if (im && top.length >= 3 && !opts.reducirDestellos) { const u = podioImagen(top); if (u) { im.src = u; im.style.display = 'block'; } } } this.el.classList.add('fin'); document.body.classList.add('fin-carrera'); // X5: resultados sin barra de habilidades ni controles táctiles
       const tituloJ = tituloDe(leerPerfil(), mesDe(fechaHoy()));
       this.table.innerHTML = race.results().map((r, i, arr) =>
         `<tr><td>${r.finished ? 1 + arr.filter(o => o.finished && o.time < r.time).length : i + 1}º</td><td>${r.def.nombre}${r.def.id === store.get('sbrPlayer') && tituloJ ? '<br><small style="color:#ffd34a">«' + tituloJ + '»</small>' : ''}${r.def.id === store.get('sbrPlayer') && r.finished ? ' ' + ({ oro: '🥇', plata: '🥈', bronce: '🥉' }[medallaDePuesto(1 + arr.filter(o => o.finished && o.time < r.time).length)] || '') : ''}</td><td>${r.eliminado ? 'ELIMINADO' : r.finished ? fmt(r.time) : r.estimado ? '≈' + fmt(r.time) : '—'}</td></tr>`).join('');

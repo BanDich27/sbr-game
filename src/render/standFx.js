@@ -164,7 +164,11 @@ export class StandFx {
       if (r.st.id === 'twentieth_century_boy') {
         const on = r.st.efectos.some(e => e.tipo === 'invuln');
         let c = this.conchas[r.def.id];
-        if (on && !c) { c = toonMesh(cyl(0.9, 0.7, 2.6, 8), 0x707a90, false); this.scene.add(c); this.extra.push(c); this.conchas[r.def.id] = c; }
+        if (on && !c) {
+          c = toonMesh(cyl(0.9, 0.7, 2.6, 8), 0x5a6ea8, false); // X2b: concha azul acero (armadura del Stand)
+          if (!r.ai) { c.material = c.material.clone(); c.material.transparent = true; c.material.opacity = 0.28; c.material.depthWrite = false; } // la del jugador no tapa la cámara
+          this.scene.add(c); this.extra.push(c); this.conchas[r.def.id] = c;
+        }
         if (c) { c.visible = on; c.position.set(r.x, 2.9 + (r.suelo || 0), r.z); c.rotation.y = r.heading; }
       }
     }

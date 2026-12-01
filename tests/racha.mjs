@@ -11,4 +11,13 @@ if (diasEntre(20261231, 20270101) !== 1 || diasEntre(20260228, 20260301) !== 1) 
 if (limpiaRacha({ fecha: 20261340, n: 1 }) !== null) fail('fecha inexistente');
 for (const x of [null, 5, { fecha: 'x', n: 2 }, { fecha: 20261130, n: 9 }, { fecha: 20261130, n: 2.5 }]) if (limpiaRacha(x) !== null) fail('corrupto');
 if (actualizarRacha({ dolares: 0, racha: { fecha: 'x', n: 99 } }, 20261130).dia !== 1) fail('racha corrupta reinicia');
+// AA7: racha de victorias de etapa en el campeonato (aura de maestro a las 3 seguidas)
+{ const { Campeonato, RACHA_MAESTRO } = await import('../src/race/stageRun.js'); const ids = ['a', 'b', 'c'], c = new Campeonato(ids);
+  const res = g => ids.slice().sort((x, y) => (x === g ? -1 : y === g ? 1 : 0)).map((id, i) => ({ id, finished: true, time: 100 + i }));
+  if (RACHA_MAESTRO !== 3) fail('umbral 3');
+  c.registrar(res('a')); c.registrar(res('a')); if (c.maestros.length) fail('2 victorias no bastan');
+  c.registrar(res('a')); if (c.maestros.join() !== 'a') fail('3 seguidas = maestro');
+  const c2 = new Campeonato(ids, JSON.parse(JSON.stringify(c.toJSON()))); if (c2.maestros.join() !== 'a') fail('la racha se guarda');
+  c.registrar(res('b')); if (c.maestros.length || c.rachas.a !== 0 || c.rachas.b !== 1) fail('perder la racha');
+  c.registrar(res('a')); c.registrar(res('a')); c.registrar(res('b')); c.registrar(res('a')); if (c.maestros.length) fail('racha rota no cuenta'); }
 console.log('OK: racha diaria');

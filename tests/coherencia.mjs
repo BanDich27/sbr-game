@@ -9,6 +9,6 @@ for (const s0 of STAGES) {
   console.log('  etapa ' + st.id + ': ' + ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7'].map(k => k + '=' + v[k]).join(' ') + (v.detalle.r1[0] ? '  (ej. ' + v.detalle.r1[0] + ')' : ''));
 }
 // Umbrales: recuento actual (MC1). Poner aquí el nuevo valor cuando una tarea MC lo reduzca.
-const LIMITE = { 2: { r2: 1 }, 3: { r2: 2 }, 4: { r2: 3 }, 7: { r2: 2 } };
+const LIMITE = {};
 for (const id in res) for (const k of ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7']) if (res[id][k] > (LIMITE[id]?.[k] ?? 0)) fail('etapa ' + id + ' ' + k + ': ' + res[id][k] + ' > umbral ' + (LIMITE[id]?.[k] ?? 0) + '. Detalle: ' + res[id].detalle[k].slice(0, 3).join('; '));
 console.log('OK: coherencia de mapa dentro de umbral');

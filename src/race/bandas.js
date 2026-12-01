@@ -49,3 +49,10 @@ export function huecosCercanos(track, x, z, dMax = 120) {
   return { banda: b, huecos: lista.map(h => ({ tipo: h.tipo, u: h.u, extra: Math.round(h.coste - min) })).sort((a, c) => a.extra - c.extra) };
 }
 export const ICONO_HUECO = { puente: '▬', vado: '≈', paso: '⛰', calle: '▦' };
+
+// MC4: radio del bosque en la dirección `ang` (rad): contorno irregular r·(1 ± 0.35) con 3 armónicos deterministas por bosque. Puro.
+export function radioBosque(b, ang) {
+  const f = (b.cz * 0.013) % 6.28, k = 0.35 * (0.55 * Math.sin(2 * ang + f) + 0.3 * Math.sin(3 * ang + 2.1 * f) + 0.15 * Math.sin(5 * ang + 3.7 * f));
+  return b.r * (1 + k); // |k| ≤ 0.35
+}
+export const dentroBosque = (b, x, z) => Math.hypot(x - b.cx, z - b.cz) <= radioBosque(b, Math.atan2(z - b.cz, x - b.cx));

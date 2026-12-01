@@ -1,5 +1,5 @@
 import { construirAtajos, manchasAtajo } from './atajos.js';
-import { construirBandas, puentesDeBandas } from './bandas.js';
+import { construirBandas, puentesDeBandas, dentroBosque } from './bandas.js';
 import { asentamientos } from './asentamientos.js';
 // Terreno por zonas (A2): camino (opcional, rápido), agua (ríos) y campo a través. Puro, sin Three.
 const CAMPO = { playa: { vel: 0.85, resist: 1.1 }, desierto: { vel: 0.8, resist: 1.3 }, montana: { vel: 0.75, resist: 1.4 }, llanura: { vel: 0.9, resist: 1.0 }, ciudad: { vel: 0.8, resist: 1.0 }, pantano: { vel: 0.8, resist: 1.1 }, invierno: { vel: 0.8, resist: 1.2 } };
@@ -78,7 +78,7 @@ export function terrenoEn(stage, rios, x, z, dist, superficies = []) {
     return AGUA;
   }
   for (const s of rios) if (s.banda?.barro && distSeg(x, z, s) <= s.ancho / 2 + 6) return BARRO; // N3d: orillas de barro (franja de 6 u)
-  if (rios.bosques) for (const b of rios.bosques) if (Math.hypot(x - b.cx, z - b.cz) <= b.r) return BOSQUE; // N1f: bosque (lento, no impide el paso entre árboles)
+  if (rios.bosques) for (const b of rios.bosques) if (dentroBosque(b, x, z)) return BOSQUE; // N1f: bosque (lento, no impide el paso entre árboles)
   for (const f of superficies) if (Math.hypot(x - f.x, z - f.z) <= f.r) return f.tipo === 'hielo' ? HIELO : f.atajo ? BARRO_ATAJO : BARRO;
   const base = { tipo: 'campo', ...(stage.terreno.campo || CAMPO[stage.decor] || CAMPO.llanura) };
   return stage.sinCamino ? { ...base, vel: 1 } : base; // N1b: el campo abierto va a velocidad 1; lo lento es explícito (agua, barro, bosque, cuesta)

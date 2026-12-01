@@ -108,3 +108,11 @@ console.log('OK: bandas (barranco con 3 puentes, campo conectado por los puentes
   const s1 = r.stamina; r.x = w.x; r.z = w.z; race.update(1 / 60, [{ acel: 0, giro: 0 }, { acel: 0, giro: 0 }]); if (r.stamina > s1 + 0.01 || r.abrevadero !== 1) fail('abrevadero se repite');
   console.log('N4b: ' + ab.length + ' abrevaderos, +25 una vez');
 }
+{ // MC4: el contorno del bosque varía ≥ 25 % entre 16 direcciones y se mantiene dentro de ±35 %
+  const { radioBosque } = await import('../src/race/bandas.js'); const s4 = STAGES.find(s => s.id === 4), t4 = new Track(s4), bq = construirBandas(s4, t4).find(b => b.tipo === 'bosque');
+  const rs = Array.from({ length: 16 }, (_, i) => radioBosque(bq, i / 16 * Math.PI * 2)), mn = Math.min(...rs), mx = Math.max(...rs);
+  if ((mx - mn) / bq.r < 0.25) fail('contorno del bosque casi circular: ' + ((mx - mn) / bq.r).toFixed(2)); if (mn < bq.r * 0.64 || mx > bq.r * 1.36) fail('contorno fuera de ±35 %');
+  const obs = generarObstaculos(s4, t4); const arb = obs.filter(o => o.tipo === 'arbol' && Math.hypot(o.x - bq.cx, o.z - bq.cz) <= bq.r * 1.36);
+  for (let i = 0; i < arb.length; i++) for (let j = i + 1; j < arb.length; j++) if (Math.hypot(arb[i].x - arb[j].x, arb[i].z - arb[j].z) < 4) fail('árboles a < 4 u');
+  console.log('N4/MC4: bosque irregular (variación ' + ((mx - mn) / bq.r * 100).toFixed(0) + ' %, ' + arb.length + ' árboles)');
+}

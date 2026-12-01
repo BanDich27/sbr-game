@@ -1,7 +1,7 @@
 // Obstáculos deterministas (B2). Puro, sin Three. Devuelve [{ tipo, x, z, r, bajo }] y una rejilla de consulta.
 import { asentamientos } from './asentamientos.js';
 import { repartoAbierto } from './reparto.js';
-import { carrosCalles, construirBandas, coordBanda } from './bandas.js';
+import { carrosCalles, construirBandas, coordBanda, radioBosque } from './bandas.js';
 import { terrenoEn } from './terrain.js';
 import { crearRelieve } from './relieve.js';
 import { crearCampoMeta } from './campoMeta.js';
@@ -45,8 +45,11 @@ export function generarObstaculos(stage, track, seed = stage.id) {
     if (arbol) for (const q of repartoAbierto(stage, track, track.relieve, stage.sinCamino ? 0 : 12, seed + 2)) for (let j = 0; j < 5; j++) { const a = j / 5 * Math.PI * 2 + rnd(), x = q.x + Math.cos(a) * 4, z = q.z + Math.sin(a) * 4; if (track.relieve.muro(x, z) || terrenoEn(stage, track.rios || [], x, z, 999).tipo === 'agua') continue; out.push({ tipo: arbol[0], x, z, r: arbol[1], bajo: false }); } // QA-133: sin muro ni agua
   }
   if (stage.sinCamino) for (const b of (track.bandas ||= construirBandas(stage, track))) if (b.tipo === 'bosque') { // N1f: bosque = árboles no saltables en rejilla de 9 u con jitter ±2.5 (pasillos ≥ 4 u), máx. 220
-    let n = 0; for (let gz = b.cz - b.r; gz <= b.cz + b.r && n < 220; gz += 9) for (let gx = b.cx - b.r; gx <= b.cx + b.r && n < 220; gx += 9) {
-      const x = gx + (rnd() - 0.5) * 5, z = gz + (rnd() - 0.5) * 5; if (Math.hypot(x - b.cx, z - b.cz) > b.r) continue;
+    let n = 0; const claros = [0, 1].map(() => { const a = rnd() * 6.28, d = b.r * (0.25 + rnd() * 0.35); return { x: b.cx + Math.cos(a) * d, z: b.cz + Math.sin(a) * d, r: 10 + rnd() * 6 }; }); // MC4: 2 claros
+    for (let gz = b.cz - b.r * 1.4; gz <= b.cz + b.r * 1.4 && n < 220; gz += 9) for (let gx = b.cx - b.r * 1.4; gx <= b.cx + b.r * 1.4 && n < 220; gx += 9) {
+      const x = gx + (rnd() - 0.5) * 5, z = gz + (rnd() - 0.5) * 5, R = radioBosque(b, Math.atan2(z - b.cz, x - b.cx)), d = Math.hypot(x - b.cx, z - b.cz); if (d > R) continue; // contorno irregular
+      if (rnd() > 1 - 0.65 * (d / R) ** 2) continue; // densidad: baja hacia el borde
+      if (claros.some(c => Math.hypot(x - c.x, z - c.z) < c.r)) continue;
       if (track.relieve?.muro(x, z) || terrenoEn(stage, track.rios || [], x, z, 999).tipo === 'agua') continue; out.push({ tipo: 'arbol', x, z, r: 1.1, bajo: false }); n++;
     }
   }
@@ -56,10 +59,11 @@ export function generarObstaculos(stage, track, seed = stage.id) {
     const cerca = (x, z) => rel.some(b => { const c = coordBanda(b, x, z); return Math.abs(c.v) <= (b.fondo || b.ancho || 20) / 2 + 70; });
     for (let i = out.length - 1; i >= 0; i--) if (out[i].tipo === 'roca' && !cerca(out[i].x, out[i].z)) {
       let ok = false; if (rel.length) for (let k = 0; k < 12 && !ok; k++) { const b = rel[Math.floor(rnd() * rel.length)], u = (rnd() * 2 - 1) * W, v = (rnd() < 0.5 ? -1 : 1) * ((b.fondo || b.ancho || 20) / 2 + 8 + rnd() * 55), x = b.cx + b.dx * u + b.nx * v, z = b.cz + b.dz * u + b.nz * v;
-        if (!track.relieve.muro(x, z) && terrenoEn(stage, track.rios || [], x, z, 999).tipo !== 'agua' && !b.huecos.some(h => Math.abs(h.u - u) < h.ancho / 2 + 10) && Math.hypot(x - track.pts[0].x, z - track.pts[0].z) > 60) { out[i].x = x; out[i].z = z; ok = true; } }
+        if (!track.relieve.muro(x, z) && terrenoEn(stage, track.rios || [], x, z, 999).tipo !== 'agua' && !b.huecos.some(h => Math.abs(h.u - u) < h.ancho / 2 + 10) && Math.hypot(x - track.pts[0].x, z - track.pts[0].z) > 60 && !out.some(q => q !== out[i] && Math.hypot(q.x - x, q.z - z) < (q.r + out[i].r) * 0.8 + 0.5)) { out[i].x = x; out[i].z = z; ok = true; } }
       if (!ok) out.splice(i, 1);
     }
   }
+  if (stage.sinCamino) for (let i = out.length - 1; i > 0; i--) for (let j = 0; j < i; j++) if (!out[i].oculto && !out[j].oculto && Math.hypot(out[i].x - out[j].x, out[i].z - out[j].z) < (out[i].r + out[j].r) * 0.8) { out.splice(i, 1); break; } // MC1/regla 2: sin objetos solapados
   if (stage.sinCamino && track.relieve) { // MC5: los asentamientos son sólidos (quitan lo aleatorio que haya dentro de su radio)
     track.asentamientos ||= asentamientos(stage, track);
     for (const a of track.asentamientos) { for (let i = out.length - 1; i >= 0; i--) if (Math.hypot(out[i].x - a.x, out[i].z - a.z) < 22) out.splice(i, 1); for (const q of a.piezas) out.push({ tipo: 'roca_grande', x: q.x, z: q.z, r: q.r, bajo: false, oculto: true, pieza: q.tipo }); }

@@ -9,8 +9,8 @@ const cil = (rt, rb, h, n = 10) => new THREE.CylinderGeometry(rt, rb, h, n);
 const PI2 = Math.PI / 2;
 // Tejado a dos aguas con la cumbrera a lo largo de X: w ancho, d fondo, y altura del alero, k pendiente (rad).
 const tejado = (w, d, y, k, c) => { const l = d / 2 / Math.cos(k) + 0.5; return [-1, 1].map(s => [w + 0.6, 0.3, l, c, 0, y + Math.tan(k) * d / 4, s * d / 4, 0, s * k]); };
-// Hastial (triángulo de bloques) en z = ±d/2 para cerrar el tejado.
-const hastial = (w, d, y, k, c) => { const p = [], hm = Math.tan(k) * w / 2; for (let i = 0; i < 4; i++) { const f = 1 - (i + 0.5) / 4; for (const z of [-d / 2, d / 2]) p.push([w * f, hm / 4, 0.3, c, 0, y + hm * (i + 0.5) / 4, z]); } return p; };
+// Hastial (triángulo de bloques) en x = ±w/2 para cerrar el tejado.
+const hastial = (w, d, y, k, c) => { const p = [], hm = Math.tan(k) * d / 2; for (let i = 0; i < 4; i++) { const f = 1 - (i + 0.75) / 4; for (const x of [-w / 2, w / 2]) p.push([0.3, hm / 4, d * f, c, x * 0.97, y + hm * (i + 0.5) / 4, 0]); } return p; };
 const ventanas = (xs, y, z, c = 0x2c3e50, m = 0xf0ece0) => xs.flatMap(x => [[1.3, 1.3, 0.2, m, x, y, z], [1.0, 1.0, 0.25, c, x, y, z]]);
 
 // Cada constructor devuelve piezas de hornear() en marco local; v = variante (0 la principal, 1 la secundaria).

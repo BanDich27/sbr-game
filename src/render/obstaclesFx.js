@@ -15,7 +15,7 @@ const TONO_ROCA = { desierto: 0xffa070, playa: 0xffe0b0, invierno: 0xe0ecff };
 export function buildObstacles(obs) {
   const g = new THREE.Group(), por = {};
   // T7: un InstancedMesh por tipo y por trozo de 150 u (cuadrícula), con esfera envolvente para el frustum culling
-  obs.forEach(o => (por[o.tipo + '|' + Math.floor(o.x / TROZO) + '|' + Math.floor(o.z / TROZO)] ||= []).push(o));
+  obs.forEach(o => !o.oculto && (por[o.tipo + '|' + Math.floor(o.x / TROZO) + '|' + Math.floor(o.z / TROZO)] ||= []).push(o));
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   for (const [clave, lista] of Object.entries(por)) {
     const tipo = clave.split('|')[0];

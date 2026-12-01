@@ -96,7 +96,7 @@ export const rascacieloGeo = (alto = 24, col = 0x8a8a96) => una(`rasc${alto}|${c
 // M3c: manzanas edificadas de la Nueva York abierta (relieve.manzanas = [{x0,z0,x1,z1}], que son muro en la física).
 // Cada manzana = 2 × 2 edificios de fachada con textura de ventanas (12 tris cada uno), alturas 32-80 u y 3 colores:
 // 12 InstancedMesh (variantes altura × color). El tejado lleva color liso con cornisa oscura.
-const ALTOS = [32, 48, 64, 80], FACHADAS = [0x9a4a32, 0x8a8a96, 0xa89478];
+const ALTOS = [40, 72], FACHADAS = [0x9a4a32, 0x8a8a96, 0xa89478];
 function fachadaTex(col, rx, ry) {
   if (typeof document === 'undefined') return null;
   const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d'), base = new THREE.Color(col);

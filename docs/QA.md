@@ -1,5 +1,10 @@
 # QA log
 
+## Revisión QA (2026-12-01, Z5 objetivos de etapa, QA-164)
+- `npm ci`, `npm run build` y `npm test` en verde (exit 0). Z5 revisado: +3 por objetivo se suma una sola vez en `calcular`; `zonas`, `resistencia` y `nemesis` no se marcan en vivo.
+- Bugs nuevos: QA-167 (alta) la ×1,5 de la final nunca se aplica en campaña (usa índice 6 y la campaña acaba en 4); QA-168 (baja) semilla no persistida hasta acabar etapa; QA-169 (baja) sentido de `t` en `delanteNemesis` sin verificar.
+- QA-164 verificado en código (`clearKeys`). Sin cambios de código en esta revisión.
+
 ## Revisión QA (2026-12-01, Y2b, QA-161, Z4, Z8)
 - `npm run build` y `npm test` en verde (exit 0). Añadido en `tests/options.mjs` la comprobación de valores por defecto y guardados de zurdo/galope/vibración (Z8).
 - Bugs nuevos en Z8 (táctil): QA-164 (media) `clearKeys` apaga el galope automático al cambiar de app; QA-165 (baja) cambiar «Galope automático» en carrera no sincroniza `keys.KeyW`; QA-166 (baja) «Zurdo» requiere recargar. Y2b, QA-161 y Z4 revisados sin fallos evidentes; sin verificar en navegador.

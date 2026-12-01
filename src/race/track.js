@@ -99,7 +99,7 @@ export class Track {
       this.pointAt(t, q); this.tangentAt(t, tan);
       const emb = t > 0.5 && this.stage.embudo; // M1e2: meta de lado a lado del embudo, justo en el plano de llegada de cruzaMeta
       if (emb) { const P = this.pts, N = P.length - 1; q.set(this.meta.x, 0, this.meta.z); tan.set(P[N].x - P[N - 3].x, 0, P[N].z - P[N - 3].z).normalize(); }
-      const arch = emb ? arcoMetaGigante(this.stage, emb.ancho) : arcoSalida(this.stage, this.ancho, { meta: t > 0.5, linea: t > 0.5 });
+      const arch = emb ? arcoMetaGigante(this.stage, emb.ancho) : arcoSalida(this.stage, this.sinCamino ? Math.max(this.ancho, 50) : this.ancho, { meta: t > 0.5, linea: t > 0.5 }); // R10: sin camino, arco ancho: la parrilla (±17.5) ya no atraviesa el público ni los postes
       arch.position.copy(q); arch.position.y = 0; arch.rotation.y = Math.atan2(tan.x, tan.z);
       if (t < 0.5) { const ln = lineaSalida(this.sinCamino ? this.stage.anchoMapa : this.ancho); ln.position.copy(arch.position); ln.rotation.y = arch.rotation.y; g.add(ln); if (this.sinCamino) g.add(lineaBanderas('salida', this.stage.anchoMapa, 14, 22)); arch.position.addScaledVector(tan, 14); } // N1o: mástiles con bandera a cuadros de lado a lado // X12: el arco de salida queda 14 u por delante de la parrilla: no tapa el HUD durante la cuenta
       g.add(arch);

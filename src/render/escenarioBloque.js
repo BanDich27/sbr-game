@@ -177,9 +177,10 @@ function publico(p, n, x0, z0, rnd, s) {
 // Pancarta (plano con textura de canvas; en Node, caja lisa).
 function pancarta(g, texto, ancho, alto, fondo, y, z = 0.32) {
   const usaTex = typeof document !== 'undefined';
-  const mat = usaTex ? new THREE.MeshBasicMaterial({ map: tex('pancarta' + texto + fondo, 256, 48, (c, w, h) => {
+  const W = Math.min(2048, Math.max(256, Math.round(48 * ancho / alto / 64) * 64)), n = Math.max(1, Math.round(W / 420)); // R10: textura con el aspecto de la pancarta (sin estirar) y el texto repetido si es muy ancha
+  const mat = usaTex ? new THREE.MeshBasicMaterial({ map: tex('pancarta' + texto + fondo + W, W, 48, (c, w, h) => {
     c.fillStyle = '#' + new THREE.Color(fondo).getHexString(); c.fillRect(0, 0, w, h); c.fillStyle = '#f2d43a'; c.fillRect(0, 0, w, 4); c.fillRect(0, h - 4, w, 4);
-    c.fillStyle = '#fff'; c.font = 'bold 30px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(texto, w / 2, h / 2 + 1);
+    c.fillStyle = '#fff'; c.font = 'bold 30px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; for (let i = 0; i < n; i++) c.fillText(texto, (i + 0.5) * w / n, h / 2 + 1);
   }) }) : new THREE.MeshBasicMaterial({ color: fondo });
   for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(ancho, alto), mat); m.position.set(0, y, z * s); if (s < 0) m.rotation.y = Math.PI; g.add(m); }
 }

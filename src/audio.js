@@ -73,13 +73,12 @@ const ESCALAS = [
   { raiz: 73.42, i: [0, 1, 3, 5, 7, 8, 10] }, // 2 Re frigio
   { raiz: 55, i: [0, 2, 3, 5, 7, 8, 10] }, // 3 La menor
   { raiz: 98, i: [0, 2, 4, 5, 7, 9, 11] }, // 4 Sol mayor
-  { raiz: 65.41, i: [0, 2, 3, 5, 7, 8, 10] }, // 5 Do menor
-  { raiz: 61.74, i: [0, 3, 5, 6, 7, 10, 12] }, // 6 Misisipi: blues (Si, escala de blues: 3ª menor, 4ª, b5, 5ª)
-  { raiz: 92.5, i: [0, 2, 4, 6, 7, 9, 11] }, // 7 Michigan: Fa# lidio, frío y abierto
-  { raiz: 110, i: [0, 2, 3, 5, 7, 9, 10] }, // 8 Nueva York: La dórico, marcha
+  { raiz: 61.74, i: [0, 3, 5, 6, 7, 10, 12] }, // 5 Misisipi: blues (Si, escala de blues: 3ª menor, 4ª, b5, 5ª)
+  { raiz: 92.5, i: [0, 2, 4, 6, 7, 9, 11] }, // 6 Michigan: Fa# lidio, frío y abierto
+  { raiz: 110, i: [0, 2, 3, 5, 7, 9, 10] }, // 7 Nueva York: La dórico, marcha
 ];
-// X9: cada etapa (0-6) usa un patrón de grados distinto; las etapas 5-7 tienen el suyo propio
-const PATRONES = [[0, 0, 4, 0, 3, 0, 5, 4], [0, 2, 4, 0, 3, 1, 5, 4], [0, 0, 3, 0, 5, 0, 3, 2], [0, 4, 2, 4, 0, 4, 5, 3], [0, 0, 4, 0, 3, 0, 5, 4], [0, 2, 0, 3, 0, 4, 3, 0], [0, 4, 2, 4, 5, 4, 2, 4], [0, 0, 2, 4, 0, 0, 5, 4]];
+// X9: cada etapa (0-6; 7 patrones) usa un patrón de grados distinto; las etapas 5-7 tienen el suyo propio
+const PATRONES = [[0, 0, 4, 0, 3, 0, 5, 4], [0, 2, 4, 0, 3, 1, 5, 4], [0, 0, 3, 0, 5, 0, 3, 2], [0, 4, 2, 4, 0, 4, 5, 3], [0, 0, 3, 0, 2, 0, 4, 3], [0, 2, 0, 3, 0, 4, 3, 0], [0, 4, 2, 4, 5, 4, 2, 4]];
 // Tensión del tramo final: 0 hasta el 85 % de la etapa y sube a 1 en la meta.
 export const intensidad = progreso => Math.max(0, Math.min(1, ((progreso || 0) - 0.85) / 0.15));
 export class Musica {

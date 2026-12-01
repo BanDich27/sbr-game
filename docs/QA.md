@@ -561,3 +561,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm run build` y `npm test` en verde (exit 0; incluye `tests/sinCamino.mjs`). `E2E_MODO=campeonato,final,menu node scripts/e2e.mjs` OK: sin errores de consola ni de página. Captura de etapa 4 (`MODO=rapida ETAPA=3`) sin errores: eje recto, meta y HUD correctos.
 - Revisado por código: `buildMesh` no crea cinta ni postes sin camino, `cruzaMeta`/`parrilla` 6×2, retos/atajos/rampas/hazards/jefes usan `pointAt` sobre el eje recto sin excepciones; `recolocar` cae al `track.pts` si no hay `seguro`. Sin bugs nuevos [dev].
 - Limitación: `captura-pos.mjs` con `MODO=campeonato` ignora `ETAPA` (la campaña siempre empieza en la etapa 1); usar `MODO=rapida ETAPA=n` para una etapa concreta.
+
+## Revisión QA (2026-12-01, N1d-N1h + N1c2 SIN CAMINO)
+- `npm run build` y `npm test` en verde (exit 0, 156 comprobaciones OK). `E2E_MODO=campeonato,final,menu node scripts/e2e.mjs` OK: sin errores de consola ni de página, 33 botones de menú probados.
+- Etapa 4 (`MODO=rapida ETAPA=3`): capturas de sprint, barranco con puentes, río con vado y mapa grande (Tab) sin errores de página; IA termina en las 7 etapas sin atascos (`tests/ia-abierta.mjs`, tiempos 100-149 s). `stage.obstaculos` ausente sigue sin romper nada (`buildBandas` usa `|| []`).
+- Bugs nuevos [dev]: QA-178 (mapa grande sin fondo opaco, baja-media), QA-179 (bosque de la etapa 4 no visible en la captura de t=0.8, sin verificar).

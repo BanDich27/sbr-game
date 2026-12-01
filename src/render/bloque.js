@@ -164,7 +164,7 @@ const CARA = {
   wekapipo: { ojos: 'frio', cejas: 'dura', boca: 'labios', labios: '#b07060', marcas: 'cicatriz' }, // P4: cicatrices cosidas en frente y barbilla
   magent: { ojos: 'frio', cejas: 'recta', boca: 'labios', labios: '#c07890' }, // P9: labios rosas y mirada aburrida (referencia)
   pocoloco: { ojos: 'feliz', cejas: 'suave', boca: 'risa', marcas: 'perilla' }, // P4: bigote fino y barba de chivo
-  norisuke: { ojos: 'frio', cejas: 'blanca', boca: 'barba' },
+  norisuke: { ojos: 'frio', cejas: 'blanca', boca: 'barba', marcas: 'gafas_redondas' }, // P7: gafas redondas oscuras pequeñas
   blackmore: { ojos: 'frio', cejas: 'dura', boca: 'mueca' },
   ringo: { ojos: 'frio', cejas: 'recta', boca: 'seria' },
 };
@@ -190,6 +190,8 @@ function caraTex(d) {
       g.stroke(); g.strokeStyle = '#1a1010';
     }
     if (f.ojos === 'gafas') { g.fillStyle = '#20d0d0'; g.fillRect(10, 22, 44, 12); g.fillStyle = '#0a5a6a'; g.fillRect(12, 24, 17, 8); g.fillRect(35, 24, 17, 8); }
+    if (f.marcas === 'gafas_redondas') { g.lineWidth = 1.5; g.strokeStyle = '#3a3030'; g.beginPath(); g.moveTo(27, 27); g.lineTo(37, 27); g.moveTo(15, 26); g.lineTo(2, 24); g.moveTo(49, 26); g.lineTo(62, 24); g.stroke(); g.strokeStyle = '#1a1010';
+      for (const x of [21, 43]) { g.fillStyle = '#5a4a40'; g.beginPath(); g.arc(x, 28, 6.5, 0, 7); g.fill(); g.fillStyle = '#1c1416'; g.beginPath(); g.arc(x, 28, 5, 0, 7); g.fill(); g.fillStyle = '#8a7a80'; g.fillRect(x - 3, 25, 2, 2); } }
     if (f.marcas === 'pintura') { g.fillStyle = '#c0182a'; g.fillRect(10, 38, 10, 3); g.fillRect(44, 38, 10, 3); }
     if (f.marcas === 'cicatriz') { // P4 Wekapipo: costuras en la frente y la barbilla (ficha)
       g.lineWidth = 2; g.strokeStyle = '#6a3a2a'; g.beginPath(); g.moveTo(8, 8); g.lineTo(56, 10); g.moveTo(48, 12); g.lineTo(52, 40); g.moveTo(24, 56); g.lineTo(40, 56); g.stroke();
@@ -347,7 +349,13 @@ const SOMBRERO = {
   // P3 Norisuke: pelo canoso corto con tiritas/vendas en la cabeza (sin kasa).
   kasa: (d, p) => {
     pelo(p, d.look.pelo, { flequillo: false, lados: 0.25 });
-    B(p, 0.3, 0.07, 0.04, 0xf0e8d8, -0.08, 0.3, 0.3, 0, 0, 0.3); B(p, 0.24, 0.07, 0.04, 0xf0e8d8, 0.12, 0.34, 0.28, 0, 0, -0.4); B(p, 0.06, 0.06, 0.04, 0xf0e8d8, 0.24, 0.1, 0.3);
+    // P7: tiritas cruzadas (pares en X) sobre la coronilla, la frente y el lado derecho, como en la ref. norisuke_1
+    const V = 0xf6f2e8, V2 = 0xd8d0c0;
+    for (const r of [0.65, -0.65]) B(p, 0.36, 0.03, 0.09, r > 0 ? V : V2, 0.04, 0.38 + (r > 0 ? 0.005 : 0), 0.02, 0, r, 0); // X en la coronilla
+    for (const r of [0.6, -0.6]) B(p, 0.2, 0.065, 0.03, r > 0 ? V : V2, -0.15, 0.3, 0.32 + (r > 0 ? 0.006 : 0), 0, 0, r); // X sobre la ceja izquierda
+    for (const r of [0.6, -0.6]) B(p, 0.2, 0.065, 0.03, r > 0 ? V : V2, 0.16, 0.33, 0.31 + (r > 0 ? 0.006 : 0), 0, 0, r); // X en la frente derecha
+    for (const r of [0.7, -0.7]) B(p, 0.03, 0.065, 0.2, r > 0 ? V : V2, 0.36 + (r > 0 ? 0.006 : 0), 0.28, 0.06, r, 0, 0); // X en la sien
+    B(p, 0.06, 0.06, 0.04, V, 0.24, 0.1, 0.3);
   },
 };
 

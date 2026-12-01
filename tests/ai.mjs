@@ -1,4 +1,5 @@
 // Simula una carrera con 11 corredores (jugador con IA simple): todos deben terminar sin atascarse.
+let seed = 424242; Math.random = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; // QA-157: semilla fija
 import { STAGES } from '../src/data/stages.js';
 import { RACERS } from '../src/data/racers.js';
 import { Track } from '../src/race/track.js';

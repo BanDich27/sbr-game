@@ -119,7 +119,7 @@ export class Track {
     for (const r of this.rios) {
       const len = Math.hypot(r.bx - r.ax, r.bz - r.az);
       const w = new THREE.Mesh(new THREE.PlaneGeometry(r.ancho, len, 2, Math.ceil(len / 4)), new THREE.MeshLambertMaterial({ color: r.banda?.helado ? 0xcfe6f2 : 0x2a7fd4 }));
-      w.rotation.x = -Math.PI / 2; w.rotation.z = Math.atan2(r.bx - r.ax, r.bz - r.az) + Math.PI;
+      w.rotation.x = -Math.PI / 2; w.rotation.z = Math.atan2(r.bx - r.ax, r.bz - r.az) + Math.PI; w.userData.rio = { ax: r.ax, az: r.az, bx: r.bx, bz: r.bz, ancho: r.ancho }; // MC13: el agua se asienta al nivel de las orillas (no al fondo del cauce)
       w.position.set((r.ax + r.bx) / 2, r.banda?.helado ? 0.05 : 0.03, (r.az + r.bz) / 2); g.add(w);
       for (const gr of r.banda?.grietas || []) { const m = new THREE.Mesh(new THREE.PlaneGeometry(r.ancho, gr.ancho), new THREE.MeshLambertMaterial({ color: 0x1c4f8a })); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.atan2(r.bx - r.ax, r.bz - r.az) + Math.PI; m.position.set(r.banda.cx + r.banda.dx * gr.u, 0.07, r.banda.cz + r.banda.dz * gr.u); g.add(m); }
     }

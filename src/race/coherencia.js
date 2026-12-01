@@ -20,7 +20,7 @@ export function validarCoherencia(stage, track, obstaculos) {
   for (const b of bandas) if (b.tipo === 'rio') { // 3 agua continua: el suelo ≥ 0.4 u bajo el agua cada 4 u del eje (salvo vados y puentes); ancho mínimo 12
     if (b.ancho < 12) det.r3.push('río estrecho (' + b.ancho + ')');
     const W = (stage.anchoMapa || 440) / 2; let malas = 0;
-    for (let u = -W + 8; u <= W - 8; u += 4) { const x = b.cx + b.dx * u, z = b.cz + b.dz * u; if (hueco(b, u, 3)) continue; /* tablero+rampa (2.5) y extremos del mapa no cuentan */ if (R.altura(x, z) > 0.03 - 0.4) malas++; }
+    for (let u = -W + 8; u <= W - 8; u += 4) { if (hueco(b, u, 3)) continue; /* tablero+rampa (2.5) y extremos del mapa no cuentan */ for (const f of [-0.4, 0, 0.4]) { const x = b.cx + b.dx * u + b.nx * f * b.ancho, z = b.cz + b.dz * u + b.nz * f * b.ancho; if (R.altura(x, z) > 0.03 - 0.4) { malas++; break; } } } // MC13: también a ±0.4·ancho
     if (malas) det.r3.push('río @' + b.cz.toFixed(0) + ': ' + malas + ' muestras sin lecho');
   }
   for (const p of track.rios?.puentes || []) { // 4 puentes con sentido: centro sobre agua/barranco y cabezas en suelo transitable

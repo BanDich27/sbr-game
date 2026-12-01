@@ -100,7 +100,7 @@ const obsG = buildObstacles(generarObstaculos(track.stage, track)); scene.add(ob
 
 // Mar al oeste (plano azul)
 const sea = new THREE.Mesh(new THREE.PlaneGeometry(600, 2200), new THREE.MeshLambertMaterial({ color: 0x2f8fd0 }));
-sea.rotation.x = -Math.PI / 2; sea.position.set(-340, 0.02, 700); if (stage.id === 1) scene.add(sea);
+sea.rotation.x = -Math.PI / 2; if (track.sinCamino) sea.position.set(track.limites.xMin - 300, 0.02, stage.largo / 2); else sea.position.set(-340, 0.02, 700); // N2: sin camino, el mar queda fuera del mapa (al oeste) if (stage.id === 1) scene.add(sea);
 
 const decorG = buildDecor(stage, track); scene.add(decorG);
 const chev = buildChevrones(track); if (chev) scene.add(chev);

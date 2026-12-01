@@ -8,8 +8,11 @@ export const STAGES = [
     puntos: [[0, 0], [0, 120], [60, 230], [170, 290], [290, 300], [390, 360], [420, 470],
       [350, 570], [230, 600], [110, 650], [60, 760], [120, 860], [240, 900]],
     suelo: 0xe0b878, cielo: 0xf2c98a, pista: 0xc9a56a,
-    abierto: true, relieveFisico: true, embudo: { desde: 0.88, ancho: 70 }, // M3: dunas y acantilado costero; entrada final entre dunas altas
-    relieve: { colinas: [{ t: 0.18, lado: 1, off: 70, r: 35, h: 8 }, { t: 0.35, lado: -1, off: 80, r: 45, h: 10 }, { t: 0.55, lado: 1, off: 90, r: 40, h: 9 }, { t: 0.72, lado: -1, off: 75, r: 35, h: 8 }], acantilados: [{ t0: 0.4, t1: 0.55, lado: 1, off: 55, alto: 8 }] },
+    abierto: true, relieveFisico: true, sinCamino: true, largo: 1450, anchoMapa: 400, embudo: { desde: 0.88, ancho: 70 }, // N2: sin camino; ría hacia el mar, grieta del acantilado costero y palmeral; entrada final entre dunas altas
+    obstaculos: [{ tipo: 'rio', t: 0.24, giro: -0.12, ancho: 18, puentes: [{ x: -110, ancho: 12 }], vados: [{ x: 30, ancho: 34 }, { x: 130, ancho: 26 }] },
+      { tipo: 'barranco', t: 0.5, giro: 0.1, ancho: 24, hondo: 10, puentes: [{ x: -130, ancho: 12 }, { x: 25, ancho: 10 }, { x: 135, ancho: 12 }] },
+      { tipo: 'bosque', t: 0.72, x: 60, r: 60 }],
+    relieve: { colinas: [{ t: 0.15, lado: 1, off: 70, r: 35, h: 8 }, { t: 0.36, lado: -1, off: 80, r: 45, h: 10 }, { t: 0.62, lado: 1, off: 90, r: 40, h: 9 }, { t: 0.8, lado: -1, off: 75, r: 35, h: 8 }] },
     terreno: { resistencia: 1.0 }, decor: 'playa', peligro: null,
   },
   {

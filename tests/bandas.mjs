@@ -43,3 +43,31 @@ console.log('OK: bandas (barranco con 3 puentes, campo conectado por los puentes
   const [lx, lz] = at(-30, 0); if (!(R.altura(lx, lz) < -1)) fail('el lecho del río no está hundido: ' + R.altura(lx, lz).toFixed(2));
   console.log('OK: río con puentes y vado, bosque con ' + arb.length + ' árboles');
 }
+// N2: reglas de diseño (spec sin-camino.md §1) en TODAS las etapas sin camino: bandas, huecos, muro fuera de los huecos y campo conectado
+{
+  const etapas = STAGES.filter(s => s.sinCamino); let n = 0;
+  for (const s of etapas) {
+    const tr2 = new Track(s), bs = construirBandas(s, tr2), cruzan = bs.filter(x => ['rio', 'barranco', 'sierra'].includes(x.tipo)), W = s.anchoMapa / 2, f = m => fail('etapa ' + s.id + ': ' + m);
+    if (cruzan.length < 2 || cruzan.length > 4) f('bandas que cruzan: ' + cruzan.length);
+    const ts = bs.filter(x => x.tipo !== 'bosque').map(x => x.t).sort((a, c) => a - c);
+    ts.forEach((t, i) => { if (t < 0.1 || t > (s.embudo?.desde ?? 1) - 0.04) f('banda fuera de rango t=' + t); if (i && t - ts[i - 1] < 0.12 - 1e-9) f('bandas demasiado juntas ' + ts[i - 1] + '/' + t); });
+    for (const x of cruzan) {
+      const np = x.huecos.filter(h => h.tipo === 'puente').length, nv = x.huecos.filter(h => h.tipo === 'vado').length, nd = x.huecos.filter(h => h.tipo === 'paso').length;
+      if (x.tipo === 'barranco' && (np < 2 || np > 4)) f('barranco con ' + np + ' puentes'); if (x.tipo === 'sierra' && (nd < 2 || nd > 3)) f('sierra con ' + nd + ' pasos'); if (x.tipo === 'rio' && (np < 1 || nv < 1)) f('río sin puente o sin vado');
+      const us = x.huecos.map(h => h.u).sort((a, c) => a - c); us.forEach((u, i) => { if (i && u - us[i - 1] < 60) f('huecos a < 60 u'); }); for (const h of x.huecos) if (Math.abs(h.u) + h.ancho / 2 > W - 40 + 1e-9) f('hueco a < 40 u del borde (u=' + h.u + ')');
+      for (const h of x.huecos) if (h.ancho < (h.tipo === 'paso' ? 22 : 10)) f('hueco demasiado estrecho u=' + h.u);
+    }
+    if (!cruzan.some(x => !hueco(x, 0, 4))) f('todas las bandas tienen hueco en x = 0 (todo recto siempre es lo mejor)');
+    tr2.rios = construirRios(s, tr2); const R2 = crearRelieve(s, tr2); tr2.relieve = R2; const C2 = crearCampoMeta(s, tr2, R2);
+    if (!(C2.salida < 1e4)) f('salida sin camino a la meta');
+    for (const x of cruzan) {
+      const at = (u, v) => [x.cx + x.dx * u + x.nx * v, x.cz + x.dz * u + x.nz * v];
+      for (const h of x.huecos) { const [px, pz] = at(h.u, 0); if (!(C2.restante(px, pz) < 1e4)) f(x.tipo + ': campo infinito en el hueco u=' + h.u); }
+      for (let u = -W + 30; u < W - 30; u += 25) { if (hueco(x, u, 10)) continue; const [px, pz] = at(u, 0); const tipo = terrenoEn(s, tr2.rios, px, pz, 999).tipo;
+        if (x.tipo === 'rio' ? tipo !== 'agua' : !R2.muro(px, pz)) f(x.tipo + ' t=' + x.t + ' se cruza fuera de los huecos en u=' + u + ' (' + tipo + ')'); }
+    }
+    for (let i = 0; i < 100; i++) { const px = (Math.random() - 0.5) * s.anchoMapa, pz = Math.random() * s.largo; if (terrenoEn(s, tr2.rios, px, pz, 999).tipo === 'camino') f('terrenoEn da camino'); }
+    n++;
+  }
+  console.log('OK: reglas de diseño sin camino en ' + n + ' etapas (' + etapas.map(s => s.id).join(',') + ')');
+}

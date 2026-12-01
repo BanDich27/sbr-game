@@ -96,6 +96,11 @@ export function obstaculoGeo(tipo) {
   }
   return null;
 }
+// N2: árbol de bosque con el carácter de la etapa (palmeral en la playa, cactus en el desierto, ciprés en el pantano, pino nevado en invierno).
+export function arbolDecorGeo(decor) {
+  const f = { playa: () => palmeraGeo(), desierto: () => cactusGeo(6), pantano: () => cipresGeo(), invierno: () => pinoGeo(0x1f5a3a, 0x4a3220, true) }[decor];
+  return f ? memo('ob_arbol_' + decor, () => { const g = f().clone(); g.scale(0.65, 0.65, 0.65); g.userData.compartida = true; return g; }) : obstaculoGeo('arbol');
+}
 
 // ---- O23: rampas de salto de bloques por etapa (para W5) --------------------------------------
 // Base en y = 0, sube hacia +Z: largo RAMPA.largo (z ∈ [-largo/2, largo/2]), alto RAMPA.alto en el borde de salida, ancho RAMPA.ancho.

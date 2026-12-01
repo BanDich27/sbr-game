@@ -1,4 +1,5 @@
 // QA: impostor LOD (G1b) y bocadillos (F7). Sin WebGL: stub mínimo de canvas como en render.mjs.
+import { PISTA_CAMINO } from './pistaCamino.mjs';
 import { readFileSync } from 'node:fs';
 const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => ({ width: 0 })), set: (t, k, v) => ((t[k] = v), true) });
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx }) };
@@ -38,7 +39,7 @@ console.log(`OK: impostor LOD (${RACERS.length} corredores), bocadillos F7 (${cl
 {
   const { Track } = await import('../src/race/track.js'), { Racer } = await import('../src/race/racer.js'), { Race } = await import('../src/race/race.js');
   const { STAGES } = await import('../src/data/stages.js'), { RACERS } = await import('../src/data/racers.js');
-  const rc = new Race(new Track(STAGES[0]), [new Racer(RACERS[0]), new Racer(RACERS[1])]);
+  const rc = new Race(new Track(PISTA_CAMINO), [new Racer(RACERS[0]), new Racer(RACERS[1])]);
   if (rc.partes.length !== 3) { console.error('FALLO partes: no hay 3'); process.exit(1); }
   const p = rc.partes[0]; rc.racers[0].x = p.x; rc.racers[0].z = p.z; rc.racers[0].stamina = 0.2; rc.recogerPartes(); rc.racers[1].x = p.x; rc.racers[1].z = p.z; rc.recogerPartes();
   if (rc.racers[0].partes !== 1 || rc.racers[1].partes !== 0 || rc.racers[0].stamina < 0.49) { console.error('FALLO partes: recogida'); process.exit(1); }
@@ -54,7 +55,7 @@ console.log(`OK: impostor LOD (${RACERS.length} corredores), bocadillos F7 (${cl
 {
   const { Track } = await import('../src/race/track.js'), { Racer } = await import('../src/race/racer.js'), { Race } = await import('../src/race/race.js');
   const { STAGES } = await import('../src/data/stages.js'), { RACERS } = await import('../src/data/racers.js');
-  const track = new Track(STAGES[0]), p = new Racer(RACERS[0]), race = new Race(track, [p]);
+  const track = new Track(PISTA_CAMINO), p = new Racer(RACERS[0]), race = new Race(track, [p]);
   for (let i = 0; i < 60 * 400 && race.state !== 'resultados'; i++) {
     const q = track.pts[Math.min(400, p.hint + 6)];
     let d = Math.atan2(q.x - p.x, q.z - p.z) - p.heading; d = Math.atan2(Math.sin(d), Math.cos(d));

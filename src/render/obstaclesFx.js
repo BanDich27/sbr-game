@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { toonMat } from './toon.js';
 import { geoObstaculo, MATERIAL_MOVIL } from './modelos.js';
+import { arbolDecorGeo } from './escenarioBloque.js';
 // Un InstancedMesh por tipo de obstáculo; geometrías low-poly compartidas.
 const GEO = {
   roca: [() => new THREE.IcosahedronGeometry(1, 0), 0x8a8a90, 0.7], roca_grande: [() => new THREE.IcosahedronGeometry(1, 1), 0x70707a, 0.8],
@@ -18,7 +19,7 @@ export function buildObstacles(obs) {
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   for (const [clave, lista] of Object.entries(por)) {
     const tipo = clave.split('|')[0];
-    const glb = geoObstaculo(tipo), [mk, color, y0] = GEO[tipo], y = glb ? 0 : y0; // GLB CC0 (O10) con base en el suelo, o primitiva
+    const glb = tipo === 'arbol' ? arbolDecorGeo(obs.decor) : geoObstaculo(tipo), [mk, color, y0] = GEO[tipo], y = glb ? 0 : y0; // GLB CC0 (O10) con base en el suelo, o primitiva
     const im = new THREE.InstancedMesh(glb || mk(), glb ? MATERIAL_MOVIL : toonMat(color), lista.length);
     const arbol = tipo === 'arbol', c = new THREE.Color(); // N1o: bosque variado: altura, grosor y tono de cada árbol
     lista.forEach((o, i) => { const h = ((o.x * 12.9898 + o.z * 78.233) % 1 + 1) % 1, k = arbol ? 0.85 + h * 0.6 : 1; e.set(0, (o.x * 13 + o.z * 7) % 6.28, 0); q.setFromEuler(e); m.compose(new THREE.Vector3(o.x, y * o.r, o.z), q, new THREE.Vector3(o.r * (arbol ? 0.9 + h * 0.25 : 1), o.r * k, o.r * (arbol ? 0.9 + h * 0.25 : 1))); im.setMatrixAt(i, m); if (arbol) im.setColorAt(i, c.setHSL(0, 0, 0.75 + h * 0.4).lerp(new THREE.Color(h > 0.66 ? 0xd8ffb0 : h < 0.25 ? 0xb0c8b0 : 0xffffff), 0.5)); });

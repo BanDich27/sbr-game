@@ -1,4 +1,5 @@
 // Simula una carrera con 11 corredores (jugador con IA simple): todos deben terminar sin atascarse.
+import { PISTA_CAMINO } from './pistaCamino.mjs';
 let seed = 424242; Math.random = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; // QA-157: semilla fija
 import { STAGES } from '../src/data/stages.js';
 import { RACERS } from '../src/data/racers.js';
@@ -7,7 +8,7 @@ import { Racer } from '../src/race/racer.js';
 import { Race } from '../src/race/race.js';
 import { initAi, aiInput } from '../src/race/ai.js';
 import { DIFICULTADES } from '../src/data/dificultad.js';
-const track = new Track(STAGES[0]);
+const track = new Track(PISTA_CAMINO);
 const rs = RACERS.map(d => new Racer(d)); rs.slice(1).forEach(initAi);
 const race = new Race(track, rs);
 const NO = { acel: 0, giro: 0, sprint: false };
@@ -21,7 +22,7 @@ if (fin < rs.length) { console.error('FALLO IA: terminaron', fin, 'de', rs.lengt
 console.log('OK: los', fin, 'corredores terminan la etapa 1');
 
 // Regresión QA: entradas de la IA siempre en rango y sin NaN durante un tramo de carrera.
-const track2 = new Track(STAGES[0]);
+const track2 = new Track(PISTA_CAMINO);
 const p = new Racer(RACERS[0]), ia = new Racer(RACERS[1]);
 initAi(ia);
 const race2 = new Race(track2, [p, ia]);

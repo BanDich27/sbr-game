@@ -1,4 +1,5 @@
 // Todas las etapas de STAGES: longitud razonable y carrera simulada que termina en 60-200 s.
+import { PISTA_CAMINO } from './pistaCamino.mjs';
 import { STAGES } from '../src/data/stages.js';
 import { getRacer } from '../src/data/racers.js';
 import { Track } from '../src/race/track.js';
@@ -24,6 +25,6 @@ console.log(`OK: ${STAGES.length} etapas`);
   if (!llueve(STAGES[4], 20261201) || !llueve(STAGES[4], 20261202)) f('Misisipi siempre llueve'); if (llueve(STAGES[0], 20261202) || llueve(STAGES[6], 20261202) || llueve(STAGES[2], 20261202) || llueve(STAGES[1], 20261202)) f('otras etapas secas');
   if (llueve(STAGES[3], 20261201) === llueve(STAGES[3], 20261202) || llueve(STAGES[3], 20261202) !== llueve(STAGES[3], 20261202) || STAGES[3].decor !== 'llanura') f('Llanuras: días alternos y determinista');
   if (gris(0xffffff, 0) !== 0xffffff || gris(0xffffff, 1) !== 0x828282) f('gris');
-  const tr = new Track(STAGES[0]), seco = new Racer(getRacer('johnny')), mojado = new Racer(getRacer('johnny')); seco.x = mojado.x = tr.pts[5].x; seco.z = mojado.z = tr.pts[5].z; tr.clima = null; seco.update(1 / 60, { acel: 1, giro: 0, sprint: false }, tr); tr.clima = { lluvia: true }; mojado.update(1 / 60, { acel: 1, giro: 0, sprint: false }, tr);
+  const tr = new Track(PISTA_CAMINO), seco = new Racer(getRacer('johnny')), mojado = new Racer(getRacer('johnny')); seco.x = mojado.x = tr.pts[5].x; seco.z = mojado.z = tr.pts[5].z; tr.clima = null; seco.update(1 / 60, { acel: 1, giro: 0, sprint: false }, tr); tr.clima = { lluvia: true }; mojado.update(1 / 60, { acel: 1, giro: 0, sprint: false }, tr);
   if (seco.terreno.vel !== 1 || mojado.terreno.vel !== 0.9 || mojado.terreno.tipo !== 'camino') f('lluvia: camino ×0.9 (' + mojado.terreno.vel + ')');
   console.log('OK: clima'); }

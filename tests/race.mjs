@@ -1,10 +1,11 @@
 // Simula una carrera sin render: acelerando por la pista debe llegar a meta en 90-180 s.
+import { PISTA_CAMINO } from './pistaCamino.mjs';
 import { STAGES } from '../src/data/stages.js';
 import { getRacer } from '../src/data/racers.js';
 import { Track } from '../src/race/track.js';
 import { Racer } from '../src/race/racer.js';
 import { Race } from '../src/race/race.js';
-const track = new Track(STAGES[0]);
+const track = new Track(PISTA_CAMINO);
 const r = new Racer(getRacer('johnny'));
 const race = new Race(track, [r]);
 for (let i = 0; i < 60 * 400 && race.state !== 'resultados'; i++) {
@@ -82,7 +83,7 @@ console.log('OK: regresiones de Racer, Track, colisiones, resultados y formato')
 }
 
 // QA (A1): la distancia restante desde un punto del centro coincide con el arco que queda hasta meta.
-const tp = new Track(STAGES[0]);
+const tp = new Track(PISTA_CAMINO);
 for (const i of [0, 50, 200, 399, 400]) {
   const p = tp.pts[i], rest = tp.restante(p.x, p.z, i, true).restante, esperado = tp.acum[400] - tp.acum[i];
   if (Math.abs(rest - esperado) > 0.5) { console.error('FALLO distancia restante en muestra', i, rest, esperado); process.exit(1); }

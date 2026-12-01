@@ -8,7 +8,7 @@ export function charcas(stage, track) {
   if (!stage.sinCamino || stage.decor !== 'pantano' || !track.pts) return [];
   const bandas = track.bandas || [], W = (stage.anchoMapa || 440) / 2 - 50, L = stage.largo, out = [], p0 = track.pts[0];
   for (let k = 0; k < 400 && out.length < 8; k++) {
-    const r = 12 + hash(stage.id * 977 + k * 3) * 10, x = (hash(stage.id * 131 + k * 5 + 1) * 2 - 1) * W, z = L * 0.12 + hash(stage.id * 313 + k * 7 + 2) * L * 0.73, R = r * FACTOR_CHARCA;
+    const r = 17 + hash(stage.id * 977 + k * 3) * 13, x = (hash(stage.id * 131 + k * 5 + 1) * 2 - 1) * W, z = L * 0.12 + hash(stage.id * 313 + k * 7 + 2) * L * 0.73, R = r * FACTOR_CHARCA;
     if (Math.hypot(x - p0.x, z - p0.z) < 90) continue;
     if (bandas.some(b => b.tipo === 'bosque' ? Math.hypot(x - b.cx, z - b.cz) < b.r * 1.35 + R + 12 : Math.abs((x - b.cx) * b.nx + (z - b.cz) * b.nz) < (b.fondo || b.ancho || 20) / 2 + R + 95)) continue; // entre bandas, lejos de huecos y de lo que cuelga de ellos
     if ((stage.relieve?.colinas || []).some(c => Math.hypot(x - -c.lado * c.off, z - c.t * L) < c.r + R + 12)) continue; // no sobre una colina (el eje es recto: centro = (−lado·off, t·largo))

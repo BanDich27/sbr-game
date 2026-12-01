@@ -6,7 +6,7 @@ export function construirBandas(stage, track) {
     const g = o.giro || 0, dx = Math.cos(g), dz = Math.sin(g), nx = -dz, nz = dx, cz = (o.t ?? 0) * L;
     if (o.tipo === 'bosque') { out.push({ tipo: 'bosque', t: o.t, cx: o.x || 0, cz, r: o.r, dx: 1, dz: 0, nx: 0, nz: 1, huecos: [] }); continue; }
     const huecos = [...(o.puentes || []).map(h => ({ tipo: 'puente', u: h.x, ancho: h.ancho })), ...(o.vados || []).map(h => ({ tipo: 'vado', u: h.x, ancho: h.ancho })), ...(o.pasos || []).map(h => ({ tipo: 'paso', u: h.x, ancho: h.ancho, alto: h.alto || 0 })), ...(o.calles || []).map(h => ({ tipo: 'calle', u: h.x, ancho: h.ancho }))]; // N2: manzanas = fila de edificios de lado a lado con calles
-    out.push({ tipo: o.tipo, t: o.t, cx: 0, cz, dx, dz, nx, nz, ancho: o.ancho, hondo: o.hondo, fondo: o.fondo, alto: o.alto, huecos });
+    out.push({ tipo: o.tipo, t: o.t, cx: 0, cz, dx, dz, nx, nz, ancho: o.ancho, hondo: o.hondo, fondo: o.fondo, alto: o.alto, huecos, helado: !!o.helado, barro: !!o.barro, grietas: (o.grietas || []).map(h => ({ u: h.x, ancho: h.ancho })) }); // N3d: río helado (hielo + grietas de agua) / orillas de barro
   }
   return out;
 }

@@ -4,6 +4,7 @@ import { construirBandas, puentesDeBandas } from './bandas.js';
 const CAMPO = { playa: { vel: 0.85, resist: 1.1 }, desierto: { vel: 0.8, resist: 1.3 }, montana: { vel: 0.75, resist: 1.4 }, llanura: { vel: 0.9, resist: 1.0 }, ciudad: { vel: 0.8, resist: 1.0 }, pantano: { vel: 0.8, resist: 1.1 }, invierno: { vel: 0.8, resist: 1.2 } };
 const CAMINO = { tipo: 'camino', vel: 1, resist: 1 };
 const BARRO = { tipo: 'barro', vel: 0.8, resist: 1.3 }, HIELO = { tipo: 'hielo', vel: 1.05, resist: 0.9, agarre: 0.35 }, VADO = { tipo: 'vado', vel: 0.75, resist: 1.2 };
+const HIELO_RIO = { ...HIELO, agarre: 0.7 }; // N3d: hielo del río, más agarre que el de superficie para que la IA lo cruce
 const BARRO_ATAJO = { tipo: 'barro', vel: 0.92, resist: 1.15 }; // QA-83: barro ligero en los atajos
 const AGUA = { tipo: 'agua', vel: 0.55, resist: 1.6 }, BOSQUE = { tipo: 'bosque', vel: 0.85, resist: 1.1 };
 // Ríos: stage.rios = [{ t, largo, ancho }] -> segmento perpendicular al camino en la fracción t, ±largo.
@@ -71,9 +72,11 @@ export function terrenoEn(stage, rios, x, z, dist, superficies = []) {
   if (dist <= stage.ancho / 2) { for (const s of rios) if (s.vado && distSeg(x, z, s) <= s.ancho / 2) return VADO; return CAMINO; }
   if (enPuente(rios.puentes, x, z)) return stage.sinCamino ? { tipo: 'puente', vel: 1, resist: 1 } : CAMINO; // sobre el tablero (sin camino no es «camino»)
   for (const s of rios) if (distSeg(x, z, s) <= s.ancho / 2) { // N1f: un vado de la banda convierte ese tramo del río en VADO
+    if (s.banda?.helado) { const u = (x - s.banda.cx) * s.banda.dx + (z - s.banda.cz) * s.banda.dz; return s.banda.grietas.some(g => Math.abs(u - g.u) <= g.ancho / 2) ? AGUA : HIELO_RIO; } // N3d: río helado = hielo salvo grietas
     if (s.banda && s.vados?.length) { const u = (x - s.banda.cx) * s.banda.dx + (z - s.banda.cz) * s.banda.dz; if (s.vados.some(v => Math.abs(u - v.u) <= v.ancho / 2)) return VADO; }
     return AGUA;
   }
+  for (const s of rios) if (s.banda?.barro && distSeg(x, z, s) <= s.ancho / 2 + 6) return BARRO; // N3d: orillas de barro (franja de 6 u)
   if (rios.bosques) for (const b of rios.bosques) if (Math.hypot(x - b.cx, z - b.cz) <= b.r) return BOSQUE; // N1f: bosque (lento, no impide el paso entre árboles)
   for (const f of superficies) if (Math.hypot(x - f.x, z - f.z) <= f.r) return f.tipo === 'hielo' ? HIELO : f.atajo ? BARRO_ATAJO : BARRO;
   const base = { tipo: 'campo', ...(stage.terreno.campo || CAMPO[stage.decor] || CAMPO.llanura) };

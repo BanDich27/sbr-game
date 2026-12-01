@@ -53,7 +53,7 @@ console.log('OK: bandas (barranco con 3 puentes, campo conectado por los puentes
     ts.forEach((t, i) => { if (t < 0.1 || t > (s.embudo?.desde ?? 1) - 0.04) f('banda fuera de rango t=' + t); if (i && t - ts[i - 1] < 0.12 - 1e-9) f('bandas demasiado juntas ' + ts[i - 1] + '/' + t); });
     for (const x of cruzan) {
       const np = x.huecos.filter(h => h.tipo === 'puente').length, nv = x.huecos.filter(h => h.tipo === 'vado').length, nd = x.huecos.filter(h => h.tipo === 'paso').length;
-      if (x.tipo === 'barranco' && (np < 2 || np > 4)) f('barranco con ' + np + ' puentes'); if (x.tipo === 'sierra' && (nd < 2 || nd > 3)) f('sierra con ' + nd + ' pasos'); if (x.tipo === 'rio' && (np < 1 || nv < 1)) f('río sin puente o sin vado'); if (x.tipo === 'manzanas' && (x.huecos.length < 2 || x.huecos.length > 4)) f('manzanas con ' + x.huecos.length + ' calles');
+      if (x.tipo === 'barranco' && (np < 2 || np > 4)) f('barranco con ' + np + ' puentes'); if (x.tipo === 'sierra' && (nd < 2 || nd > 3)) f('sierra con ' + nd + ' pasos'); if (x.tipo === 'rio' && (np < 1 || (nv < 1 && !x.helado))) f('río sin puente o sin vado'); if (x.tipo === 'manzanas' && (x.huecos.length < 2 || x.huecos.length > 4)) f('manzanas con ' + x.huecos.length + ' calles');
       const us = x.huecos.map(h => h.u).sort((a, c) => a - c); us.forEach((u, i) => { if (i && u - us[i - 1] < 60) f('huecos a < 60 u'); }); for (const h of x.huecos) if (Math.abs(h.u) + h.ancho / 2 > W - 40 + 1e-9) f('hueco a < 40 u del borde (u=' + h.u + ')');
       for (const h of x.huecos) if (h.ancho < (h.tipo === 'paso' ? 22 : 10)) f('hueco demasiado estrecho u=' + h.u);
       if (x.tipo === 'manzanas' && Math.abs(x.dz) > 1e-9) f('fila de manzanas con giro (los edificios van alineados a los ejes)');
@@ -65,10 +65,21 @@ console.log('OK: bandas (barranco con 3 puentes, campo conectado por los puentes
       const at = (u, v) => [x.cx + x.dx * u + x.nx * v, x.cz + x.dz * u + x.nz * v];
       for (const h of x.huecos) { const [px, pz] = at(h.u, 0); if (!(C2.restante(px, pz) < 1e4)) f(x.tipo + ': campo infinito en el hueco u=' + h.u); }
       for (let u = -W + 30; u < W - 30; u += 25) { if (hueco(x, u, 10)) continue; const [px, pz] = at(u, 0); const tipo = terrenoEn(s, tr2.rios, px, pz, 999).tipo;
-        if (x.tipo === 'rio' ? tipo !== 'agua' : !R2.muro(px, pz)) f(x.tipo + ' t=' + x.t + ' se cruza fuera de los huecos en u=' + u + ' (' + tipo + ')'); }
+        if (x.tipo === 'rio' ? (x.helado ? tipo !== 'hielo' && tipo !== 'agua' : tipo !== 'agua') : !R2.muro(px, pz)) f(x.tipo + ' t=' + x.t + ' se cruza fuera de los huecos en u=' + u + ' (' + tipo + ')'); }
     }
     for (let i = 0; i < 100; i++) { const px = (Math.random() - 0.5) * s.anchoMapa, pz = Math.random() * s.largo; if (terrenoEn(s, tr2.rios, px, pz, 999).tipo === 'camino') f('terrenoEn da camino'); }
     n++;
   }
   console.log('OK: reglas de diseño sin camino en ' + n + ' etapas (' + etapas.map(s => s.id).join(',') + ')');
+}
+
+{ // N3d: río helado y orillas de barro
+  const st = STAGES.find(s => s.id === 6), tr = new Track(st); tr.rios = construirRios(st, tr); const r = construirBandas(st, tr).find(b => b.tipo === 'rio');
+  const at = (u, v) => [r.cx + r.dx * u + r.nx * v, r.cz + r.dz * u + r.nz * v];
+  const [hx, hz] = at(20, 0); if (terrenoEn(st, tr.rios, hx, hz, 999).tipo !== 'hielo') fail('río helado no es hielo');
+  const [gx, gz] = at(100, 0); if (terrenoEn(st, tr.rios, gx, gz, 999).tipo !== 'agua') fail('grieta no es agua');
+  const s5 = STAGES.find(s => s.id === 5), t5 = new Track(s5); t5.rios = construirRios(s5, t5); const r5 = construirBandas(s5, t5).find(b => b.tipo === 'rio');
+  const o = (u, v) => [r5.cx + r5.dx * u + r5.nx * v, r5.cz + r5.dz * u + r5.nz * v]; const [bx, bz] = o(-100, r5.ancho / 2 + 3);
+  if (terrenoEn(s5, t5.rios, bx, bz, 999).tipo !== 'barro') fail('orilla del pantano sin barro');
+  console.log('N3d: hielo, grieta y orilla de barro OK');
 }

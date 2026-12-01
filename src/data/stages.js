@@ -63,9 +63,9 @@ export const STAGES = [
     puntos: [[0, 0], [0, 140], [-50, 260], [-20, 380], [70, 470], [60, 600], [-40, 700], [-30, 820], [60, 900], [160, 940]],
     suelo: 0x5a7a3a, cielo: 0xb8d8c0, pista: 0x7a6a4a,
     abierto: true, relieveFisico: true, sinCamino: true, largo: 1500, anchoMapa: 460, embudo: { desde: 0.88, ancho: 70 }, // N2: sin camino; brazo del río con puente y 2 vados, cipresal, el gran Misisipi (puentes largos y vado), zanja de la ciénaga con 3 pasarelas; llegada entre terraplenes
-    obstaculos: [{ tipo: 'rio', t: 0.2, giro: 0.1, ancho: 22, puentes: [{ x: -150, ancho: 12 }], vados: [{ x: -20, ancho: 30 }, { x: 120, ancho: 34 }] },
+    obstaculos: [{ tipo: 'rio', t: 0.2, giro: 0.1, ancho: 22, barro: true, puentes: [{ x: -150, ancho: 12 }], vados: [{ x: -20, ancho: 30 }, { x: 120, ancho: 34 }] },
       { tipo: 'bosque', t: 0.34, x: 60, r: 70 },
-      { tipo: 'rio', t: 0.5, giro: -0.06, ancho: 34, puentes: [{ x: -90, ancho: 12 }, { x: 110, ancho: 14 }], vados: [{ x: 20, ancho: 28 }] },
+      { tipo: 'rio', t: 0.5, giro: -0.06, ancho: 34, barro: true, puentes: [{ x: -90, ancho: 12 }, { x: 110, ancho: 14 }], vados: [{ x: 20, ancho: 28 }] },
       { tipo: 'barranco', t: 0.7, giro: 0.12, ancho: 22, hondo: 8, puentes: [{ x: -150, ancho: 10 }, { x: -40, ancho: 12 }, { x: 90, ancho: 10 }] }],
     relieve: { colinas: [{ t: 0.3, lado: 1, off: 70, r: 40, h: 6 }, { t: 0.62, lado: -1, off: 75, r: 45, h: 7 }] },
     terreno: { resistencia: 1.1 }, superficies: [{ tipo: 'barro', t: 0.15, lado: 1, off: 30, r: 22 }, { tipo: 'barro', t: 0.38, lado: -1, off: 34, r: 26 }, { tipo: 'barro', t: 0.62, lado: 1, off: 32, r: 20 }, { tipo: 'barro', t: 0.88, lado: -1, off: 30, r: 24 }], decor: 'pantano', peligro: null,
@@ -77,7 +77,7 @@ export const STAGES = [
     suelo: 0xe8eef2, cielo: 0xcfe0f0, pista: 0xa8b4c0,
     abierto: true, relieveFisico: true, sinCamino: true, largo: 1500, anchoMapa: 440, embudo: { desde: 0.88, ancho: 60 }, // N2: sin camino; sierra nevada con puerto y garganta, río con puente y vado, pinar nevado, grieta helada con 3 puentes y segunda sierra; paso final entre laderas
     obstaculos: [{ tipo: 'sierra', t: 0.2, giro: -0.1, fondo: 66, alto: 30, pasos: [{ x: -130, ancho: 40, alto: 14 }, { x: 60, ancho: 24, alto: 0 }] },
-      { tipo: 'rio', t: 0.38, giro: 0.08, ancho: 18, puentes: [{ x: -60, ancho: 12 }], vados: [{ x: 100, ancho: 30 }] },
+      { tipo: 'rio', t: 0.38, giro: 0.08, ancho: 18, helado: true, puentes: [{ x: -60, ancho: 12 }], vados: [], grietas: [{ x: 100, ancho: 12 }, { x: -140, ancho: 9 }] },
       { tipo: 'bosque', t: 0.47, x: 50, r: 50 },
       { tipo: 'barranco', t: 0.56, giro: -0.12, ancho: 26, hondo: 12, puentes: [{ x: -150, ancho: 12 }, { x: -20, ancho: 10 }, { x: 115, ancho: 14 }] },
       { tipo: 'sierra', t: 0.76, giro: 0.06, fondo: 60, alto: 30, pasos: [{ x: -80, ancho: 26, alto: 0 }, { x: 110, ancho: 40, alto: 14 }] }],

@@ -35,6 +35,8 @@ pasillo despejado a lo largo del eje, y la IA/recuperación que vuelven «al cam
   t < 0.1 ni t > embudo.desde − 0.04; cada barranco con 2-4 puentes; cada sierra con 2-3 pasos (uno llano y estrecho, otro
   ancho y en cuesta = riesgo/premio); cada río con ≥ 1 puente y ≥ 1 vado; huecos a ≥ 60 u entre sí y a ≥ 40 u del borde.
   El hueco más corto en línea recta nunca está en x = 0 para todas las bandas (que «todo recto» no sea siempre lo mejor).
+- N2 (Nueva York): banda `{ tipo: 'manzanas', t, fondo, calles: [{x, ancho}] }` = fila de edificios de lado a lado (muro) cuyas
+  `calles` son los huecos (avenidas anchas y callejones ≥ 10 u); solo giro 0. Cuenta como banda que cruza (máx. 6 en total, 0-4 naturales).
 - Medidas mínimas por la rejilla (relieve 4 u, campo 8 u): puente ≥ 10 u de ancho, paso ≥ 22 u, barranco ≥ 22 u de ancho
   (más que un salto: vy 7, g 20 → ~0.7 s ≈ 17 u) y hondo ≥ 8 (muro por pendiente).
 

@@ -43,6 +43,7 @@ export function crearRelieve(stage, track) {
     const { d, t } = cerca(x, z);
     const w = track.sinCamino ? 1 : suave(Math.max(0, Math.min(1, (d - (ancho / 2 + 4)) / 24))); // aplanado junto al camino (N1b: sin camino no hay pasillo llano)
     h *= w;
+    for (const b of bandas) if (b.tipo === 'rio') { const av = Math.abs(coordBanda(b, x, z).v), hw = b.ancho / 2; if (av < hw + 28) h *= suave(Math.max(0, Math.min(1, (av - hw - 4) / 24))); } // N2: orillas llanas junto a un río de banda (en montaña/invierno la orilla era un talud = muro y tapaba puentes y vados)
     if (rios.length) { // lecho: hundimiento suave a −1.5 dentro del ancho del río (+4 u de orilla), sin tocar la calzada (d ≤ ancho/2 + 2)
       let k = 0; for (const r of rios) k = Math.max(k, 1 - suave(Math.max(0, Math.min(1, (dRio(x, z, r) - r.ancho / 2) / 8))));
       if (!track.sinCamino) k *= suave(Math.max(0, Math.min(1, (d - (ancho / 2 + 2)) / 8))); // sin camino no hay calzada que respetar

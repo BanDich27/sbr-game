@@ -55,6 +55,7 @@ export function crearRelieve(stage, track) {
       const p = av < hw - Lr ? 1 : av < hw ? 1 - suave((av - (hw - Lr)) / Lr) : 0; h += local * p;
       if (av < hw && !(g && Math.abs(u - g.u) <= g.ancho / 2)) muro = true; // toda la sierra es pared salvo el corredor de cada paso (nadie puede subirse a la cima y quedar encerrado)
     }
+    for (const b of bandas) if (b.tipo === 'manzanas') { const { u, v } = coordBanda(b, x, z); if (Math.abs(v) < b.fondo / 2 && !hueco(b, u)) muro = true; } // N2: fila de manzanas (muro) con calles
     for (const b of bandas) if (b.tipo === 'barranco') { // N1d: barranco = tajo de `hondo` u; paredes de 2 u (pendiente > 1 ⇒ muro); terreno aplanado a 20 u de los bordes
       const { v } = coordBanda(b, x, z), av = Math.abs(v), hw = b.ancho / 2;
       if (av < hw + 2) muro = true; // el tajo y 2 u de borde son pared (no transitables ni saltables); los puentes lo anulan después
@@ -64,7 +65,7 @@ export function crearRelieve(stage, track) {
     { const d0 = Math.hypot(x - p0.x, z - p0.z), dm = Math.hypot(x - pm.x, z - pm.z); if (d0 < 40 || dm < 50) h = 0; else if (track.sinCamino && (d0 < 80 || dm < 100)) h *= suave(Math.min(1, (d0 - 40) / 40)) * suave(Math.min(1, (dm - 50) / 50)); } // salida y meta a altura 0 (N2: sin camino, con rampa suave: sin escalón alrededor de la meta)
     if (emb && !cfg.manzanas && track.sinCamino) { // N1c: embudo en cuña (las paredes se cierran en diagonal en el 6 % siguiente a `desde`: sin esquina contra la que clavarse)
       const kk = suave(Math.max(0, Math.min(1, (t - emb.desde) / 0.06))), semi = emb.ancho / 2 + (stage.anchoMapa / 2 - emb.ancho / 2) * (1 - kk);
-      if (t >= emb.desde - 0.001 && d > semi) { h += Math.min(30, (d - semi) * 0.8); muro = true; }
+      if (t >= emb.desde - 0.001 && d > semi) { if (stage.decor !== 'ciudad') h += Math.min(30, (d - semi) * 0.8); muro = true; } // N2: en la ciudad la pared del embudo son edificios (manzanas), sin talud
     } else if (emb && !cfg.manzanas && t >= emb.desde && d > emb.ancho / 2) { h += Math.min(30, (d - emb.ancho / 2) * 0.8); muro = true; } // embudo: paredes (en ciudad lo hacen las manzanas)
     alt[j * W + i] = h; mur[j * W + i] = muro ? 1 : 0;
   }
@@ -85,6 +86,15 @@ export function crearRelieve(stage, track) {
       for (let j = Math.max(0, Math.ceil((m.z0 - L.zMin) / CELDA)); j <= Math.min(H - 1, Math.floor((m.z1 - L.zMin) / CELDA) - 1); j++)
         for (let i = Math.max(0, Math.ceil((m.x0 - L.xMin) / CELDA)); i <= Math.min(W - 1, Math.floor((m.x1 - L.xMin) / CELDA) - 1); i++) mur[j * W + i] = 1;
     }
+  }
+  // N2: rectángulos de edificios de las filas de manzanas (giro 0) y, en la ciudad sin camino, de las paredes del embudo (para buildManzanas)
+  for (const b of bandas) if (b.tipo === 'manzanas') {
+    const cortes = [L.xMin, ...b.huecos.flatMap(h => [h.u - h.ancho / 2, h.u + h.ancho / 2]).sort((p, q) => p - q), L.xMax];
+    for (let k = 0; k < cortes.length; k += 2) { const a = cortes[k], c = cortes[k + 1], n = Math.ceil((c - a) / 80); for (let q = 0; q < n; q++) manzanas.push({ x0: a + (c - a) * q / n, x1: a + (c - a) * (q + 1) / n, z0: b.cz - b.fondo / 2, z1: b.cz + b.fondo / 2 }); }
+  }
+  if (track.sinCamino && emb && stage.decor === 'ciudad') for (let z = emb.desde * stage.largo; z < L.zMax; z += 30) {
+    const kk = suave(Math.max(0, Math.min(1, (z / stage.largo - emb.desde) / 0.06))), semi = emb.ancho / 2 + (stage.anchoMapa / 2 - emb.ancho / 2) * (1 - kk) + 1;
+    if (L.xMax - semi > 8) for (const sg of [-1, 1]) manzanas.push({ x0: sg > 0 ? semi : L.xMin, x1: sg > 0 ? L.xMax : -semi, z0: z, z1: Math.min(L.zMax, z + 30) });
   }
   // Acantilados/paredes: celdas con pendiente > 1 (45°) son muro.
   for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i, g = Math.max(Math.abs(alt[k + 1] - alt[k - 1]), Math.abs(alt[k + W] - alt[k - W])) / (2 * CELDA), g2 = Math.max(Math.abs(alt[k + 1] - alt[k]), Math.abs(alt[k - 1] - alt[k]), Math.abs(alt[k + W] - alt[k]), Math.abs(alt[k - W] - alt[k])) / CELDA; if (g > 1 || g2 > 1.5) mur[k] = 1; } // N1d: también las celdas junto a un escalón brusco (el tajo de 2 u se «colaba» entre dos celdas)

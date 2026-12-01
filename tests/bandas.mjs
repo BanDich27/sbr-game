@@ -47,15 +47,16 @@ console.log('OK: bandas (barranco con 3 puentes, campo conectado por los puentes
 {
   const etapas = STAGES.filter(s => s.sinCamino); let n = 0;
   for (const s of etapas) {
-    const tr2 = new Track(s), bs = construirBandas(s, tr2), cruzan = bs.filter(x => ['rio', 'barranco', 'sierra'].includes(x.tipo)), W = s.anchoMapa / 2, f = m => fail('etapa ' + s.id + ': ' + m);
-    if (cruzan.length < 2 || cruzan.length > 4) f('bandas que cruzan: ' + cruzan.length);
+    const tr2 = new Track(s), bs = construirBandas(s, tr2), cruzan = bs.filter(x => ['rio', 'barranco', 'sierra', 'manzanas'].includes(x.tipo)), W = s.anchoMapa / 2, f = m => fail('etapa ' + s.id + ': ' + m);
+    const nat = cruzan.filter(x => x.tipo !== 'manzanas').length; if (cruzan.length < 2 || nat > 4 || cruzan.length > 6) f('bandas que cruzan: ' + cruzan.length); // N2: en la ciudad, filas de manzanas además de 0-4 bandas naturales
     const ts = bs.filter(x => x.tipo !== 'bosque').map(x => x.t).sort((a, c) => a - c);
     ts.forEach((t, i) => { if (t < 0.1 || t > (s.embudo?.desde ?? 1) - 0.04) f('banda fuera de rango t=' + t); if (i && t - ts[i - 1] < 0.12 - 1e-9) f('bandas demasiado juntas ' + ts[i - 1] + '/' + t); });
     for (const x of cruzan) {
       const np = x.huecos.filter(h => h.tipo === 'puente').length, nv = x.huecos.filter(h => h.tipo === 'vado').length, nd = x.huecos.filter(h => h.tipo === 'paso').length;
-      if (x.tipo === 'barranco' && (np < 2 || np > 4)) f('barranco con ' + np + ' puentes'); if (x.tipo === 'sierra' && (nd < 2 || nd > 3)) f('sierra con ' + nd + ' pasos'); if (x.tipo === 'rio' && (np < 1 || nv < 1)) f('río sin puente o sin vado');
+      if (x.tipo === 'barranco' && (np < 2 || np > 4)) f('barranco con ' + np + ' puentes'); if (x.tipo === 'sierra' && (nd < 2 || nd > 3)) f('sierra con ' + nd + ' pasos'); if (x.tipo === 'rio' && (np < 1 || nv < 1)) f('río sin puente o sin vado'); if (x.tipo === 'manzanas' && (x.huecos.length < 2 || x.huecos.length > 4)) f('manzanas con ' + x.huecos.length + ' calles');
       const us = x.huecos.map(h => h.u).sort((a, c) => a - c); us.forEach((u, i) => { if (i && u - us[i - 1] < 60) f('huecos a < 60 u'); }); for (const h of x.huecos) if (Math.abs(h.u) + h.ancho / 2 > W - 40 + 1e-9) f('hueco a < 40 u del borde (u=' + h.u + ')');
       for (const h of x.huecos) if (h.ancho < (h.tipo === 'paso' ? 22 : 10)) f('hueco demasiado estrecho u=' + h.u);
+      if (x.tipo === 'manzanas' && Math.abs(x.dz) > 1e-9) f('fila de manzanas con giro (los edificios van alineados a los ejes)');
     }
     if (!cruzan.some(x => !hueco(x, 0, 4))) f('todas las bandas tienen hueco en x = 0 (todo recto siempre es lo mejor)');
     tr2.rios = construirRios(s, tr2); const R2 = crearRelieve(s, tr2); tr2.relieve = R2; const C2 = crearCampoMeta(s, tr2, R2);

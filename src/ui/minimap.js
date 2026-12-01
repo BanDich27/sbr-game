@@ -14,7 +14,7 @@ export function dibujarBandas(g, proj, track, k = 1) {
   const linea = (b, u0, u1, col, lw) => { const a = P(b, u0), c = P(b, u1); g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); g.stroke(); };
   for (const b of track.bandas || []) {
     if (b.tipo === 'bosque') { const c = proj({ x: b.cx, z: b.cz }), e = proj({ x: b.cx + b.r, z: b.cz }); g.fillStyle = '#2f7a3a99'; g.beginPath(); g.arc(c[0], c[1], Math.abs(e[0] - c[0]), 0, 7); g.fill(); continue; }
-    const col = { barranco: '#5a3a20', rio: '#4aa8ff', sierra: '#8a8a94' }[b.tipo] || '#fff', lw = b.tipo === 'sierra' ? Math.max(3 * k, Math.abs(P(b, 0, b.fondo / 2)[1] - P(b, 0, -b.fondo / 2)[1])) : (b.tipo === 'barranco' ? 4 : 3) * k;
+    const col = { barranco: '#5a3a20', rio: '#4aa8ff', sierra: '#8a8a94', manzanas: '#9a4a32' }[b.tipo] || '#fff', lw = b.tipo === 'sierra' || b.tipo === 'manzanas' ? Math.max(3 * k, Math.abs(P(b, 0, b.fondo / 2)[1] - P(b, 0, -b.fondo / 2)[1])) : (b.tipo === 'barranco' ? 4 : 3) * k;
     const hs = [...b.huecos].sort((p, q) => p.u - q.u); let u = -W;
     for (const h of hs) { linea(b, u, h.u - h.ancho / 2, col, lw); linea(b, h.u - h.ancho / 2, h.u + h.ancho / 2, h.tipo === 'vado' ? '#a8d8ff' : '#f0e4b8', Math.max(lw * 0.8, 2 * k)); u = h.u + h.ancho / 2; }
     linea(b, u, W, col, lw);

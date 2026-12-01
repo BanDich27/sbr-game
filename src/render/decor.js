@@ -24,7 +24,7 @@ const TIPOS = {
     { geo: () => farolaGeo(), vc: true, n: 70, y: 0, sc: [1, 1], dist: [-2.5, -1.5] }, { geo: () => barrilGeo(), vc: true, n: 40, y: 0, sc: [0.9, 1.2], dist: [-1, 3] }],
 };
 export function buildDecor(stage, track) {
-  const grupo = new THREE.Group(), defs = (TIPOS[stage.decor] || []).filter(d => !(d.edif && stage.relieve?.manzanas)); // M3c: en la ciudad abierta los edificios son las manzanas
+  const grupo = new THREE.Group(), defs = (TIPOS[stage.decor] || []).filter(d => !(d.edif && (stage.relieve?.manzanas || stage.sinCamino))); // M3c: en la ciudad abierta los edificios son las manzanas
   const m = new THREE.Matrix4(), p = new THREE.Vector3(), tan = new THREE.Vector3();
   let seed = 7 + stage.id; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   let puntosSin0 = null; const gruposSin = {}, share = {}; // semilla compartida por grupo: mismas posiciones para las piezas de un mismo objeto

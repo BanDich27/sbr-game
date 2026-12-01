@@ -90,9 +90,14 @@ export const STAGES = [
     puntos: [[0, 0], [0, 160], [20, 180], [160, 180], [180, 200], [180, 360], [160, 380], [40, 380],
       [20, 400], [20, 560], [40, 580], [200, 580], [220, 600], [220, 760], [240, 780], [360, 780]],
     suelo: 0xa29c92, cielo: 0xe0c0d0, pista: 0x4a4542,
-    abierto: true, relieveFisico: true, embudo: { desde: 0.9, ancho: 30 }, // M3c: cuadrícula de calles (cada calle es una ruta); llegada por la avenida final
-    relieve: { manzanas: { paso: 90, calle: 22 } },
-    terreno: { resistencia: 1.0 }, rios: [{ t: 0.5, largo: 220, ancho: 10 }], decor: 'ciudad', peligro: null, jefe: 'd4c', jefeT: 0.75, eventos: [{ tipo: 'carruajes', zona: [0.3, 0.9] }],
+    abierto: true, relieveFisico: true, sinCamino: true, largo: 1500, anchoMapa: 400, embudo: { desde: 0.9, ancho: 30 }, // N2: sin camino; filas de manzanas de lado a lado (las calles son los pasos: avenidas anchas y callejones estrechos), canal con puentes y vado; llegada por la avenida final entre edificios
+    obstaculos: [{ tipo: 'manzanas', t: 0.15, fondo: 60, calles: [{ x: -120, ancho: 22 }, { x: -10, ancho: 12 }, { x: 110, ancho: 24 }] },
+      { tipo: 'rio', t: 0.3, giro: 0, ancho: 20, puentes: [{ x: -60, ancho: 14 }, { x: 100, ancho: 12 }], vados: [{ x: -150, ancho: 20 }] },
+      { tipo: 'manzanas', t: 0.45, fondo: 70, calles: [{ x: -150, ancho: 20 }, { x: -40, ancho: 24 }, { x: 60, ancho: 12 }, { x: 150, ancho: 20 }] },
+      { tipo: 'manzanas', t: 0.6, fondo: 60, calles: [{ x: -100, ancho: 24 }, { x: 20, ancho: 12 }, { x: 130, ancho: 22 }] },
+      { tipo: 'manzanas', t: 0.75, fondo: 60, calles: [{ x: -70, ancho: 22 }, { x: 80, ancho: 24 }] }],
+    relieve: {},
+    terreno: { resistencia: 1.0 }, decor: 'ciudad', peligro: null, jefe: 'd4c', jefeT: 0.68, eventos: [{ tipo: 'carruajes', zona: [0.3, 0.9] }],
   },
 ];
 

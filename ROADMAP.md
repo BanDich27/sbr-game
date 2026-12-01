@@ -13,7 +13,7 @@ Spec: `docs/specs/fase21.md`. Capturas de R8 en `capturas/r8/` y `ETAPA=n node s
 - [ ] BB4 [dev] Rendimiento medido en móvil (`scripts/perf-movil.mjs`, CPU ×4, 390×844) y contador de draw calls fiable; cierra AA6/Y5/X10b/V11 → §BB4
 - [x] BB8 [dev] Tiempo hasta «¡YA!»: desglose por fase con `?debug` y recorte de la más cara (incluye QA-163) → §BB8
 - [x] BB7 [dev] Ambiente sonoro por bioma (olas, viento, ranas, ciudad) por WebAudio → §BB7
-- [ ] MC2c [dev] E1: el río llega al mar (ría en la playa, solo render) → §MC2c
+- [x] MC2c [dev] E1: el río llega al mar (ría en la playa, solo render) → §MC2c
 - [ ] [opus] R9 Revisión visual tras BB1, BB2, BB5 y MC2b/MC2c: HUD vertical y táctil, salto en vuelo, cenital E1/E4/E5; Stands de cerca de los roles control y melee a media carrera.
 
 ## Fase 20: MAPAS COHERENTES + JUGABILIDAD SIMPLE (directivas 2026-12-01) — PRIORIDAD MÁXIMA, VA ANTES QUE TODO

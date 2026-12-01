@@ -117,10 +117,14 @@ export class Track {
     // Ríos (el camino pasa por encima como puente: la cinta está a y=0.05)
     this.rios ||= construirRios(this.stage, this);
     for (const r of this.rios) {
-      const len = Math.hypot(r.bx - r.ax, r.bz - r.az);
+      let { ax, az, bx, bz } = r; // MC2c: en la playa el río se prolonga por el lado del mar (oeste) hasta la costa y acaba en una ría de 1.5× ancho
+      const ria = this.sinCamino && this.stage.decor === 'playa' && !!r.banda;
+      if (ria) { const oeste = ax < bx ? 'a' : 'b', l0 = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / l0, uz = (bz - az) / l0, EXT = 70; if (oeste === 'a') { ax -= ux * EXT; az -= uz * EXT; } else { bx += ux * EXT; bz += uz * EXT; } }
+      const len = Math.hypot(bx - ax, bz - az);
       const w = new THREE.Mesh(new THREE.PlaneGeometry(r.ancho, len, 2, Math.ceil(len / 4)), new THREE.MeshLambertMaterial({ color: r.banda?.helado ? 0xcfe6f2 : 0x2a7fd4 }));
-      w.rotation.x = -Math.PI / 2; w.rotation.z = Math.atan2(r.bx - r.ax, r.bz - r.az) + Math.PI; w.userData.rio = { ax: r.ax, az: r.az, bx: r.bx, bz: r.bz, ancho: r.ancho }; // MC13: el agua se asienta al nivel de las orillas (no al fondo del cauce)
-      w.position.set((r.ax + r.bx) / 2, r.banda?.helado ? 0.05 : 0.03, (r.az + r.bz) / 2); g.add(w);
+      w.rotation.x = -Math.PI / 2; w.rotation.z = Math.atan2(bx - ax, bz - az) + Math.PI; w.userData.rio = { ax, az, bx, bz, ancho: r.ancho }; // MC13: el agua se asienta al nivel de las orillas (no al fondo del cauce)
+      w.position.set((ax + bx) / 2, r.banda?.helado ? 0.05 : 0.03, (az + bz) / 2); g.add(w);
+      if (ria) { const oeste = ax < bx ? [ax, az, (bx - ax) / len, (bz - az) / len] : [bx, bz, (ax - bx) / len, (az - bz) / len], L = 60, m = new THREE.Mesh(new THREE.PlaneGeometry(r.ancho * 1.5, L, 1, 4), new THREE.MeshLambertMaterial({ color: 0x2a7fd4 })); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.atan2(bx - ax, bz - az) + Math.PI; m.userData.rio = { ax: oeste[0], az: oeste[1], bx: oeste[0] + oeste[2] * L, bz: oeste[3] * L + oeste[1], ancho: r.ancho * 1.5 }; m.position.set(oeste[0] + oeste[2] * L / 2, 0.035, oeste[1] + oeste[3] * L / 2); g.add(m); }
       for (const gr of r.banda?.grietas || []) { const m = new THREE.Mesh(new THREE.PlaneGeometry(r.ancho, gr.ancho), new THREE.MeshLambertMaterial({ color: 0x1c4f8a })); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.atan2(r.bx - r.ax, r.bz - r.az) + Math.PI; m.position.set(r.banda.cx + r.banda.dx * gr.u, 0.07, r.banda.cz + r.banda.dz * gr.u); g.add(m); }
     }
     if (this.sinCamino) { const v = buildVados(this); if (v) g.add(v); } // N1o: pisaderas y espuma en los vados

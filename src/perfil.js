@@ -5,7 +5,7 @@ import { limpiaPase } from './pase.js';
 import { VESTUARIO, PRECIOS, RANGO_DORADO } from './data/vestuario.js';
 import { CABALLOS, TOPE_MOD } from './data/caballos.js';
 // Perfil del jugador (H4/H5/H6): dólares, XP, mejoras de caballo y desbloqueos. Lógica pura + localStorage con try/catch.
-export const PERFIL_VACIO = { v: 1, dolares: 0, xp: 0, spinXp: 0, mejoras: { velocidad: 0, resistencia: 0, salto: 0, manejo: 0 }, desbloqueados: [], desafios: {}, logros: {}, contratos: null, racha: null, semanal: null, pase: null, titulo: null, retos: {}, cuadra: { comprados: ['propio'], puesto: 'propio' }, vestuario: { comprados: [], puesto: {} }, equipo: { comprados: [], puestos: [] }, album: {}, partidas: PARTIDAS_VACIAS, tutorialHecho: false };
+export const PERFIL_VACIO = { v: 1, dolares: 0, xp: 0, spinXp: 0, mejoras: { velocidad: 0, resistencia: 0, salto: 0, manejo: 0 }, desbloqueados: [], desafios: {}, logros: {}, contratos: null, racha: null, semanal: null, pase: null, titulo: null, retos: {}, cuadra: { comprados: ['propio'], puesto: 'propio' }, vestuario: { comprados: [], puesto: {} }, equipo: { comprados: [], puestos: [] }, album: {}, partidas: PARTIDAS_VACIAS, tutorialHecho: false, retoDia: null };
 export const RANGOS = [[0, 'Novato'], [300, 'Jinete'], [800, 'Veterano'], [1600, 'As del galope'], [3000, 'Campeón'], [5000, 'Leyenda']];
 export const MEJORAS = { velocidad: 'Velocidad', resistencia: 'Resistencia', salto: 'Salto', manejo: 'Manejo' };
 export const MAX_MEJORA = 5;

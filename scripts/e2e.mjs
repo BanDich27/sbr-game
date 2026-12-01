@@ -37,8 +37,8 @@ async function probarMenu() {
 async function probarCarrera(modo) {
   console.log('e2e: probando', modo);
   let resumen = '';
-  const final = modo === 'final', modoJuego = final ? 'campeonato' : modo;
-  const init = { fn: ([j, m, f]) => { sessionStorage.setItem('sbrPlayer', j); sessionStorage.setItem('sbrModo', m); if (f) sessionStorage.setItem('sbrCamp', JSON.stringify({ dificultad: 'normal', etapaActual: 4, puntos: {}, tiempo: {}, semilla: 1 })); }, arg: [RACERS[0].id, modoJuego, final] };
+  const final = modo === 'final', modoJuego = final ? 'campeonato' : modo === 'reto' ? 'rapida' : modo;
+  const init = { fn: ([j, m, f, r]) => { sessionStorage.setItem('sbrPlayer', j); sessionStorage.setItem('sbrModo', m); if (r) sessionStorage.setItem('sbrReto', '1'); if (f) sessionStorage.setItem('sbrCamp', JSON.stringify({ dificultad: 'normal', etapaActual: 4, puntos: {}, tiempo: {}, semilla: 1 })); }, arg: [RACERS[0].id, modoJuego, final, modo === 'reto'] };
   const page = await nuevaPagina(modo, init);
   await page.goto(base + '?debug&sinpres');
   await page.waitForFunction(() => document.querySelector('#h-cnt')?.textContent.includes('YA'), null, { timeout: 90000 }); // carga + cuenta atrás (lenta con WebGL por software)
@@ -62,7 +62,7 @@ async function probarCarrera(modo) {
   if (!res.prem.includes('+$')) errores.push(`[${modo}] sin recompensa en resultados: «${res.prem}»`);
   if (!res.perfil) errores.push(`[${modo}] sbrPerfil no se guarda en localStorage`);
   else {
-    if (modo !== "rapida" && !res.perfil.contratos) /* QA-199: la rápida no progresa contratos */  errores.push(`[${modo}] contratos no se guardan`);
+    if (modo !== "rapida" && modo !== "reto" && !res.perfil.contratos) /* QA-199: la rápida no progresa contratos */  errores.push(`[${modo}] contratos no se guardan`);
     if (!res.perfil.pase) errores.push(`[${modo}] pase no se guarda`);
     if (['campeonato', 'eliminatoria', 'semanal'].includes(modo) && !(res.perfil.dolares > 0 && res.perfil.xp > 0)) errores.push(`[${modo}] dólares/XP no se guardan (${res.perfil.dolares}/${res.perfil.xp})`);
   }

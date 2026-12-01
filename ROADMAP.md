@@ -5,12 +5,12 @@ Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fid
 
 ## Fase 23: «Una más» todos los días (Director 2026-12-01, tras R10; ordenado por valor) — VA DESPUÉS DE CC6
 Spec: `docs/specs/fase23.md`. Ninguna tarea añade teclas.
-- [ ] DD1 [dev] Reto del día = Carrera rápida con semilla del día (sustituye a «Desafío diario» en el menú), mejor marca y medalla en el botón, racha → §DD1
+- [x] DD1 [dev] Reto del día = Carrera rápida con semilla del día (sustituye a «Desafío diario» en el menú), mejor marca y medalla en el botón, racha → §DD1
 - [ ] DD2 [dev] Fantasma de tu mejor marca en la rápida/reto (grabación a 10 Hz, jinete translúcido, «Fantasma +2.3 s») → §DD2
 - [ ] DD3 [dev] Algo pasa siempre en la rápida: 1 evento garantizado a mitad y 1 atajo con riesgo señalizado → §DD3
 - [ ] DD4 [dev] Resultados en una sola pantalla (≤ 3 tarjetas, «Detalles ▸», «Te faltan…» a la vista) + tarjeta «¡Nuevo: …!» con imagen → §DD4
 - [ ] DD5 [dev] ¿Quién me ha dado? Etiqueta del Stand sobre el rival que lo usa cerca y aviso «Diego: Mordisco» → §DD5
-- [ ] DD6 [dev] Brújula clara («🦴 Parte del Santo ↗ 149 m» en píldora) y paso del tutorial que no tapa el caballo en vertical → §DD6
+- [x] DD6 [dev] Brújula clara («🦴 Parte del Santo ↗ 149 m» en píldora) y paso del tutorial que no tapa el caballo en vertical → §DD6
 - [ ] DD7 [dev] Ahorro de batería en táctil: tope 30 FPS en carrera, 20 en menú/resultados, sin render con pausa/pestaña oculta → §DD7
 - [ ] DD8 [dev] Música que acompaña: capas al ir 1.º, definitiva y final; ducking en avisos grandes → §DD8
 - [ ] DD9 [dev] Accesibilidad: colores accesibles con formas (roles, medallas, minimapa) y «reducir movimiento» → §DD9

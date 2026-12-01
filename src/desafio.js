@@ -40,3 +40,24 @@ export function desafioSemanal(fecha, jugadorId) {
   for (let i = otros.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [otros[i], otros[j]] = [otros[j], otros[i]]; }
   return { semana: sem, etapa, regla: REGLAS[((sem % 5) + 5) % 5], rivales: otros.slice(0, 5) };
 }
+
+// DD1: Reto del día = Carrera rápida con la semilla de la fecha (igual para todos los jugadores ese día).
+import { elegirRivales } from './race/rapida.js';
+import { diasEntre } from './racha.js';
+export const PREMIO_RETO = { bronce: { dolares: 100, xp: 30 }, plata: { dolares: 200, xp: 60 }, oro: { dolares: 400, xp: 120 } };
+const RANGO_MEDALLA = { bronce: 1, plata: 2, oro: 3 };
+// → { etapa (índice 0-6), semilla, rivales: 5 ids }. `ids` = todos los corredores; el jugador se quita de la lista y se completa con el siguiente.
+export function retoDelDia(fecha, ids, jugadorId = null, nEtapas = 7) {
+  const semilla = (fecha * 2654435761) >>> 0, r = mulberry(semilla), etapa = Math.floor(r() * nEtapas);
+  return { etapa, semilla, rivales: elegirRivales(ids, 6, semilla).filter(id => id !== jugadorId).slice(0, 5) };
+}
+// Estado del reto en el perfil: { fecha, mejor (s), medalla, racha, ultima }. → { retoDia, premio, nuevaMedalla }. Premio solo al mejorar la medalla del día; racha: +1 si ayer también se completó.
+export function actualizarReto(estado, fecha, tiempo, medalla) {
+  const e = { fecha: 0, mejor: 0, medalla: null, racha: 0, ultima: 0, ...(estado || {}) }; let premio = { dolares: 0, xp: 0 }, nueva = false;
+  if (e.fecha !== fecha) { e.racha = e.ultima && diasEntre(e.ultima, fecha) === 1 ? e.racha : 0; e.fecha = fecha; e.mejor = 0; e.medalla = null; } // día nuevo
+  if (!(tiempo > 0)) return { retoDia: e, premio, nuevaMedalla: false };
+  if (e.ultima !== fecha) { e.racha += 1; e.ultima = fecha; }
+  if (!e.mejor || tiempo < e.mejor) e.mejor = Math.round(tiempo * 10) / 10;
+  if (medalla && (RANGO_MEDALLA[medalla] || 0) > (RANGO_MEDALLA[e.medalla] || 0)) { premio = PREMIO_RETO[medalla]; e.medalla = medalla; nueva = true; }
+  return { retoDia: e, premio, nuevaMedalla: nueva };
+}

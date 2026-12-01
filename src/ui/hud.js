@@ -1,6 +1,8 @@
 import { anilloTactil } from './touch.js';
 import { registrarPartida } from '../dificultadSugerida.js';
 import { premioRapido } from '../race/rapida.js';
+import { actualizarReto } from '../desafio.js';
+const esRetoDia = () => { try { return sessionStorage.getItem('sbrReto') === '1'; } catch { return false; } };
 import { medallaDeTiempo, MEDALLAS_TIEMPO, ESTRELLAS } from '../data/medallasTiempo.js';
 import { STAGES } from '../data/stages.js';
 import { ROLES } from '../data/stands.js';
@@ -64,6 +66,7 @@ export class Hud {
     this.modo = store.get('sbrModo') || 'campeonato';
     addEventListener('keydown', e => { if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat && getComputedStyle(this.el.querySelector('#h-res')).display !== 'none' && document.activeElement?.tagName !== 'BUTTON' && !document.querySelector('[data-modal]')) { e.preventDefault(); this.next.click(); } }); // JS8: «Siguiente» con Enter/Espacio
     this.next.onclick = () => {
+      if (this.modo === 'rapida' && esRetoDia()) { location.reload(); return; } // DD1: Reintentar el reto (misma semilla)
       if (this.modo === 'rapida') { try { sessionStorage.removeItem('sbrSemRapida'); } catch {} store.set('sbrEtapa', String(Math.floor(Math.random() * 7))); location.reload(); return; } // CC1: «Otra»: misma configuración, etapa y rivales nuevos
       if (this.modo !== 'campeonato') { // H11: contrarreloj / exploración: guarda el récord y vuelve al menú
         const id0 = store.get('sbrPlayer'), mi0 = this.lastRes.find(r => r.id === id0);
@@ -119,7 +122,7 @@ export class Hud {
     this.metaT.textContent = `Meta: ${Math.round(Math.hypot(mx, mz))} m`;
     { // X8b: rombo dorado en la brújula con la distancia a la parte libre más cercana (< 150 u)
       let m = null, md = 150; for (const pa of race.partes || []) if (!pa.dueño) { const dd = Math.hypot(pa.x - player.x, pa.z - player.z); if (dd < md) { md = dd; m = pa; } }
-      if (m) { const ang = Math.atan2(Math.sin(player.heading) * (m.z - player.z) - Math.cos(player.heading) * (m.x - player.x), Math.cos(player.heading) * (m.z - player.z) + Math.sin(player.heading) * (m.x - player.x)); this.metaT.textContent += ` · ${['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'][Math.round(((ang % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / (Math.PI / 4)) % 8]}◆ ${Math.round(md)} m`; this.metaT.style.color = ''; }
+      if (m) { const ang = Math.atan2(Math.sin(player.heading) * (m.z - player.z) - Math.cos(player.heading) * (m.x - player.x), Math.cos(player.heading) * (m.z - player.z) + Math.sin(player.heading) * (m.x - player.x)); this.metaT.textContent += ` · 🦴 ${['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'][Math.round(((ang % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / (Math.PI / 4)) % 8]} ${Math.round(md)} m`; this.metaT.style.color = ''; }
     }
     this.t.textContent = fmt(race.time);
     this.pos.textContent = `${race.position(player)}º / ${race.racers.length}`;
@@ -190,7 +193,7 @@ export class Hud {
         const eq = puntosEquipo(this.lastRes.slice().sort((x, y) => (y.finished - x.finished) || (x.time - y.time)));
         this.gc.innerHTML = '<h2>Equipos (menos puntos = mejor)</h2><table>' + eq.map((e, i) => `<tr><td>${i + 1}º</td><td style="color:${BANDOS[e.bando].color}">${BANDOS[e.bando].nombre}${bandoDe(store.get('sbrPlayer') || '') === e.bando ? ' ★' : ''}</td><td>${e.puntos} pts</td></tr>`).join('') + '</table>';
       }
-      this.next.textContent = this.modo === 'rapida' ? 'Otra' : this.modo !== 'campeonato' ? 'Volver al menú' : ult ? 'Terminar' : 'Siguiente etapa';
+      this.next.textContent = this.modo === 'rapida' ? (esRetoDia() ? 'Reintentar' : 'Otra') : this.modo !== 'campeonato' ? 'Volver al menú' : ult ? 'Terminar' : 'Siguiente etapa';
       if (!camp0) this.gc.innerHTML = '';
       { // H4: recompensa en dólares y XP (una vez por carrera; solo si el jugador terminó)
         const id = store.get('sbrPlayer'), mi = this.lastRes.find(r => r.id === id), pl = race.racers.find(r => r.def.id === id);
@@ -225,12 +228,14 @@ export class Hud {
           if (this.modo === 'rapida') rec = premioRapido(rec); // CC1: ×0.4 de una etapa
           if ((this.modo === 'contrarreloj' || this.modo === 'rapida') && mi?.finished) { // CC7: medalla de tiempo (la rápida escala por el largo del tramo)
             const sid = race.track.stage.id, fac = race.track.stage.largo && race.track.stage.rapida ? race.track.stage.largo / (STAGES.find(s => s.id === sid)?.largo || 1500) : 1, md = medallaDeTiempo(sid, mi.time, fac), M = MEDALLAS_TIEMPO[sid];
+            if (this.modo === 'rapida' && esRetoDia()) { const ra = actualizarReto(leerPerfil().retoDia, fechaHoy(), mi.time, md); this._retoDia = ra.retoDia; rec = { dolares: rec.dolares + ra.premio.dolares, xp: rec.xp + ra.premio.xp }; extraTxt += '<br>Reto del día · racha ' + ra.retoDia.racha + (ra.nuevaMedalla ? ' · ¡medalla nueva! +$' + ra.premio.dolares : ''); } // DD1
             extraTxt += md ? '<br>' + ESTRELLAS[md] + ' Medalla de ' + md : (M ? '<br>Medalla de bronce a ' + Math.round(M.bronce * fac) + ' s' : '');
           }
           if (this.modo === 'contrarreloj') rec = { dolares: 0, xp: 0 }; // sin premio: solo récord y fantasma
           else if (this.modo === 'exploracion' || this.modo === 'jefes') { const d = 150 * (pl.partes || 0) + 300 * (pl.jefes || 0); rec = { dolares: d, xp: Math.round(d / 5) }; }
           const perfilAntes = leerPerfil(), a = aplicarRecompensa(perfilAntes, rec, pl.spinGanado || 0); // CC4: perfilAntes para detectar desbloqueos
           if (pl.usosUtiles && this.modo !== 'contrarreloj') { const sid = pl.def.stand || pl.def.tecnica, nv0 = nivelStand((a.perfil.maestria || {})[sid]); a.perfil = sumarMaestria(a.perfil, sid, pl.usosUtiles); extraTxt += '<br>+' + pl.usosUtiles + ' maestría de Stand' + (nivelStand(a.perfil.maestria[sid]) > nv0 ? ' · ¡NIVEL ' + nivelStand(a.perfil.maestria[sid]) + '!' : ''); } // Y8
+          if (this._retoDia) { a.perfil.retoDia = this._retoDia; this._retoDia = null; } // DD1
           if (this.modo === 'semanal' && this.semanalOk !== undefined) a.perfil.semanal = this.semanalOk;
           if (this.modo === 'desafio' && this.desafioOk) { a.perfil.desafios[fechaHoy()] = true; }
           const lg = this.modo === 'contrarreloj' || this.modo === 'rapida' ? { perfil: a.perfil, nuevos: [] } : comprobarLogros(a.perfil, { puesto, finished: true, velMax: (pl.velMax || 0) * 3.6, aciertos: pl.aciertos || 0, mejorCombo: pl.mejorCombo || 0, partes: pl.partes || 0, jefes: pl.jefes || 0, modo: this.modo, dificultad: store.get('sbrDif') || 'normal' }, fechaHoy());

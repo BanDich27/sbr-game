@@ -32,7 +32,7 @@ import { Recovery, recolocar, debeRecolocar } from './race/recovery.js';
 import { ganarSpin, qDe, objetivoAuto } from './stands/standSystem.js';
 import { openControles } from './ui/ayuda.js';
 import { feedback } from './ui/feedback.js';
-import { desafioDe, desafioSemanal, fechaHoy } from './desafio.js';
+import { desafioDe, desafioSemanal, fechaHoy, retoDelDia } from './desafio.js';
 import { JEFES } from './race/jefes.js';
 import { leerPerfil, guardarPerfil, modsDePerfil, nivelMaestria, nivelStand, registrarParte, bonusAlbum } from './perfil.js';
 import { CABALLOS } from './data/caballos.js';
@@ -86,9 +86,10 @@ if (modo === 'campeonato') store.set('sbrCamp', JSON.stringify(camp.toJSON())); 
 const nemId = modo === 'campeonato' ? nemesisDe(camp.nemesis) : null;
 const desafio = modo === 'desafio' ? desafioDe(fechaHoy(), chosen) : null; // H13
 const semanal = modo === 'semanal' ? desafioSemanal(fechaHoy(), chosen) : null; // U3
+const esReto = modo === 'rapida' && (() => { try { return sessionStorage.getItem('sbrReto') === '1'; } catch { return false; } })(), retoInfo = esReto ? retoDelDia(fechaHoy(), RACERS.map(r => r.id), chosen) : null; // DD1: Reto del día (rápida con la semilla de la fecha)
 if (modo === 'jefes') camp.etapaActual = ORDEN_JEFES[estadoJefes((() => { try { return JSON.parse(store.get('sbrJefes')); } catch { return null; } })()).i % ORDEN_JEFES.length]; // T8
-else if (modo !== 'campeonato') camp.etapaActual = semanal ? semanal.etapa : desafio ? desafio.etapa : Math.min(STAGES.length - 1, Math.max(0, +store.get('sbrEtapa') || 0));
-const semillaRapida = (() => { try { const v = +sessionStorage.getItem('sbrSemRapida'); if (v) return v; const n = 1 + Math.floor(Math.random() * 1e9); sessionStorage.setItem('sbrSemRapida', String(n)); return n; } catch { return 1; } })(); // CC1
+else if (modo !== 'campeonato') camp.etapaActual = retoInfo ? retoInfo.etapa : semanal ? semanal.etapa : desafio ? desafio.etapa : Math.min(STAGES.length - 1, Math.max(0, +store.get('sbrEtapa') || 0));
+const semillaRapida = retoInfo ? retoInfo.semilla : (() => { try { const v = +sessionStorage.getItem('sbrSemRapida'); if (v) return v; const n = 1 + Math.floor(Math.random() * 1e9); sessionStorage.setItem('sbrSemRapida', String(n)); return n; } catch { return 1; } })(); // CC1
 const stage = modo === 'arena' ? etapaArena(STAGES[Math.min(camp.etapaActual, STAGES.length - 1)]) : modo === 'rapida' ? tramoRapido(STAGES[Math.min(camp.etapaActual, STAGES.length - 1)], semillaRapida) : STAGES[Math.min(camp.etapaActual, STAGES.length - 1)]; // W7: la arena es un círculo con el decorado de la etapa
 const scene = new THREE.Scene();
 const lluvia = llueve(stage, fechaHoy()) && modo !== 'contrarreloj'; // V6 (Contrarreloj sin clima: récords comparables)
@@ -99,6 +100,7 @@ const tormentaCol = new THREE.Color(0xc8a060), cieloCol = new THREE.Color(cieloE
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 2000);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.domElement.addEventListener("webglcontextlost", e => e.preventDefault()); // DD10: permite que el contexto WebGL se restaure solo (si no, la pantalla se queda en negro)
 renderer.setSize(innerWidth, innerHeight);
 document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x886644, 1.1));
@@ -156,7 +158,7 @@ let phase = 0;
 const arenaRival = modo === 'arena' ? (() => { const l = RACERS.filter(r => r.id !== def.id && r.id !== 'ringo' && r.id !== 'blackmore'); return l[Math.floor(Math.random() * l.length)].id; })() : null; // W7: un rival al azar
 const tutorialActivo = debeHaberTutorial(leerPerfil(), modo); let tutEst = tutorialActivo ? estadoTutorial() : null; // CC5: tutorial jugable (perfil nuevo, primera carrera)
 const adaptativo = modo === 'campeonato' ? ajusteAdaptativo(camp.historial) : 1; // CC9: ±8 % máx. según las últimas etapas
-const idsRapida = modo === 'rapida' ? elegirRivales(RACERS.filter(r => r.id !== def.id).map(r => r.id), RIVALES_RAPIDA, semillaRapida) : []; // CC1
+const idsRapida = retoInfo ? retoInfo.rivales : modo === 'rapida' ? elegirRivales(RACERS.filter(r => r.id !== def.id).map(r => r.id), RIVALES_RAPIDA, semillaRapida) : []; // CC1
 const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || idsRapida.includes(r.id) || r.id === arenaRival || modo === 'eliminatoria' || (modo === 'relevos' && r.id !== 'ringo' && r.id !== 'blackmore') || (desafio && desafio.rivales.includes(r.id)) || (semanal && semanal.rivales.includes(r.id)))).map(d => { const r = new Racer(d); if (modo === 'relevos') r.bando = bandoDe(d.id); initAi(r, { dificultad: semanal?.regla.id === 'rivalesFuria' ? 'dificil' : camp.dificultad, etapa: camp.etapaActual, progresivo: modo === 'campeonato' }); if (adaptativo !== 1) r.ai.dif *= adaptativo; /* CC9 */ if (tutorialActivo) r.ai.dif *= 0.7; /* CC5: los rivales arrancan al 70 % durante el tutorial */ const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(nombreCorto(d), d.id === nemId ? '#ff4040' : '#fff', d.id === nemId)); if (d.id === nemId) r.ai.dif *= 1.05; const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
 // F2: avisos grandes y temblor de cámara
 let arena = null, arenaPausa = 0, zonasG = null;
@@ -372,7 +374,7 @@ function consejos(dt) {
     if (race.time > 0.3) {
       tutEst = pasoTutorial(tutEst, { acel: input.acel, sprint: input.sprint, stand: input.stand }, dt);
       if (tutEst.fin) { for (const x of rivals) x.r.ai.dif /= 0.7; consejoEl.style.opacity = 0; try { guardarPerfil({ ...leerPerfil(), tutorialHecho: true }); } catch {} tutEst = null; return; }
-      consejoEl.textContent = textoTutorial(tutEst); consejoEl.style.opacity = 1; consejoT = 0.5;
+      consejoEl.textContent = textoTutorial(tutEst); consejoEl.style.opacity = 1; consejoT = 0.5; if (innerHeight > innerWidth) { consejoEl.style.top = 'auto'; consejoEl.style.bottom = '240px'; } /* DD6: en vertical, encima de la barra de resistencia (no tapa el caballo) */
     }
     return;
   }
@@ -384,6 +386,7 @@ function consejos(dt) {
     usoE: race.stands.nPlayer > 0, rivalCerca: race.racers.some(o => o !== player && !o.eliminado && Math.hypot(o.x - player.x, o.z - player.z) < 4), pozoCerca: !!track.pozos?.some(w => Math.hypot(player.x - w.x, player.z - w.z) < 30), stamina: player.stamina, rampaCerca: rampa };
   const id = siguienteConsejo(e, consejosVistos); if (!id || (stage.id !== 1 && id !== 'rampa')) return;
   consejosVistos.push(id); try { localStorage.setItem('sbrConsejos', JSON.stringify(consejosVistos)); } catch {}
+  if (innerHeight > innerWidth) { consejoEl.style.top = '56%'; consejoEl.style.bottom = 'auto'; }
   consejoEl.textContent = textoConsejo(id, player.st?.def?.rol || STANDS[player.def.stand]?.rol, apuntable(), player.st?.id || player.def.stand); consejoEl.style.opacity = 1; consejoT = 3.5;
 }
 const presCard = document.createElement('div'); presCard.style.cssText = 'position:fixed;bottom:12%;left:50%;transform:translateX(-50%);min-width:240px;padding:10px 20px;background:#000c;color:#fff;font:bold 22px sans-serif;border:4px solid #ffd34a;border-radius:10px;z-index:7;text-align:center;display:none;pointer-events:none'; document.body.appendChild(presCard);

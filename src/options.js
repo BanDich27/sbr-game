@@ -1,5 +1,5 @@
 // Opciones del jugador (localStorage 'sbrOpts'). Valores por defecto si falta o está corrupto.
-export const DEFECTO = { zurdo: false, autoGalope: true, vibracion: true, volumen: 0.7, silencio: false, calidad: 'auto', camara: 'normal', reducirDestellos: false, hudGrande: false, musica: 0.5, consejos: true, daltonico: false, hudEscala: 1, teclas: { stand: 'KeyE', mov2: 'KeyQ', ult: 'KeyF', salto: 'Space', sprint: 'ShiftLeft' } };
+export const DEFECTO = { zurdo: false, autoGalope: true, vibracion: true, volumen: 0.7, silencio: false, calidad: 'auto', camara: 'normal', reducirDestellos: false, hudGrande: false, hudCompleto: false, musica: 0.5, consejos: true, daltonico: false, hudEscala: 1, teclas: { stand: 'KeyE', mov2: 'KeyQ', ult: 'KeyF', salto: 'Space', sprint: 'ShiftLeft' } };
 // T9: remapeo. Acciones → código de tecla por defecto.
 export const TECLAS = { stand: 'KeyE', mov2: 'KeyQ', ult: 'KeyF', salto: 'Space', sprint: 'ShiftLeft' };
 export const ACCIONES = { stand: 'Stand / habilidad 1', mov2: 'Habilidad 2', ult: 'Definitivo', salto: 'Saltar', sprint: 'Esprintar' };
@@ -28,7 +28,7 @@ export function leerOpciones(storage = globalThis.localStorage) {
     return {
       volumen: typeof o.volumen === 'number' ? Math.min(1, Math.max(0, o.volumen)) : DEFECTO.volumen,
       silencio: !!o.silencio, calidad: o.calidad === 'baja' ? 'baja' : o.calidad === 'alta' ? 'alta' : 'auto',
-      camara: ['cerca', 'lejos'].includes(o.camara) ? o.camara : 'normal', reducirDestellos: !!o.reducirDestellos, hudGrande: !!o.hudGrande, consejos: o.consejos !== false, daltonico: !!o.daltonico, hudEscala: typeof o.hudEscala === 'number' ? Math.min(1.4, Math.max(0.8, o.hudEscala)) : 1, musica: typeof o.musica === 'number' ? Math.min(1, Math.max(0, o.musica)) : DEFECTO.musica,
+      camara: ['cerca', 'lejos'].includes(o.camara) ? o.camara : 'normal', reducirDestellos: !!o.reducirDestellos, hudGrande: !!o.hudGrande, hudCompleto: !!o.hudCompleto, consejos: o.consejos !== false, daltonico: !!o.daltonico, hudEscala: typeof o.hudEscala === 'number' ? Math.min(1.4, Math.max(0.8, o.hudEscala)) : 1, musica: typeof o.musica === 'number' ? Math.min(1, Math.max(0, o.musica)) : DEFECTO.musica,
     zurdo: !!o.zurdo, autoGalope: o.autoGalope !== false, vibracion: o.vibracion !== false, teclas: limpiaTeclas(o.teclas) };
   } catch { return { ...DEFECTO, teclas: { ...TECLAS } }; }
 }

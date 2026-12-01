@@ -138,7 +138,7 @@ export class Hud {
     { // H8: poderes de las partes del Cadáver que tiene el jugador
       const tiene = ['ojos', 'brazo', 'corazon'].map(k => !!race.partes?.some(p => p.dueño === player && p.poder === k));
       [...this.poderes.children].forEach((sp, i) => { sp.style.opacity = tiene[i] ? 1 : 0.25; sp.style.color = tiene[i] ? '#ffd34a' : '#fff'; });
-      this.poderes.style.display = race.partes?.length ? 'block' : 'none';
+      this.poderes.style.display = race.partes?.length && opts.hudCompleto ? 'block' : 'none'; // JS7: HUD mínimo salvo «HUD completo»
     }
     { // H2: barra de Spin; llena brilla y avisa del definitivo (G)
       const sp = player.spin || 0, llena = sp >= 1 && !!ab?.definitivo;
@@ -149,7 +149,7 @@ export class Hud {
     }
     [1, 2, 3].forEach(sl => { // H1/H3/JS1: casillas Q (la elegida del Stand) y F (definitiva, barra de Spin); la casilla 2 ya no se usa
       const d = this.movs[sl - 1], qs = qDe(ab), mv = sl === 3 ? ab?.definitivo : sl === 1 ? ab?.extra?.[qs - 1] : null, slot = sl === 1 ? qs : sl;
-      est(d, 'display', mv ? 'block' : 'none'); est(d.lab, 'display', mv ? 'block' : 'none'); if (!mv) return; txt(d.lab, abrev(mv.nombre, 9)); // V10: subetiqueta fuera del círculo
+      est(d, 'display', mv ? 'block' : 'none'); est(d.lab, 'display', mv ? 'block' : 'none'); if (sl === 3) { d.style.left = this.movs[1].style.left; d.lab.style.left = this.movs[1].lab.style.left; } /* JS1: la F ocupa el hueco de la casilla 2 */ if (!mv) return; txt(d.lab, abrev(mv.nombre, 9)); // V10: subetiqueta fuera del círculo
       const cd = sl === 3 ? 1 - Math.min(1, player.spin || 0) : st.cds[slot], antes = d.dataset.cd > 0; d.dataset.cd = cd; est(d, 'borderColor', sl === 3 ? '#ffd700' : '#fff');
       est(d, 'background', ab.visual ? '#' + ab.visual.color.toString(16).padStart(6, '0') : '#888');
       txt(d.children[0], ['', nombreTecla(opts.teclas?.mov2 || 'KeyQ'), '', nombreTecla(opts.teclas?.ult || 'KeyF')][sl]); est(d.children[1], 'height', sl === 3 ? `${Math.round(cd * 100)}%` : `${Math.round(Math.min(100, cd / (mv.cooldown || 1) * 100))}%`); txt(d.children[2], '');

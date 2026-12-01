@@ -1,7 +1,7 @@
 const { crearRelieve } = await import('../src/race/relieve.js'); const { Racer } = await import('../src/race/racer.js');
 const { STAGES } = await import('../src/data/stages.js'); const { Track } = await import('../src/race/track.js'); const { getRacer } = await import('../src/data/racers.js');
 const fail = m => { console.error('FALLO relieveFisica:', m); process.exit(1); };
-const st = { ...STAGES.find(s => s.id === 4), sinCamino: false }, tr = new Track(st); tr.relieve = crearRelieve(st, tr);
+const st = { ...STAGES.find(s => s.id === 4), sinCamino: false, obstaculos: undefined }, tr = new Track(st); tr.relieve = crearRelieve(st, tr);
 const go = (r, s, n = 120) => { for (let i = 0; i < n; i++) r.update(1 / 60, { acel: 1, giro: 0, sprint: false }, tr); };
 // cuesta arriba frena el máximo, cuesta abajo lo sube
 const r = new Racer(getRacer('gyro')); r.pend = 0; const plano = r.maxSpeed(false); r.pend = 0.5; const sube = r.maxSpeed(false); r.pend = -0.5; const baja = r.maxSpeed(false);

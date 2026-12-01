@@ -1,7 +1,7 @@
 const { crearRelieve, CELDA } = await import('../src/race/relieve.js');
 const { STAGES } = await import('../src/data/stages.js'); const { Track } = await import('../src/race/track.js');
 const fail = m => { console.error('FALLO relieve:', m); process.exit(1); };
-const st = { ...STAGES.find(s => s.id === 4), sinCamino: false }; // N1b: trazado antiguo sintético (la etapa 4 real ya no tiene camino; ver sinCamino.mjs)
+const st = { ...STAGES.find(s => s.id === 4), sinCamino: false, obstaculos: undefined }; // N1b: trazado antiguo sintético (la etapa 4 real ya no tiene camino; ver sinCamino.mjs)
  if (!st || st.id !== 4) fail('etapa 4 con abierto');
 const tr = new Track(st); const t0 = Date.now(); const R = crearRelieve(st, tr); const ms = Date.now() - t0;
 if (ms > 8000) fail('crear el relieve tarda ' + ms + ' ms');
@@ -32,7 +32,7 @@ for (const s of STAGES.filter(s => s.abierto && !s.sinCamino)) { // N1b: las eta
 console.log('OK: relieve (' + ms + ' ms, celda ' + CELDA + ' u)');
 // QA-126: el acantilado (t 0.45-0.6, lado -1, off 60) tiene escalón de pared (muro) cruzándolo en perpendicular
 { // N1a: la etapa 4 ya no tiene acantilado propio: se prueba el relieve con un trazado antiguo sintético (puntos de la etapa 4, acantilado t 0.45-0.6)
-  const sc = { ...STAGES.find(x => x.id === 4), sinCamino: false, embudo: undefined, relieve: { acantilados: [{ t0: 0.45, t1: 0.6, lado: -1, off: 60, alto: 9 }] } }, ac = sc.relieve.acantilados[0], tr = new Track(sc), R = crearRelieve(sc, tr), tm = 0.52;
+  const sc = { ...STAGES.find(x => x.id === 4), sinCamino: false, embudo: undefined, obstaculos: undefined, relieve: { acantilados: [{ t0: 0.45, t1: 0.6, lado: -1, off: 60, alto: 9 }] } }, ac = sc.relieve.acantilados[0], tr = new Track(sc), R = crearRelieve(sc, tr), tm = 0.52;
   const a = tr.pointAt(tm), a2 = tr.pointAt(tm + 0.002), la = Math.hypot(a2.x - a.x, a2.z - a.z), nxx = -(a2.z - a.z) / la, nzz = (a2.x - a.x) / la; let muros = 0, hmax = 0;
   for (let o = 20; o <= 120; o += 2) { const x = a.x - nxx * o, z = a.z - nzz * o; if (R.muro(x, z)) muros++; hmax = Math.max(hmax, R.altura(x, z)); }
   if (muros < 2 || hmax < 6) fail('acantilado: ' + muros + ' celdas muro, altura máx ' + hmax.toFixed(1));

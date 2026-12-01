@@ -44,7 +44,10 @@ export function crearCampoMeta(stage, track, relieve) {
   const restante = (x, z) => {
     const fx = (x - L.xMin) / CELDA_C, fz = (z - L.zMin) / CELDA_C, i = Math.floor(fx), j = Math.floor(fz); if (i < 0 || j < 0 || i >= W - 1 || j >= H - 1) return LEJOS;
     const u = fx - i, v = fz - j, k = j * W + i, g = q => (Number.isFinite(q) ? q : LEJOS);
-    return (g(dist[k]) * (1 - u) + g(dist[k + 1]) * u) * (1 - v) + (g(dist[k + W]) * (1 - u) + g(dist[k + W + 1]) * u) * v;
+    // N1d: los nodos de muro (∞) no contaminan la interpolación (un puente más estrecho que la rejilla seguía dando «infinito»): se promedian solo los nodos válidos
+    const n0 = dist[k], n1 = dist[k + 1], n2 = dist[k + W], n3 = dist[k + W + 1], w0 = (1 - u) * (1 - v), w1 = u * (1 - v), w2 = (1 - u) * v, w3 = u * v; let sw = 0, sd = 0;
+    if (Number.isFinite(n0) && n0 < 5e4) { sw += w0; sd += w0 * n0; } if (Number.isFinite(n1) && n1 < 5e4) { sw += w1; sd += w1 * n1; } if (Number.isFinite(n2) && n2 < 5e4) { sw += w2; sd += w2 * n2; } if (Number.isFinite(n3) && n3 < 5e4) { sw += w3; sd += w3 * n3; }
+    return sw > 1e-9 ? sd / sw : LEJOS;
   };
   const p0 = pts[0];
   return { restante, salida: restante(p0.x, p0.z), W, H, dist, vel };

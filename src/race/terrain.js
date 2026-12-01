@@ -1,4 +1,5 @@
 import { construirAtajos, manchasAtajo } from './atajos.js';
+import { construirBandas, puentesDeBandas } from './bandas.js';
 // Terreno por zonas (A2): camino (opcional, rápido), agua (ríos) y campo a través. Puro, sin Three.
 const CAMPO = { playa: { vel: 0.85, resist: 1.1 }, desierto: { vel: 0.8, resist: 1.3 }, montana: { vel: 0.75, resist: 1.4 }, llanura: { vel: 0.9, resist: 1.0 }, ciudad: { vel: 0.8, resist: 1.0 }, pantano: { vel: 0.8, resist: 1.1 }, invierno: { vel: 0.8, resist: 1.2 } };
 const CAMINO = { tipo: 'camino', vel: 1, resist: 1 };
@@ -7,7 +8,7 @@ const BARRO_ATAJO = { tipo: 'barro', vel: 0.92, resist: 1.15 }; // QA-83: barro 
 const AGUA = { tipo: 'agua', vel: 0.55, resist: 1.6 };
 // Ríos: stage.rios = [{ t, largo, ancho }] -> segmento perpendicular al camino en la fracción t, ±largo.
 export function construirRios(stage, track) {
-  const rios = construirRiosBase(stage, track); rios.puentes = construirPuentes(stage, track); return rios; // QA-134: los puentes viajan con la lista de ríos (terrenoEn, relieve y campoMeta ya la reciben)
+  const rios = construirRiosBase(stage, track); track.bandas ||= construirBandas(stage, track); rios.puentes = [...construirPuentes(stage, track), ...puentesDeBandas(track.bandas)]; return rios; // N1d: también los puentes de las bandas; QA-134: los puentes viajan con la lista de ríos (terrenoEn, relieve y campoMeta ya la reciben)
 }
 // Puentes: stage.puentes = [{ t, lado, off, largo, ancho }] → rectángulo {x, z, tx, tz, largo, ancho} centrado a `off` u del camino sobre el río de ese t; eje largo = tangente del camino.
 export const PUENTE_ALTO = 0.6;
@@ -64,7 +65,7 @@ function construirSuperficiesBase(stage, track) {
 export function terrenoEn(stage, rios, x, z, dist, superficies = []) {
   if (stage.sinCamino) dist = 999; // N1b: no hay camino: nunca CAMINO ni VADO por «estar en la pista»
   if (dist <= stage.ancho / 2) { for (const s of rios) if (s.vado && distSeg(x, z, s) <= s.ancho / 2) return VADO; return CAMINO; }
-  if (enPuente(rios.puentes, x, z)) return CAMINO; // sobre el tablero
+  if (enPuente(rios.puentes, x, z)) return stage.sinCamino ? { tipo: 'puente', vel: 1, resist: 1 } : CAMINO; // sobre el tablero (sin camino no es «camino»)
   for (const s of rios) if (distSeg(x, z, s) <= s.ancho / 2) return AGUA;
   for (const f of superficies) if (Math.hypot(x - f.x, z - f.z) <= f.r) return f.tipo === 'hielo' ? HIELO : f.atajo ? BARRO_ATAJO : BARRO;
   const base = { tipo: 'campo', ...(stage.terreno.campo || CAMPO[stage.decor] || CAMPO.llanura) };

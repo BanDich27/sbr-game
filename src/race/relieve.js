@@ -1,6 +1,7 @@
 // M1a: relieve puro del mapa abierto (sin Three en la API; usa Track para el marco del camino). Spec: docs/specs/mapa-abierto.md §1.
 // crearRelieve(stage, track) → { altura(x,z), pendiente(x,z,ang), muro(x,z), reg } con rejilla cacheada de CELDA u.
 import { construirRios, enPuente, PUENTE_ALTO } from './terrain.js';
+import { construirBandas, coordBanda } from './bandas.js';
 export const CELDA = 4;
 const AMP = { playa: 2, desierto: 6, montana: 22, llanura: 5, pantano: 0.6, invierno: 14, ciudad: 0 };
 const hash = (i, j, s) => { let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(s, 2147483647)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -18,8 +19,9 @@ export function crearRelieve(stage, track) {
   const colinas = (cfg.colinas || []).map(c => ({ ...marco(c.t, c.lado, c.off), r: c.r, h: c.h }));
   const acantilados = (cfg.acantilados || []).map(a => ({ a: marco(a.t0, a.lado, a.off), b: marco(a.t1, a.lado, a.off), alto: a.alto }));
   const barrancos = (cfg.barrancos || []).map(b => { const c = marco(b.t, b.lado, b.off), q = marco(Math.min(1, b.t + 0.01), b.lado, b.off), l = Math.hypot(q.x - c.x, q.z - c.z) || 1; return { ...c, dx: (q.x - c.x) / l, dz: (q.z - c.z) / l, largo: b.largo, ancho: b.ancho, hondo: b.hondo }; });
-  const rios = stage.rios?.length || stage.puentes?.length ? (track.rios ||= construirRios(stage, track)) : []; // QA-127: lecho de los ríos a −1.5 u
+  const rios = stage.rios?.length || stage.puentes?.length || stage.obstaculos?.length ? (track.rios ||= construirRios(stage, track)) : []; // QA-127: lecho de los ríos a −1.5 u
   const dRio = (x, z, r) => { const dx = r.bx - r.ax, dz = r.bz - r.az, u = Math.max(0, Math.min(1, ((x - r.ax) * dx + (z - r.az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - r.ax - u * dx, z - r.az - u * dz); };
+  const bandas = track.bandas ||= construirBandas(stage, track); // N1d
   const emb = stage.embudo || null, p0 = pts[0], pm = track.meta;
   const distSegmento = (x, z, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2)); return Math.hypot(x - a.x - dx * u, z - a.z - dz * u); };
   // QA-125: índice espacial de los puntos del camino (cubos de 64 u) para `cerca`
@@ -46,9 +48,17 @@ export function crearRelieve(stage, track) {
       k *= suave(Math.max(0, Math.min(1, (d - (ancho / 2 + 2)) / 8)));
       if (k > 0) h += (-1.5 - h) * k;
     }
+    for (const b of bandas) if (b.tipo === 'barranco') { // N1d: barranco = tajo de `hondo` u; paredes de 2 u (pendiente > 1 ⇒ muro); terreno aplanado a 20 u de los bordes
+      const { v } = coordBanda(b, x, z), av = Math.abs(v), hw = b.ancho / 2;
+      if (av < hw + 2) muro = true; // el tajo y 2 u de borde son pared (no transitables ni saltables); los puentes lo anulan después
+      if (av < hw - 2) h = -b.hondo; else if (av < hw) h = -b.hondo * (1 - (av - (hw - 2)) / 2); else if (av < hw + 20) h *= suave((av - hw) / 20);
+    }
     if (rios.puentes?.length && enPuente(rios.puentes, x, z, 1.5)) h = PUENTE_ALTO; // QA-134: tablero del puente
     if (Math.hypot(x - p0.x, z - p0.z) < 40 || Math.hypot(x - pm.x, z - pm.z) < 50) h = 0; // salida y meta a altura 0
-    if (emb && !cfg.manzanas && t >= emb.desde && d > emb.ancho / 2) { h += Math.min(30, (d - emb.ancho / 2) * 0.8); muro = true; } // embudo: paredes (en ciudad lo hacen las manzanas)
+    if (emb && !cfg.manzanas && track.sinCamino) { // N1c: embudo en cuña (las paredes se cierran en diagonal en el 6 % siguiente a `desde`: sin esquina contra la que clavarse)
+      const kk = suave(Math.max(0, Math.min(1, (t - emb.desde) / 0.06))), semi = emb.ancho / 2 + (stage.anchoMapa / 2 - emb.ancho / 2) * (1 - kk);
+      if (t >= emb.desde - 0.001 && d > semi) { h += Math.min(30, (d - semi) * 0.8); muro = true; }
+    } else if (emb && !cfg.manzanas && t >= emb.desde && d > emb.ancho / 2) { h += Math.min(30, (d - emb.ancho / 2) * 0.8); muro = true; } // embudo: paredes (en ciudad lo hacen las manzanas)
     alt[j * W + i] = h; mur[j * W + i] = muro ? 1 : 0;
   }
   // M3c: ciudad en cuadrícula (cfg.manzanas = { paso, calle }): calles cada `paso` u (ejes en múltiplos de paso) y manzanas
@@ -70,7 +80,8 @@ export function crearRelieve(stage, track) {
     }
   }
   // Acantilados/paredes: celdas con pendiente > 1 (45°) son muro.
-  for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i, g = Math.max(Math.abs(alt[k + 1] - alt[k - 1]), Math.abs(alt[k + W] - alt[k - W])) / (2 * CELDA); if (g > 1) mur[k] = 1; }
+  for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i, g = Math.max(Math.abs(alt[k + 1] - alt[k - 1]), Math.abs(alt[k + W] - alt[k - W])) / (2 * CELDA), g2 = Math.max(Math.abs(alt[k + 1] - alt[k]), Math.abs(alt[k - 1] - alt[k]), Math.abs(alt[k + W] - alt[k]), Math.abs(alt[k - W] - alt[k])) / CELDA; if (g > 1 || g2 > 1.5) mur[k] = 1; } // N1d: también las celdas junto a un escalón brusco (el tajo de 2 u se «colaba» entre dos celdas)
+  if (rios.puentes?.length) for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (enPuente(rios.puentes, L.xMin + i * CELDA, L.zMin + j * CELDA, 0)) mur[j * W + i] = 0; // N1d: el tablero del puente no es muro aunque el borde del tajo lo marque
   const celda = (x, z) => { const fx = (x - L.xMin) / CELDA, fz = (z - L.zMin) / CELDA; return { i: Math.floor(fx), j: Math.floor(fz), u: fx - Math.floor(fx), v: fz - Math.floor(fz) }; };
   const altura = (x, z) => { const c = celda(x, z); if (c.i < 0 || c.j < 0 || c.i >= W - 1 || c.j >= H - 1) return 0; const k = c.j * W + c.i; return (alt[k] * (1 - c.u) + alt[k + 1] * c.u) * (1 - c.v) + (alt[k + W] * (1 - c.u) + alt[k + W + 1] * c.u) * c.v; };
   const muroEn = (x, z) => { const c = celda(x, z); if (c.i < 0 || c.j < 0 || c.i >= W || c.j >= H) return false; return mur[c.j * W + c.i] === 1; };

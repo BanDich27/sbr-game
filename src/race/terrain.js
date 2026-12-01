@@ -36,7 +36,7 @@ function construirSuperficiesBase(stage, track) {
   // QA-127: el fondo de los barrancos del relieve es barro lento (círculos a lo largo del barranco)
   const barros = [];
   if (stage.abierto && stage.relieve?.barrancos) for (const b of stage.relieve.barrancos) {
-    const i = Math.round(Math.min(1, Math.max(0, b.t)) * (track.pts.length - 2)), p = track.pts[i], q = track.pts[i + 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1, tx = (q.x - p.x) / l, tz = (q.z - p.z) / l;
+    const p = track.pointAt(b.t), q = track.pointAt(Math.min(1, b.t + 0.002)), l = Math.hypot(q.x - p.x, q.z - p.z) || 1, tx = (q.x - p.x) / l, tz = (q.z - p.z) / l; // mismo marco que relieve.js (QA-135)
     const cx = p.x - tz * b.off * b.lado, cz = p.z + tx * b.off * b.lado, r = b.ancho / 2 * 0.7;
     for (let u = -b.largo / 2 + r; u <= b.largo / 2 - r + 0.01; u += r) barros.push({ tipo: 'barro', x: cx + tx * u, z: cz + tz * u, r });
   }

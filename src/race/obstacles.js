@@ -34,8 +34,8 @@ export function generarObstaculos(stage, track, seed = stage.id) {
   if (stage.abierto && track.relieve) { // M1f: obstáculos por todo el campo abierto y arboledas (corros de árboles no saltables)
     const fijos = tipos.filter(t => !t[2]);
     for (const q of repartoAbierto(stage, track, track.relieve, 40, seed + 1)) { const [tipo, r, bajo] = tipos[Math.floor(rnd() * tipos.length)]; out.push({ tipo, x: q.x, z: q.z, r: r * (0.85 + rnd() * 0.3), bajo }); }
-    const arbol = (tipos.find(t => t[0] === 'arbol') || fijos[0] || tipos[0]);
-    for (const q of repartoAbierto(stage, track, track.relieve, 12, seed + 2)) for (let j = 0; j < 5; j++) { const a = j / 5 * Math.PI * 2 + rnd(), x = q.x + Math.cos(a) * 4, z = q.z + Math.sin(a) * 4; if (track.relieve.muro(x, z) || terrenoEn(stage, track.rios || [], x, z, 999).tipo === 'agua') continue; out.push({ tipo: arbol[0], x, z, r: arbol[1], bajo: false }); } // QA-133: sin muro ni agua
+    const arbol = tipos.find(t => t[0] === 'arbol'); // QA-136: sin tipo árbol (ciudad) no hay arboledas
+    if (arbol) for (const q of repartoAbierto(stage, track, track.relieve, 12, seed + 2)) for (let j = 0; j < 5; j++) { const a = j / 5 * Math.PI * 2 + rnd(), x = q.x + Math.cos(a) * 4, z = q.z + Math.sin(a) * 4; if (track.relieve.muro(x, z) || terrenoEn(stage, track.rios || [], x, z, 999).tipo === 'agua') continue; out.push({ tipo: arbol[0], x, z, r: arbol[1], bajo: false }); } // QA-133: sin muro ni agua
   }
   if (track.relieve?.muro) for (let i = out.length - 1; i >= 0; i--) if (track.relieve.muro(out[i].x, out[i].z)) out.splice(i, 1); // QA-133: ninguno dentro de muros
   out.decor = stage.decor; // solo visual: tono de las rocas por etapa (obstaclesFx)

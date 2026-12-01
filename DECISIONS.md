@@ -216,3 +216,4 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - (2026-12-01) N00: Scary Monsters sin figura de Stand: toda activación (también Mordisco) transforma a Diego 1.2 s o lo que dure el efecto (`r._dinoHasta`, leído en `estadoAnim` de game.js). La galería de Stands muestra el mismo Diego-raptor. Cabeza del raptor a escala 1.3 para que casco, pelo y cara se lean en carrera. Paleta: piel 0x4aaec4, rejilla 0xe0c860, marino 0x1a3a70.
 - 2026-12-01 N3d: río helado = HIELO_RIO (agarre 0.7) con grietas de agua; orillas de barro en E5. El lecho sigue hundido (sin hundir, la IA se atascaba en el puente: 385 s). Juncos pendientes.
 - 2026-12-01 QA-166: «Zurdo» se aplica al recargar (etiqueta en Opciones); reconstruir botones en caliente no compensa.
+- 2026-12-01 AA10: la grabación sigue 1 s tras la meta del jugador; botón Repetición si hay ≥ 1 s grabado. La cuenta atrás no se graba (no aporta).

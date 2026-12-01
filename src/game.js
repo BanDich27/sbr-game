@@ -29,7 +29,7 @@ import { DIFICULTADES } from './data/dificultad.js';
 import { buildObstacles } from './render/obstaclesFx.js';
 import { generarObstaculos, Rejilla } from './race/obstacles.js';
 import { Recovery, recolocar } from './race/recovery.js';
-import { ganarSpin, qDe } from './stands/standSystem.js';
+import { ganarSpin, qDe, objetivoAuto } from './stands/standSystem.js';
 import { openControles } from './ui/ayuda.js';
 import { desafioDe, desafioSemanal, fechaHoy } from './desafio.js';
 import { JEFES } from './race/jefes.js';
@@ -221,8 +221,7 @@ let santoPulse = false, standPulse = false, resetPulse = false, movPulse = 0, go
 const apuntable = () => ['projectile', 'pull', 'swap'].includes(player.st?.def?.efecto?.tipo) && race?.state === 'carrera';
 let tApunta = 0;
 const cc = e => canonTecla(e.code, opts.teclas) ?? ''; // T9: tecla canónica según el remapeo
-addEventListener('keyup', e => { if (cc(e) === 'KeyE' && player.apuntando) { player.apuntando = false; player.carga = Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8)); if (race?.state === 'carrera' && race.stands.ready(player, 0)) standPulse = true; } });
-addEventListener('keydown', e => { if (race?.state === 'carrera' && !paused && !e.repeat) { if (cc(e) === 'KeyV') golpePulse = true; if (cc(e) === 'KeyX') dashPulse = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0); } if (['KeyQ', 'KeyF'].includes(cc(e)) && !e.repeat && race?.state === 'carrera') movPulse = cc(e) === 'KeyQ' ? qDe(player.st?.def) : 3; /* JS1: Q = habilidad elegida, F = definitiva */ if (cc(e) === 'KeyE' && !e.repeat) { if (apuntable()) { player.apuntando = true; tApunta = 0; } else standPulse = true; } if (cc(e) === 'KeyH' && !e.repeat) santoPulse = true; if (cc(e) === 'KeyR' && !e.repeat) resetPulse = true; if (cc(e) === 'Space' && !e.repeat && race?.state === 'carrera' && document.activeElement?.tagName !== 'BUTTON') { saltoPulse = true; e.preventDefault(); } keys[cc(e)] = true; });
+addEventListener('keydown', e => { if (race?.state === 'carrera' && !paused && !e.repeat) { if (cc(e) === 'KeyV') golpePulse = true; if (cc(e) === 'KeyX') dashPulse = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0); } if (['KeyQ', 'KeyF'].includes(cc(e)) && !e.repeat && race?.state === 'carrera') movPulse = cc(e) === 'KeyQ' ? qDe(player.st?.def) : 3; /* JS1: Q = habilidad elegida, F = definitiva */ if (cc(e) === 'KeyE' && !e.repeat) standPulse = true; /* JS3: E dispara al instante, apuntado automático */ if (cc(e) === 'KeyH' && !e.repeat) santoPulse = true; if (cc(e) === 'KeyR' && !e.repeat) resetPulse = true; if (cc(e) === 'Space' && !e.repeat && race?.state === 'carrera' && document.activeElement?.tagName !== 'BUTTON') { saltoPulse = true; e.preventDefault(); } keys[cc(e)] = true; });
 // C6: aviso de proyectil entrante (borde de pantalla en el lado de procedencia + sonido corto)
 const alertaEl = document.createElement('div'); document.body.appendChild(alertaEl);
 alertaEl.style.cssText = 'position:fixed;top:0;bottom:0;width:18%;pointer-events:none;z-index:1;opacity:0;transition:opacity .15s';
@@ -492,9 +491,9 @@ function frame() {
   input.giro = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
   input.salto = saltoPulse; saltoPulse = false;
   input.stand = standPulse; standPulse = false; input.mov = movPulse; movPulse = 0; input.golpe = golpePulse; golpePulse = false; input.dash = dashPulse; dashPulse = null; input.bloqueo = !!keys.KeyC;
-  input.sprint = !!(keys.ShiftLeft || keys.ShiftRight) && !(player.apuntando && tApunta > 0.4);
-  if (player.apuntando) tApunta += dt;
-  guia.visible = !!player.apuntando; if (player.apuntando) { const a = player.aim ?? player.heading, L = 80 * (1 + 0.5 * Math.min(1, Math.max(0, (tApunta - 0.4) / 0.8))); guia.position.set(player.x + Math.sin(a) * L / 2, 0.3 + player.suelo, player.z + Math.cos(a) * L / 2); guia.rotation.y = a; guia.scale.z = L; }
+  input.sprint = !!(keys.ShiftLeft || keys.ShiftRight);
+  if ((standPulse || movPulse) && apuntable()) { const oa = objetivoAuto(player, race.racers); if (oa !== null) player.aim = oa; } // JS3: el proyectil sale hacia el rival más cercano delante (si no, recto)
+  guia.visible = false; // JS3: sin guía de apuntado (E apunta sola)
   const done = race.state === 'resultados';
   if (done && consejoT > 0) { consejoT = 0; consejoEl.style.opacity = 0; } // R3: sin consejos sobre la tabla de resultados
   const ins = [done ? NOIN : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player, dt))];

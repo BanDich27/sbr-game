@@ -16,6 +16,17 @@ export function movimientosDe(ab) {
   if (!ab) return [null, null, null, null];
   return [ab.tipo === 'activo' ? { nombre: ab.nombreE || ab.nombre, cooldown: ab.cooldown, efecto: ab.efecto } : null, ab.extra?.[0] || null, ab.extra?.[1] || null, ab.definitivo || null];
 }
+// JS3: apuntado automático. Rumbo (rad) al rival más cercano por delante (±35° del rumbo, ≤ 90 u) o null (= disparo recto). Puro.
+export function objetivoAuto(r, racers, alcance = 90, cono = 35 * Math.PI / 180) {
+  let mejor = null, md = Infinity;
+  for (const o of racers) {
+    if (o === r || o.eliminado || o.finished) continue;
+    const dx = o.x - r.x, dz = o.z - r.z, d = Math.hypot(dx, dz); if (d > alcance || d >= md) continue;
+    let a = Math.atan2(dx, dz) - r.heading; a = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(a) > cono) continue;
+    mejor = Math.atan2(dx, dz); md = d;
+  }
+  return mejor;
+}
 // JS1: esquema de 3 teclas: E = movimiento 1, Q = el elegido del Stand (`q`, por defecto el 2.º extra), F = definitiva.
 export const qDe = ab => ab?.q ?? 2;
 export const movimientosJugables = ab => { const m = movimientosDe(ab); return [m[0], m[qDe(ab)], m[3]]; };

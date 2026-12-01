@@ -2,7 +2,7 @@
 export const CONSEJOS = {
   sprint: 'Mantén Shift para esprintar (gasta resistencia).',
   salto: '¡Espacio para saltar!',
-  stand: 'E: tu Stand. Mantén para apuntar, suelta para disparar.',
+  stand: 'E: tu Stand. Pulsa para disparar al rival más cercano.',
   moves: 'Q es tu segunda habilidad. F con el Spin lleno: definitivo.',
   combate: 'V golpea, C bloquea, X + A/D esquiva.',
   pozo: 'Pasa despacio por el pozo para recuperar resistencia.',
@@ -16,8 +16,8 @@ const STAND_ROL = {
 };
 // R3: E con mira pero sin disparo (D4C cambia de sitio, Oh! Lonesome Me lanza el lazo).
 const STAND_APUNTA = {
-  control: 'E: tu Stand. Mantén para elegir rival, suelta para cambiarte de sitio con él.',
-  melee: 'E: tu Stand. Mantén para apuntar el lazo, suelta para enganchar al rival.',
+  control: 'E: tu Stand. Pulsa para cambiarte de sitio con el rival más cercano.',
+  melee: 'E: tu Stand. Pulsa para enganchar al rival más cercano.',
 };
 export function textoConsejo(id, rol, apunta) { if (id !== 'stand') return CONSEJOS[id]; return (apunta ? STAND_APUNTA[rol] : STAND_ROL[rol]) || CONSEJOS[id]; }
 // e: { tiempo, obstaculoBajo, rivalEnCono, standListo, usoE, rivalCerca, pozoCerca, stamina }

@@ -15,3 +15,13 @@ console.log('OK: controles E/Q/F y migración de opciones');
   if (!/player\.spin = Math\.min\(1, \(player\.spin \|\| 0\) \+ SPIN_ADELANTO\)/.test(g) || /if \(racha\.nivel > 0\) player\.spin/.test(g)) fail('el adelantamiento debe dar Spin siempre');
   console.log('OK: sin ritmo y con Spin por adelantar');
 }
+{ // JS3: objetivoAuto
+  const { objetivoAuto } = await import('../src/stands/standSystem.js'); const yo = { x: 0, z: 0, heading: 0 }, mk = (x, z) => ({ x, z });
+  if (objetivoAuto(yo, [yo]) !== null) fail('sin rivales → recto');
+  const d = mk(0, 40), at = mk(0, -20), lejos = mk(0, 200), lado = mk(60, 5), cerca = mk(8, 20);
+  if (objetivoAuto(yo, [at, lejos, lado]) !== null) fail('detrás, lejos o de lado → null');
+  if (Math.abs(objetivoAuto(yo, [d]) - 0) > 1e-9) fail('delante → rumbo 0');
+  const a = objetivoAuto(yo, [d, cerca]); if (Math.abs(a - Math.atan2(8, 20)) > 1e-9) fail('gana el más cercano');
+  if (objetivoAuto(yo, [{ ...d, finished: true }]) !== null) fail('ignora a los que ya terminaron');
+  console.log('OK: objetivoAuto');
+}

@@ -38,7 +38,9 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     if (a.pasillo === undefined) { // Y2: tipo de ruta por corredor (reparto ~40 % directa / 40 % llana / 20 % cima): directa = camino, llana = ±70 u de rodeo, cima = hacia la parte libre más cercana
       let h = 0; for (const ch of r.def.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const k = h % 5; a.tipoRuta = k < 2 ? 'directa' : k < 4 ? 'llana' : 'cima'; a.pasillo = a.tipoRuta === 'llana' ? (h & 8 ? 70 : -70) : 0;
     }
-    const pesoPasillo = (r.t > 0.03 ? 0.6 : 0) * Math.max(0, Math.min(1, (0.9 - r.t) / 0.05)); // R1a/Y2: peso más fuerte, se anula entre t 0.85 y 0.9
+    // Y2b: si en 8 s no avanza ≥ 0.012 de t, el pasillo se desactiva 12 s (evita dar vueltas a una manzana o a una parte inalcanzable)
+    a.pChk ??= { t: r.t, s: 0 }; if ((a.pChk.s += dt) >= 8) { a.sinPasillo = r.t - a.pChk.t < 0.012 ? 12 : 0; a.pChk = { t: r.t, s: 0 }; } if (a.sinPasillo > 0) a.sinPasillo -= dt;
+    const pesoPasillo = (r.t > 0.03 && !(a.sinPasillo > 0) ? 0.6 : 0) * Math.max(0, Math.min(1, (0.9 - r.t) / 0.05)); // R1a/Y2: peso más fuerte, se anula entre t 0.85 y 0.9
     const lat = (px, pz) => { const q = track.restante(px, pz, r.hint || 0, true), p0 = track.pts[q.i], p1 = track.pts[Math.min(track.pts.length - 1, q.i + 1)], l = Math.hypot(p1.x - p0.x, p1.z - p0.z) || 1; return ((px - p0.x) * -(p1.z - p0.z) + (pz - p0.z) * (p1.x - p0.x)) / l; };
     const pa = a.tipoRuta === 'cima' ? (race.partes || []).filter(q => !q.dueño && Math.hypot(q.x - r.x, q.z - r.z) < 200).sort((u, v) => Math.hypot(u.x - r.x, u.z - r.z) - Math.hypot(v.x - r.x, v.z - r.z))[0] : null, pasObj = pa ? lat(pa.x, pa.z) : a.pasillo;
     for (let k = -4; k <= 4; k++) { const ang = r.heading + k * 0.35, px = r.x + Math.sin(ang) * 30, pz = r.z + Math.cos(ang) * 30; if (R?.muro(px, pz) || R?.muro(r.x + Math.sin(ang) * 15, r.z + Math.cos(ang) * 15)) continue; const c = C.restante(px, pz) + Math.abs(k) * 4 + (a.sesgo || 0) * k + pesoPasillo * Math.abs(lat(px, pz) - pasObj) + zonaCoste(race, px, pz, P); if (c < mc) { mc = c; mejor = [px, pz]; } }

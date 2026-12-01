@@ -189,3 +189,4 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - (2026-12-01) X2: standFx.camara + opacidad 0.35 de la figura del jugador cuando queda entre cámara y jinete; oz<=0 para el jugador. La lámina de Armadura sigue opaca (X2b).
 - (2026-12-01) X3: HUD de arena sin meta/posición/lista (clase .arena), sin puertas de sprint, 'Rival a N m', cámara de duelo (30 % hacia el rival a <40 u, +10 % de distancia); la arena queda sin obstáculos ni decorado en r<48 (stage.arena).
 - (2026-12-01) X7: solución simple por CSS (media max-height 500 px: minimapa 84 px) en vez de cajasHud(); sin test de cajas.
+- (2026-12-01) X8: partes abiertas por puntuación (altura + puente) con campo de meta alcanzable; construirPartes se llama tras crear relieve/campo en Race.

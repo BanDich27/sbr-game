@@ -77,7 +77,26 @@ export function construirPozos(stage, track) {
 }
 
 // Partes del Cadáver Santo (F5): 3 por etapa, fuera de ruta (30-40 u del camino). Se recogen al pasar a < r.
+// X8: en el mapa abierto las partes van en sitios de riesgo-premio: cima de colina o tras un puente, a 60-170 u del camino, nunca en muro ni agua, alcanzables (campo finito) y sin desvío excesivo.
+function partesAbiertas(stage, track) {
+  const R = track.relieve, C = track.campo, N = track.pts.length - 1; track.rios ||= construirRios(stage, track);
+  return [0.2, 0.5, 0.8].map((t0, idx) => {
+    let mejor = null;
+    for (let dt = -0.08; dt <= 0.0801; dt += 0.02) for (const lado of [-1, 1]) for (let off = 60; off <= 170; off += 22) {
+      const t = t0 + dt, i = Math.round(t * (N - 1)), p = track.pts[i], q = track.pts[i + 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1;
+      const x = p.x - (q.z - p.z) / l * off * lado, z = p.z + (q.x - p.x) / l * off * lado;
+      if (x < track.limites.xMin + 40 || x > track.limites.xMax - 40 || z < track.limites.zMin + 40 || z > track.limites.zMax - 40) continue;
+      if (R.muro(x, z) || terrenoEn(stage, track.rios, x, z, 999).tipo === 'agua') continue;
+      const rp = C.restante(p.x, p.z), rc = C.restante(x, z); if (!(rc < 1e4) || rc > rp + off * 3) continue; // alcanzable y desvío razonable
+      const puente = (track.rios.puentes || []).some(b => Math.hypot(x - b.x, z - b.z) < 35);
+      const score = R.altura(x, z) + (puente ? 25 : 0) - Math.max(0, rc - rp) * 0.05;
+      if (!mejor || score > mejor.score) mejor = { x, z, score };
+    }
+    return mejor && { x: mejor.x, z: mejor.z, r: 5, dueño: null, poder: ['ojos', 'brazo', 'corazon'][idx] };
+  });
+}
 export function construirPartes(stage, track) {
+  if (stage.abierto && track.relieve && track.campo) { const a = partesAbiertas(stage, track); if (a.every(Boolean)) return a; }
   return [[0.2, -1, 30], [0.5, 1, 40], [0.8, -1, 35]].map(([t, lado, off], idx) => {
     const i = Math.round(t * (track.pts.length - 2)), p = track.pts[i], q = track.pts[i + 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1;
     track.rios ||= construirRios(stage, track);

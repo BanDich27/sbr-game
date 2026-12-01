@@ -463,3 +463,4 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - Bugs: QA-130 (`a.parado` recoloca a corredores terminados/eliminados; medido un salto tras la meta). Sin verificar en navegador.
 
 - QA-118 (Dev): equilibrio por rol, 40 carreras seeded (node scripts/balance40.mjs), etapa 1: distancia 23 %, melee 28 %, defensivo 5 %, apoyo 30 %, control 15 % (límite spec: ni >35 % ni <5 %). Ajustes: stats de Pocoloco a la baja y de Magent/Hot Pants al alza, Armadura speedMult 0.3 (antes 0) y Curar con speedMult 1.2.
+- 2026-12-01 M1i: draw calls medidos con ?debug: E3 174, E4 143-187, E5 105, E7 235 (software render); sin cambios.

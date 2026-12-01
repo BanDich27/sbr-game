@@ -175,3 +175,4 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - (2026-12-01) M3d: bosque en paredes de embudo (franja 50 u, ~1/3 celdas, máx. 1000 árboles) para llanura/pantano; playa con roca color arena. Nieve sobre bloques aplazada (invierno/montaña mantienen roca).
 - (2026-12-01) QA-127: lecho de río −1.5 (orilla suave 8 u; con 4 u la IA se paraba en E2), barrancos = manchas de barro (círculos). Puentes aplazados a QA-134.
 - (2026-12-01) QA-136: sin tipo 'arbol' en la etapa (ciudad) no se generan arboledas.
+- (2026-12-01) M1i: medido E3 174 / E4 143-187 / E5 105 / E7 235 draw calls (swiftshader, 20 FPS por software, orientativo). Sin fusionar niveles lejanos: GPU real aguanta; E7 se ataca en M1j.

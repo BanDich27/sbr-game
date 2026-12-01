@@ -600,3 +600,8 @@ Antes (24 carreras E1+E4, semillas 1-12): distancia 11/24 (46 %). Ajuste: cooldo
 - 2026-12-01 (d8c7829 AA2, 5dc8a30 "AA7", 6222dab AA7 real: stageRun/standFx/hud): `npm run build` en verde; `npm test` en verde en HEAD limpio (170 OK, salida 0), en el árbol de trabajo MC6 sin commit rompía `tests/decor.mjs` (QA-184, ya resuelto en d25c45f). `balance-roles.mjs` y `racha.mjs` pasan; `npm run e2e` (campeonato) OK.
 - Revisados `stageRun.js` (`rachas`, `maestros`, `registrar`), `standFx.js` (`maestro` como Set, `oros` por maestro en `extra` para `dispose`), `game.js` (`camp`/`rivals`/`modo` en ámbito) y `hud.js` (★): sin imports rotos ni variables sin uso. Nit: `hud.js` `nom` busca el corredor dos veces (sin efecto).
 - Mensaje mal etiquetado: el commit 5dc8a30 "AA7" solo contiene MC6 (`terrenoBloque.js`) y la lógica AA7 está en 6222dab "MC5o". Sin tests nuevos (la racha tiene `tests/racha.mjs`; el aura requiere WebGL). Bug QA-184 resuelto por MC6 (d25c45f).
+
+## Revisión QA (2026-12-01, MC9 obstáculos con contexto + MC10 charcas)
+- `npm run build` y `npm test` en verde; `npm run e2e` (campeonato) y `npm run e2e:todo` en verde en 1 de 2 intentos; el fallo intermitente (`final` tras `jefes`, `window.__sbr` undefined) no se reproduce en solitario: QA-185.
+- Código MC9/MC10: sin imports rotos ni variables sin usar (quitado el parámetro `rel2` sin uso de `cand` en `obstacles.js`); `charcas()` 0.45 ms, `generarObstaculos` 18 ms, `crearRelieve` ~470 ms (coste previo, no de MC10); sin solapes de obstáculos sólidos con charcas (solo cipreses dentro, a propósito).
+- Bugs nuevos: QA-186 (comentario sobre hitos/asentamientos sin comprobación), QA-187 (lecho de charcas solo si la etapa tiene rios/puentes/obstáculos), QA-188 (nit de orden de cálculo en relieve).

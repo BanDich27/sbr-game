@@ -419,7 +419,7 @@ function start() {
   celeb?.dispose(); { const tn = new THREE.Vector3(); track.tangentAt(0.997, tn); celeb = new Celebracion(scene, track.meta, tn, () => opts.reducirDestellos); }
   if (!hud) hud = new Hud(`${stage.nombre} · ${DIFICULTADES[camp.dificultad]?.nombre || 'Normal'}`, start, camp, track);
   hud.fanfare = () => sfx.evento('meta'); hud.onFin = () => { renderer.setAnimationLoop(null); sfx.suspender(true); };
-  hud.shown = false; hud.premiado = false; hud.res.style.display = 'none'; hud.el.classList.remove('fin'); document.body.classList.remove('fin-carrera');
+  hud.shown = false; hud.premiado = false; hud.res.style.display = 'none'; { const pi = hud.res.querySelector('#h-podio'); if (pi) { pi.style.display = 'none'; pi.removeAttribute('src'); } } hud.el.classList.remove('fin'); document.body.classList.remove('fin-carrera');
   precalentarStands(); // W6
 }
 // W6: sube a GPU y compila las figuras de Stand del jugador y del némesis (un render con ellas visibles) para que la primera activación no dé tirón.

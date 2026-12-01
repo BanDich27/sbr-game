@@ -591,7 +591,7 @@ function frame() {
   if (lluviaFx) { lluviaAcc += dt * (opts.reducirDestellos ? 60 : esBaja() ? 120 : 240); /* QA-79: tasa por segundo, no por frame */ for (; lluviaAcc >= 1; lluviaAcc--) lluviaFx.emit(camera.position.x + (Math.random() - 0.5) * 50, camera.position.z + (Math.random() - 0.5) * 50, 0, 16 + alt(camera.position.x, camera.position.z) + Math.random() * 6); lluviaFx.update(dt, camera.position); }
   viento.update(dt, camera.position); dust.update(dt, camera.position); dustCampo.update(dt, camera.position); splash.update(dt, camera.position);
   if (race.hazards.aviso && race.hazards.avisado !== race.hazards.nAvisos) { race.hazards.avisado = race.hazards.nAvisos; { aviso(race.hazards.aviso === 'estampida' ? '¡ESTAMPIDA!' : race.hazards.aviso === 'tren' ? '¡TREN!' : '¡CARRUAJES!'); if (race.hazards.aviso === 'tren') { sfx.beep(520, 0.5, 0.2, 'sawtooth'); sfx.retardo(() => sfx.beep(390, 0.7, 0.2, 'sawtooth'), 450); } } }
-  hz?.userData.update?.(race.clock || 0); fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
+  hz?.userData.update?.(race.clock || 0); fx.camara = camera; fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
   hud.update(race, player, dt, camera); if (pres > 0) hud.cnt.textContent = ''; pintaAvisos(dt); // Q1: sin «4» de cuenta durante la presentación
   renderer.render(scene, camera);
 }

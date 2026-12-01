@@ -117,9 +117,16 @@ export class StandFx {
       f.userData.t -= dt; const r = f.userData.racer, t = f.userData.t, tt = f.userData.t0 = (f.userData.t0 || 0) + dt;
       const k = Math.max(0.0001, Math.min(1, tt / 0.25, t / 0.3)); if (t <= 0) f.userData.t0 = 0;
       const fixed = this.reducirDestellos ? 1 : k;
-      setOpacidad(f, fixed);
       const sn = Math.sin(r.heading), cs = Math.cos(r.heading);
-      f.visible = true; const of = f.userData.offset || [1.2, 0.6, 0], ox = of[0], oz = of[1]; f.position.set(r.x + cs * ox - sn * oz, (r.suelo || 0) + (of[2] || 0) + Math.sin(now * 3) * 0.15 + (1 - k) * 0.5, r.z - sn * ox - cs * oz);
+      f.visible = true; const of = f.userData.offset || [1.2, 0.6, 0], ox = of[0], oz = !r.ai && of[1] > 0 ? 0 : of[1]; // X2: el Stand del jugador va junto al jinete, nunca entre la cámara y él
+      let vis = fixed;
+      if (!r.ai && this.camara) { // X2: si la figura queda entre la cámara y el jinete (o lo tapa en pantalla), se vuelve translúcida
+        const C = this.camara.position, Rx = r.x - C.x, Ry = (r.suelo || 0) + 1.5 - C.y, Rz = r.z - C.z, L2 = Rx * Rx + Ry * Ry + Rz * Rz || 1;
+        const Fx = f.position.x - C.x, Fy = f.position.y + 1 - C.y, Fz = f.position.z - C.z, u = (Fx * Rx + Fy * Ry + Fz * Rz) / L2, px = Fx - Rx * u, py = Fy - Ry * u, pz = Fz - Rz * u;
+        const radio = 2.4 * (f.userData.base || f.scale.x || 1), tapa = u < 1.1 && Math.hypot(px, py, pz) < radio;
+        f.userData.opa = (f.userData.opa ?? 1) + ((tapa ? 0.35 : 1) - (f.userData.opa ?? 1)) * Math.min(1, dt * 8); vis = Math.min(fixed, f.userData.opa);
+      }
+      setOpacidad(f, vis); f.position.set(r.x + cs * ox - sn * oz, (r.suelo || 0) + (of[2] || 0) + Math.sin(now * 3) * 0.15 + (1 - k) * 0.5, r.z - sn * ox - cs * oz);
       f.rotation.y = r.heading + (id === 'ball_breaker' ? Math.sin(now * 3) * 0.4 : 0);
       const u = f.userData.uña; if (u) u.rotation.y = now * 25;
       f.scale.setScalar((0.3 + 0.7 * k) * (f.userData.base || (f.userData.base = f.scale.x)));

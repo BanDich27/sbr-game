@@ -39,6 +39,9 @@ console.log('OK: perfil');
   if (quitar(p, 'espuelas').perfil.equipo.puestos.length !== 1) fail('quitar');
   globalThis.localStorage = { getItem: () => JSON.stringify({ dolares: 10 }), setItem() {} };
   if (leerPerfil().equipo.puestos.length !== 0) fail('migración equipo'); delete globalThis.localStorage;
+  // QA-154: leerPerfil conserva la maestría válida y descarta valores corruptos
+  globalThis.localStorage = { getItem: () => JSON.stringify({ maestria: { tusk: 30, malo: -2, txt: 'x' } }), setItem() {} };
+  { const m = leerPerfil().maestria; if (m.tusk !== 30 || 'malo' in m || 'txt' in m) fail('maestria al leer ' + JSON.stringify(m)); } delete globalThis.localStorage;
 }
 console.log('OK: equipamiento P5');
 // T5: cuadra

@@ -1,5 +1,10 @@
 # QA log
 
+## Revisión QA (2026-12-01, X5b podio, Y3b zonas IA, QA-154/155/157)
+- `npm ci`, `npm run build` y `npm test` en verde (exit 0). Añadido en `tests/perfil.mjs` la comprobación de maestría al leer (QA-154); `ai.mjs` ya usa semilla fija (QA-157).
+- X5b: `podio.js` libera geometrías y contexto WebGL; el podio solo se pinta con 3+ terminados y sin `reducirDestellos`. Bug QA-158 (media-baja): el podio de una carrera anterior queda visible si la siguiente no lo muestra (el `Hud` se reutiliza). QA-159 (baja): `champion.js` no llama `forceContextLoss`. QA-160 (nit): texturas de `buildRacer` sin liberar.
+- Y3b / QA-155 / QA-157: `zonaCoste` y triángulos del minimapa revisados sin fallos; `usosUtiles` se reinicia en `race.js`. Sin verificar en navegador (podio, minimapa y rodeo de zonas).
+
 ## Revisión QA (2026-12-01, QA-146/147, X11, X8b, X10)
 - `npm ci`, `npm run build` y `npm test` en verde (test exit 0, sin FAIL; solo el aviso de chunk >500 kB ya conocido). QA-146/147 verificados en código (línea de salida en la parrilla; retroceso sin negativos); X11 (CSS velocímetro) y X8b (rombo de parte en minimapa y brújula) sin errores de sintaxis ni imports.
 - X8b: la flecha de parte escribe en `metaT` solo si hay parte libre a < 150 u y no hay otro escritor de color en ese elemento; sin choque en otros modos (arena oculta `#h-meta`). Riesgo: el texto puede partirse en móvil estrecho (QA-148).

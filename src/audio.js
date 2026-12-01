@@ -58,7 +58,7 @@ export class Sfx {
   // speed en u/s; running: la carrera está en marcha; nStand: contador de activaciones del jugador
   update(speed, running, nStand, progreso = 0, etapa = 1) {
     if (!this.ctx) return;
-    this.musica.etapa = Math.max(0, Math.min(4, etapa - 1)); this.musica.update(speed, progreso, running);
+    this.musica.etapa = Math.max(0, Math.min(PATRONES.length - 1, etapa - 1)); this.musica.update(speed, progreso, running);
     const t = this.ctx.currentTime, v = running ? Math.max(0, speed) : 0;
     this.windG.gain.setTargetAtTime(Math.min(0.25, v / 100), t, 0.1);
     this.windF.frequency.setTargetAtTime(300 + v * 25, t, 0.1);
@@ -74,14 +74,20 @@ const ESCALAS = [
   { raiz: 55, i: [0, 2, 3, 5, 7, 8, 10] }, // 3 La menor
   { raiz: 98, i: [0, 2, 4, 5, 7, 9, 11] }, // 4 Sol mayor
   { raiz: 65.41, i: [0, 2, 3, 5, 7, 8, 10] }, // 5 Do menor
+  { raiz: 61.74, i: [0, 3, 5, 6, 7, 10, 12] }, // 6 Misisipi: blues (Si, escala de blues: 3ª menor, 4ª, b5, 5ª)
+  { raiz: 92.5, i: [0, 2, 4, 6, 7, 9, 11] }, // 7 Michigan: Fa# lidio, frío y abierto
+  { raiz: 110, i: [0, 2, 3, 5, 7, 9, 10] }, // 8 Nueva York: La dórico, marcha
 ];
-const PATRON = [0, 0, 4, 0, 3, 0, 5, 4];
+// X9: cada etapa (0-6) usa un patrón de grados distinto; las etapas 5-7 tienen el suyo propio
+const PATRONES = [[0, 0, 4, 0, 3, 0, 5, 4], [0, 2, 4, 0, 3, 1, 5, 4], [0, 0, 3, 0, 5, 0, 3, 2], [0, 4, 2, 4, 0, 4, 5, 3], [0, 0, 4, 0, 3, 0, 5, 4], [0, 2, 0, 3, 0, 4, 3, 0], [0, 4, 2, 4, 5, 4, 2, 4], [0, 0, 2, 4, 0, 0, 5, 4]];
+// Tensión del tramo final: 0 hasta el 85 % de la etapa y sube a 1 en la meta.
+export const intensidad = progreso => Math.max(0, Math.min(1, ((progreso || 0) - 0.85) / 0.15));
 export class Musica {
   constructor(sfx) { this.sfx = sfx; this.bus = null; this.id = null; this.paso = 0; this.sig = 0; this.bpm = 120; this.vel = 0; this.progreso = 0; this.etapa = 0; this.activa = false; this.intenso = false; }
   aplicar() { if (this.bus) this.bus.gain.value = opts.silencio ? 0 : (opts.musica ?? 0.5); }
   // etapa: id 1..5 de la etapa; llamar tras sfx.start()
   iniciar(etapa) {
-    const c = this.sfx.ctx; this.etapa = Math.max(0, Math.min(4, (etapa || 1) - 1)); if (!c || this.id) return;
+    const c = this.sfx.ctx; this.etapa = Math.max(0, Math.min(PATRONES.length - 1, (etapa || 1) - 1)); if (!c || this.id) return;
     this.bus ||= (() => { const g = c.createGain(); g.connect(this.sfx.master); return g; })(); this.aplicar();
     this.sig = c.currentTime + 0.1; this.paso = 0; this.activa = true;
     this.id = setInterval(() => this.tick(), 25);
@@ -93,7 +99,7 @@ export class Musica {
     const c = this.sfx.ctx; if (!c || !this.activa) return;
     if (this.sig < c.currentTime) this.sig = c.currentTime; // tras un retraso largo (pestaña en segundo plano) no se programa una ráfaga
     while (this.sig < c.currentTime + 0.1) {
-      this.bpm += (110 + 40 * Math.min(1, this.vel / 30) + (this.intenso ? 20 : 0) - this.bpm) * 0.05;
+      this.bpm += (110 + 40 * Math.min(1, this.vel / 30) + (this.intenso ? 20 : 0) + 10 * intensidad(this.progreso) - this.bpm) * 0.05;
       this.nota(this.paso, this.sig); this.sig += 60 / this.bpm / 2; this.paso = (this.paso + 1) % 8;
     }
   }
@@ -104,8 +110,9 @@ export class Musica {
     if (p === 2 || p === 6) { // caja: tono agudo corto (sin buffer de ruido)
       const o = osc('square', 190, 0.12, 0.08); o.frequency.exponentialRampToValueAtTime(90, t + 0.08);
     }
-    osc('triangle', grado(PATRON[(p + this.etapa) % 8]), 0.3, 0.22);
+    osc('triangle', grado(PATRONES[this.etapa][p % 8]), 0.3, 0.22);
     if (this.intenso) osc('sawtooth', grado(5 + (p % 3)) * 2, 0.06, 0.1); // T6: capa extra en el duelo final
+    if (intensidad(this.progreso) > 0) { if (p % 2 === 0) { const o = osc('sine', 55, 0.35 * intensidad(this.progreso) + 0.1, 0.12); o.frequency.exponentialRampToValueAtTime(38, t + 0.12); } if (p === 0) osc('sawtooth', E.raiz, 0.08, 0.5); } // X9: tensión final: bombo en negras y nota pedal grave
     if (this.progreso > 0.8) osc('square', grado(7 + ((p * 2) % 5)) * 2, 0.05, 0.12);
   }
 }

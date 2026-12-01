@@ -52,7 +52,7 @@ Specs: `fase15-sensacion.md` (X1-X4), `fase15-pantallas.md` (X5-X7), `fase15-mun
 - [ ] [dev] X8 Partes del Cadáver y un pozo en sitios de riesgo-premio del mapa abierto (cima, tras puente, borde de barranco, 60-180 u del camino), marcador en brújula/minimapa + `tests/partes-abiertas.mjs` → fase15-mundo.md §X8
 - [x] [dev] X4 (chispas, golpe grave y número flotante; el retroceso visible del rival queda para X4b) Golpe melee que se siente: chispas de cubos con el color del aura, número/letrero flotante, retroceso visible del rival y sonido grave por rol (`sfx.golpeMelee`) → fase15-sensacion.md §X4
 - [ ] [dev] X4b Retroceso visible del rival al recibir un golpe melee (giro de 15° del caballo y desplazamiento de 1,5 u en 0,2 s, solo visual o con impulso en lógica) → fase15-sensacion.md §X4
-- [ ] [dev] X9 Música propia de Misisipi, Michigan y Nueva York (`musica.etapa` 0-6) y capa de tensión en el último 15 % / embudo + test → fase15-mundo.md §X9
+- [x] [dev] X9 Música propia de Misisipi, Michigan y Nueva York (`musica.etapa` 0-6) y capa de tensión en el último 15 % / embudo + test → fase15-mundo.md §X9
 - [ ] [dev] X10 Draw calls de la salida (424 en E1 con 10 rivales): desglose por grupo en `?debug`, fusionar piezas rígidas de jinete/caballo, objetivo ≤ 320 → §X10
 - [ ] R3 [opus] Revisión visual tras X1-X7: Arena, HUD táctil, menú y resultados con capturas; cola del caballo al galope en carrera de cerca; corregir lo peor y abrir tareas.
 

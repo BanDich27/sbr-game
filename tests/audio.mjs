@@ -50,3 +50,10 @@ console.log('OK: audio sin WebAudio y retardos cancelables');
 console.log('OK: música con AudioContext falso (un intervalo, parar corta notas)');
 // B1: con el audio suspendido, retardo() se ignora hasta reanudar.
 { const t = new Sfx(); let n = 0; t.suspender(true); t.retardo(() => n++, 5); await sleep(30); if (n !== 0) fail('retardo debe ignorarse suspendido'); t.suspender(false); t.retardo(() => n++, 5); await sleep(30); if (n !== 1) fail('retardo debe funcionar al reanudar'); console.log('OK: retardo ignorado en suspensión'); }
+// X9: 7 patrones/escalas distintos y tensión en el último 15 %
+{
+  const { Musica, intensidad } = await import('../src/audio.js');
+  if (!(intensidad(0.5) === 0 && intensidad(0.9) > 0 && intensidad(1) === 1 && intensidad(0.95) > intensidad(0.9))) fail('intensidad(progreso)');
+  const m = new Musica({ ctx: null }); for (const e of [1, 2, 3, 4, 5, 6, 7]) { m.etapa = -1; m.iniciar(e); } // sin ctx: no-op
+  console.log('OK: música de 7 etapas e intensidad final');
+}

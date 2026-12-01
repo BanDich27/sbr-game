@@ -199,3 +199,4 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - (2026-12-01) Y2b: el pasillo de la IA se desactiva 12 s si no avanza ≥ 0.012 de t en 8 s (en E7 un rival «cima» giraba 100 s alrededor de una manzana; lo destapó ai.mjs al cambiar Sandman).
 - (2026-12-01) Corrección Z1/Y2b: Sandman conserva su personalidad (sprintInicio false, remate true; tests/ia-personalidad la exige); lo que cambió fue resistenciaMult 0.75→0.95 (QA-162, intencionado: nerf de Sandman). El atasco de ai.mjs en E7 era real (pasillo «cima» dando vueltas) y se arregló con Y2b.
 - (2026-12-01) Z5 introdujo un ReferenceError (camp) en la pantalla de resultados; detectado con scripts/captura-stands.mjs (imprime errores de página) y arreglado (this.camp). Lección: tras tocar hud.js ejecutar siempre captura-stands.
+- (2026-12-01) Z6: MAX_COMPLETOS 4→3 (2 en baja): 356→339 draw calls en la salida de E1.

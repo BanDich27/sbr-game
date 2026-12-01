@@ -230,7 +230,12 @@ export class StandSystem {
       case 'revelar': return !r.st.efectos.some(e => e.tipo === 'revelar') && !!race.rejilla?.cerca(r.x, r.z, 40).length;
       case 'senuelo': return this.proyectiles.some(p => p.owner !== r && Math.hypot(p.x - r.x, p.z - r.z) < 25);
       case 'fantasma': return !!race.rejilla?.cerca(r.x, r.z, 10).length;
-      case 'invuln': return r.st.efectos.length === 0 && this.proyectiles.some(p => p.owner !== r && Math.hypot(p.x - r.x, p.z - r.z) < 15); // QA-114
+      case 'invuln': { // QA-114 / Z1: amenaza = proyectil enemigo llegando en < 0,6 s o rival melee a < 8 u con el golpe listo (80 % de las veces por amenaza)
+        if (r.st.efectos.length !== 0) return false;
+        const proy = this.proyectiles.some(p => p.owner !== r && Math.hypot(p.x - r.x, p.z - r.z) < Math.max(15, 0.6 * (p.speed || p.v || 40)));
+        const melee = this.race.racers.some(o => o !== r && !o.finished && !o.eliminado && !(r.bando && o.bando === r.bando) && o.st?.def?.rol === 'melee' && (o.st.cd || 0) <= 0 && Math.hypot(o.x - r.x, o.z - r.z) < 8);
+        if (!proy && !melee) return false;
+        return Math.random() < 0.8; }
       default: return false;
     }
   }

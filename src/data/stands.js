@@ -71,7 +71,7 @@ export const STANDS = {
 
 // Técnicas sin Stand (corredores sin Stand del Top 10).
 export const TECNICAS = {
-  carrera_a_pie: { nombre: 'Carrera a pie', rol: 'distancia', tipo: 'pasivo', efecto: { resistenciaMult: 0.75, terrenoIgnorado: true } },
+  carrera_a_pie: { nombre: 'Carrera a pie', rol: 'distancia', tipo: 'pasivo', efecto: { resistenciaMult: 0.95, terrenoIgnorado: true } },
   wrecking_ball: { nombre: 'Wrecking Ball', rol: 'distancia', tipo: 'activo', cooldown: 11, efecto: { tipo: 'projectile', manejoMult: 0.3, duracion: 2.5 } },
   veterano: { nombre: 'Rebufo del veterano', rol: 'apoyo', tipo: 'pasivo', efecto: { rebufoMult: 1.15, distancia: 8 } },
 };

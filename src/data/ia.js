@@ -5,7 +5,7 @@
 export const IA = {
   diego: { agresividad: 1.5 },
   gyro: { gastoSpin: false },
-  sandman: { sprintInicio: false, remate: true },
+  sandman: {},
   hot_pants: { salto: true },
   wekapipo: { salto: true },
   mountain_tim: { cauto: true },

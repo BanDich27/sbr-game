@@ -64,7 +64,7 @@ export function generarObstaculos(stage, track, seed = stage.id) {
     const cand = (tipo, rel2) => { if (tipo === 'tronco') { const b = agua.length ? agua[Math.floor(rnd() * agua.length)] : null; if (!b) return null; if (b.tipo === 'bosque') { const a = rnd() * 6.28, d = b.r * 1.1 + 6 + rnd() * 25; return { x: b.cx + Math.cos(a) * d, z: b.cz + Math.sin(a) * d, b }; } const u = (rnd() * 2 - 1) * W, v = (rnd() < 0.5 ? -1 : 1) * (b.ancho / 2 + 6 + rnd() * 28); return { x: b.cx + b.dx * u + b.nx * v, z: b.cz + b.dz * u + b.nz * v, b, u }; }
       if (!rel.length) return null; const b = rel[Math.floor(rnd() * rel.length)], u = (rnd() * 2 - 1) * W, v = (rnd() < 0.5 ? -1 : 1) * ((b.fondo || b.ancho || 20) / 2 + 8 + rnd() * 55); return { x: b.cx + b.dx * u + b.nx * v, z: b.cz + b.dz * u + b.nz * v, b, u }; };
     for (let i = out.length - 1; i >= 0; i--) {
-      const o = out[i]; if (o.tipo === 'valla') { if (!track.asentamientos.some(a => Math.hypot(o.x - a.x, o.z - a.z) <= 45)) out.splice(i, 1); continue; }
+      const o = out[i]; if (o.oculto) continue; if (o.tipo === 'valla') { if (!track.asentamientos.some(a => Math.hypot(o.x - a.x, o.z - a.z) <= 45)) out.splice(i, 1); continue; }
       if (!ctx[o.tipo] || ctx[o.tipo](o.x, o.z)) continue;
       let ok = false; for (let k = 0; k < 14 && !ok; k++) { const c = cand(o.tipo); if (!c) break; const { x, z, b, u } = c;
         if (Math.abs(x) < W + 10 && !track.relieve.muro(x, z) && terrenoEn(stage, track.rios || [], x, z, 999).tipo !== 'agua' && !(u !== undefined && b.huecos.some(h => Math.abs(h.u - u) < h.ancho / 2 + 10)) && Math.hypot(x - track.pts[0].x, z - track.pts[0].z) > 60 && !out.some(q => q !== o && Math.hypot(q.x - x, q.z - z) < (q.r + o.r) * 0.8 + 0.5)) { o.x = x; o.z = z; ok = true; } }

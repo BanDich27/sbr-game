@@ -32,3 +32,8 @@ export function mejorTiempo(rec, modo, dif, etapa) {
 }
 export function leerRecords() { try { return migrarEtapas(JSON.parse(localStorage.getItem('sbrRecords')) || null); } catch { return null; } }
 export function guardarRecords(r) { try { localStorage.setItem('sbrRecords', JSON.stringify(r)); } catch {} }
+// W9: filas de la tabla de récords de un modo/dificultad: una por etapa (1..n) o una sola (etapa 0) en 'jefes'. → [{ etapa, t, id }] (t null si no hay récord)
+export function tablaRecords(rec, modo, dif, nEtapas = 7) {
+  const etapas = modo === 'jefes' ? [0] : Array.from({ length: nEtapas }, (_, i) => i + 1);
+  return etapas.map(e => { const v = mejorTiempo(rec, modo, dif, e); return { etapa: e, t: v ? v.t : null, id: v?.id ?? null }; });
+}

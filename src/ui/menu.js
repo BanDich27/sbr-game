@@ -1,4 +1,5 @@
 import { MODELOS } from '../render/modelos.js';
+import { leerRecords, tablaRecords } from '../records.js';
 import { opts } from '../options.js';
 import { fechaHoy, desafioSemanal, diasHastaLunes, PREMIO_SEMANAL } from '../desafio.js';
 import { TITULOS, desbloqueados, elegirTitulo, tituloDe } from '../data/titulos.js';
@@ -93,6 +94,15 @@ export function showMenu(onStart, saved, onContinue) {
       const casilla = (e, w) => perfil.album?.[e + '-' + w] ? '<span style="display:inline-block;width:70px;padding:6px;margin:2px;border:2px solid #ffd34a;border-radius:6px;color:#ffd34a">◆ ' + w + '</span>' : '<span style="display:inline-block;width:70px;padding:6px;margin:2px;border:2px solid #555;border-radius:6px;color:#666">◇ ???</span>';
       dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Álbum del Cadáver Santo · ' + etapasCompletas(perfil) + '/' + ETAPAS_ALBUM + ' etapas</h2><small>Spin inicial +' + Math.round(bonusAlbum(perfil) * 100) + '% · completa las 21 partes: título «Guardián del Cadáver» y $' + PREMIO_ALBUM + '</small>' + STAGES.slice(0, ETAPAS_ALBUM).map(st => '<div>' + st.nombre.replace(/^Etapa \d+: /, '').padEnd(0) + '<br>' + PODERES_ALBUM.map(w => casilla(st.id, w)).join('') + '</div>').join('') + '<button class="r cerrar">Cerrar</button>';
       dlg.querySelector('.cerrar').onclick = () => dlg.remove(); el.appendChild(dlg);
+    };
+    const bRec = document.createElement('button'); bRec.className = 'r'; bRec.textContent = 'Récords'; bRec.style.marginLeft = '8px'; el.querySelector('#opc').after(bRec);
+    bRec.onclick = () => { // W9: tabla de récords con pestañas por modo (dificultad actual)
+      const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:15px;z-index:5;overflow:auto';
+      const dif = store.get('sbrDif') || 'normal', MODOS = [['campeonato', 'Campeonato'], ['contrarreloj', 'Contrarreloj'], ['eliminatoria', 'Eliminatoria'], ['jefes', 'Jefes']], fmt = t => Math.floor(t / 60) + ':' + (t % 60).toFixed(2).padStart(5, '0');
+      const pinta = k => { const filas = tablaRecords(leerRecords(), k, dif).map(f => '<div style="min-width:280px;display:flex;justify-content:space-between;gap:16px"><span>' + (k === 'jefes' ? 'Carrera de jefes' : STAGES[f.etapa - 1]?.nombre.replace(/^Etapa \d+: /, '') || 'Etapa ' + f.etapa) + '</span><b style="color:' + (f.t === null ? '#666' : '#ffd34a') + '">' + (f.t === null ? '—' : fmt(f.t) + (f.id ? ' · ' + f.id : '')) + '</b></div>').join('');
+        dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Récords · ' + dif + '</h2><div>' + MODOS.map(([m, n]) => '<button class="r' + (m === k ? ' sel' : '') + '" data-m="' + m + '" style="margin:0 3px">' + n + '</button>').join('') + '</div>' + filas + '<button class="r cerrar">Cerrar</button>';
+        dlg.querySelectorAll('button[data-m]').forEach(b => { b.onclick = () => pinta(b.dataset.m); }); dlg.querySelector('.cerrar').onclick = () => dlg.remove(); };
+      pinta('campeonato'); el.appendChild(dlg);
     };
     const bp = document.createElement('button'); bp.className = 'r'; bp.textContent = 'Pase'; bp.style.marginLeft = '8px'; el.querySelector('#opc').after(bp);
     bp.onclick = () => { // V2: pase de temporada

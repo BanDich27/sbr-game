@@ -245,7 +245,8 @@ let fantRec = [], fantAcc = 0, fantMejor = null, fantMesh = null;
 function prepararFantasma() {
   if (fantMesh) { scene.remove(fantMesh); fantMesh.traverse(o => { if (!o.geometry?.userData.compartida) o.geometry?.dispose(); o.material?.dispose(); }); fantMesh = null; }
   fantRec = [[+player.x.toFixed(1), +player.z.toFixed(1), +player.heading.toFixed(2)]]; fantAcc = 0; fantMejor = modo === 'contrarreloj' ? leerFantasmas()[camp.etapaActual + 1] || null : null;
-  if (fantMejor) { fantMesh = impostor(def); fantMesh.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.4; } }); fantMesh.position.set(fantMejor.p[0][0], 0, fantMejor.p[0][1]); fantMesh.rotation.y = fantMejor.p[0][2]; scene.add(fantMesh); }
+  if (fantMejor) { fantMesh = impostor(RACERS.find(x => x.id === fantMejor.id) || def); // W9: el fantasma usa el modelo del corredor que hizo el récord
+    fantMesh.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.4; } }); fantMesh.position.set(fantMejor.p[0][0], 0, fantMejor.p[0][1]); fantMesh.rotation.y = fantMejor.p[0][2]; scene.add(fantMesh); }
 }
 function actualizarFantasma(dt) {
   if (modo !== 'contrarreloj' || race.state !== 'carrera') return;
@@ -254,7 +255,7 @@ function actualizarFantasma(dt) {
 }
 function guardarFantasma() {
   if (modo !== 'contrarreloj' || !player.finished) return; const todos = leerFantasmas(), e = camp.etapaActual + 1;
-  if (!todos[e] || player.time < todos[e].t) { todos[e] = { t: player.time, p: fantRec }; try { localStorage.setItem('sbrFantasma', JSON.stringify(todos)); } catch {} }
+  if (!todos[e] || player.time < todos[e].t) { todos[e] = { t: player.time, p: fantRec, id: def.id }; try { localStorage.setItem('sbrFantasma', JSON.stringify(todos)); } catch {} }
 }
 function crearJefeMesh(j) { const g = jefeBloque(j.id); scene.add(g); return g; } // O17: jefes de bloques (render/jefesBloque.js)
 const escudo = new THREE.Mesh(new THREE.CircleGeometry(1.8, 20), new THREE.MeshBasicMaterial({ color: 0x4aa8ff, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); escudo.visible = false; scene.add(escudo); // H7: bloqueo
@@ -526,7 +527,7 @@ function frame() {
   camera.lookAt(player.x + (Math.random() - 0.5) * sj, 2.5 + player.suelo + (Math.random() - 0.5) * sj, player.z + (Math.random() - 0.5) * sj);
   if (pres > 0) { // S2: 4 tarjetas de 0.8 s (3 rivales + jugador), cámara con lerp; cualquier tecla salta
     pres -= dt0; const k = Math.min(presLista.length - 1, Math.floor((1 - Math.max(0, pres) / 3.2) * presLista.length)), o = presLista[k] || player;
-    if (k !== presK) { presK = k; const st = o.def.stand ? STANDS[o.def.stand] : null, col = st?.visual ? '#' + st.visual.color.toString(16).padStart(6, '0') : '#ffd34a'; presCard.style.borderColor = col; presCard.style.display = 'block'; presCard.innerHTML = o.def.nombre + '<br><small style="font-size:14px">' + (o.def.dorsal || '') + ' · ' + (st ? st.nombre : String(o.def.tecnica || '').replace(/_/g, ' ')) + '</small>'; }
+    if (k !== presK) { presK = k; const st = o.def.stand ? STANDS[o.def.stand] : null, col = st?.visual ? '#' + st.visual.color.toString(16).padStart(6, '0') : '#ffd34a'; const esNem = o.def.id === nemId; presCard.style.borderColor = esNem ? '#ff4040' : col; presCard.style.display = 'block'; presCard.innerHTML = (esNem ? '<small style="font-size:14px;color:#ff6060">☠ TU NÉMESIS</small><br>' : '') + o.def.nombre + '<br><small style="font-size:14px">' + (o.def.dorsal || '') + ' · ' + (st ? st.nombre : String(o.def.tecnica || '').replace(/_/g, ' ')) + '</small>'; }
     target.set(o.x + 7 * Math.cos(o.heading), 5 + o.suelo, o.z - 7 * Math.sin(o.heading)); camera.position.lerp(target, 0.15); presLook.lerp(target.set(o.x, 2 + o.suelo, o.z), 0.25); camera.lookAt(presLook);
     hud.mira.style.display = 'none'; for (const rv of rivals) rv.bub.visible = false;
     if (pres <= 0) { presCard.style.display = 'none'; hud.mira.style.display = ''; }

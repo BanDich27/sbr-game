@@ -40,3 +40,8 @@ console.log('OK: migración de etapas');
   if (registrarTiempoModo(r.records, 'contrarreloj', 'normal', 1, 120, 'x').nuevo) { console.error('FALLO: récord peor'); process.exit(1); }
   if (mejorTiempo({ mejorTiempoEtapa: { 2: 90 } }, 'campeonato', 'normal', 2).t !== 90 || mejorTiempo({ mejorTiempoEtapa: { 2: 90 } }, 'campeonato', 'dificil', 2) !== null) { console.error('FALLO migración'); process.exit(1); }
   console.log('OK: récords por modo|dificultad|etapa'); }
+{ // W9: tabla de récords por modo
+  const { tablaRecords, registrarTiempoModo } = await import('../src/records.js');
+  const rec = registrarTiempoModo(null, 'contrarreloj', 'normal', 3, 91.5, 'gyro').records, t = tablaRecords(rec, 'contrarreloj', 'normal');
+  if (t.length !== 7 || t[2].t !== 91.5 || t[2].id !== 'gyro' || t[0].t !== null || tablaRecords(rec, 'jefes', 'normal').length !== 1) { console.error('FALLO records: tablaRecords'); process.exit(1); }
+}

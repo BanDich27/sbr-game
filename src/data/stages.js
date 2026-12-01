@@ -14,7 +14,7 @@ export const STAGES = [
   },
   {
     id: 2, nombre: 'Etapa 2: Desierto de Arizona', ancho: 14, escala: 1.5,
-    zonas: [{ tipo: 'desprendimiento', t: 0.4, lado: -1, off: 55 }, { tipo: 'desprendimiento', t: 0.7, lado: 1, off: 50 }], // Y3
+    zonas: [{ tipo: 'desprendimiento', t: 0.4, lado: -1, off: 55 }, { tipo: 'desprendimiento', t: 0.7, lado: 1, off: 50 }, { tipo: 'tormentaArena', t: 0.55, lado: 1, off: 70 }], // Y3
     puntos: [[0, 0], [0, 220], [-70, 400], [10, 540], [150, 600], [290, 570], [390, 660],
       [370, 820], [240, 900], [180, 1020]],
     suelo: 0xd9824a, cielo: 0xffb070, pista: 0xb86a3a,
@@ -34,7 +34,7 @@ export const STAGES = [
   },
   {
     id: 4, nombre: 'Etapa 4: Grandes Llanuras', ancho: 18, escala: 1.5,
-    zonas: [{ tipo: 'bandidos', t: 0.6, lado: -1, off: 55 }, { tipo: 'rayos', t: 0.8, lado: 1, off: 60 }], // Y3
+    zonas: [{ tipo: 'bandidos', t: 0.6, lado: -1, off: 55 }, { tipo: 'rayos', t: 0.8, lado: 1, off: 60 }, { tipo: 'estampida', t: 0.45, lado: 1, off: 60 }], // Y3
     puntos: [[0, 0], [0, 300], [60, 520], [200, 640], [380, 680], [520, 780], [560, 960]],
     suelo: 0x9ac050, cielo: 0xa0d0ff, pista: 0xa08a5a,
     abierto: true, relieveFisico: true, embudo: { desde: 0.88, ancho: 70 }, // M1a: etapa de prueba del mapa abierto
@@ -52,7 +52,7 @@ export const STAGES = [
   },
   {
     id: 6, nombre: 'Etapa 6: Lago Michigan', ancho: 14, escala: 1.5,
-    zonas: [{ tipo: 'desprendimiento', t: 0.5, lado: -1, off: 60 }, { tipo: 'rayos', t: 0.75, lado: 1, off: 50 }], // Y3
+    zonas: [{ tipo: 'desprendimiento', t: 0.5, lado: -1, off: 60 }, { tipo: 'rayos', t: 0.75, lado: 1, off: 50 }, { tipo: 'ventisca', t: 0.62, lado: -1, off: 80 }], // Y3
     puntos: [[0, 0], [0, 130], [70, 240], [200, 280], [310, 240], [390, 330], [380, 470], [290, 560], [160, 590], [60, 650], [40, 780], [100, 870]],
     suelo: 0xe8eef2, cielo: 0xcfe0f0, pista: 0xa8b4c0,
     abierto: true, relieveFisico: true, embudo: { desde: 0.88, ancho: 60 }, // M3: colinas nevadas, cortado de hielo y paso final entre laderas
@@ -61,6 +61,7 @@ export const STAGES = [
   },
   {
     id: 7, nombre: 'Etapa 7: Nueva York', ancho: 14, escala: 1.5,
+    zonas: [{ tipo: 'carruaje', t: 0.4, lado: 1, off: 40 }, { tipo: 'carruaje', t: 0.7, lado: -1, off: 45 }], // Z3
     puntos: [[0, 0], [0, 160], [20, 180], [160, 180], [180, 200], [180, 360], [160, 380], [40, 380],
       [20, 400], [20, 560], [40, 580], [200, 580], [220, 600], [220, 760], [240, 780], [360, 780]],
     suelo: 0xa29c92, cielo: 0xe0c0d0, pista: 0x4a4542,

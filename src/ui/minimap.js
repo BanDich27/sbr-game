@@ -47,7 +47,7 @@ export class Minimap {
         c.beginPath(); c.arc(p[0], p[1], 3, 0, 7); c.fill();
       }
       c.fillStyle = '#ffd34a'; for (const pa of race.partes || []) if (!pa.dueño) { const q = this.proj(pa); c.save(); c.translate(q[0], q[1]); c.rotate(Math.PI / 4); c.fillRect(-2.5, -2.5, 5, 5); c.restore(); } // X8b: partes libres del Cadáver (rombo dorado)
-      for (const z of race.zonas?.lista || []) { const q = this.proj(z); c.fillStyle = z.estado === 'aviso' ? '#ff3030' : { desprendimiento: '#b09070', bandidos: '#e08040', rayos: '#9ad0ff' }[z.tipo]; c.beginPath(); c.moveTo(q[0], q[1] - 3.5); c.lineTo(q[0] + 3.5, q[1] + 3); c.lineTo(q[0] - 3.5, q[1] + 3); c.closePath(); c.fill(); } // Y3b: zonas de evento (triángulos)
+      for (const z of race.zonas?.lista || []) { const q = this.proj(z); c.fillStyle = z.estado === 'aviso' ? '#ff3030' : { desprendimiento: '#b09070', bandidos: '#e08040', rayos: '#9ad0ff', estampida: '#a06030', tormentaArena: '#e0c080', ventisca: '#e0f0ff', carruaje: '#c0c0c0' }[z.tipo] || '#ffffff'; c.beginPath(); c.moveTo(q[0], q[1] - 3.5); c.lineTo(q[0] + 3.5, q[1] + 3); c.lineTo(q[0] - 3.5, q[1] + 3); c.closePath(); c.fill(); } // Y3b: zonas de evento (triángulos)
       const p = this.proj(player); c.fillStyle = '#ffd800'; c.strokeStyle = '#fff'; c.lineWidth = 2;
       c.beginPath(); c.arc(p[0], p[1], 5, 0, 7); c.fill(); c.stroke();
     }

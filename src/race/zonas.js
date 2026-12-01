@@ -1,7 +1,10 @@
 import { terrenoEn } from './terrain.js';
 // Y3: zonas de evento fuera del camino (mapa abierto). Lógica pura (sin Three): cada zona espera, avisa 1 s al entrar alguien y golpea una vez; luego se recarga.
 // tipos: 'desprendimiento' (rocas: stun 0,8 s), 'bandidos' (lazo: -40 % de velocidad 1,5 s), 'rayos' (rayo en la cima: stun 1 s). Se esquivan saltando (y > 0.5), con invulnerabilidad o bloqueando.
-export const ZONAS = { desprendimiento: { r: 14, aviso: 1.2, cd: 10, stun: 0.8 }, bandidos: { r: 12, aviso: 0.8, cd: 9, mult: 0.6, dur: 1.5 }, rayos: { r: 16, aviso: 1.0, cd: 12, stun: 1.0 } };
+export const ZONAS = { desprendimiento: { r: 14, aviso: 1.2, cd: 10, stun: 0.8 }, bandidos: { r: 12, aviso: 0.8, cd: 9, mult: 0.6, dur: 1.5 }, rayos: { r: 16, aviso: 1.0, cd: 12, stun: 1.0 },
+  estampida: { r: 14, aviso: 1.5, cd: 14, stun: 0.6, empuje: 3 }, // Z3: manada que cruza: stun 0,6 s y empuje lateral
+  tormentaArena: { r: 30, aviso: 1.5, cd: 16, mult: 0.85, dur: 4 }, ventisca: { r: 30, aviso: 1.5, cd: 16, mult: 0.85, dur: 4 }, // Z3: −15 % de velocidad (más manejo perdido) sin aturdir
+  carruaje: { r: 10, aviso: 1.0, cd: 10, stun: 0.8 } }; // Z3: carruaje desbocado
 export class Zonas {
   constructor(race) {
     this.race = race; const tr = race.track; this.lista = [];
@@ -40,7 +43,8 @@ export class Zonas {
           for (const r of R) {
             if (r.finished || r.eliminado || Math.hypot(r.x - z.x, r.z - z.z) > z.r || Zonas.esquiva(r)) continue;
             if (z.cfg.stun) this.race.stands.add(r, { tipo: 'stun', restante: z.cfg.stun }); else this.race.stands.add(r, { tipo: 'speedMult', restante: z.cfg.dur, v: z.cfg.mult });
-            r.speed *= 0.5; r.zonaGolpes = (r.zonaGolpes || 0) + 1; // Z5: cuenta para el objetivo «sin zonas»
+            if (z.cfg.empuje) { const d = Math.hypot(r.x - z.x, r.z - z.z) || 1; r.x += (r.x - z.x) / d * z.cfg.empuje; r.z += (r.z - z.z) / d * z.cfg.empuje; }
+            r.speed *= z.cfg.stun ? 0.5 : 0.9; r.zonaGolpes = (r.zonaGolpes || 0) + 1; // Z5: cuenta para el objetivo «sin zonas»
           }
         }
       } else if ((z.t -= dt) <= 0) z.estado = 'idle';

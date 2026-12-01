@@ -3,6 +3,12 @@ Cada tarea lleva etiqueta de rol: `[dev]` Sonnet, `[opus]` Director, `[qa]` Haik
 Las tareas hechas de las fases 1-7 están archivadas en `docs/historial-roadmap.md`. Specs en `docs/specs/` (lee `arquitectura.md` primero).
 Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fidelidad visual y modelos CC0 (los assets 3D son siempre `[opus]`).
 
+## Fase 19: SIN CAMINO, META EN RECTA, OBSTÁCULOS Y RUTA LIBRE (directiva 2026-12-01) — URGENTE, VA ANTES QUE TODO
+Orquestador: lanza al Director YA para el spec; después estas tareas van antes que cualquier otra.
+- [ ] N0 [opus] Spec `docs/specs/sin-camino.md`: quitar el camino (`stage.puntos` solo como dato interno o eliminado), salida y meta en recta, generación de obstáculos por etapa (barrancos con 2-4 puentes, montañas con pasos, ríos con vados/puentes, bosques), qué sistemas dependen del camino (posición, minimapa, IA, atajos, eventos, sprints, checkpoints, cámara, recuperación) y cómo se adaptan. Desglosar en tareas [dev].
+- [ ] N1 [dev] Etapa de prueba sin camino según el spec: sin cinta de tierra ni bonificación por camino, meta en recta, barranco con puentes y montaña con paso; IA por campo de flujo; tests.
+- [ ] N2 [opus] Revisión con capturas de la etapa de prueba y paso a las 7 etapas con obstáculos propios.
+
 ## Fase 14: PODERES CON SENTIDO + MAPA ABIERTO (directivas 2026-11-30) — PRIORIDAD PRINCIPAL
 Orquestador: lanza al Director YA. Ver las dos directivas de DIRECTIVES.md. Va por delante de Fase 13 y de los bugs bajos.
 - [x] J0 [opus] (hecho: spec con rol por Stand, tabla de movesets E/Q/F/G, efectos nuevos, IA por rol, HUD y equilibrio) Spec `docs/specs/roles-stands.md`: rol de cada Stand (distancia, melee, defensivo, apoyo, control), 2 habilidades + definitiva coherentes, cómo los usa la IA, icono de rol en el HUD. Desglosar en tareas [dev].

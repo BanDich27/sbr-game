@@ -16,7 +16,7 @@ export function repartoAbierto(stage, track, R, n, seed = stage.id) {
       if (R && R.muro && R.muro(x, z)) continue;
       if (bandas.length && anteHueco(x, z)) continue;
       if (terrenoEn(stage, track.rios || [], x, z, d).tipo === 'agua') continue;
-      if (Math.hypot(x - p0.x, z - p0.z) < 40 || Math.hypot(x - track.meta.x, z - track.meta.z) < track.radioMeta + 20) continue;
+      if (Math.hypot(x - p0.x, z - p0.z) < 40 || (track.sinCamino && Math.abs(x - p0.x) < 50 && z < p0.z + 60) || /* N3f: parrilla libre */ Math.hypot(x - track.meta.x, z - track.meta.z) < track.radioMeta + 20) continue;
       out.push({ x, z }); break;
     }
   }

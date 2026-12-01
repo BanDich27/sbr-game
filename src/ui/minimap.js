@@ -46,6 +46,7 @@ export class Minimap {
         const p = this.proj(r); c.fillStyle = '#' + (r.def.look.ropa).toString(16).padStart(6, '0');
         c.beginPath(); c.arc(p[0], p[1], 3, 0, 7); c.fill();
       }
+      c.fillStyle = '#ffd34a'; for (const pa of race.partes || []) if (!pa.dueño) { const q = this.proj(pa); c.save(); c.translate(q[0], q[1]); c.rotate(Math.PI / 4); c.fillRect(-2.5, -2.5, 5, 5); c.restore(); } // X8b: partes libres del Cadáver (rombo dorado)
       const p = this.proj(player); c.fillStyle = '#ffd800'; c.strokeStyle = '#fff'; c.lineWidth = 2;
       c.beginPath(); c.arc(p[0], p[1], 5, 0, 7); c.fill(); c.stroke();
     }

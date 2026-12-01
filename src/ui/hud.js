@@ -106,6 +106,10 @@ export class Hud {
     const mx = race.track.meta.x - player.x, mz = race.track.meta.z - player.z;
     this.metaF.style.transform = `rotate(${Math.atan2(Math.sin(player.heading) * mz - Math.cos(player.heading) * mx, Math.cos(player.heading) * mz + Math.sin(player.heading) * mx)}rad)`;
     this.metaT.textContent = `Meta: ${Math.round(Math.hypot(mx, mz))} m`;
+    { // X8b: rombo dorado en la brújula con la distancia a la parte libre más cercana (< 150 u)
+      let m = null, md = 150; for (const pa of race.partes || []) if (!pa.dueño) { const dd = Math.hypot(pa.x - player.x, pa.z - player.z); if (dd < md) { md = dd; m = pa; } }
+      if (m) { const ang = Math.atan2(Math.sin(player.heading) * (m.z - player.z) - Math.cos(player.heading) * (m.x - player.x), Math.cos(player.heading) * (m.z - player.z) + Math.sin(player.heading) * (m.x - player.x)); this.metaT.textContent += ` · ${['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'][Math.round(((ang % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / (Math.PI / 4)) % 8]}◆ parte ${Math.round(md)} m`; this.metaT.style.color = ''; }
+    }
     this.t.textContent = fmt(race.time);
     this.pos.textContent = `${race.position(player)}º / ${race.racers.length}`;
     if (this.modo === 'relevos') { // W8b: clasificación por equipos en vivo (3 chips arriba al centro)

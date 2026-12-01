@@ -59,6 +59,7 @@ import { buildRacer, animateRacer, impostor } from './render/characters.js';
 import { jefeBloque } from './render/jefesBloque.js';
 import { puertaSprint, materialSuelo, rampaGeo } from './render/escenarioBloque.js';
 import { store } from './storage.js';
+import { Arena, ARENA, etapaArena, salidasArena, limitarArena, rachaArena } from './race/arena.js';
 
 const chosen = store.get('sbrPlayer');
 
@@ -70,7 +71,7 @@ const desafio = modo === 'desafio' ? desafioDe(fechaHoy(), chosen) : null; // H1
 const semanal = modo === 'semanal' ? desafioSemanal(fechaHoy(), chosen) : null; // U3
 if (modo === 'jefes') camp.etapaActual = ORDEN_JEFES[estadoJefes((() => { try { return JSON.parse(store.get('sbrJefes')); } catch { return null; } })()).i % ORDEN_JEFES.length]; // T8
 else if (modo !== 'campeonato') camp.etapaActual = semanal ? semanal.etapa : desafio ? desafio.etapa : Math.min(STAGES.length - 1, Math.max(0, +store.get('sbrEtapa') || 0));
-const stage = STAGES[Math.min(camp.etapaActual, STAGES.length - 1)];
+const stage = modo === 'arena' ? etapaArena(STAGES[Math.min(camp.etapaActual, STAGES.length - 1)]) : STAGES[Math.min(camp.etapaActual, STAGES.length - 1)]; // W7: la arena es un círculo con el decorado de la etapa
 const scene = new THREE.Scene();
 const lluvia = llueve(stage, fechaHoy()) && modo !== 'contrarreloj'; // V6 (Contrarreloj sin clima: récords comparables)
 const cieloE = lluvia ? gris(stage.cielo, 0.55) : stage.cielo;
@@ -131,8 +132,30 @@ const traje = varianteDe(def.id, perfil.vestuario?.puesto?.[def.id]); // U1: tra
 const rider = buildRacer({ ...def, ...(def.caballo && PELAJES[capa] ? { caballo: conPelaje(def.caballo, capa) } : {}), ...(traje ? { variante: traje } : {}) }, { detalle: 'alto' }); scene.add(rider);
 let phase = 0;
 // Rivales
-const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || modo === 'eliminatoria' || (modo === 'relevos' && r.id !== 'ringo' && r.id !== 'blackmore') || (desafio && desafio.rivales.includes(r.id)) || (semanal && semanal.rivales.includes(r.id)))).map(d => { const r = new Racer(d); if (modo === 'relevos') r.bando = bandoDe(d.id); initAi(r, { dificultad: semanal?.regla.id === 'rivalesFuria' ? 'dificil' : camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(nombreCorto(d), d.id === nemId ? '#ff4040' : '#fff', d.id === nemId)); if (d.id === nemId) r.ai.dif *= 1.05; const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
+const arenaRival = modo === 'arena' ? (() => { const l = RACERS.filter(r => r.id !== def.id && r.id !== 'ringo' && r.id !== 'blackmore'); return l[Math.floor(Math.random() * l.length)].id; })() : null; // W7: un rival al azar
+const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || r.id === arenaRival || modo === 'eliminatoria' || (modo === 'relevos' && r.id !== 'ringo' && r.id !== 'blackmore') || (desafio && desafio.rivales.includes(r.id)) || (semanal && semanal.rivales.includes(r.id)))).map(d => { const r = new Racer(d); if (modo === 'relevos') r.bando = bandoDe(d.id); initAi(r, { dificultad: semanal?.regla.id === 'rivalesFuria' ? 'dificil' : camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(nombreCorto(d), d.id === nemId ? '#ff4040' : '#fff', d.id === nemId)); if (d.id === nemId) r.ai.dif *= 1.05; const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
 // F2: avisos grandes y temblor de cámara
+let arena = null, arenaPausa = 0;
+const arenaEl = document.createElement('div'); arenaEl.style.cssText = 'position:fixed;top:72px;left:50%;transform:translateX(-50%);width:min(560px,70vw);z-index:2;pointer-events:none;font:700 14px sans-serif;color:#fff;text-shadow:0 0 4px #000;display:none'; document.body.appendChild(arenaEl);
+function arenaColocar() { const [a, b] = salidasArena(); [[player, a], [rivals[0].r, b]].forEach(([r, s]) => { r.x = s.x; r.z = s.z; r.heading = s.heading; r.speed = 0; }); }
+function arenaHud() {
+  if (!arena) return; arenaEl.style.display = 'block';
+  const barra = (v, col) => '<div style="flex:1;height:14px;background:#0008;border:2px solid #000"><div style="width:' + Math.round(v / ARENA.vida * 100) + '%;height:100%;background:' + col + '"></div></div>';
+  arenaEl.innerHTML = '<div style="display:flex;gap:8px;align-items:center">TÚ ' + barra(arena.vida.get(player), '#5fd35f') + '<b style="min-width:54px;text-align:center">' + Math.ceil(arena.t) + ' s</b>' + barra(arena.vida.get(rivals[0].r), '#e05050') + ' ' + nombreCorto(rivals[0].r.def) + '</div><div style="text-align:center;font-size:12px">Asalto ' + arena.asalto + ' · ' + arena.victorias.get(player) + ' - ' + arena.victorias.get(rivals[0].r) + ' · racha ' + (+store.get('sbrArenaRacha') || 0) + '</div>';
+}
+function arenaFrame(dt) {
+  if (!arena || race.state !== 'carrera') return;
+  limitarArena(player); limitarArena(rivals[0].r); arenaHud();
+  if (arenaPausa > 0) { if ((arenaPausa -= dt) <= 0 && arena.siguienteAsalto()) { arenaColocar(); aviso('¡ASALTO ' + arena.asalto + '!', 3); } return; }
+  const res = arena.update(dt); if (!res) return;
+  const rv = rivals[0].r;
+  if (res.partidaTerminada) {
+    const gano = res.ganador === player, racha = rachaArena(+store.get('sbrArenaRacha') || 0, gano); store.set('sbrArenaRacha', String(racha)); store.set('sbrArenaMejor', String(Math.max(+store.get('sbrArenaMejor') || 0, racha)));
+    player.arenaGano = gano; player.arenaPremio = arena.premio(); player.arenaRacha = racha; player.arenaMejor = +store.get('sbrArenaMejor') || 0;
+    player.finished = true; player.time = race.time + (gano ? 0 : 1); rv.finished = true; rv.time = race.time + (gano ? 1 : 0); arenaEl.style.display = 'none';
+    aviso(gano ? '¡VICTORIA!' : 'DERROTA', 3);
+  } else { arenaPausa = 2.5; aviso(res.ganadorAsalto === player ? '¡ASALTO PARA TI!' : res.ganadorAsalto ? 'Asalto para el rival' : 'Empate', 3); }
+}
 const avisoEl = document.createElement('div'); document.body.appendChild(avisoEl);
 avisoEl.style.cssText = 'position:fixed;top:22%;left:0;right:0;text-align:center;font:900 40px sans-serif;color:#ffe070;-webkit-text-stroke:2px #000;text-shadow:0 0 10px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s';
 const now2 = () => performance.now() / 1000; let recordT = 0, lastAviso = 0, avisoT = 0, shake = 0, tropPrev = 0;
@@ -332,6 +355,11 @@ function start() {
   player.spin = modo === 'contrarreloj' ? 0 : Math.min(1, bonusAlbum(leerPerfil())); // W4 (QA-100: no en contrarreloj): Spin inicial por etapas completas del Álbum
   rampaMeshes.forEach(m => scene.remove(m)); rampaMeshes = race.rampas.map(q => { const m = new THREE.Mesh(rampaGeo(stage.decor), MAT_RAMPA); m.position.set(q.x, alt(q.x, q.z), q.z); m.rotation.y = q.heading; scene.add(m); return m; }); // W5
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
+  if (modo === 'arena') { // W7: Arena de Stands 1 contra 1: los golpes e impactos del StandSystem restan vida
+    const rv = rivals[0].r; arena = new Arena(player, rv); race.arena = arena; arenaPausa = 0; arenaColocar();
+    const evs = race.stands.events, push = evs.push.bind(evs); evs.push = (...a) => { arena.procesar(a); return push(...a); };
+    player.arenaGano = undefined;
+  }
   race.dificultad = camp.dificultad; prepararFantasma(); presLista = elegirPresentados(race.racers.filter(x => !x.eliminado), player, camp.puntos);
   if (jefeMesh) { scene.remove(jefeMesh); jefeMesh.userData.liberar(); jefeMesh = null; }
   hz = buildHazards(race.hazards, alt); if (hz) scene.add(hz);
@@ -436,6 +464,7 @@ function frame() {
   const done = race.state === 'resultados';
   const ins = [done ? NOIN : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player, dt))];
   if (hitStop > 0) hitStop -= dt; else if (pres <= 0) race.update(dt, ins); // H9: pausa breve al acertar
+  arenaFrame(dt);
   if (race.state === 'carrera' && !player.finished && grab) grabar(grab, race.time, race.racers);
   if (player.finished && !slowHecho) { slowHecho = true; if (!opts.reducirDestellos && race.racers.some(r => r !== player && !r.eliminado && !r.finished && r.restante / Math.max(r.speed, 1) < 1)) slowT = 0.6; }
   consejos(dt);

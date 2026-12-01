@@ -199,6 +199,7 @@ export class Hud {
             if (ok && !ya) { rec = { dolares: rec.dolares + PREMIO_SEMANAL.dolares, xp: rec.xp + PREMIO_SEMANAL.xp }; this.semanalOk = sem; extraTxt += '<br>¡DESAFÍO SEMANAL CUMPLIDO! +$' + PREMIO_SEMANAL.dolares; }
             else extraTxt += '<br>' + (ya ? 'Premio semanal ya cobrado' : 'Desafío semanal: termina en el podio');
           }
+          if (this.modo === 'arena') { rec = pl.arenaPremio || { dolares: 0, xp: 0 }; extraTxt += '<br>' + (pl.arenaGano ? '¡VICTORIA EN LA ARENA!' : 'Derrota en la arena') + ' · racha ' + (pl.arenaRacha || 0) + ' (mejor ' + (pl.arenaMejor || 0) + ')'; } // W7
           if (this.modo === 'contrarreloj') rec = { dolares: 0, xp: 0 }; // sin premio: solo récord y fantasma
           else if (this.modo === 'exploracion' || this.modo === 'jefes') { const d = 150 * (pl.partes || 0) + 300 * (pl.jefes || 0); rec = { dolares: d, xp: Math.round(d / 5) }; }
           const a = aplicarRecompensa(leerPerfil(), rec, pl.spinGanado || 0);

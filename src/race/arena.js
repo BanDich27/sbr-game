@@ -41,3 +41,11 @@ export class Arena {
 }
 // Racha de victorias seguidas del jugador en la arena.
 export const rachaArena = (previa, gano) => gano ? (previa || 0) + 1 : 0;
+
+// Pista circular de la arena: puntos en círculo (el Track necesita un trazado) y la etapa elegida sin ríos, eventos ni jefe.
+export const puntosCirculo = (radio = ARENA.radio, n = 16) => Array.from({ length: n }, (_, i) => [Math.round(Math.sin(i / n * Math.PI * 2) * radio * 100) / 100, Math.round(Math.cos(i / n * Math.PI * 2) * radio * 100) / 100]);
+export const etapaArena = base => ({ ...base, puntos: puntosCirculo(), escala: 1, abierto: false, relieveFisico: false, relieve: undefined, embudo: undefined, rios: [], puentes: [], superficies: [], eventos: [], peligro: null, jefe: null, jefeT: undefined, zona: undefined });
+// Posiciones de salida de cada asalto: lados opuestos del círculo mirándose.
+export const salidasArena = (radio = ARENA.radio) => [{ x: -radio * 0.5, z: 0, heading: Math.PI / 2 }, { x: radio * 0.5, z: 0, heading: -Math.PI / 2 }];
+// Mantiene a un corredor dentro de la arena (muro suave): devuelve true si lo recolocó.
+export function limitarArena(r, radio = ARENA.radio) { const d = Math.hypot(r.x, r.z); if (d <= radio) return false; r.x *= radio / d; r.z *= radio / d; r.speed *= 0.6; return true; }

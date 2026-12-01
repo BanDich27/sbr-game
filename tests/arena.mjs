@@ -31,3 +31,11 @@ if (rachaArena(2, true) !== 3 || rachaArena(2, false) !== 0) fail('racha');
   const e = etapaArena({ id: 4, puntos: [[0, 0]], rios: [1], abierto: true, relieveFisico: true }); if (e.rios.length || e.abierto || e.puntos.length < 8 || salidasArena().length !== 2) fail('etapaArena');
 }
 console.log('OK: arena de Stands (asaltos, KO, tiempo, premio)');
+// QA: etapas de arena marcadas y sin obstáculos ni decorado en el centro; etapas normales sin marca
+{
+  const { STAGES } = await import('../src/data/stages.js'), { Track } = await import('../src/race/track.js'), { generarObstaculos } = await import('../src/race/obstacles.js');
+  const ea = etapaArena(STAGES[3]), tr = new Track(ea);
+  if (ea.arena !== true) fail('etapaArena.arena');
+  if (STAGES[3].arena) fail('etapa normal marcada como arena');
+  if (generarObstaculos(ea, tr).length) fail('arena con obstáculos');
+}

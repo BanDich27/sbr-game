@@ -1,5 +1,10 @@
 # QA log
 
+## Revisión QA (2026-12-01, X3 arena, X7 minimapa, X4 chispas, QA-139b)
+- `npm ci`, `npm run build` y `npm test` en verde (test exit 0, sin FAIL; solo el aviso de chunk >500 kB ya conocido). Sin imports rotos; `chispas` se define en l. 243 y solo se usa en handlers y `frame()`, así que no hay uso antes de definir. `stage.arena` solo lo fija `etapaArena`, las etapas normales no lo tienen.
+- Añadido a `tests/arena.mjs`: la etapa de arena lleva `arena: true`, la normal no, y la arena no genera obstáculos. Modo arena en reinicio: `store.get('sbrModo')` lo lee `hud.js` y `game.js` sin cambios.
+- Bugs: QA-141 (nit, regla CSS huérfana), QA-142 (baja, minimapa 84 px escalado y borroso), QA-143 (nit, comentario mal colocado en `audio.js`). Sin verificar en navegador.
+
 ## Revisión QA (2026-12-01, W9 Récords, W5b rampa, QA-137)
 - `npm run build` y `npm test` en verde (exit 0, sin FAIL). Sin imports rotos: `limpiarFinal` existe en `standSystem.js`; `tablaRecords` usa 7 etapas, igual que `STAGES`; fantasmas sin `id` caen en `def` (`RACERS.find(...) || def`); botón Récords sin colisión de ids/clases con Pase y Álbum.
 - Bugs nuevos: QA-139 (baja) la tabla muestra el id del corredor en vez del nombre; QA-140 (baja) el impostor de rivales lejanos no sigue la rampa (W5b). Sin verificar en navegador.

@@ -69,7 +69,7 @@ Orquestador: lanza al Director YA para el spec; después estas tareas van antes 
 - [x] N3i [opus] (hecho 2026-12-01: caras de roca sin voladizo, color más cálido en montaña y estratos por altura de mundo en el shader; puertos de montaña sin nieve bajo 22 u)
 
 - [x] N4a [dev] (sin estrechamiento: tajo de 26 u; rampa de 18 u, vuelo con gravedad 12; la IA no lo intenta → N4a2) Salto del barranco (riesgo): estrechamiento con rampas en E2/E4/E6; a ≥ 80 % de velocidad se cruza, si no caes y vuelves a la orilla con −15 resistencia; IA agresiva lo intenta; tests → `docs/specs/fase19-n4.md` §N4a
-- [ ] N4a2 [dev] IA agresiva intenta el salto del barranco: si personalidad agresiva y velocidad ≥ 0.8·maxSpeed y el salto ahorra > 60 u respecto al mejor puente, apunta a la rampa (`zonaSalto`); si no, va al puente. Test en ia-abierta/bandas.
+- [x] N4a2 [dev] (hecho; además arreglada una bolsa de rocas junto a un puente en E1, test ia-semillas) IA agresiva intenta el salto del barranco: si personalidad agresiva y velocidad ≥ 0.8·maxSpeed y el salto ahorra > 60 u respecto al mejor puente, apunta a la rampa (`zonaSalto`); si no, va al puente. Test en ia-abierta/bandas.
 - [x] N4b [dev] Abrevaderos en los rodeos (premio): +25 resistencia una vez por corredor en el hueco más alejado de cada banda; IA cansada pondera el rodeo; tests → fase19-n4.md §N4b
 - [x] N4c [dev] Aviso de huecos al llegar a una banda: `huecosCercanos` y línea de HUD «▬ 0 m · ≈ +35 m»; test → fase19-n4.md §N4c
 - [x] N4d [dev] Carros aparcados de Nueva York sólidos (`carrosCalles` compartida por render y obstáculos); test → fase19-n4.md §N4d

@@ -68,7 +68,7 @@ export function generarObstaculos(stage, track, seed = stage.id) {
       const o = out[i]; if (o.oculto) continue; if (o.tipo === 'valla') { if (!track.asentamientos.some(a => Math.hypot(o.x - a.x, o.z - a.z) <= 45)) out.splice(i, 1); continue; }
       if (!ctx[o.tipo] || ctx[o.tipo](o.x, o.z)) continue;
       let ok = false; for (let k = 0; k < 14 && !ok; k++) { const c = cand(o.tipo); if (!c) break; const { x, z, b, u } = c;
-        if (Math.abs(x) < W + 10 && !track.relieve.muro(x, z) && terrenoEn(stage, track.rios || [], x, z, 999).tipo !== 'agua' && !(u !== undefined && b.huecos.some(h => Math.abs(h.u - u) < h.ancho / 2 + 10)) && Math.hypot(x - track.pts[0].x, z - track.pts[0].z) > 60 && !out.some(q => q !== o && Math.hypot(q.x - x, q.z - z) < (q.r + o.r) * 0.8 + 0.5)) { o.x = x; o.z = z; ok = true; } }
+        if (Math.abs(x) < W + 10 && !track.relieve.muro(x, z) && terrenoEn(stage, track.rios || [], x, z, 999).tipo !== 'agua' && !(u !== undefined && b.huecos.some(h => Math.abs(h.u - u) < h.ancho / 2 + 10)) && Math.hypot(x - track.pts[0].x, z - track.pts[0].z) > 60 && !out.some(q => q !== o && Math.hypot(q.x - x, q.z - z) < (q.bajo || o.bajo ? (q.r + o.r) * 0.8 + 0.5 : q.r + o.r + 5))) { o.x = x; o.z = z; ok = true; } }
       if (!ok) out.splice(i, 1);
     }
   }

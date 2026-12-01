@@ -21,6 +21,7 @@ for (const [st0, dif] of casos) { const st = { ...st0, relieveFisico: true };
   if (st.sinCamino && dif === 'normal') { const rep = track.bandas.filter(b => b.tipo !== 'bosque' && b.huecos.length >= 2).map(b => b.tipo + '@' + b.cz + ':' + (cruces.get(b)?.size || 0)); console.log('    huecos distintos por banda: ' + rep.join(' ')); const unicas = track.bandas.filter(b => b.tipo !== 'bosque' && b.huecos.length >= 2 && (cruces.get(b)?.size || 0) < 2); if (unicas.length > 1) fail(st.id + '/normal: todos cruzan por el mismo hueco en ' + unicas.map(b => b.tipo + '@' + b.cz).join(', ') + ' (se tolera una banda; la primera manzana de Nueva York tiene una calle frente a la salida)'); } // N4e: rutas distintas
   if (maxQuieto > 3.5) fail(st.id + '/' + dif + ': parado ' + maxQuieto.toFixed(1) + ' s');
   if (st.sinCamino && Math.max(...rs.map(r => r.time)) > 240) fail(st.id + '/' + dif + ': el último tarda ' + Math.max(...rs.map(r => r.time)).toFixed(0) + ' s (> 240)'); // N2: spec sin-camino §6
+  { const sj = rs.reduce((n, r) => n + (r.saltosBarranco || 0), 0), cj = rs.reduce((n, r) => n + (r.cayoBarranco || 0), 0); if (sj || cj) console.log('  saltos de barranco etapa ' + st.id + ' ' + dif + ': ' + sj + ' (caídas ' + cj + ')'); }
   console.log('  etapa ' + st.id + ' ' + dif + ': terminan en ' + Math.max(...rs.map(r => r.time)).toFixed(0) + ' s, parada máx ' + maxQuieto.toFixed(1) + ' s');
 }
 // R1a: con 8 rivales en la etapa 4 no van en fila: dispersión lateral (desv. típica de la distancia al camino) ≥ 25 u entre t 0.3 y 0.7

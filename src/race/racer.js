@@ -35,7 +35,7 @@ export class Racer {
     const fx = this.fx;
     if (this.parado > 0) { this.parado -= dt; input = { acel: 0, giro: 0, sprint: false }; this.speed *= Math.max(0, 1 - 8 * dt); } // N4a: parón tras caer al barranco
     if (this._vuelo && this.y <= 0) { const f = this._vuelo; this._vuelo = null; if (track.relieve?.muro(this.x, this.z)) caerBarranco(this, f); } // N4a: aterriza dentro del tajo = cae
-    else if (!this._vuelo && !this.finished) { const z = zonaSalto(track, this); if (z && this.y <= 0) { this._vuelo = z; this.y = 0.001; this.vy = Math.min(1, this.speed / (0.8 * this.maxSpeed(false))) * VY_SALTO; } } // N4a: rampa a ≥ 50 % de la velocidad máxima: salta; a ≥ 80 % cruza
+    else if (!this._vuelo && !this.finished) { const z = zonaSalto(track, this); if (z && this.y <= 0) { this._vuelo = z; this.saltosBarranco = (this.saltosBarranco || 0) + 1; this.y = 0.001; this.vy = Math.min(1, this.speed / (0.8 * this.maxSpeed(false))) * VY_SALTO; } } // N4a: rampa a ≥ 50 % de la velocidad máxima: salta; a ≥ 80 % cruza
     if (fx?.stun) { input = { acel: 0, giro: 0, sprint: false }; this.speed *= Math.max(0, 1 - 8 * dt); }
     // Salto (B3): por flanco, en suelo y con resistencia; en el aire casi no hay control.
     const aire = this.y > 0;

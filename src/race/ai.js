@@ -58,6 +58,8 @@ export function aiInput(r, race, player, dt = 1 / 60) {
         if (mejorB) {
           const { b, c, esp } = mejorB; let mh = null, mc = Infinity;
           for (const h of b.huecos) { const px = b.cx + b.dx * h.u + b.nx * (esp + 14), pz = b.cz + b.dz * h.u + b.nz * (esp + 14), cost = Math.hypot(h.u - c.u, c.v) + C.restante(px, pz) - (a.huecoFijo === h ? 25 : 0) - (r.stamina < 0.5 && track.abrevaderos?.some(w => w.hueco === h && !w.usados.has(r)) ? 15 : 0); /* N4: compromiso con el hueco elegido (sin oscilar entre dos) */ if (cost < mc) { mc = cost; mh = h; } }
+          if (b.saltos?.length && (P.agresividad || 1) > 1.2 && r.speed >= 0.9 * r.maxSpeed(false) && r.stamina > 0.4) for (const sl of b.saltos) { // N4a2: la IA agresiva y rápida prefiere el salto si ahorra recorrido
+            const px = b.cx + b.dx * sl.u + b.nx * (esp + 14), pz = b.cz + b.dz * sl.u + b.nz * (esp + 14), cost = Math.hypot(sl.u - c.u, c.v) + C.restante(px, pz) - 50; if (cost < mc) { mc = cost; mh = { tipo: 'salto', u: sl.u, ancho: sl.ancho }; } }
           if (mh) { a.huecoFijo = mh; a.bandaFija = b; }
           if (mh) {
             const dentro = Math.abs(c.u - mh.u) <= mh.ancho / 2 + 2, vv = dentro ? esp + 14 : -esp - 16 - Math.min(26, Math.abs(c.u - mh.u) * 0.8); /* N4: más recorrido de alineación cuanto más torcido llega */ // alineado con el hueco: lo cruza; si no, va al punto de aproximación frente a él

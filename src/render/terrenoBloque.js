@@ -94,11 +94,25 @@ export function buildCaras(stage, track, R) {
 // Coloca a la altura del suelo lo que se construyó sobre y = 0 (hijos directos de `grupo`, en coordenadas de mundo).
 // InstancedMesh: cada instancia sube; mallas planas (alto < 0.5: cinta, ríos, pozos): se pliegan vértice a vértice; resto: se trasladan.
 const _m = new THREE.Matrix4(), _v = new THREE.Vector3(), _inv = new THREE.Matrix4();
-export function asentar(grupo, R, dy = 0.1) {
+// Altura mínima del suelo en el centro y 4 puntos del borde de una huella de radio r (objetos grandes no flotan por el lado bajo).
+function alturaHuella(R, x, z, r) {
+  let h = R.altura(x, z);
+  if (r > 3) for (const [dx, dz] of [[r, 0], [-r, 0], [0, r], [0, -r]]) h = Math.min(h, R.altura(x + dx, z + dz));
+  return r > 3 ? h - 0.3 : h;
+}
+export function asentar(grupo, R, dy = 0.1, ocultarEnMuro = false) {
   grupo.updateMatrixWorld(true);
   for (const o of grupo.children) {
     if (o.isInstancedMesh) {
-      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, _m); _v.setFromMatrixPosition(_m); _m.elements[13] += R.altura(_v.x, _v.z); o.setMatrixAt(i, _m); }
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const bb = o.geometry.boundingBox, hx = Math.max(bb.max.x, -bb.min.x), hz = Math.max(bb.max.z, -bb.min.z);
+      for (let i = 0; i < o.count; i++) {
+        o.getMatrixAt(i, _m); _v.setFromMatrixPosition(_m);
+        const e = _m.elements, sx = Math.hypot(e[0], e[1], e[2]), sz = Math.hypot(e[8], e[9], e[10]), r = Math.max(hx * sx, hz * sz);
+        if (ocultarEnMuro && r > 3 && R.muro && R.muro(_v.x, _v.z)) { for (let k = 0; k < 11; k++) if (k !== 3 && k !== 7) e[k] = 0; }
+        else e[13] += alturaHuella(R, _v.x, _v.z, r);
+        o.setMatrixAt(i, _m);
+      }
       o.instanceMatrix.needsUpdate = true; o.computeBoundingSphere(); continue;
     }
     if (o.isMesh && o.geometry) {
@@ -110,6 +124,9 @@ export function asentar(grupo, R, dy = 0.1) {
         p.needsUpdate = true; o.geometry.computeBoundingSphere(); o.geometry.computeBoundingBox(); continue;
       }
     }
-    o.getWorldPosition(_v); o.position.y += R.altura(_v.x, _v.z);
+    o.getWorldPosition(_v);
+    let r = 0;
+    if (o.isMesh && o.geometry?.boundingBox) { const bb = o.geometry.boundingBox; r = Math.max(bb.max.x, -bb.min.x) * Math.abs(o.scale.x), r = Math.max(r, Math.max(bb.max.z, -bb.min.z) * Math.abs(o.scale.z)); }
+    o.position.y += alturaHuella(R, _v.x, _v.z, r);
   }
 }

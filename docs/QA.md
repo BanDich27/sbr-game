@@ -584,3 +584,9 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 
 ## MC1 — recuento inicial de coherencia (2026-12-01, Desarrollador)
 Por etapa (r1 apoyo, r2 solapes, r3 agua continua, r4 puentes, r5 contexto): E1 r2=1 r5=43 · E2 r2=1 r5=39 · E3 r2=2 r3=1 r5=2 · E4 r2=3 r3=1 r5=2 · E5 r2=1 r3=2 r5=44 · E6 r3=1 r5=29 · E7 r2=2 r3=1 r5=1 (r1 y r4 = 0). Los umbrales de `tests/coherencia.mjs` solo bajan.
+
+## Revisión QA (2026-12-01, JS1/JS2/JS3 jugabilidad simple)
+- `npm run build` y `npm test` en verde (exit 0; incluye `tests/controles.mjs` con E/Q/F, migración G→F y `objetivoAuto`). Sin referencias huérfanas a `KeyG`, `mov3` ni `carga` en `src/`; `tq-g` (botón F) funciona, solo tiene nombre antiguo.
+- Bug [dev] QA-180 (media): el apuntado automático nunca se aplica en `game.js` `frame()`: `standPulse`/`movPulse` se resetean antes de comprobarlos, así que E dispara recto. Tests no lo cubren (solo la función pura).
+- Bugs [dev] QA-181 (texto de ayuda de distancia sigue diciendo «mantén E») y QA-182 (id `tq-g` del botón F). La IA (`race/ai.js`) sigue usando sus slots sin romperse (código revisado, sin cambios en ese archivo).
+- e2e (`E2E_MODO=campeonato,eliminatoria,arena,jefes,menu`) NO terminó: en swiftshader fue muy lento (campeonato y eliminatoria arrancaron, sin resultado final tras ~2 min por modo) y el límite de 900 s lo corta. Pendiente de repetir por modo.

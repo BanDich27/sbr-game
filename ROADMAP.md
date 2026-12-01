@@ -9,7 +9,7 @@ Spec: `docs/specs/fase23.md`. Ninguna tarea añade teclas.
 - [x] DD2 [dev] Fantasma de tu mejor marca en la rápida/reto (grabación a 10 Hz, jinete translúcido, «Fantasma +2.3 s») → §DD2
 - [x] DD3 [dev] Algo pasa siempre en la rápida: 1 evento garantizado a mitad y 1 atajo con riesgo señalizado → §DD3
 - [x] DD4 [dev] Resultados en una sola pantalla (≤ 3 tarjetas, «Detalles ▸», «Te faltan…» a la vista) + tarjeta «¡Nuevo: …!» con imagen → §DD4
-- [ ] DD5 [dev] ¿Quién me ha dado? Etiqueta del Stand sobre el rival que lo usa cerca y aviso «Diego: Mordisco» → §DD5
+- [x] DD5 [dev] ¿Quién me ha dado? Etiqueta del Stand sobre el rival que lo usa cerca y aviso «Diego: Mordisco» → §DD5
 - [x] DD6 [dev] Brújula clara («🦴 Parte del Santo ↗ 149 m» en píldora) y paso del tutorial que no tapa el caballo en vertical → §DD6
 - [ ] DD7 [dev] Ahorro de batería en táctil: tope 30 FPS en carrera, 20 en menú/resultados, sin render con pausa/pestaña oculta → §DD7
 - [ ] DD8 [dev] Música que acompaña: capas al ir 1.º, definitiva y final; ducking en avisos grandes → §DD8

@@ -23,7 +23,7 @@ import { decidirCalidad, pasoResolucion, estadoResolucion, NIVELES_RESOLUCION } 
 import { siguienteConsejo, textoConsejo, textoArranque } from './tutorial.js';
 import { Charla } from './ui/charla.js';
 import { elegirPresentados } from './presentacion.js';
-import { STANDS } from './data/stands.js';
+import { STANDS, ROLES } from './data/stands.js';
 const charla = new Charla(); // S1: máx. 2 bocadillos, prioridad Stand > adelantamiento
 import { DIFICULTADES } from './data/dificultad.js';
 import { buildObstacles } from './render/obstaclesFx.js';
@@ -73,6 +73,7 @@ import { store } from './storage.js';
 import { colaLetreros } from './ui/letreros.js';
 import { ajusteAdaptativo } from './race/dificultadProgresiva.js';
 import { estadoTutorial, pasoTutorial, textoTutorial, debeHaberTutorial } from './tutorialJugable.js';
+import { etiquetasStand, textoStand, textoGolpe } from './ui/etiquetasStand.js';
 import { tramoRapido, elegirRivales, RIVALES_RAPIDA } from './race/rapida.js';
 import { objetivoDe, cumple, textoPildora } from './race/objetivos.js';
 import { Arena, ARENA, etapaArena, salidasArena, limitarArena, rachaArena } from './race/arena.js';
@@ -201,6 +202,7 @@ avisoEl.style.cssText = 'position:fixed;top:22%;left:0;right:0;text-align:center
 const now2 = () => performance.now() / 1000; let recordT = 0, lastAviso = 0, shake = 0, tropPrev = 0;
 const vivosEl = document.createElement('div'); vivosEl.style.cssText = 'position:fixed;top:48px;left:50%;transform:translateX(-50%);z-index:6;font:bold 20px sans-serif;color:#fff;text-shadow:0 0 6px #000;display:none;pointer-events:none'; document.body.appendChild(vivosEl);
 const cruceEl = document.createElement('div'); cruceEl.style.cssText = 'position:fixed;top:30%;left:0;right:0;text-align:center;font:900 24px sans-serif;color:#ffe070;-webkit-text-stroke:1px #000;text-shadow:0 0 8px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s'; document.body.appendChild(cruceEl); let cruceT = 0, cruceBanda = null, chicoT = 0, chicoTxt = ''; const chico = t => { if (cruceT <= 0) { chicoTxt = t; chicoT = 1.1; } }; // CC2/CC8: carril pequeño (24 px)
+const etqEventos = []; // DD5
 const cola = colaLetreros(); // X1: los avisos pasan por una cola (sin pisarse) y se achican si hay un letrero principal (grito del Stand, cuenta atrás)
 function aviso(txt, prio = 1) { cola.pedir(txt, { prio, dur: 1.1, capa: 'secundario' }); }
 function pintaAvisos(dt) {
@@ -422,7 +424,11 @@ function start() {
   hz = buildHazards(race.hazards, alt); if (hz) scene.add(hz);
   if (zonasG) { scene.remove(zonasG); zonasG = null; } zonasG = buildZonas(race.zonas.lista, alt); if (zonasG) scene.add(zonasG); // Y3
   fx = new StandFx(scene, race); fx.alt = alt; fx.maestro = new Set(); if (player.maestriaStand >= 3) fx.maestro.add(player); if (modo === 'campeonato') for (const x of rivals) if (camp.maestros.includes(x.r.def.id)) { fx.maestro.add(x.r); x.r.maestroRacha = true; } /* AA7 */ /* Y8b: aura dorada */ fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
-    if (t === 'activar') { fraseStand(r, e.slot); return; }
+    if (t === 'activar') { fraseStand(r, e.slot); if (r !== player && r.st?.def) { // DD5: etiqueta con el Stand del rival que lo usa cerca (máx. 2, 1.5 s)
+        const rol = ROLES[r.st.def.rol], ev = { id: r.def.id + ':' + e.slot, x: r.x, z: r.z, t: race.time, texto: textoStand(r.st.def.nombre, rol?.icono || ''), color: rol?.color || '#fff' }; etqEventos.push(ev); if (etqEventos.length > 8) etqEventos.shift();
+        if (etiquetasStand(etqEventos, player, race.time).some(x => x.id === ev.id)) flotar(ev.texto, r, ev.color); }
+      return; }
+    if (t === 'impacto' && r === player && e?.por && e.por !== player && e.por.st?.def) { chico(textoGolpe(e.por.def.nombre, e.por.st.def.nombre)); } // DD5: ¿quién me ha dado?
     if (t === 'jefeAviso') { aviso(e.texto, 2); return; }
     if (t === 'definitivo') { if (r === player) aviso('¡DEFINITIVO! ' + e.nombre, 2); return; }
     if (t === 'jefe') {

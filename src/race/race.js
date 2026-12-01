@@ -2,6 +2,7 @@
 import { Hazards } from './hazards.js';
 import { controlar } from './eliminatoria.js';
 import { crearRelieve } from './relieve.js';
+import { Zonas } from './zonas.js';
 import { crearCampoMeta, cruzaMeta } from './campoMeta.js';
 import { generarRampas, despega, giroAire, aterrizaje, IMPULSO } from './rampas.js';
 import { crearSprints, actualizarSprints, puntosSprint } from './sprints.js';
@@ -25,7 +26,7 @@ export class Race {
     });
     racers.forEach(r => { r.rampa = false; r.truco = null; r.giroVis = 0; r.partes = 0; r.usosE = 0; r.spin = 0; r.spinGanado = 0; });
     this.stands = new StandSystem(this); this.jefe = track.stage.jefe ? new Jefe(this, track.stage.jefe) : null; racers.forEach(r => { r.jefes = 0; });
-    this.hazards = new Hazards(this);
+    this.hazards = new Hazards(this); this.zonas = new Zonas(this); // Y3
     if (track.stage.abierto && track.stage.relieveFisico && !track.relieve) { track.relieve = crearRelieve(track.stage, track); track.campo = crearCampoMeta(track.stage, track, track.relieve); } // M1b/M1c (se activa con `relieveFisico` cuando el terreno 3D lo dibuje: M1d)
     this.partes = construirPartes(track.stage, track); // X8 (tras el relieve y el campo)
     this.rampas = track.stage.rampas === false ? [] : generarRampas(track.stage, track); // W5
@@ -68,7 +69,7 @@ export class Race {
       this.stands.update(dt);
       actualizarCombate(this, dt); this.jefe?.update(dt);
       this.racers.forEach((r, i) => { r.cb.bloqueo = !!inputs[i]?.bloqueo && !r.fx.stun && !r.finished; if (inputs[i]?.golpe) golpear(this, r); if (inputs[i]?.dash !== undefined && inputs[i].dash !== null) iniciarDash(r, inputs[i].dash); });
-      this.hazards.update(dt);
+      this.hazards.update(dt); this.zonas.update(dt);
       this.racers.forEach((r, i) => { if (inputs[i]?.stand && !r.finished) this.stands.activar(r); if (inputs[i]?.mov && !r.finished) this.stands.activar(r, inputs[i].mov); });
     }
     this.racers.forEach((r, i) => {

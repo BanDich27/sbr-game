@@ -4,6 +4,7 @@
 export const STAGES = [
   {
     id: 1, nombre: 'Etapa 1: Playa de San Diego', ancho: 14, escala: 1.5,
+    zonas: [{ tipo: 'bandidos', t: 0.36, lado: 1, off: 50 }, { tipo: 'bandidos', t: 0.68, lado: -1, off: 60 }], // Y3
     puntos: [[0, 0], [0, 120], [60, 230], [170, 290], [290, 300], [390, 360], [420, 470],
       [350, 570], [230, 600], [110, 650], [60, 760], [120, 860], [240, 900]],
     suelo: 0xe0b878, cielo: 0xf2c98a, pista: 0xc9a56a,
@@ -13,6 +14,7 @@ export const STAGES = [
   },
   {
     id: 2, nombre: 'Etapa 2: Desierto de Arizona', ancho: 14, escala: 1.5,
+    zonas: [{ tipo: 'desprendimiento', t: 0.4, lado: -1, off: 55 }, { tipo: 'desprendimiento', t: 0.7, lado: 1, off: 50 }], // Y3
     puntos: [[0, 0], [0, 220], [-70, 400], [10, 540], [150, 600], [290, 570], [390, 660],
       [370, 820], [240, 900], [180, 1020]],
     suelo: 0xd9824a, cielo: 0xffb070, pista: 0xb86a3a,
@@ -22,6 +24,7 @@ export const STAGES = [
   },
   {
     id: 3, nombre: 'Etapa 3: Montañas Rocosas', ancho: 12, escala: 1.5,
+    zonas: [{ tipo: 'desprendimiento', t: 0.45, lado: 1, off: 50 }, { tipo: 'rayos', t: 0.7, lado: -1, off: 70 }], // Y3
     puntos: [[0, 0], [0, 120], [90, 180], [110, 280], [20, 340], [0, 440], [100, 500], [130, 600],
       [40, 660], [20, 760], [110, 820], [150, 920], [80, 1000]],
     suelo: 0x5a8a4a, cielo: 0x9ac0e0, pista: 0x8a7a6a,
@@ -31,6 +34,7 @@ export const STAGES = [
   },
   {
     id: 4, nombre: 'Etapa 4: Grandes Llanuras', ancho: 18, escala: 1.5,
+    zonas: [{ tipo: 'bandidos', t: 0.6, lado: -1, off: 55 }, { tipo: 'rayos', t: 0.8, lado: 1, off: 60 }], // Y3
     puntos: [[0, 0], [0, 300], [60, 520], [200, 640], [380, 680], [520, 780], [560, 960]],
     suelo: 0x9ac050, cielo: 0xa0d0ff, pista: 0xa08a5a,
     abierto: true, relieveFisico: true, embudo: { desde: 0.88, ancho: 70 }, // M1a: etapa de prueba del mapa abierto
@@ -39,6 +43,7 @@ export const STAGES = [
   },
   {
     id: 5, nombre: 'Etapa 5: Río Misisipi', ancho: 16, escala: 1.5,
+    zonas: [{ tipo: 'bandidos', t: 0.4, lado: 1, off: 45 }], // Y3
     puntos: [[0, 0], [0, 140], [-50, 260], [-20, 380], [70, 470], [60, 600], [-40, 700], [-30, 820], [60, 900], [160, 940]],
     suelo: 0x5a7a3a, cielo: 0xb8d8c0, pista: 0x7a6a4a,
     abierto: true, relieveFisico: true, embudo: { desde: 0.88, ancho: 70 }, // M3: ciénaga casi llana con zanjas y lomas; llegada entre terraplenes
@@ -47,6 +52,7 @@ export const STAGES = [
   },
   {
     id: 6, nombre: 'Etapa 6: Lago Michigan', ancho: 14, escala: 1.5,
+    zonas: [{ tipo: 'desprendimiento', t: 0.5, lado: -1, off: 60 }, { tipo: 'rayos', t: 0.75, lado: 1, off: 50 }], // Y3
     puntos: [[0, 0], [0, 130], [70, 240], [200, 280], [310, 240], [390, 330], [380, 470], [290, 560], [160, 590], [60, 650], [40, 780], [100, 870]],
     suelo: 0xe8eef2, cielo: 0xcfe0f0, pista: 0xa8b4c0,
     abierto: true, relieveFisico: true, embudo: { desde: 0.88, ancho: 60 }, // M3: colinas nevadas, cortado de hielo y paso final entre laderas

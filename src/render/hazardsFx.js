@@ -58,3 +58,24 @@ function relojTex() {
   g.fillStyle = '#c9a43a'; g.beginPath(); g.arc(0, 0, 10, 0, Math.PI * 2); g.fill();
   _relojTex = new THREE.CanvasTexture(cv); _relojTex.colorSpace = THREE.SRGBColorSpace; return _relojTex;
 }
+
+// Y3: zonas de evento fuera del camino. Aro en el suelo (rojo parpadeante en el aviso) y un marcador por tipo: rocas sueltas (desprendimiento),
+// 3 bandidos de bloques (lazo) y columna de luz que solo aparece en el golpe (rayos). Pocas mallas fijas, sin crear nada en el bucle.
+export function buildZonas(zonas, alt = () => 0) {
+  const g = new THREE.Group(); if (!zonas?.length) return null;
+  const col = { desprendimiento: 0x8a7a68, bandidos: 0x5a3a20, rayos: 0xffffff };
+  const items = zonas.map(z => {
+    const y = alt(z.x, z.z), grupo = new THREE.Group(); grupo.position.set(z.x, y, z.z);
+    const aro = new THREE.Mesh(new THREE.RingGeometry(z.r - 0.6, z.r, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd34a, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); aro.position.y = 0.25; grupo.add(aro);
+    let col3 = null;
+    if (z.tipo === 'desprendimiento') for (let i = 0; i < 5; i++) { const a = i * 1.3, r = 3 + (i % 3) * 3; const c = new THREE.Mesh(new THREE.BoxGeometry(1.6 + (i % 2), 1.3, 1.6), new THREE.MeshLambertMaterial({ color: col.desprendimiento })); c.position.set(Math.cos(a) * r, 0.6, Math.sin(a) * r); c.rotation.y = i; grupo.add(c); }
+    else if (z.tipo === 'bandidos') for (let i = 0; i < 3; i++) { const b = new THREE.Group(), t = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.6, 0.6), new THREE.MeshLambertMaterial({ color: [0x3a2a20, 0x6a2020, 0x2a3a5a][i] })), h = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.7), new THREE.MeshLambertMaterial({ color: 0xd8a878 })), s = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.12, 8), new THREE.MeshLambertMaterial({ color: 0x2a1a10 })); t.position.y = 1.6; h.position.y = 2.7; s.position.y = 3.1; b.add(t, h, s); b.position.set(-2 + i * 2, 0, (i % 2) * 1.5); grupo.add(b); }
+    else { col3 = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 80, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); col3.position.y = 40; col3.visible = false; grupo.add(col3); }
+    g.add(grupo); return { z, aro, col3 };
+  });
+  g.userData.update = tt => { for (const { z, aro, col3 } of items) {
+    aro.material.color.setHex(z.estado === 'aviso' ? 0xff3030 : 0xffd34a); aro.material.opacity = z.estado === 'aviso' ? 0.5 + 0.4 * Math.sin(tt * 18) : z.estado === 'cd' ? 0.12 : 0.3;
+    if (col3) col3.visible = z.estado === 'cd' && z.t > z.cfg.cd - 0.25;
+  } };
+  return g;
+}

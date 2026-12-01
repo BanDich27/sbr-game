@@ -12,7 +12,7 @@ import { buildManzanas } from './render/ciudadBloque.js';
 import { crearRelieve } from './race/relieve.js';
 import { crearCampoMeta } from './race/campoMeta.js';
 import { StandFx } from './render/standFx.js';
-import { buildHazards } from './render/hazardsFx.js';
+import { buildHazards, buildZonas } from './render/hazardsFx.js';
 import { derivaViento } from './race/hazards.js';
 import { MATERIAL_MOVIL } from './render/modelos.js';
 import { Sfx } from './audio.js';
@@ -137,7 +137,7 @@ let phase = 0;
 const arenaRival = modo === 'arena' ? (() => { const l = RACERS.filter(r => r.id !== def.id && r.id !== 'ringo' && r.id !== 'blackmore'); return l[Math.floor(Math.random() * l.length)].id; })() : null; // W7: un rival al azar
 const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || r.id === arenaRival || modo === 'eliminatoria' || (modo === 'relevos' && r.id !== 'ringo' && r.id !== 'blackmore') || (desafio && desafio.rivales.includes(r.id)) || (semanal && semanal.rivales.includes(r.id)))).map(d => { const r = new Racer(d); if (modo === 'relevos') r.bando = bandoDe(d.id); initAi(r, { dificultad: semanal?.regla.id === 'rivalesFuria' ? 'dificil' : camp.dificultad, etapa: camp.etapaActual }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(nombreCorto(d), d.id === nemId ? '#ff4040' : '#fff', d.id === nemId)); if (d.id === nemId) r.ai.dif *= 1.05; const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
 // F2: avisos grandes y temblor de cámara
-let arena = null, arenaPausa = 0;
+let arena = null, arenaPausa = 0, zonasG = null;
 const arenaEl = document.createElement('div'); arenaEl.style.cssText = 'position:fixed;top:72px;left:50%;transform:translateX(-50%);width:min(560px,70vw);z-index:2;pointer-events:none;font:700 14px sans-serif;color:#fff;text-shadow:0 0 4px #000;display:none'; document.body.appendChild(arenaEl);
 function arenaColocar() { race?.stands?.limpiarFinal(); const [a, b] = salidasArena(); [[player, a], [rivals[0].r, b]].forEach(([r, s]) => { r.x = s.x; r.z = s.z; r.heading = s.heading; r.speed = 0; }); }
 function arenaHud() {
@@ -377,6 +377,7 @@ function start() {
   race.dificultad = camp.dificultad; prepararFantasma(); presLista = elegirPresentados(race.racers.filter(x => !x.eliminado), player, camp.puntos);
   if (jefeMesh) { scene.remove(jefeMesh); jefeMesh.userData.liberar(); jefeMesh = null; }
   hz = buildHazards(race.hazards, alt); if (hz) scene.add(hz);
+  if (zonasG) { scene.remove(zonasG); zonasG = null; } zonasG = buildZonas(race.zonas.lista, alt); if (zonasG) scene.add(zonasG); // Y3
   fx = new StandFx(scene, race); fx.alt = alt; fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
     if (t === 'activar') { fraseStand(r, e.slot); return; }
     if (t === 'jefeAviso') { aviso(e.texto, 2); return; }
@@ -391,6 +392,7 @@ function start() {
     if (t === 'combo') { if (r === player) { aviso('¡COMBO x' + e.n + '!'); sfx.beep(520 + 120 * e.n, 0.1, 0.15, 'triangle'); } return; }
     if (t === 'fallo') { if (r === player) sfx.evento('fallo'); return; }
     if (t === 'esquiva') { if (r === player) aviso('¡ESQUIVA!'); return; }
+    if (t === 'zona') { const z = e.zona, d = Math.hypot(z.x - player.x, z.z - player.z); if (e.fase === 'aviso' && d < 70) aviso({ desprendimiento: '¡ROCAS!', bandidos: '¡BANDIDOS!', rayos: '¡RAYOS!' }[z.tipo], 2); if (e.fase === 'golpe' && d < 80) sfx.evento('impacto'); return; } // Y3
     if (t === 'santo') { aviso(r === player ? '¡CADÁVER SANTO!' : '¡' + r.def.nombre + ': CADÁVER SANTO!', 2); if (r === player) { sfx.beep(660, 0.3, 0.25, 'sawtooth'); if (!opts.reducirDestellos) shake = 0.3; } return; }
     if (t === 'rampa' && r === player) { sfx.beep(330, 0.1, 0.15, 'triangle'); return; } // QA-108
     if (t === 'giro') { if (r === player) { aviso('¡GIRO DE ACERO! +10% Spin', 2); sfx.beep(990, 0.12, 0.2, 'triangle'); } else flotar('¡GIRO!', r, '#40e0ff'); return; } // W5
@@ -604,7 +606,7 @@ function frame() {
   if (lluviaFx) { lluviaAcc += dt * (opts.reducirDestellos ? 60 : esBaja() ? 120 : 240); /* QA-79: tasa por segundo, no por frame */ for (; lluviaAcc >= 1; lluviaAcc--) lluviaFx.emit(camera.position.x + (Math.random() - 0.5) * 50, camera.position.z + (Math.random() - 0.5) * 50, 0, 16 + alt(camera.position.x, camera.position.z) + Math.random() * 6); lluviaFx.update(dt, camera.position); }
   viento.update(dt, camera.position); dust.update(dt, camera.position); chispas.update(dt, camera.position); dustCampo.update(dt, camera.position); splash.update(dt, camera.position);
   if (race.hazards.aviso && race.hazards.avisado !== race.hazards.nAvisos) { race.hazards.avisado = race.hazards.nAvisos; { aviso(race.hazards.aviso === 'estampida' ? '¡ESTAMPIDA!' : race.hazards.aviso === 'tren' ? '¡TREN!' : '¡CARRUAJES!'); if (race.hazards.aviso === 'tren') { sfx.beep(520, 0.5, 0.2, 'sawtooth'); sfx.retardo(() => sfx.beep(390, 0.7, 0.2, 'sawtooth'), 450); } } }
-  hz?.userData.update?.(race.clock || 0); fx.camara = camera; fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
+  hz?.userData.update?.(race.clock || 0); zonasG?.userData.update?.(race.clock || 0); fx.camara = camera; fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
   hud.update(race, player, dt, camera); if (pres > 0) hud.cnt.textContent = ''; pintaAvisos(dt); // Q1: sin «4» de cuenta durante la presentación
   renderer.render(scene, camera);
 }

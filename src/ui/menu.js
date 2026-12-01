@@ -23,14 +23,15 @@ import { caballoBloque, animarCaballoBloque, conPelaje, PELAJES } from '../rende
 import { varianteDe, VESTUARIO, PRECIOS, RANGO_DORADO, TRAJES, NOMBRE_TRAJE } from '../data/vestuario.js';
 import { comprarTraje, ponerTraje, comprarCaballo, elegirCaballo, comprarEquipo, equipar, quitar, leerPerfil, guardarPerfil, rangoDe, MEJORAS, MAX_MEJORA, costeMejora, comprarMejora, BLOQUEO, desbloqueado, comprarPersonaje, MAESTRIAS, nivelMaestria, etapasCompletas, bonusAlbum, ETAPAS_ALBUM, PODERES_ALBUM, PREMIO_ALBUM } from '../perfil.js';
 
-const css = `#menu{position:fixed;inset:0;background:linear-gradient(#1a2a5a,#c0482a);color:#fff;font-family:sans-serif;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:24px;padding:16px;overflow:auto}
-#menu h1{width:100%;text-align:center;margin:0;font-size:34px;text-shadow:3px 3px #000}
+const css = `#menu{position:fixed;inset:0;background:linear-gradient(#1a2a5a,#c0482a);color:#fff;font-family:sans-serif;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;align-content:flex-start;gap:16px 24px;padding:12px 16px;overflow:auto}
+#menu h1{width:100%;text-align:center;margin:0;font-size:30px;text-shadow:3px 3px #000}
 #menu .lista{display:grid;grid-template-columns:repeat(2,170px);gap:6px}
 #menu button.r{padding:8px;font:bold 14px sans-serif;cursor:pointer;border:2px solid #fff;background:#0007;color:#fff;border-radius:6px}
 #menu button.r.sel{background:#f2d43a;color:#000}
 #menu .info{width:300px}#menu canvas{display:block;border-radius:8px;background:#bfe3ff}
 #menu .st{margin:4px 0}#menu .st i{display:inline-block;height:10px;background:#3c3;vertical-align:middle}
 #menu button{transition:transform .15s,box-shadow .15s}#menu button:hover:not(:disabled){transform:scale(1.06);box-shadow:0 0 12px #ffd34a}#menu button:disabled{opacity:.5;cursor:not-allowed}#menu .cab{width:100%;text-align:center;font-size:18px;color:#ffd34a;text-shadow:2px 2px #000}#menu .cab em{display:inline-block;width:120px;height:8px;border:1px solid #fff;vertical-align:middle;margin-left:8px;background:#0007}#menu .cab em i{display:block;height:100%;background:#ffd34a}
+#menu .modos{display:grid;grid-template-columns:1fr 1fr;gap:4px}#menu .modos button{margin:0!important;padding:6px 4px!important;font-size:13px!important}@media (max-height:760px){#menu canvas{width:208px;height:180px}#menu .st{margin:1px 0}#menu .info{width:300px}}@media (max-width:700px){#menu .lista{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}#menu .info{width:100%}#menu canvas{margin:0 auto}#menu #go{position:sticky;bottom:6px;width:100%}}
 #menu #go{margin-top:10px;font:bold 22px sans-serif;padding:10px 30px;cursor:pointer;background:#c0182a;color:#fff;border:3px solid #fff;border-radius:8px}`;
 
 function disposeModel(m) {
@@ -48,7 +49,7 @@ export function showMenu(onStart, saved, onContinue) {
   pintaCab();
   { // U6: racha diaria (se cobra al abrir el menú, una vez al día)
     const rr = actualizarRacha(perfil, fechaHoy());
-    if (rr.nuevo) { perfil = rr.perfil; guardarPerfil(perfil); pintaCab(); const av = document.createElement('div'); av.textContent = '🔥 Racha de ' + rr.dia + ' día' + (rr.dia > 1 ? 's' : '') + ': +$' + rr.premio + (rr.dia === 7 ? ' (¡COFRE!)' : ''); av.style.cssText = 'position:absolute;top:44px;left:50%;transform:translateX(-50%);background:#ffd34a;color:#000;font:bold 18px sans-serif;padding:6px 18px;border-radius:20px;z-index:4;transition:opacity 1s'; el.appendChild(av); setTimeout(() => { av.style.opacity = 0; }, 3500); setTimeout(() => av.remove(), 4600); }
+    if (rr.nuevo) { perfil = rr.perfil; guardarPerfil(perfil); pintaCab(); const av = document.createElement('div'); av.textContent = '🔥 Racha de ' + rr.dia + ' día' + (rr.dia > 1 ? 's' : '') + ': +$' + rr.premio + (rr.dia === 7 ? ' (¡COFRE!)' : ''); av.style.cssText = 'position:absolute;top:8px;right:12px;background:#ffd34a;color:#000;font:bold 18px sans-serif;padding:6px 18px;border-radius:20px;z-index:4;transition:opacity 1s'; el.appendChild(av); setTimeout(() => { av.style.opacity = 0; }, 3500); setTimeout(() => av.remove(), 4600); }
   }
   if (MODELOS.incompleto) { const av = document.createElement('div'); av.textContent = 'Modelos simplificados'; av.style.cssText = 'position:absolute;top:8px;right:12px;font:12px sans-serif;opacity:.8;color:#f2d43a'; el.appendChild(av); setTimeout(() => av.remove(), 3000); }
   const cv = el.querySelector('canvas'), txt = el.querySelector('.txt'), lista = el.querySelector('.lista');
@@ -177,7 +178,7 @@ export function showMenu(onStart, saved, onContinue) {
   pick(sel);
   renderer.setAnimationLoop(t => { model.rotation.y = t / 1200; animateRacer(model, t / 150, 12); renderer.render(scene, cam); });
   // H11: modos extra
-  let modo = 'campeonato', etapaSel = 0; const mEl = document.createElement('div'); mEl.style.cssText = 'margin-top:10px'; difEl.before(mEl);
+  let modo = 'campeonato', etapaSel = 0; const mEl = document.createElement('div'); mEl.style.cssText = 'margin-top:10px'; mEl.className = 'modos'; difEl.before(mEl);
   const eEl = document.createElement('select'); eEl.style.cssText = 'margin:6px 4px;padding:4px;display:none'; STAGES.forEach((st, i) => eEl.add(new Option(st.nombre, i))); eEl.onchange = () => { etapaSel = +eEl.value; }; mEl.after(eEl);
   [['campeonato', 'Campeonato'], ['contrarreloj', 'Contrarreloj'], ['exploracion', 'Exploración'], ['desafio', 'Desafío diario'], ['jefes', 'Carrera de jefes'], ['eliminatoria', 'Eliminatoria'], ['relevos', 'Relevos por equipos'], ['semanal', 'Desafío semanal'], ['arena', 'Arena de Stands']].forEach(([k, n]) => { const b = document.createElement('button'); b.className = 'r' + (k === modo ? ' sel' : ''); b.style.margin = '0 4px'; b.textContent = n; b.onclick = () => { modo = k; [...mEl.children].forEach(c => c.classList.toggle('sel', c === b)); eEl.style.display = k === 'campeonato' || k === 'desafio' || k === 'jefes' || k === 'semanal' ? 'none' : 'inline-block'; }; mEl.appendChild(b); });
   { // U3: tarjeta del desafío semanal (regla en grande y cuenta atrás hasta el lunes)

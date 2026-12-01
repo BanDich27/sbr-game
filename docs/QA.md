@@ -1,5 +1,10 @@
 # QA log
 
+## Revisión QA (2026-12-01, QA-146/147, X11, X8b, X10)
+- `npm ci`, `npm run build` y `npm test` en verde (test exit 0, sin FAIL; solo el aviso de chunk >500 kB ya conocido). QA-146/147 verificados en código (línea de salida en la parrilla; retroceso sin negativos); X11 (CSS velocímetro) y X8b (rombo de parte en minimapa y brújula) sin errores de sintaxis ni imports.
+- X8b: la flecha de parte escribe en `metaT` solo si hay parte libre a < 150 u y no hay otro escritor de color en ese elemento; sin choque en otros modos (arena oculta `#h-meta`). Riesgo: el texto puede partirse en móvil estrecho (QA-148).
+- X10: 4 rivales con modelo completo (3 en baja); riesgo de popping entre puestos 4 y 5 por el corte dinámico (QA-149). Ambos sin verificar en navegador. Sin cambios de código.
+
 ## Revisión QA (2026-12-01, X3 arena, X7 minimapa, X4 chispas, QA-139b)
 - `npm ci`, `npm run build` y `npm test` en verde (test exit 0, sin FAIL; solo el aviso de chunk >500 kB ya conocido). Sin imports rotos; `chispas` se define en l. 243 y solo se usa en handlers y `frame()`, así que no hay uso antes de definir. `stage.arena` solo lo fija `etapaArena`, las etapas normales no lo tienen.
 - Añadido a `tests/arena.mjs`: la etapa de arena lleva `arena: true`, la normal no, y la arena no genera obstáculos. Modo arena en reinicio: `store.get('sbrModo')` lo lee `hud.js` y `game.js` sin cambios.

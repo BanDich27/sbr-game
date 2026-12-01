@@ -551,3 +551,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm run build` y `npm test` en verde (exit 0). Capturas `captura-stands` en 844x390 y 390x844 sin errores de página; el 404 de favicon ya no aparece (QA-172 cerrado).
 - Bugs nuevos [dev]: QA-173 (media: en vertical el aviso «E: tu Stand» tapa H, R, F y SPIN), QA-174 (baja: título de etapa solapa el cronómetro), QA-175 (baja: línea de FPS tapa ⤒ y »), QA-176 (nit: ✖ y etiqueta «E-Scary» en horizontal).
 - Limitación: los tests de `cajasTactiles` solo comprueban solapes entre botones, no con el HUD; la revisión de HUD fue visual sobre capturas.
+
+## Revisión QA (2026-12-01, AA1/AA4/AA5, Z5b)
+- `npm run build` y `npm test` en verde (exit 0). `E2E_MODO=final,menu node scripts/e2e.mjs` OK: sin errores de consola ni de página, 4 FPS, menú con 33 botones probados.
+- Revisado: tabla general (`vistaPrevia` no muta, `prev` = general previa porque `registrar()` ocurre al pulsar continuar), gran final ×1,5 y `nemesisDe(undefined)` sin error. Nuevo check en `tests/qa.mjs` para estas reglas.
+- Bugs [dev]: QA-177 (baja-media: el objetivo en vertical no se revierte al girar a horizontal en `pintaObjetivo()`).

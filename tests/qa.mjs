@@ -91,3 +91,22 @@ console.log(`OK: impostor LOD (${RACERS.length} corredores), bocadillos F7 (${cl
   delete globalThis.localStorage;
 }
 console.log('OK: migración de partidas');
+
+// AA4/QA: tabla general del campeonato. vistaPrevia no muta el estado, la gran final da ×1,5 y sin némesis no hay error.
+{
+  const { Campeonato, ULTIMA_ETAPA_CAMPEONATO } = await import('../src/race/stageRun.js');
+  const { nemesisDe } = await import('../src/race/nemesis.js');
+  const ids = ['a', 'b', 'c'];
+  const c = new Campeonato(ids, { etapaActual: 0 });
+  const res = [{ id: 'a', finished: true, time: 100 }, { id: 'b', finished: true, time: 101 }, { id: 'c', finished: true, time: 102 }];
+  const antes = JSON.stringify(c.toJSON());
+  const vp = c.vistaPrevia(res);
+  if (JSON.stringify(c.toJSON()) !== antes) fail('vistaPrevia muta el campeonato');
+  if (vp.some(g => !Number.isFinite(g.puntos) || !Number.isFinite(g.tiempoTotal))) fail('vistaPrevia con NaN');
+  const base = c.calcular(res).puntos.a;
+  c.etapaActual = ULTIMA_ETAPA_CAMPEONATO;
+  const fin = c.calcular(res).puntos.a;
+  if (Math.abs(fin - base * 1.5) > 1) fail(`gran final sin ×1,5 (${base} -> ${fin})`);
+  if (nemesisDe(undefined) !== null || nemesisDe({ puntos: {} }) !== null) fail('nemesisDe sin némesis no es null');
+}
+console.log('OK: tabla general del campeonato (vistaPrevia, gran final, sin némesis)');

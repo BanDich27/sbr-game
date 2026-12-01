@@ -22,7 +22,7 @@ export const RACERS = [
   },
   {
     id: 'diego', nombre: 'Diego Brando', dorsal: 'C-1',
-    stats: { velocidad: 0.78, resistencia: 0.6, manejo: 0.8 },
+    stats: { velocidad: 0.78, resistencia: 0.66, manejo: 0.8 },
     stand: 'scary_monsters', tecnica: null,
     caballo: { nombre: 'Silver Bullet', color: 0xd8d8e0, crin: 0x8890a0, calcetines: true, fino: true },
     look: { piel: 0xf5d2b0, ropa: 0x6ac0c8, acento: 0x5ab0b8, pelo: 0xf0d070,

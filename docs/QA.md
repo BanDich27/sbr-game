@@ -594,3 +594,6 @@ Por etapa (r1 apoyo, r2 solapes, r3 agua continua, r4 puentes, r5 contexto): E1 
 ## Revisión QA (2026-12-01, JS4/JS5/JS6/JS9/JS10 + MC1/MC2a, QA-180 arreglado)
 - `npm run build` y `npm test` en verde (exit 0, incl. `tests/coherencia.mjs`). e2e en verde por modo, uno cada vez (<300 s cada uno): campeonato, arena, eliminatoria, jefes y menu (33 botones); sin errores de consola.
 - Código: botón ★ tiene id `tq-g` (correcto, pero nombre antiguo: QA-182 sigue abierto); táctil solo muestra 👊🛡⇆ en Arena. Huérfanos: `santoPulse` y el parámetro `onSanto`/`onReset` de `setupTouch` no se usan (nuevo QA-183); `KeyH` reservada sin uso.
+
+## AA2 Equilibrio de roles (2026-12-01)
+Antes (24 carreras E1+E4, semillas 1-12): distancia 11/24 (46 %). Ajuste: cooldown Tusk 8→13 y Ball Breaker 10→12; Diego resistencia 0.60→0.66. Después: distancia 8, defensivo 5, apoyo 7, melee 2, control 2; Sandman 2/24. `tests/balance-roles.mjs` (13 s) en `npm test`.

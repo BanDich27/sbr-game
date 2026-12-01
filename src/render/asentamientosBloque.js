@@ -55,10 +55,18 @@ const TIPOS = {
       [1.9, 0.12, 2.6, T, 0, 2.75, 0], ...[-1, 1].map(s => [0.12, 1.3, 2.6, T, s * 1.05, 2.1, 0, 0, 0, -s * 0.2])];
     for (const z of [-1, 1]) for (const x of [-1, 1]) p.push({ g: cil(0.6, 0.6, 0.15, 10), c: Rw, p: [x * 1, 0.6, z * 1], r: [0, 0, PI2] }); // ruedas
     return p; },
+  corral: (v, nieve, decor) => { const w = 10, d = 7.5, M = 0x8a6a48, F = { llanura: 0xd8b84a, desierto: 0xc8a070, pantano: 0x5a6a2a, invierno: 0xeef2f8, playa: 0xd8c890, montana: 0x6a5a3a, ciudad: 0x4a7a2a }[decor] || 0x6a5a3a; // MC5o: corral vallado (trigal en la llanura, huerto en NY)
+    const p = [[w - 0.4, 0.12, d - 0.4, F, 0, 0.06, 0]];
+    for (const [a, b, lx, lz] of [[0, d / 2, w, 0.16], [0, -d / 2, w, 0.16], [w / 2, 0, 0.16, d], [-w / 2, 0, 0.16, d]]) for (const y of [0.55, 1.05]) p.push([lx, 0.14, lz, M, a, y, b]);
+    for (let i = 0; i <= 4; i++) for (const s of [-1, 1]) p.push([0.22, 1.3, 0.22, M, -w / 2 + i * w / 4, 0.65, s * d / 2]);
+    for (const s of [-1, 1]) p.push([0.22, 1.3, 0.22, M, s * w / 2, 0.65, 0]);
+    if (decor === 'llanura' || decor === 'ciudad') for (let r = 0; r < 4; r++) p.push([w - 1.4, 0.5, 0.5, decor === 'llanura' ? 0xe6c85a : 0x3e8a2e, 0, 0.35, -d / 2 + 1.3 + r * 1.6]); // surcos
+    else p.push([2.4, 0.6, 0.8, 0x6a4a2a, w / 2 - 2, 0.3, -d / 2 + 1.2], [2.0, 0.1, 0.5, 0x4a7aa0, w / 2 - 2, 0.62, -d / 2 + 1.2]); // abrevadero
+    return p; },
   barril: () => [{ g: cil(0.6, 0.6, 1.3), c: 0x8a5a30, p: [0, 0.65, 0] }, ...[0.25, 1.05].map(y => ({ g: cil(0.64, 0.64, 0.12), c: 0x3a3a3a, p: [0, y, 0] }))],
 };
 const cache = new Map();
-const geoDe = (tipo, v, nieve) => { const k = `${tipo}${v}${nieve}`; let g = cache.get(k); if (!g) { g = hornear((TIPOS[tipo] || TIPOS.casa)(v, nieve)); cache.set(k, g); } return g; };
+const geoDe = (tipo, v, nieve, decor) => { const k = `${tipo}${v}${nieve}${decor}`; let g = cache.get(k); if (!g) { g = hornear((TIPOS[tipo] || TIPOS.casa)(v, nieve, decor)); cache.set(k, g); } return g; };
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
 const ESCALA = { carro: 1, barril: 1 };
 export function buildAsentamientos(stage, track, alt = () => 0) {
@@ -68,9 +76,9 @@ export function buildAsentamientos(stage, track, alt = () => 0) {
     const b = a.banda, esp = (b.fondo || b.ancho || 20) / 2, sg = Math.sign((a.x - b.cx) * -b.nx + (a.z - b.cz) * -b.nz) || 1;
     const hx = b.cx + b.dx * a.hueco.u - sg * b.nx * esp, hz = b.cz + b.dz * a.hueco.u - sg * b.nz * esp; // boca del hueco en esta orilla
     a.piezas.forEach((q, i) => {
-      const casa = !(q.tipo in ESCALA), s = casa ? q.r / 5.5 : 1, ry = Math.atan2(hx - q.x, hz - q.z) + (casa ? 0 : i * 0.9);
+      const casa = !(q.tipo in ESCALA), s = casa && q.tipo !== 'corral' ? q.r / 5.5 : 1, ry = Math.atan2(hx - q.x, hz - q.z) + (casa ? 0 : i * 0.9);
       let y = alt(q.x, q.z); if (casa) for (const [dx, dz] of [[-4, -4], [4, -4], [-4, 4], [4, 4]]) y = Math.min(y, alt(q.x + dx * s, q.z + dz * s)); // apoyado en lo más bajo
-      const g = geoDe(q.tipo, i ? 1 : 0, nieve).clone(); g.applyMatrix4(_m.compose(_p.set(q.x, y, q.z), _q.setFromAxisAngle(Y, ry), _s.set(s, s, s))); gs.push(g);
+      const g = geoDe(q.tipo, i ? 1 : 0, nieve, stage.decor).clone(); g.applyMatrix4(_m.compose(_p.set(q.x, y, q.z), _q.setFromAxisAngle(Y, ry), _s.set(s, s, s))); gs.push(g);
     });
   }
   const m = new THREE.Mesh(mergeGeometries(gs), MAT); gs.forEach(g => g.dispose()); m.name = 'asentamientos'; return m;

@@ -16,7 +16,7 @@ export function asentamientos(stage, track) {
         const sg = dv < 0 ? -1 : 1, dd = Math.abs(dv), x = b.cx + b.dx * (h.u + du) - sg * b.nx * (esp + dd), z = b.cz + b.dz * (h.u + du) - sg * b.nz * (esp + dd);
         if (Math.hypot(x - p0.x, z - p0.z) < 60 || !llano(R, x, z) || terrenoEn(stage, track.rios || [], x, z, 999).tipo === 'agua') continue;
         const ax = b.dx, az = b.dz, at = (a, s) => ({ x: x + ax * a - sg * b.nx * s, z: z + az * a - sg * b.nz * s });
-        const piezas = [{ tipo: casa, ...at(0, 0), r: 5.5 }, { tipo: casa, ...at(11, 3), r: 4.5 }, { tipo: 'carro', ...at(-8, -6), r: 1.6 }, { tipo: 'barril', ...at(-9, 4), r: 0.8 }, { tipo: 'barril', ...at(-10, 5.5), r: 0.8 }];
+        const piezas = [{ tipo: casa, ...at(0, 0), r: 5.5 }, { tipo: casa, ...at(11, 3), r: 4.5 }, { tipo: 'carro', ...at(-8, -6), r: 1.6 }, { tipo: 'barril', ...at(-9, 4), r: 0.8 }, { tipo: 'barril', ...at(-10, 5.5), r: 0.8 }, { tipo: 'corral', ...at(-3, 15), r: 5.5 }]; // MC5o: corral/huerto vallado detrás de la casa
         if (piezas.some(q => R.muro(q.x, q.z))) continue;
         out.push({ x, z, banda: b, hueco: h, distHueco: Math.hypot(x - (b.cx + b.dx * h.u - sg * b.nx * esp), z - (b.cz + b.dz * h.u - sg * b.nz * esp)), piezas }); hecho = true; break;
       }

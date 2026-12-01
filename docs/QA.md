@@ -546,3 +546,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm run build` y `npm test` en verde (exit 0). `captura-stands` y `captura-pos` sin errores de página (solo 404 de `/favicon.ico`, QA-172). Nuevo `tests/hud-resultados.mjs` (stub de DOM): la pantalla de resultados del campeonato no lanza ReferenceError; verificado que falla si se reintroduce `camp` (mutación, revertida).
 - Bugs [dev]: QA-170 (reabre QA-10: `sbrCamp` sin migración en `game.js` l. 69, media), QA-171 (Z3: estampida/tormenta/ventisca/carruaje usan el visual de rayos) y QA-172 (nit: falta favicon).
 - Sin cambios en `src/`. Limitación: `hud-resultados` solo cubre el camino de resultados de campeonato, no los botones ni la pantalla de podio.
+
+## Revisión QA (2026-12-01, QA-170/171/172, Z6, Z8b)
+- `npm run build` y `npm test` en verde (exit 0). Capturas `captura-stands` en 844x390 y 390x844 sin errores de página; el 404 de favicon ya no aparece (QA-172 cerrado).
+- Bugs nuevos [dev]: QA-173 (media: en vertical el aviso «E: tu Stand» tapa H, R, F y SPIN), QA-174 (baja: título de etapa solapa el cronómetro), QA-175 (baja: línea de FPS tapa ⤒ y »), QA-176 (nit: ✖ y etiqueta «E-Scary» en horizontal).
+- Limitación: los tests de `cajasTactiles` solo comprueban solapes entre botones, no con el HUD; la revisión de HUD fue visual sobre capturas.

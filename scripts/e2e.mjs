@@ -35,6 +35,7 @@ async function probarMenu() {
   resumenes.push(`menú: ${n} botones probados`); await page.close();
 }
 async function probarCarrera(modo) {
+  console.log('e2e: probando', modo);
   let resumen = '';
   const final = modo === 'final', modoJuego = final ? 'campeonato' : modo;
   const init = { fn: ([j, m, f]) => { sessionStorage.setItem('sbrPlayer', j); sessionStorage.setItem('sbrModo', m); if (f) sessionStorage.setItem('sbrCamp', JSON.stringify({ dificultad: 'normal', etapaActual: 4, puntos: {}, tiempo: {}, semilla: 1 })); }, arg: [RACERS[0].id, modoJuego, final] };
@@ -51,7 +52,7 @@ async function probarCarrera(modo) {
   fps = await page.evaluate(() => new Promise(res => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 1000) requestAnimationFrame(f); else res(n); }; requestAnimationFrame(f); }));
   await page.keyboard.up('KeyW');
   // Final de carrera: teletransporta al jugador a la meta, espera resultados (recompensas, némesis, contratos…) y prueba la repetición
-  await page.evaluate(() => { const s = window.__sbr, m = s.track.meta, pl = s.player; pl.x = m.x; pl.z = m.z; pl.t = 0.999; });
+  await page.evaluate(() => { const s = window.__sbr, m = s.track.meta, pl = s.player; if (s.race().arena) { pl.finished = true; pl.time = s.race().time; return; } /* arena: no hay meta, termina por asaltos */ pl.x = m.x; pl.z = m.z; pl.t = 0.999; });
   await page.waitForFunction(() => window.__sbr.race().state === 'resultados', null, { timeout: 60000 });
   await page.waitForTimeout(1500);
   // En resultados se muestran las tablas, la recompensa y el perfil se guarda (dólares/XP, contratos, pase) en localStorage

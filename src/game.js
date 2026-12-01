@@ -46,7 +46,7 @@ import { bandoDe } from './data/bandos.js';
 import { opts, setOpcion, canonTecla, paramsCamara } from './options.js';
 import { activarSanto, santoListo } from './race/combate.js';
 import { varianteDe } from './data/vestuario.js';
-import { crearGrabador, grabar, muestra, rango } from './race/grabacion.js';
+import { crearGrabador, grabar, muestra, rango, muestraFantasma } from './race/grabacion.js';
 import { SPRINT_T } from './race/sprints.js';
 import { llueve, gris } from './data/clima.js';
 import { crearRetos, actualizarReto, cobrarReto, TIPOS } from './race/retos.js';
@@ -280,20 +280,21 @@ let partesMesh = [], jefeMesh = null; const cloneMeshes = [];
 // H11: fantasma del mejor tiempo (contrarreloj): muestreo a 5 Hz en localStorage `sbrFantasma` { [etapa]: { t, p: [[x, z, heading]...] } }
 const leerFantasmas = () => { try { const f = JSON.parse(localStorage.getItem('sbrFantasma')) || {}; if (!f._v) { if (f[5]) { f[7] = f[5]; delete f[5]; } f._v = 2; } return f; } catch { return {}; } }; // S4: la etapa 5 antigua pasa a ser la 7
 let fantRec = [], fantAcc = 0, fantMejor = null, fantMesh = null;
+const claveFantasma = () => modo === 'contrarreloj' ? camp.etapaActual + 1 : retoInfo ? 'reto' + retoInfo.semilla : null; // DD2: fantasma también en el Reto del día (clave = semilla del día)
 function prepararFantasma() {
   if (fantMesh) { scene.remove(fantMesh); fantMesh.traverse(o => { if (!o.geometry?.userData.compartida) o.geometry?.dispose(); o.material?.dispose(); }); fantMesh = null; }
-  fantRec = [[+player.x.toFixed(1), +player.z.toFixed(1), +player.heading.toFixed(2)]]; fantAcc = 0; fantMejor = modo === 'contrarreloj' ? leerFantasmas()[camp.etapaActual + 1] || null : null;
+  fantRec = [[+player.x.toFixed(1), +player.z.toFixed(1), +player.heading.toFixed(2)]]; fantAcc = 0; fantMejor = claveFantasma() !== null ? leerFantasmas()[claveFantasma()] || null : null;
   if (fantMejor) { fantMesh = impostor(RACERS.find(x => x.id === fantMejor.id) || def); // W9: el fantasma usa el modelo del corredor que hizo el récord
     fantMesh.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.4; } }); fantMesh.position.set(fantMejor.p[0][0], 0, fantMejor.p[0][1]); fantMesh.rotation.y = fantMejor.p[0][2]; scene.add(fantMesh); }
 }
 function actualizarFantasma(dt) {
-  if (modo !== 'contrarreloj' || race.state !== 'carrera') return;
+  if (claveFantasma() === null || race.state !== 'carrera') return;
   fantAcc += dt; if (fantAcc >= 0.2) { fantAcc -= 0.2; fantRec.push([+player.x.toFixed(1), +player.z.toFixed(1), +player.heading.toFixed(2)]); }
-  if (fantMesh && fantMejor) { const f = race.time / 0.2, i = Math.floor(f), a = fantMejor.p[Math.min(i, fantMejor.p.length - 1)], b = fantMejor.p[Math.min(i + 1, fantMejor.p.length - 1)], k = f - i; if (a && b) { fantMesh.position.set(a[0] + (b[0] - a[0]) * k, 0, a[1] + (b[1] - a[1]) * k); fantMesh.rotation.y = a[2]; } }
+  if (fantMesh && fantMejor) { const m = muestraFantasma(fantMejor.p, race.time); if (m) { fantMesh.position.set(m.x, 0, m.z); fantMesh.rotation.y = m.rumbo; } }
 }
 function guardarFantasma() {
-  if (modo !== 'contrarreloj' || !player.finished) return; const todos = leerFantasmas(), e = camp.etapaActual + 1;
-  if (!todos[e] || player.time < todos[e].t) { todos[e] = { t: player.time, p: fantRec, id: def.id }; try { localStorage.setItem('sbrFantasma', JSON.stringify(todos)); } catch {} }
+  if (claveFantasma() === null || !player.finished) return; const todos = leerFantasmas(), e = claveFantasma();
+  if (!todos[e] || player.time < todos[e].t) { todos[e] = { t: player.time, p: fantRec, id: def.id }; const retos = Object.keys(todos).filter(k => String(k).startsWith('reto')); for (const k of retos.slice(0, Math.max(0, retos.length - 10))) delete todos[k]; /* DD2: solo las 10 últimas claves de reto */ try { localStorage.setItem('sbrFantasma', JSON.stringify(todos)); } catch {} }
 }
 function crearJefeMesh(j) { const g = jefeBloque(j.id); scene.add(g); return g; } // O17: jefes de bloques (render/jefesBloque.js)
 const escudo = new THREE.Mesh(new THREE.CircleGeometry(1.8, 20), new THREE.MeshBasicMaterial({ color: 0x4aa8ff, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); escudo.visible = false; scene.add(escudo); // H7: bloqueo
@@ -616,7 +617,7 @@ function frame() {
   arranqueEl.style.opacity = race.state === 'cuenta' && pres <= 0 && modo !== 'arena' ? 1 : 0; // JS8: banda de controles durante la cuenta atrás
   const cnt = race.state === 'cuenta' ? Math.ceil(race.count) : 0;
   if (cnt !== lastCnt) { if (cnt > 0) sfx.evento('cuenta'); else if (!yaHecho) { sfx.evento('ya'); yaHecho = true; } lastCnt = cnt; }
-  if (player.finished && !metaHecho) { metaHecho = true; if (tutEst) { try { guardarPerfil({ ...leerPerfil(), tutorialHecho: true }); } catch {} for (const x of rivals) x.r.ai.dif /= 0.7; tutEst = null; consejoEl.style.opacity = 0; } /* CC5: acabar la carrera cierra el tutorial */ guardarFantasma(); sfx.evento('meta'); celeb?.celebrar(true); const mejor = mejorTiempo(leerRecords(), modo, store.get('sbrDif'), camp.etapaActual + 1)?.t; if ((modo === 'campeonato' || modo === 'contrarreloj') && (mejor === undefined || player.time < mejor)) recordT = setTimeout(() => aviso('¡RÉCORD!'), 700); }
+  if (player.finished && !metaHecho) { metaHecho = true; if (fantMejor) { const d = player.time - fantMejor.t; aviso((d >= 0 ? 'Fantasma +' : 'Fantasma −') + Math.abs(d).toFixed(1) + ' s', 2); } /* DD2 */ if (tutEst) { try { guardarPerfil({ ...leerPerfil(), tutorialHecho: true }); } catch {} for (const x of rivals) x.r.ai.dif /= 0.7; tutEst = null; consejoEl.style.opacity = 0; } /* CC5: acabar la carrera cierra el tutorial */ guardarFantasma(); sfx.evento('meta'); celeb?.celebrar(true); const mejor = mejorTiempo(leerRecords(), modo, store.get('sbrDif'), camp.etapaActual + 1)?.t; if ((modo === 'campeonato' || modo === 'contrarreloj') && (mejor === undefined || player.time < mejor)) recordT = setTimeout(() => aviso('¡RÉCORD!'), 700); }
   if (player.stamina < 0.2 && lastStam >= 0.2) sfx.evento('cansancio');
   lastStam = player.stamina;
   if (race.state === 'carrera') SPRINT_T.forEach((T, i) => { const pp = track.sinCamino ? player.z / stage.largo : player.t; if (!avisoSprint[i] && pp >= T - 300 / track.length && pp < T) { avisoSprint[i] = true; aviso('SPRINT a 300 m', 1); } }); // V4

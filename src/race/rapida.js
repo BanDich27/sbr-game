@@ -8,3 +8,10 @@ export function elegirRivales(ids, n = RIVALES_RAPIDA, semilla = 0) {
   const r = mulberry32(semilla | 0), a = [...ids]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n);
 }
 export const premioRapido = rec => ({ dolares: Math.round(rec.dolares * PREMIO_RAPIDA), xp: Math.round(rec.xp * PREMIO_RAPIDA) });
+
+// DD3: garantías de la Carrera rápida (puras). evento: ≥ 1 zona de evento entre t 0.35 y 0.65; atajo: ≥ 1 salto de barranco, vado o paso estrecho (algo con riesgo/premio).
+export function garantiasRapida(stage) {
+  const evento = (stage.zonas || []).some(z => z.t >= 0.35 && z.t <= 0.65) || (stage.eventos || []).some(e => e.zona && e.zona[0] <= 0.65 && e.zona[1] >= 0.35);
+  const atajo = (stage.obstaculos || []).some(o => (o.saltos?.length || 0) > 0 || (o.vados?.length || 0) > 0 || (o.pasos || []).some(p => !p.alto));
+  return { evento, atajo };
+}

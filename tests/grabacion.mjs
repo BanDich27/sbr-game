@@ -12,3 +12,7 @@ const a = muestra(g2, 0, 0.025).heading; if (Math.abs(Math.abs(a) - Math.PI) > 0
 if (muestra(g, 0, -5).x !== muestra(g, 0, t0).x || muestra(g, 0, 1e9).x !== 1999) fail('extremos');
 if (grabar(g, t1 + 0.001, [{ x: 0, z: 0, heading: 0 }, { x: 0, z: 0, heading: 0 }])) fail('respeta la frecuencia de muestreo');
 console.log('OK: grabación circular');
+// DD2: interpolación del fantasma
+{ const { muestraFantasma } = await import('../src/race/grabacion.js'); const f = m => { console.error('FALLO grabacion DD2:', m); process.exit(1); };
+  const p = [[0, 0, 0.1], [10, 20, 0.2], [20, 40, 0.3]]; const m0 = muestraFantasma(p, 0), m1 = muestraFantasma(p, 0.1), m2 = muestraFantasma(p, 0.2), mf = muestraFantasma(p, 99);
+  if (m0.x !== 0 || Math.abs(m1.x - 5) > 1e-9 || Math.abs(m1.z - 10) > 1e-9 || m2.x !== 10 || mf.x !== 20 || mf.z !== 40) f('interpolación y recorte'); if (muestraFantasma([], 1) !== null) f('vacío'); console.log('OK: interpolación del fantasma'); }

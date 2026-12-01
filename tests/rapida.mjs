@@ -13,3 +13,7 @@ const tiempos = []; for (const id of [1, 4, 7]) { const st = { ...tramoRapido(ST
   if (rs.some(r => !r.finished)) fail('no terminan en E' + id); tiempos.push(Math.max(...rs.map(r => r.time))); }
 const med = tiempos.reduce((x, y) => x + y, 0) / tiempos.length; if (med > 100) fail('duración media ' + med.toFixed(0) + ' s (> 100)');
 console.log('OK: carrera rápida (tramos, rivales, premio; último de media ' + med.toFixed(0) + ' s)');
+// DD3: la rápida siempre tiene un evento a mitad y un atajo con riesgo (7 etapas × varias semillas)
+{ const { garantiasRapida, tramoRapido } = await import('../src/race/rapida.js');
+  for (const st of STAGES.filter(s => s.sinCamino)) for (let sem = 1; sem <= 20; sem++) { const g = garantiasRapida(tramoRapido(st, sem)); if (!g.evento) fail('sin evento a mitad en E' + st.id); if (!g.atajo) fail('sin atajo con riesgo en E' + st.id); }
+  console.log('OK: la rápida garantiza evento y atajo en las 7 etapas'); }

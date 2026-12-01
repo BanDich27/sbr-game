@@ -23,3 +23,9 @@ export function muestra(g, i, t, out = {}) {
   out.x = B[a] + (B[b] - B[a]) * f; out.z = B[a + 1] + (B[b + 1] - B[a + 1]) * f; out.heading = B[a + 2] + dAng(B[a + 2], B[b + 2]) * f; out.speed = B[a + 3] + (B[b + 3] - B[a + 3]) * f; out.y = B[a + 4] + (B[b + 4] - B[a + 4]) * f;
   return out;
 }
+
+// DD2: posición interpolada del fantasma: p = [[x, z, rumbo]...] a `hz` muestras por segundo; t en s. Recorta al final. Puro.
+export function muestraFantasma(p, t, hz = 5) {
+  if (!p?.length) return null; const f = Math.max(0, t * hz), i = Math.floor(f), a = p[Math.min(i, p.length - 1)], b = p[Math.min(i + 1, p.length - 1)], k = f - i;
+  return { x: a[0] + (b[0] - a[0]) * k, z: a[1] + (b[1] - a[1]) * k, rumbo: a[2] };
+}

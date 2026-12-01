@@ -1,11 +1,13 @@
 import { opts } from '../options.js';
 // Controles táctiles: botones en pantalla que simulan teclas. Solo en dispositivos con pantalla táctil.
 // Z8b: medidas de los botones: ≥ 56 px (≥ 50 px con alto < 500) y hueco de 8 px. Cada botón = [lado 'D'|'I', columna, fila]; `zurdo` espeja los lados.
-export const CELDAS_TACTILES = { '◀': ['I', 0, 0], '▶': ['I', 1, 0], '▲': ['D', 0, 0], '»': ['D', 1, 0], '⤒': ['D', 2, 0], E: ['D', 0, 1], Q: ['D', 1, 1], F: ['D', 2, 1], G: ['D', 0, 2], H: ['D', 2, 2], '🗺': ['D', 2, 3], R: ['D', 1, 2], '👊': ['I', 0, 1], '🛡': ['I', 1, 1], '⇆': ['I', 0, 2] };
+export const CELDAS_TACTILES = { '◀': ['I', 0, 0], '▶': ['I', 1, 0], '»': ['D', 1, 0], '⤒': ['D', 2, 0], E: ['D', 0, 1], Q: ['D', 1, 1], '★': ['D', 2, 1], '🗺': ['D', 2, 2] }; // JS4: 8 botones de carrera
+export const CELDAS_MANUAL = { '▲': ['D', 0, 0] }; // solo con el galope automático desactivado
+export const CELDAS_ARENA = { '👊': ['I', 0, 1], '🛡': ['I', 1, 1], '⇆': ['I', 0, 2] }; // solo en la Arena (JS4/JS6)
 export const medidaTactil = alto => (alto < 500 ? 50 : 56);
-export function cajasTactiles(ancho, alto, zurdo = false) {
+export function cajasTactiles(ancho, alto, zurdo = false, { arena = false, manual = false } = {}) {
   const m = medidaTactil(alto), paso = m + 8;
-  return Object.entries(CELDAS_TACTILES).map(([n, [lado, c, r]]) => { const d = (lado === 'D') !== !!zurdo; return { n, x: d ? ancho - 8 - c * paso - m : 8 + c * paso, y: alto - 8 - r * paso - m, w: m, h: m }; });
+  return Object.entries({ ...CELDAS_TACTILES, ...(manual ? CELDAS_MANUAL : {}), ...(arena ? CELDAS_ARENA : {}) }).map(([n, [lado, c, r]]) => { const d = (lado === 'D') !== !!zurdo; return { n, x: d ? ancho - 8 - c * paso - m : 8 + c * paso, y: alto - 8 - r * paso - m, w: m, h: m }; });
 }
 export function setupTouch(keys, onStand, onReset, onSalto, onMov, onGolpe, onDash, onSanto) {
   if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) return;
@@ -22,14 +24,17 @@ export function setupTouch(keys, onStand, onReset, onSalto, onMov, onGolpe, onDa
   const zurdo = !!opts.zurdo, R0 = (c, r) => `right:${8 + c * PASO}px;bottom:${8 + r * PASO}px`, L0 = (c, r) => `left:${8 + c * PASO}px;bottom:${8 + r * PASO}px`, R = zurdo ? L0 : R0, L = zurdo ? R0 : L0; // Z8: «zurdo» espeja el diseño
   if (opts.autoGalope !== false) keys.KeyW = true; // Z8: galope automático (el jugador solo gira y usa habilidades)
   mk('◀', L(0, 0), ...hold('KeyA')); mk('▶', L(1, 0), ...hold('KeyD'));
-  mk('▲', R(0, 0), () => (keys.KeyW = true), () => (keys.KeyW = opts.autoGalope !== false)); mk('»', R(1, 0), ...hold('ShiftLeft'));
+  if (opts.autoGalope === false) mk('▲', R(0, 0), () => (keys.KeyW = true), () => (keys.KeyW = false));
+  mk('»', R(1, 0), ...hold('ShiftLeft'));
   if (onSalto) mk('⤒', R(2, 0), onSalto, () => {});
   mk('E', R(0, 1), onStand, () => {});
-  if (onMov) { mk('Q', R(1, 1), () => onMov(1), () => {}); mk('F', R(0, 2) + ';border-color:#ffd700;color:#ffd700', () => onMov(3), () => {}); document.body.lastChild.id = 'tq-g'; document.body.lastChild.style.visibility = 'hidden'; }
-  if (onSanto) mk('H', R(2, 2) + ';border-color:#ffd700;color:#ffd700', onSanto, () => {});
-  mk('🗺', R(2, 3) + ';font-size:22px', () => dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab', bubbles: true })), () => {}); // QA-39: mapa grande
-  if (onReset) mk('R', R(1, 2), onReset, () => {});
+  if (onMov) { mk('Q', R(1, 1), () => onMov(1), () => {}); mk('★', R(2, 1) + ';border-color:#ffd700;color:#ffd700', () => onMov(3), () => {}); document.body.lastChild.id = 'tq-g'; document.body.lastChild.style.visibility = 'hidden'; }
+  mk('🗺', R(2, 2) + ';font-size:22px', () => dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab', bubbles: true })), () => {}); // QA-39: mapa grande
+  // JS4/JS6: combate solo en la Arena (ocultos fuera de ella; game.js llama a mostrarTactilArena)
   if (onGolpe) mk('👊', L(0, 1), onGolpe, () => {});
   mk('🛡', L(1, 1), () => (keys.KeyC = true), () => (keys.KeyC = false));
   if (onDash) mk('⇆', L(0, 2), onDash, () => {});
+  document.querySelectorAll('[data-touch]').forEach(b => { if (['👊', '🛡', '⇆'].includes(b.textContent)) { b.dataset.arena = '1'; b.style.display = 'none'; } });
 }
+
+export function mostrarTactilArena(on) { document.querySelectorAll('[data-arena]').forEach(b => { b.style.display = on ? 'flex' : 'none'; }); }

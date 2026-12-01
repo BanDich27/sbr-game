@@ -16,6 +16,12 @@ export class Recovery {
   }
   reset() { this.atasc = this.contra = 0; }
 }
+// JS10: ¿hay que recolocar a `r` solo? Atascado: > 2.5 s a < 2 u/s pidiendo avanzar (acel > 0) en carrera. Puro; guarda su temporizador en r._atasco.
+export function debeRecolocar(r, acel, dt) {
+  if (r.finished || r.fx?.stun || acel <= 0 || r.speed >= 2) { r._atasco = 0; return false; }
+  r._atasco = (r._atasco || 0) + dt; if (r._atasco > 2.5) { r._atasco = 0; return true; }
+  return false;
+}
 // Recoloca en el punto de pista más cercano mirando a la tangente, parado.
 export function recolocar(r, track, seguro) {
   const A = r.ai, hb = A?.bandaFija, hh = A?.huecoFijo;

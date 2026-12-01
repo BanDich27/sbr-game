@@ -25,3 +25,17 @@ console.log('OK: controles E/Q/F y migración de opciones');
   if (objetivoAuto(yo, [{ ...d, finished: true }]) !== null) fail('ignora a los que ya terminaron');
   console.log('OK: objetivoAuto');
 }
+{ // JS4/JS6/JS9/JS10: táctil reducido, combate solo en Arena, Santo y recolocación automáticos
+  const { debeRecolocar } = await import('../src/race/recovery.js'), { readFileSync } = await import('node:fs'); const g = readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
+  if (!/modo === 'arena' && cc\(e\) === 'KeyV'/.test(g) || !/input\.bloqueo = modo === 'arena'/.test(g)) fail('golpe/bloqueo deben limitarse a la Arena');
+  if (/cc\(e\) === 'KeyH'/.test(g)) fail('la tecla H del Poder Santo debe desaparecer');
+  const r = { speed: 0.5, finished: false, fx: {} }; let t = 0, n = 0; for (let i = 0; i < 400; i++) { if (debeRecolocar(r, 1, 1 / 60)) { n++; t = i / 60; break; } } if (!n || t < 2.4 || t > 2.7) fail('atasco debe recolocar a los ~2.5 s: ' + t);
+  if (debeRecolocar({ speed: 0.5, fx: {} }, 0, 10)) fail('sin avance pedido no se recoloca'); if (debeRecolocar({ speed: 9, fx: {} }, 1, 10)) fail('en movimiento no se recoloca');
+  const q = { speed: 0.5, fx: {} }; for (let i = 0; i < 100; i++) debeRecolocar(q, 1, 1 / 60); q.speed = 5; debeRecolocar(q, 1, 1 / 60); if (q._atasco !== 0) fail('el temporizador se reinicia al moverse');
+  console.log('OK: táctil/arena/santo/recolocación');
+}
+{ // QA-180: el apuntado automático debe evaluarse ANTES de consumir los pulsos
+  const { readFileSync } = await import('node:fs'); const g = readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
+  if (g.indexOf('objetivoAuto(player') < 0 || g.indexOf('objetivoAuto(player') > g.indexOf('input.stand = standPulse')) fail('objetivoAuto después de consumir los pulsos');
+  console.log('OK: orden del apuntado automático');
+}

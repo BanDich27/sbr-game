@@ -17,7 +17,7 @@ import { buildHazards, buildZonas } from './render/hazardsFx.js';
 import { derivaViento } from './race/hazards.js';
 import { MATERIAL_MOVIL } from './render/modelos.js';
 import { Sfx } from './audio.js';
-import { setupTouch } from './ui/touch.js';
+import { setupTouch, mostrarTactilArena } from './ui/touch.js';
 import { Dust } from './render/dust.js';
 import { decidirCalidad } from './calidad.js';
 import { siguienteConsejo, textoConsejo } from './tutorial.js';
@@ -28,7 +28,7 @@ const charla = new Charla(); // S1: máx. 2 bocadillos, prioridad Stand > adelan
 import { DIFICULTADES } from './data/dificultad.js';
 import { buildObstacles } from './render/obstaclesFx.js';
 import { generarObstaculos, Rejilla } from './race/obstacles.js';
-import { Recovery, recolocar } from './race/recovery.js';
+import { Recovery, recolocar, debeRecolocar } from './race/recovery.js';
 import { ganarSpin, qDe, objetivoAuto } from './stands/standSystem.js';
 import { openControles } from './ui/ayuda.js';
 import { desafioDe, desafioSemanal, fechaHoy } from './desafio.js';
@@ -43,7 +43,7 @@ import { leerRecords, mejorTiempo } from './records.js';
 import { actualizarRacha, rachaInicial, premioRacha, NOMBRES as NOMBRES_RACHA, SPIN_ADELANTO } from './race/rachaAdelantos.js';
 import { bandoDe } from './data/bandos.js';
 import { opts, setOpcion, canonTecla, paramsCamara } from './options.js';
-import { activarSanto } from './race/combate.js';
+import { activarSanto, santoListo } from './race/combate.js';
 import { varianteDe } from './data/vestuario.js';
 import { crearGrabador, grabar, muestra, rango } from './race/grabacion.js';
 import { SPRINT_T } from './race/sprints.js';
@@ -221,7 +221,7 @@ let santoPulse = false, standPulse = false, resetPulse = false, movPulse = 0, go
 const apuntable = () => ['projectile', 'pull', 'swap'].includes(player.st?.def?.efecto?.tipo) && race?.state === 'carrera';
 let tApunta = 0;
 const cc = e => canonTecla(e.code, opts.teclas) ?? ''; // T9: tecla canónica según el remapeo
-addEventListener('keydown', e => { if (race?.state === 'carrera' && !paused && !e.repeat) { if (cc(e) === 'KeyV') golpePulse = true; if (cc(e) === 'KeyX') dashPulse = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0); } if (['KeyQ', 'KeyF'].includes(cc(e)) && !e.repeat && race?.state === 'carrera') movPulse = cc(e) === 'KeyQ' ? qDe(player.st?.def) : 3; /* JS1: Q = habilidad elegida, F = definitiva */ if (cc(e) === 'KeyE' && !e.repeat) standPulse = true; /* JS3: E dispara al instante, apuntado automático */ if (cc(e) === 'KeyH' && !e.repeat) santoPulse = true; if (cc(e) === 'KeyR' && !e.repeat) resetPulse = true; if (cc(e) === 'Space' && !e.repeat && race?.state === 'carrera' && document.activeElement?.tagName !== 'BUTTON') { saltoPulse = true; e.preventDefault(); } keys[cc(e)] = true; });
+addEventListener('keydown', e => { if (race?.state === 'carrera' && !paused && !e.repeat) { if (modo === 'arena' && cc(e) === 'KeyV') golpePulse = true; if (modo === 'arena' && cc(e) === 'KeyX') dashPulse = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0); } if (['KeyQ', 'KeyF'].includes(cc(e)) && !e.repeat && race?.state === 'carrera') movPulse = cc(e) === 'KeyQ' ? qDe(player.st?.def) : 3; /* JS1: Q = habilidad elegida, F = definitiva */ if (cc(e) === 'KeyE' && !e.repeat) standPulse = true; /* JS3: E dispara al instante, apuntado automático */ if (cc(e) === 'KeyR' && !e.repeat) resetPulse = true; if (cc(e) === 'Space' && !e.repeat && race?.state === 'carrera' && document.activeElement?.tagName !== 'BUTTON') { saltoPulse = true; e.preventDefault(); } keys[cc(e)] = true; });
 // C6: aviso de proyectil entrante (borde de pantalla en el lado de procedencia + sonido corto)
 const alertaEl = document.createElement('div'); document.body.appendChild(alertaEl);
 alertaEl.style.cssText = 'position:fixed;top:0;bottom:0;width:18%;pointer-events:none;z-index:1;opacity:0;transition:opacity .15s';
@@ -239,6 +239,7 @@ function avisoProyectil(dt) {
 }
 addEventListener('keyup', e => { keys[cc(e)] = false; keys[e.code] = false; }); // QA-32: libera también la tecla física
 setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; }, () => { saltoPulse = true; }, n => { movPulse = n === 1 ? qDe(player.st?.def) : n === 3 ? 3 : 0; }, () => { golpePulse = true; }, () => { dashPulse = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); }, () => { santoPulse = true; });
+mostrarTactilArena(modo === 'arena'); // JS4: 👊 🛡 ⇆ solo en la Arena
 const clearKeys = () => { for (const k in keys) keys[k] = false; if (opts.autoGalope !== false && ('ontouchstart' in window || navigator.maxTouchPoints > 0)) keys.KeyW = true; }; // QA-164: el galope automático sobrevive a blur/visibilitychange
 addEventListener('blur', clearKeys);
 document.addEventListener('visibilitychange', clearKeys);
@@ -307,7 +308,7 @@ function pausar(v) {
     if (i === '0') pausar(false);
     else if (i === '1') { pausar(false); start(); }
     else if (i === '2') openOptions(pausaEl, aplicarOpciones);
-    else if (i === '4') openControles(pausaEl);
+    else if (i === '4') openControles(pausaEl, modo === 'arena' ? 'arena' : 'carrera');
     else { store.remove('sbrPlayer'); location.reload(); }
   });
   document.body.appendChild(pausaEl); pausaEl.querySelector('button').focus();
@@ -490,9 +491,9 @@ function frame() {
   input.acel = keys.KeyW || keys.ArrowUp ? 1 : keys.KeyS || keys.ArrowDown ? -1 : 0;
   input.giro = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
   input.salto = saltoPulse; saltoPulse = false;
-  input.stand = standPulse; standPulse = false; input.mov = movPulse; movPulse = 0; input.golpe = golpePulse; golpePulse = false; input.dash = dashPulse; dashPulse = null; input.bloqueo = !!keys.KeyC;
-  input.sprint = !!(keys.ShiftLeft || keys.ShiftRight);
   if ((standPulse || movPulse) && apuntable()) { const oa = objetivoAuto(player, race.racers); if (oa !== null) player.aim = oa; } // JS3: el proyectil sale hacia el rival más cercano delante (si no, recto)
+  input.stand = standPulse; standPulse = false; input.mov = movPulse; movPulse = 0; input.golpe = golpePulse; golpePulse = false; input.dash = dashPulse; dashPulse = null; input.bloqueo = modo === 'arena' && !!keys.KeyC; /* JS6: golpe/bloqueo/dash solo en la Arena */
+  input.sprint = !!(keys.ShiftLeft || keys.ShiftRight);
   guia.visible = false; // JS3: sin guía de apuntado (E apunta sola)
   const done = race.state === 'resultados';
   if (done && consejoT > 0) { consejoT = 0; consejoEl.style.opacity = 0; } // R3: sin consejos sobre la tabla de resultados
@@ -572,7 +573,7 @@ function frame() {
   lastStam = player.stamina;
   if (race.state === 'carrera') SPRINT_T.forEach((T, i) => { const pp = track.sinCamino ? player.z / stage.largo : player.t; if (!avisoSprint[i] && pp >= T - 300 / track.length && pp < T) { avisoSprint[i] = true; aviso('SPRINT a 300 m', 1); } }); // V4
   if (retos.length && race.state === 'carrera') frameRetos(dt);
-  if (santoPulse) { santoPulse = false; if (race.state === 'carrera' && !paused) activarSanto(race, player); }
+  if (race.state === 'carrera' && !paused && santoListo(race, player)) activarSanto(race, player); // JS9: el Poder Santo se activa solo al juntar la 3.ª parte
   if (race.elim && race.state === 'carrera') { // U4: «Vivos N/total» y aviso de peligro
     const vivos = race.racers.filter(x => !x.eliminado), lider = Math.max(...vivos.map(x => (x.finished ? 1 : x.t))), sig = CONTROLES[race.elim.siguiente];
     vivosEl.textContent = 'Vivos ' + vivos.length + '/' + race.racers.length;
@@ -588,7 +589,8 @@ function frame() {
   if (player.finished && duelo.activo) { const rd = resolverDuelo(duelo, player.time, race.racers.filter(r => r !== player && !r.eliminado)); duelo = rd.estado; sfx.musica.intenso = false; if (rd.gana) { player.spin = Math.min(1, (player.spin || 0) + 0.2); aviso('¡DUELO GANADO! +Spin', 2); } }
   if (race.state === 'carrera' && !player.finished) {
     msg.textContent = rec.update(dt, player, track, input.acel) || '';
-    if (resetPulse) { recolocar(player, track); racha = actualizarRacha(racha, "golpe", race.time).estado; // QA-98: respawn rompe la racha
+    const atasco = debeRecolocar(player, input.acel, dt); if (atasco) aviso('¡De vuelta!', 2); // JS10: recolocación automática
+    if (resetPulse || atasco) { recolocar(player, track); racha = actualizarRacha(racha, "golpe", race.time).estado; // QA-98: respawn rompe la racha
       { const sp0 = player.spin; race.stands.add(player, { tipo: 'stun', restante: 1.5 }); player.spin = sp0; } rec.reset(); }
   } else msg.textContent = '';
   resetPulse = false;

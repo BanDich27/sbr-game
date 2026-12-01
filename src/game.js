@@ -342,7 +342,7 @@ pb.dataset.touch = '1'; pb.onclick = () => pausar(true); // Z7: el botón de pau
 const stHud = document.createElement('style'); stHud.textContent = '#hud{zoom:var(--hud-escala,1)}body.daltonico #h-mira{border-color:#ff0 !important;box-shadow:0 0 0 2px #000}body.daltonico #h-mira.on{border-color:#fff !important;box-shadow:0 0 0 3px #000,0 0 0 5px #ff0}'; document.head.appendChild(stHud);
 const DEBUG = location.search.includes('debug');
 const dbg = document.createElement('div'); dbg.style.cssText = 'position:fixed;bottom:4px;left:50%;transform:translateX(-50%);color:#0f0;font:12px monospace;z-index:9;background:#0008;padding:2px 6px';
-if (DEBUG) document.body.appendChild(dbg);
+if (DEBUG) { document.body.appendChild(dbg); renderer.info.autoReset = false; }
 let fpsN = 0, fpsT = 0, sprintK = 0, bajaAuto = (() => { try { return sessionStorage.getItem('sbrBajaAuto') === '1'; } catch { return false; } })(), fpsMed = 60, calEst = { bajo: 0, hecho: false };
 const esBaja = () => opts.calidad === 'baja' || (opts.calidad === 'auto' && bajaAuto); // P8: 'auto' baja sola si los FPS caen
 const rec = new Recovery();
@@ -623,7 +623,7 @@ function frame() {
   resetPulse = false;
   fpsMed += (1 / Math.max(dt0, 1e-3) - fpsMed) * 0.05; // media móvil de FPS
   if (opts.calidad === 'auto' && race.state === 'carrera' && pres <= 0 && decidirCalidad(calEst, fpsMed, dt0)) { bajaAuto = true; try { sessionStorage.setItem('sbrBajaAuto', '1'); } catch {} aplicarOpciones(); aviso('Calidad reducida para ir más fluido'); }
-  if (DEBUG) { fpsN++; fpsT += dt; if (fpsT >= 0.5) { dbg.textContent = `${Math.round(fpsN / fpsT)} FPS · ${renderer.info.render.calls} draw calls · ${renderer.info.render.triangles} tris`; fpsN = 0; fpsT = 0; } }
+  if (DEBUG) { window.__perf = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; renderer.info.reset(); /* BB4: autoReset=false: se lee y se pone a cero una vez por frame (suma todas las render() del frame anterior) */ fpsN++; fpsT += dt; if (fpsT >= 0.5) { dbg.textContent = `${Math.round(fpsN / fpsT)} FPS · ${window.__perf.calls} draw calls · ${window.__perf.tris} tris`; fpsN = 0; fpsT = 0; } }
   sfx.update(player.speed, race.state === 'carrera' && !paused, race.stands.nPlayer, player.t, stage.id);
   ambiente.update(dt, player.speed, race.state === 'carrera' && !paused && !replay && !player.finished); // BB7
   dustAcc += dt; if (dustAcc > 0.05) { dustAcc = 0; if (player.speed > 8 || (player.terreno?.tipo === 'agua' && player.speed > 4)) polvo(player); for (const { r } of rivals) if ((r.speed > 8 || (r.terreno?.tipo === 'agua' && r.speed > 4)) && Math.random() < 0.3) polvo(r); }

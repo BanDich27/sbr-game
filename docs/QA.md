@@ -650,3 +650,14 @@ Antes (24 carreras E1+E4, semillas 1-12): distancia 11/24 (46 %). Ajuste: cooldo
 - `npm run build`, `npm test`, `npm run e2e` y `npm run e2e:todo` en verde (exit 0, sin errores de consola; menú: 34 botones probados). Ambiente: sin nodos colgados (un solo juego de fuentes por página, osciladores de un solo uso, sin audio en resultados ni repetición; respeta silencio y volumen vía `sfx.master`).
 - Bug QA-197 (media, BB3): a 390×844 el botón «¡A CORRER!» tapa «Campeonato» y «Contrarreloj» al cargar el menú, y tocarlos inicia la carrera. Sin cambios en `src/` por QA (requiere ajustar el layout).
 - Bug QA-198 (nit, BB7): el ambiente crea sus fuentes de ruido también en menú y galería (a volumen 0). Pendiente de arreglo en `src/audio/ambiente.js`.
+
+## BB4 Rendimiento móvil simulado (2026-12-01)
+`node scripts/perf-movil.mjs 1,4,7 12` (390×844 táctil, CPU ×4, WebGL por software SwiftShader, eliminatoria 11 corredores, calidad alta). El contador de draw calls ahora suma todas las render() del frame (`?debug`, `window.__perf`).
+
+| etapa | FPS medio | frame p95 (ms) | draw calls | triángulos |
+|---|---|---|---|---|
+| E1 | 2.7 | 447 | 158 | 149 k |
+| E4 | 2.3 | 536 | 189 | 178 k |
+| E7 | 2.8 | 455 | 231 | 155 k |
+
+Todas las etapas medidas quedan por debajo de 320 draw calls (objetivo de AA6/Y5/X10b), así que no se toca `fusionar()`. Los FPS son de CPU+rasterizador por software y solo sirven para comparar antes/después; en un móvil real la GPU manda.

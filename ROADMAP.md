@@ -23,7 +23,7 @@ Spec: `docs/specs/fase21.md`. Capturas de R8 en `capturas/r8/` y `ETAPA=n node s
 - [x] BB5 [dev] El salto del barranco se siente: consejo de la rampa, FOV en vuelo, «¡SALTO!», «+N m» ahorrados al aterrizar, «¡Al barranco!» al caer → §BB5
 - [x] BB6 [dev] Primera partida en Fácil y sugerencia de dificultad (`sugerirDificultad`) tras podio o 3 carreras fuera → §BB6
 - [x] BB3 [dev] Menú con 3 modos a la vista (Campeonato, Contrarreloj, Desafío del día) + «Más modos ▸»; en móvil «¡A CORRER!» fijo abajo → §BB3
-- [ ] BB4 [dev] Rendimiento medido en móvil (`scripts/perf-movil.mjs`, CPU ×4, 390×844) y contador de draw calls fiable; cierra AA6/Y5/X10b/V11 → §BB4
+- [x] BB4 [dev] Rendimiento medido en móvil (`scripts/perf-movil.mjs`, CPU ×4, 390×844) y contador de draw calls fiable; cierra AA6/Y5/X10b/V11 → §BB4
 - [x] BB8 [dev] Tiempo hasta «¡YA!»: desglose por fase con `?debug` y recorte de la más cara (incluye QA-163) → §BB8
 - [x] BB7 [dev] Ambiente sonoro por bioma (olas, viento, ranas, ciudad) por WebAudio → §BB7
 - [x] MC2c [dev] E1: el río llega al mar (ría en la playa, solo render) → §MC2c

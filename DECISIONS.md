@@ -229,3 +229,5 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - 2026-12-01 (Director, MC7): borde del mundo en 1 malla horneada por etapa + 1 plano de agua (mar al oeste en E1, East River al este en E7); el lado oeste es x < xMin como en la spec.
 - 2026-12-01 (Director, MC8): los hitos son sólidos; para que la IA no se atasque contra ellos se colocan a ≥ 40 u de las rutas rectas salida → huecos → meta (con 24 u un rival se clavaba en el pino gigante de E6). `tests/balance-roles.mjs` es muy sensible a cualquier obstáculo nuevo (24 carreras con semilla): pasa, pero conviene ampliarlo (AA2).
 
+
+- 2026-12-01 MC9: roca_grande/tronco/valla con contexto (recolocar o quitar). Totales E4 -26 % y E7 -50 % (las vallas aleatorias de E4/E6/E7 eran el grueso; E7 se repone con MC11). balance-roles pasa a 48 carreras (semillas 1-24) por sensibilidad a cada obstáculo nuevo.

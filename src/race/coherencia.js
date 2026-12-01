@@ -34,7 +34,10 @@ export function validarCoherencia(stage, track, obstaculos) {
   for (const o of objs) if (!(BIOMAS_DECOR[stage.decor] || []).includes(o.tipo)) det.r6.push(o.tipo + ' fuera de su bioma (' + stage.decor + ')'); // 6 bioma
   for (const o of objs) {
     if (o.tipo === 'carro' && stage.decor !== 'ciudad') det.r5.push('carro fuera de ciudad');
-    if (o.tipo === 'roca' && !bandas.some(b => (b.tipo === 'sierra' || b.tipo === 'barranco') && Math.abs(coordBanda(b, o.x, o.z).v) <= espBanda(b) + 80)) det.r5.push('roca suelta lejos de relieve @' + o.x.toFixed(0) + ',' + o.z.toFixed(0));
+    const rel = bandas.some(b => (b.tipo === 'sierra' || b.tipo === 'barranco') && Math.abs(coordBanda(b, o.x, o.z).v) <= espBanda(b) + 80) || Math.abs(o.x) >= (stage.anchoMapa || 440) / 2 - 40;
+    if ((o.tipo === 'roca' || o.tipo === 'roca_grande') && !rel) det.r5.push(o.tipo + ' suelta lejos de relieve @' + o.x.toFixed(0) + ',' + o.z.toFixed(0)); // MC9
+    if (o.tipo === 'tronco' && !(track.bandas || []).some(b => b.tipo === 'bosque' ? Math.hypot(o.x - b.cx, o.z - b.cz) <= b.r * 1.35 + 40 : b.tipo === 'rio' && Math.abs(coordBanda(b, o.x, o.z).v) <= b.ancho / 2 + 40)) det.r5.push('tronco lejos de bosque o río @' + o.x.toFixed(0) + ',' + o.z.toFixed(0));
+    if (o.tipo === 'valla' && !(track.asentamientos || []).some(a => Math.hypot(a.x - o.x, a.z - o.z) <= 45)) det.r5.push('valla suelta @' + o.x.toFixed(0) + ',' + o.z.toFixed(0));
   }
   for (const b of bandas) { // 7 asentamientos: cada banda con huecos tiene uno a 25-70 u de un hueco, en suelo llano
     if (!b.huecos.length) continue;

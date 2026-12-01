@@ -1,4 +1,4 @@
-// AA2: equilibrio de roles. 24 carreras 100 % IA (semillas 1-12 en E1 y E4): cada rol gana ≥ 1, ninguno > 40 %, Sandman ≤ 25 %.
+// AA2: equilibrio de roles. 48 carreras 100 % IA (semillas 1-24 en E1 y E4): cada rol gana ≥ 1, ninguno > 40 %, Sandman ≤ 25 %.
 import { STAGES } from '../src/data/stages.js';
 import { RACERS } from '../src/data/racers.js';
 import { Track } from '../src/race/track.js';
@@ -9,7 +9,7 @@ import { STANDS, TECNICAS } from '../src/data/stands.js';
 const rolDe = d => (d.stand ? STANDS[d.stand] : TECNICAS[d.tecnica])?.rol || 'sin_rol';
 const NO = { acel: 0, giro: 0, sprint: false };
 const gana = {}, ganaRol = {}; let total = 0;
-for (const et of [0, 3]) for (let s = 1; s <= 12; s++) {
+for (const et of [0, 3]) for (let s = 1; s <= 24; s++) {
   let seed = s * 7919 + et; Math.random = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const track = new Track(STAGES[et]), rs = RACERS.map(d => new Racer(d)); rs.forEach(r => initAi(r));
   const race = new Race(track, rs);

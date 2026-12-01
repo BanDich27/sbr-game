@@ -55,12 +55,19 @@ export function generarObstaculos(stage, track, seed = stage.id) {
     }
   }
   if (track.relieve?.muro) for (let i = out.length - 1; i >= 0; i--) if (track.relieve.muro(out[i].x, out[i].z)) out.splice(i, 1); // QA-133: ninguno dentro de muros
-  if (stage.sinCamino && track.relieve) { // MC3: las rocas sueltas solo junto al relieve (≤ 80 u de una sierra o un barranco): si no, se recolocan allí o se quitan
-    const rel = (track.bandas ||= construirBandas(stage, track)).filter(b => b.tipo === 'sierra' || b.tipo === 'barranco'), W = (stage.anchoMapa || 440) / 2 - 20;
-    const cerca = (x, z) => rel.some(b => { const c = coordBanda(b, x, z); return Math.abs(c.v) <= (b.fondo || b.ancho || 20) / 2 + 70; });
-    for (let i = out.length - 1; i >= 0; i--) if (out[i].tipo === 'roca' && !cerca(out[i].x, out[i].z)) {
-      let ok = false; if (rel.length) for (let k = 0; k < 12 && !ok; k++) { const b = rel[Math.floor(rnd() * rel.length)], u = (rnd() * 2 - 1) * W, v = (rnd() < 0.5 ? -1 : 1) * ((b.fondo || b.ancho || 20) / 2 + 8 + rnd() * 55), x = b.cx + b.dx * u + b.nx * v, z = b.cz + b.dz * u + b.nz * v;
-        if (!track.relieve.muro(x, z) && terrenoEn(stage, track.rios || [], x, z, 999).tipo !== 'agua' && !b.huecos.some(h => Math.abs(h.u - u) < h.ancho / 2 + 10) && Math.hypot(x - track.pts[0].x, z - track.pts[0].z) > 60 && !out.some(q => q !== out[i] && Math.hypot(q.x - x, q.z - z) < (q.r + out[i].r) * 0.8 + 0.5)) { out[i].x = x; out[i].z = z; ok = true; } }
+  if (stage.sinCamino && track.relieve) { // MC3/MC9: roca, roca_grande y tronco solo junto a su contexto (sierra/barranco/borde; bosque/río): si no, se recolocan allí o se quitan; las vallas solo junto a asentamientos
+    const B = (track.bandas ||= construirBandas(stage, track)), rel = B.filter(b => b.tipo === 'sierra' || b.tipo === 'barranco'), agua = B.filter(b => b.tipo === 'rio' || b.tipo === 'bosque'), W = (stage.anchoMapa || 440) / 2 - 20;
+    track.asentamientos ||= asentamientos(stage, track);
+    const cercaRel = (x, z) => rel.some(b => { const c = coordBanda(b, x, z); return Math.abs(c.v) <= (b.fondo || b.ancho || 20) / 2 + 70; }) || Math.abs(x) >= W - 20; // MC9: el borde del mapa también es relieve
+    const cercaAgua = (x, z) => agua.some(b => b.tipo === 'bosque' ? Math.hypot(x - b.cx, z - b.cz) <= b.r * 1.35 + 40 : Math.abs(coordBanda(b, x, z).v) <= b.ancho / 2 + 40);
+    const ctx = { roca: cercaRel, roca_grande: cercaRel, tronco: cercaAgua };
+    const cand = (tipo, rel2) => { if (tipo === 'tronco') { const b = agua.length ? agua[Math.floor(rnd() * agua.length)] : null; if (!b) return null; if (b.tipo === 'bosque') { const a = rnd() * 6.28, d = b.r * 1.1 + 6 + rnd() * 25; return { x: b.cx + Math.cos(a) * d, z: b.cz + Math.sin(a) * d, b }; } const u = (rnd() * 2 - 1) * W, v = (rnd() < 0.5 ? -1 : 1) * (b.ancho / 2 + 6 + rnd() * 28); return { x: b.cx + b.dx * u + b.nx * v, z: b.cz + b.dz * u + b.nz * v, b, u }; }
+      if (!rel.length) return null; const b = rel[Math.floor(rnd() * rel.length)], u = (rnd() * 2 - 1) * W, v = (rnd() < 0.5 ? -1 : 1) * ((b.fondo || b.ancho || 20) / 2 + 8 + rnd() * 55); return { x: b.cx + b.dx * u + b.nx * v, z: b.cz + b.dz * u + b.nz * v, b, u }; };
+    for (let i = out.length - 1; i >= 0; i--) {
+      const o = out[i]; if (o.tipo === 'valla') { if (!track.asentamientos.some(a => Math.hypot(o.x - a.x, o.z - a.z) <= 45)) out.splice(i, 1); continue; }
+      if (!ctx[o.tipo] || ctx[o.tipo](o.x, o.z)) continue;
+      let ok = false; for (let k = 0; k < 14 && !ok; k++) { const c = cand(o.tipo); if (!c) break; const { x, z, b, u } = c;
+        if (Math.abs(x) < W + 10 && !track.relieve.muro(x, z) && terrenoEn(stage, track.rios || [], x, z, 999).tipo !== 'agua' && !(u !== undefined && b.huecos.some(h => Math.abs(h.u - u) < h.ancho / 2 + 10)) && Math.hypot(x - track.pts[0].x, z - track.pts[0].z) > 60 && !out.some(q => q !== o && Math.hypot(q.x - x, q.z - z) < (q.r + o.r) * 0.8 + 0.5)) { o.x = x; o.z = z; ok = true; } }
       if (!ok) out.splice(i, 1);
     }
   }

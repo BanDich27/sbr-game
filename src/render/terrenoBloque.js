@@ -8,7 +8,7 @@ import { materialSuelo, pinoGeo } from './escenarioBloque.js';
 
 export const TROZO = 200, LOD_LEJOS = 300;
 const TONOS = [0.86, 0.94, 1.02, 1.1];
-const ROCA = { desierto: 0xa86a44, invierno: 0x9aa4ae, montana: 0x80848c, llanura: 0xa08a6a, pantano: 0x7a7058 }, TIERRA = 0x8a6a40, NIEVE = 0xf2f6fa;
+const ROCA = { desierto: 0xa86a44, invierno: 0x9aa4ae, montana: 0xa09080, llanura: 0xa08a6a, pantano: 0x7a7058 }, TIERRA = 0x8a6a40, NIEVE = 0xf2f6fa;
 const hash = (i, j) => { let h = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 function ruido(x, z, c) { const fx = x / c, fz = z / c, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
   return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; }
@@ -17,7 +17,7 @@ function ruido(x, z, c) { const fx = x / c, fz = z / c, i = Math.floor(fx), j = 
 function colorCelda(stage, base, x, z, h, pend, out) {
   let objetivo = null;
   if (pend > 0.7) objetivo = ROCA[stage.decor] ?? 0x8a8070;
-  else if ((stage.decor === 'montana' || stage.decor === 'invierno') && h > 12) objetivo = NIEVE;
+  else if ((stage.decor === 'invierno' && h > 12) || (stage.decor === 'montana' && h > 22)) objetivo = NIEVE; // N3i: en montaña los puertos (alto ≤ 16) no salen nevados
   else if (h < -2) objetivo = TIERRA;
   const k = TONOS[Math.min(3, Math.floor((0.7 * ruido(x, z, 36) + 0.3 * hash(Math.floor(x / 8), Math.floor(z / 8))) * 4))];
   if (objetivo === null) return out.setRGB(k, k, k);
@@ -71,6 +71,18 @@ export function buildTerreno(stage, track, R) {
 // una caja por celda de 4 u desde debajo del suelo hasta el punto más alto de la celda (escalones tipo bloque), con estratos
 // horizontales de 3 tonos de roca. Un solo InstancedMesh (1 draw call). Devuelve null si no hay celdas empinadas.
 export const PEND_CARA = 0.3, MAX_CARAS = 6000;
+// N3i: estratos horizontales en las caras de roca según la altura de mundo (bandas de 2.4 u con junta oscura), sin texturas.
+let _matRoca = null;
+function matRoca() {
+  if (_matRoca) return _matRoca;
+  _matRoca = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  _matRoca.onBeforeCompile = sh => {
+    sh.vertexShader = 'varying float vYRoca;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_INSTANCING\nvYRoca = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).y;\n#else\nvYRoca = (modelMatrix * vec4(transformed, 1.0)).y;\n#endif');
+    sh.fragmentShader = 'varying float vYRoca;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nfloat fR = fract(vYRoca / 2.4), bR = fract(floor(vYRoca / 2.4) * 0.618);\ndiffuseColor.rgb *= (fR < 0.1 ? 0.72 : 1.0) * (0.86 + 0.2 * bR);');
+  };
+  _matRoca.customProgramCacheKey = () => 'roca-estratos';
+  return _matRoca;
+}
 export function buildCaras(stage, track, R) {
   const L = track.limites, celdas = [], arboles = [], bosque = !!stage.embudo && ['llanura', 'pantano'].includes(stage.decor); // M3d: en llanura/pantano las paredes del embudo son bosque
   const roca = new THREE.Color(stage.decor === 'playa' ? new THREE.Color(stage.suelo).multiplyScalar(0.85) : ROCA[stage.decor] ?? 0x8a8070);
@@ -93,10 +105,10 @@ export function buildCaras(stage, track, R) {
     t.userData.arboles = arboles.length; t.computeBoundingSphere(); return t;
   })() : null;
   if (!celdas.length) return bosqueIm;
-  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), celdas.length);
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), matRoca(), celdas.length);
   const m = new THREE.Matrix4(), c = new THREE.Color(), q = new THREE.Quaternion(), p = new THREE.Vector3(), e = new THREE.Vector3();
   celdas.forEach(([x, z, lo, hi], i) => {
-    const r = hash(Math.round(x), Math.round(z)), top = hi + r * 0.25, bot = lo - 1.5, w = CELDA * (1.02 + r * 0.16);
+    const r = hash(Math.round(x), Math.round(z)), top = hi - (hi - lo) * 0.12 + r * 0.2, bot = lo - 1.5, w = CELDA * (1.0 + r * 0.06); // N3i: sin voladizo (antes hi + r·0.25 y ancho +18 %: losas flotantes vistas desde abajo)
     m.compose(p.set(x, (top + bot) / 2, z), q, e.set(w, top - bot, w)); im.setMatrixAt(i, m);
     const estrato = [0.72, 1, 0.86][((Math.floor(hi / 3) % 3) + 3) % 3] * (0.94 + 0.12 * hash(Math.round(z), Math.round(x)));
     im.setColorAt(i, c.copy(roca).multiplyScalar(estrato));

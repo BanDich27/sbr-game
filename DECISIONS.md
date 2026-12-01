@@ -217,3 +217,4 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - 2026-12-01 N3d: río helado = HIELO_RIO (agarre 0.7) con grietas de agua; orillas de barro en E5. El lecho sigue hundido (sin hundir, la IA se atascaba en el puente: 385 s). Juncos pendientes.
 - 2026-12-01 QA-166: «Zurdo» se aplica al recargar (etiqueta en Opciones); reconstruir botones en caliente no compensa.
 - 2026-12-01 AA10: la grabación sigue 1 s tras la meta del jugador; botón Repetición si hay ≥ 1 s grabado. La cuenta atrás no se graba (no aporta).
+- 2026-12-01 (Director, N3g-N3i): calles de NY y balizas de huecos horneadas en 1 malla / 1 InstancedMesh (+2 draw calls por etapa); colores de baliza distintos del amarillo/rojo de los banderines de sprint. Estratos de roca por shader (`onBeforeCompile`, altura de mundo) en lugar de texturas: sin coste de memoria y bandas continuas entre celdas. Nieve en montaña solo sobre 22 u (los puertos de 14-16 u parecían nevados).

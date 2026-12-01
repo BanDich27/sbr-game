@@ -84,3 +84,66 @@ export function lineaBanderas(tipo, ancho, paso = 16, hueco = 0, alt = null, z0 
   xs.forEach((x, i) => { m.makeRotationY(i % 2 ? 0.25 : -0.25); m.setPosition(x, alt ? alt(x, z0) : 0, z0); im.setMatrixAt(i, m); });
   im.frustumCulled = false; im.name = 'banderas-' + tipo; return im;
 }
+
+// N3g: calles de la Nueva York sin camino: calzada oscura de adoquín, aceras con bordillo, farolas, bocas de riego y algún
+// carro aparcado a lo largo de cada calle de las filas de manzanas y de la avenida final. Todo horneado en UNA malla.
+const ACERA = 0xb8b2a6, BORDILLO = 0xdcd6cc, ADOQUIN = [0x4a4540, 0x3e3a36], HIERRO = 0x26262c;
+export function buildCalles(stage, track, alt = () => 0) {
+  const tramos = [];
+  for (const b of track.bandas || []) if (b.tipo === 'manzanas') for (const h of b.huecos) if (h.tipo === 'calle') tramos.push({ x: b.cx + b.dx * h.u, z: b.cz + b.dz * h.u, ax: b.nx, az: b.nz, len: b.fondo + 8, W: h.ancho });
+  const emb = stage.embudo;
+  if (emb && stage.decor === 'ciudad') { const z0 = (emb.desde + 0.06) * stage.largo, z1 = stage.largo - 4; if (z1 > z0) tramos.push({ x: 0, z: (z0 + z1) / 2, ax: 0, az: 1, len: z1 - z0, W: emb.ancho }); }
+  const p = [];
+  for (const t of tramos) {
+    const rot = Math.atan2(t.ax, t.az), cx = t.az, cz = -t.ax, W = t.W, ac = W >= 18 ? 3 : 2; // a = a lo largo, s = a lo ancho (x local)
+    const at = (a, s) => [t.x + t.ax * a + cx * s, t.z + t.az * a + cz * s];
+    const P = (w, h, d, c, a, s, y) => { const [x, z] = at(a, s); p.push([w, h, d, c, x, alt(x, z) + y, z, rot]); };
+    const G = (g, c, a, s, y) => { const [x, z] = at(a, s); p.push({ g: g.rotateY(rot), c, p: [x, alt(x, z) + y, z] }); };
+    const n = Math.ceil(t.len / 6), seg = t.len / n;
+    for (let i = 0; i < n; i++) {
+      const a = -t.len / 2 + (i + 0.5) * seg;
+      P(W - 2 * ac, 0.12, seg + 0.02, ADOQUIN[i % 2], a, 0, 0.08);
+      for (const sg of [-1, 1]) { P(ac - 0.3, 0.3, seg + 0.02, ACERA, a, sg * (W / 2 - (ac - 0.3) / 2), 0.15); P(0.3, 0.36, seg + 0.02, BORDILLO, a, sg * (W / 2 - ac + 0.15), 0.18); }
+    }
+    let k = 0;
+    for (let a = -t.len / 2 + 4; a <= t.len / 2 - 2; a += 14, k++) for (const sg of [-1, 1]) {
+      const s = sg * (W / 2 - 0.7), lado = (k + (sg > 0 ? 1 : 0)) % 2;
+      if (lado) { // farola de hierro con brazo hacia la calzada
+        P(0.6, 0.5, 0.6, HIERRO, a, s, 0.55); P(0.24, 5.4, 0.24, HIERRO, a, s, 3.2); P(1.1, 0.14, 0.14, HIERRO, a, s - sg * 0.5, 5.8);
+        P(0.7, 0.8, 0.7, 0xffe3a0, a, s - sg * 1.0, 5.3); P(0.95, 0.16, 0.95, HIERRO, a, s - sg * 1.0, 5.78);
+      } else if (k % 3 === 0) { // boca de riego roja junto al bordillo
+        const sb = sg * (W / 2 - ac + 0.8); P(0.45, 0.8, 0.45, 0xc0302a, a + 3, sb, 0.7); P(0.58, 0.16, 0.58, 0x8a1e18, a + 3, sb, 1.15); P(0.85, 0.18, 0.18, 0xc0302a, a + 3, sb, 0.8);
+      }
+    }
+    if (W >= 20) { // carro aparcado junto a la acera (sin caballo)
+      const sg = hash(t.x, t.z) < 0.5 ? -1 : 1, a = (hash(t.z, t.x) - 0.5) * t.len * 0.5, s = sg * (W / 2 - ac - 1.1);
+      P(1.8, 0.9, 3.2, 0x7a4a26, a, s, 1.2); P(1.9, 0.12, 3.3, 0x5a3418, a, s, 0.72); P(1.8, 0.5, 0.12, 0x8a5a30, a, s, 1.9);
+      for (const e of [-1, 1]) for (const f of [-1, 1]) G(new THREE.CylinderGeometry(0.62, 0.62, 0.16, 10).rotateZ(Math.PI / 2), 0x2a1a10, a + e * 1.1, s + f * 1.0, 0.62);
+      for (const f of [-0.6, 0.6]) P(0.1, 0.1, 2.4, 0x5a3418, a + 2.7, s + f, 0.9);
+    }
+  }
+  if (!p.length) return null;
+  const m = new THREE.Mesh(hornear(p), MAT); m.receiveShadow = true; m.name = 'calles'; return m;
+}
+
+// N3h: balizas altas con banderín a cada lado de cada puente, paso y vado (orilla de llegada y de salida), visibles a 150 u
+// por encima del relieve y la niebla. Color del banderín por etapa. 1 InstancedMesh.
+const COLOR_BALIZA = { playa: 0xe0207a, desierto: 0x1e8cff, montana: 0xff6a00, llanura: 0x2060ff, pantano: 0xff3c9a, invierno: 0xe0203c, ciudad: 0x20b0ff }; // distinto del amarillo/rojo de los banderines de sprint
+export function buildBalizas(stage, track, alt = () => 0) {
+  const pos = [];
+  for (const b of track.bandas || []) {
+    if (!['barranco', 'rio', 'sierra'].includes(b.tipo)) continue;
+    const hd = (b.tipo === 'sierra' ? b.fondo : b.ancho || 20) / 2 + 4;
+    for (const h of b.huecos) if (['puente', 'paso', 'vado'].includes(h.tipo)) for (const e of [-1, 1]) for (const sv of [-1, 1]) {
+      const u = h.u + e * (h.ancho / 2 + 1.5);
+      pos.push({ x: b.cx + b.dx * u + b.nx * sv * hd, z: b.cz + b.dz * u + b.nz * sv * hd, g: Math.atan2(-b.dz, b.dx) + (e < 0 ? Math.PI : 0) });
+    }
+  }
+  if (!pos.length) return null;
+  const col = COLOR_BALIZA[stage.decor] ?? 0xffcc00, pz = [[0.7, 0.4, 0.7, 0x3a3a40, 0, 0.2, 0]];
+  for (let i = 0; i < 7; i++) pz.push([0.32, 2, 0.32, i % 2 ? 0xf4f4f4 : col, 0, 0.4 + i * 2 + 1, 0]);
+  pz.push([0.5, 0.4, 0.5, 0xffd800, 0, 14.6, 0], [4.4, 2.6, 0.1, col, 2.4, 13.0, 0], [4.4, 0.4, 0.12, 0xffffff, 2.4, 12.0, 0]);
+  const im = new THREE.InstancedMesh(hornear(pz), MAT, pos.length), m = new THREE.Matrix4();
+  pos.forEach((q, i) => { m.makeRotationY(q.g); m.setPosition(q.x, alt(q.x, q.z), q.z); im.setMatrixAt(i, m); });
+  im.computeBoundingSphere(); im.name = 'balizas'; return im;
+}

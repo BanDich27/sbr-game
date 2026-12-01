@@ -1,5 +1,6 @@
 import { anilloTactil } from './touch.js';
 import { registrarPartida } from '../dificultadSugerida.js';
+import { premioRapido } from '../race/rapida.js';
 import { ROLES } from '../data/stands.js';
 import { puntosEquipo, BANDOS, bandoDe } from '../data/bandos.js';
 import { premioRacha, NOMBRES as NOMBRES_RACHA } from '../race/rachaAdelantos.js';
@@ -60,6 +61,7 @@ export class Hud {
     this.modo = store.get('sbrModo') || 'campeonato';
     addEventListener('keydown', e => { if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat && getComputedStyle(this.el.querySelector('#h-res')).display !== 'none' && document.activeElement?.tagName !== 'BUTTON' && !document.querySelector('[data-modal]')) { e.preventDefault(); this.next.click(); } }); // JS8: «Siguiente» con Enter/Espacio
     this.next.onclick = () => {
+      if (this.modo === 'rapida') { try { sessionStorage.removeItem('sbrSemRapida'); } catch {} store.set('sbrEtapa', String(Math.floor(Math.random() * 7))); location.reload(); return; } // CC1: «Otra»: misma configuración, etapa y rivales nuevos
       if (this.modo !== 'campeonato') { // H11: contrarreloj / exploración: guarda el récord y vuelve al menú
         const id0 = store.get('sbrPlayer'), mi0 = this.lastRes.find(r => r.id === id0);
         if (mi0 && mi0.finished && (this.modo === 'contrarreloj' || this.modo === 'eliminatoria')) guardarRecords(registrarTiempoModo(leerRecords(), this.modo, store.get('sbrDif'), camp.etapaActual + 1, mi0.time, id0).records);
@@ -185,7 +187,7 @@ export class Hud {
         const eq = puntosEquipo(this.lastRes.slice().sort((x, y) => (y.finished - x.finished) || (x.time - y.time)));
         this.gc.innerHTML = '<h2>Equipos (menos puntos = mejor)</h2><table>' + eq.map((e, i) => `<tr><td>${i + 1}º</td><td style="color:${BANDOS[e.bando].color}">${BANDOS[e.bando].nombre}${bandoDe(store.get('sbrPlayer') || '') === e.bando ? ' ★' : ''}</td><td>${e.puntos} pts</td></tr>`).join('') + '</table>';
       }
-      this.next.textContent = this.modo !== 'campeonato' ? 'Volver al menú' : ult ? 'Terminar' : 'Siguiente etapa';
+      this.next.textContent = this.modo === 'rapida' ? 'Otra' : this.modo !== 'campeonato' ? 'Volver al menú' : ult ? 'Terminar' : 'Siguiente etapa';
       if (!camp0) this.gc.innerHTML = '';
       { // H4: recompensa en dólares y XP (una vez por carrera; solo si el jugador terminó)
         const id = store.get('sbrPlayer'), mi = this.lastRes.find(r => r.id === id), pl = race.racers.find(r => r.def.id === id);
@@ -217,6 +219,7 @@ export class Hud {
             else extraTxt += '<br>' + (ya ? 'Premio semanal ya cobrado' : 'Desafío semanal: termina en el podio');
           }
           if (this.modo === 'arena') { rec = pl.arenaPremio || { dolares: 0, xp: 0 }; extraTxt += '<br>' + (pl.arenaGano ? '¡VICTORIA EN LA ARENA!' : 'Derrota en la arena') + ' · racha ' + (pl.arenaRacha || 0) + ' (mejor ' + (pl.arenaMejor || 0) + ')'; } // W7
+          if (this.modo === 'rapida') rec = premioRapido(rec); // CC1: ×0.4 de una etapa
           if (this.modo === 'contrarreloj') rec = { dolares: 0, xp: 0 }; // sin premio: solo récord y fantasma
           else if (this.modo === 'exploracion' || this.modo === 'jefes') { const d = 150 * (pl.partes || 0) + 300 * (pl.jefes || 0); rec = { dolares: d, xp: Math.round(d / 5) }; }
           const a = aplicarRecompensa(leerPerfil(), rec, pl.spinGanado || 0);

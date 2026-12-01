@@ -71,6 +71,7 @@ import { buildCharcas } from './render/charcasBloque.js';
 import { enRampa } from './race/rampas.js';
 import { store } from './storage.js';
 import { colaLetreros } from './ui/letreros.js';
+import { tramoRapido, elegirRivales, RIVALES_RAPIDA } from './race/rapida.js';
 import { objetivoDe, cumple, textoPildora } from './race/objetivos.js';
 import { Arena, ARENA, etapaArena, salidasArena, limitarArena, rachaArena } from './race/arena.js';
 
@@ -85,7 +86,8 @@ const desafio = modo === 'desafio' ? desafioDe(fechaHoy(), chosen) : null; // H1
 const semanal = modo === 'semanal' ? desafioSemanal(fechaHoy(), chosen) : null; // U3
 if (modo === 'jefes') camp.etapaActual = ORDEN_JEFES[estadoJefes((() => { try { return JSON.parse(store.get('sbrJefes')); } catch { return null; } })()).i % ORDEN_JEFES.length]; // T8
 else if (modo !== 'campeonato') camp.etapaActual = semanal ? semanal.etapa : desafio ? desafio.etapa : Math.min(STAGES.length - 1, Math.max(0, +store.get('sbrEtapa') || 0));
-const stage = modo === 'arena' ? etapaArena(STAGES[Math.min(camp.etapaActual, STAGES.length - 1)]) : STAGES[Math.min(camp.etapaActual, STAGES.length - 1)]; // W7: la arena es un círculo con el decorado de la etapa
+const semillaRapida = (() => { try { const v = +sessionStorage.getItem('sbrSemRapida'); if (v) return v; const n = 1 + Math.floor(Math.random() * 1e9); sessionStorage.setItem('sbrSemRapida', String(n)); return n; } catch { return 1; } })(); // CC1
+const stage = modo === 'arena' ? etapaArena(STAGES[Math.min(camp.etapaActual, STAGES.length - 1)]) : modo === 'rapida' ? tramoRapido(STAGES[Math.min(camp.etapaActual, STAGES.length - 1)], semillaRapida) : STAGES[Math.min(camp.etapaActual, STAGES.length - 1)]; // W7: la arena es un círculo con el decorado de la etapa
 const scene = new THREE.Scene();
 const lluvia = llueve(stage, fechaHoy()) && modo !== 'contrarreloj'; // V6 (Contrarreloj sin clima: récords comparables)
 const cieloE = lluvia ? gris(stage.cielo, 0.55) : stage.cielo;
@@ -150,7 +152,8 @@ const rider = buildRacer({ ...def, ...(def.caballo && PELAJES[capa] ? { caballo:
 let phase = 0;
 // Rivales
 const arenaRival = modo === 'arena' ? (() => { const l = RACERS.filter(r => r.id !== def.id && r.id !== 'ringo' && r.id !== 'blackmore'); return l[Math.floor(Math.random() * l.length)].id; })() : null; // W7: un rival al azar
-const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || r.id === arenaRival || modo === 'eliminatoria' || (modo === 'relevos' && r.id !== 'ringo' && r.id !== 'blackmore') || (desafio && desafio.rivales.includes(r.id)) || (semanal && semanal.rivales.includes(r.id)))).map(d => { const r = new Racer(d); if (modo === 'relevos') r.bando = bandoDe(d.id); initAi(r, { dificultad: semanal?.regla.id === 'rivalesFuria' ? 'dificil' : camp.dificultad, etapa: camp.etapaActual, progresivo: modo === 'campeonato' }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(nombreCorto(d), d.id === nemId ? '#ff4040' : '#fff', d.id === nemId)); if (d.id === nemId) r.ai.dif *= 1.05; const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
+const idsRapida = modo === 'rapida' ? elegirRivales(RACERS.filter(r => r.id !== def.id).map(r => r.id), RIVALES_RAPIDA, semillaRapida) : []; // CC1
+const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || idsRapida.includes(r.id) || r.id === arenaRival || modo === 'eliminatoria' || (modo === 'relevos' && r.id !== 'ringo' && r.id !== 'blackmore') || (desafio && desafio.rivales.includes(r.id)) || (semanal && semanal.rivales.includes(r.id)))).map(d => { const r = new Racer(d); if (modo === 'relevos') r.bando = bandoDe(d.id); initAi(r, { dificultad: semanal?.regla.id === 'rivalesFuria' ? 'dificil' : camp.dificultad, etapa: camp.etapaActual, progresivo: modo === 'campeonato' }); const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(nombreCorto(d), d.id === nemId ? '#ff4040' : '#fff', d.id === nemId)); if (d.id === nemId) r.ai.dif *= 1.05; const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
 // F2: avisos grandes y temblor de cámara
 let arena = null, arenaPausa = 0, zonasG = null;
 // Z5: objetivo de etapa del campeonato (una línea bajo la posición, tachada al cumplirlo)

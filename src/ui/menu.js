@@ -1,6 +1,5 @@
 import { MODELOS } from '../render/modelos.js';
 import { leerRecords, tablaRecords } from '../records.js';
-import { nivelStand, UMBRALES_STAND } from '../perfil.js';
 import { opts } from '../options.js';
 import { fechaHoy, desafioSemanal, diasHastaLunes, PREMIO_SEMANAL } from '../desafio.js';
 import { TITULOS, desbloqueados, elegirTitulo, tituloDe } from '../data/titulos.js';
@@ -22,7 +21,7 @@ import { LOGROS } from '../data/logros.js';
 import { CABALLOS } from '../data/caballos.js';
 import { caballoBloque, animarCaballoBloque, conPelaje, PELAJES } from '../render/caballoBloque.js';
 import { varianteDe, VESTUARIO, PRECIOS, RANGO_DORADO, TRAJES, NOMBRE_TRAJE } from '../data/vestuario.js';
-import { comprarTraje, ponerTraje, comprarCaballo, elegirCaballo, comprarEquipo, equipar, quitar, leerPerfil, guardarPerfil, rangoDe, MEJORAS, MAX_MEJORA, costeMejora, comprarMejora, BLOQUEO, desbloqueado, comprarPersonaje, MAESTRIAS, nivelMaestria, etapasCompletas, bonusAlbum, ETAPAS_ALBUM, PODERES_ALBUM, PREMIO_ALBUM } from '../perfil.js';
+import { comprarTraje, ponerTraje, comprarCaballo, elegirCaballo, comprarEquipo, equipar, quitar, leerPerfil, guardarPerfil, rangoDe, MEJORAS, MAX_MEJORA, costeMejora, comprarMejora, BLOQUEO, desbloqueado, comprarPersonaje, MAESTRIAS, nivelMaestria, etapasCompletas, bonusAlbum, ETAPAS_ALBUM, PODERES_ALBUM, PREMIO_ALBUM, nivelStand, UMBRALES_STAND } from '../perfil.js';
 
 const css = `#menu{position:fixed;inset:0;background:linear-gradient(#1a2a5a,#c0482a);color:#fff;font-family:sans-serif;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;align-content:flex-start;gap:16px 24px;padding:12px 16px;overflow:auto}
 #menu h1{width:100%;text-align:center;margin:0;font-size:30px;text-shadow:3px 3px #000}

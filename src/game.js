@@ -492,7 +492,7 @@ function frame() {
   actualizarFantasma(dt);
   fovPunch = Math.max(0, fovPunch - dt);
   const bubs = [];
-  const MAX_COMPLETOS = esBaja() ? 4 : 6; // R1b: solo los más cercanos llevan el modelo completo (~30 mallas); el resto, impostor (mismo modelo horneado, 2 mallas)
+  const MAX_COMPLETOS = esBaja() ? 3 : 4; // R1b: solo los más cercanos llevan el modelo completo (~30 mallas); el resto, impostor (mismo modelo horneado, 2 mallas)
   const completos = new Set(); // QA-13: histéresis: un rival solo asciende a modelo completo si está a < 85 % de la distancia de corte y lo conserva hasta el 100 % (evita parpadeos entre puestos 6-7)
   { const ds = rivals.map(x => ({ x, d: Math.hypot(x.r.x - camera.position.x, x.r.z - camera.position.z) })).sort((a, b) => a.d - b.d), corte = ds[Math.min(MAX_COMPLETOS, ds.length) - 1]?.d ?? 0;
     for (const o of ds) if (completos.size < MAX_COMPLETOS && (o.x.imp?.visible ? o.d <= corte * 0.85 : o.d <= corte)) completos.add(o.x); }

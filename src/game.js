@@ -69,6 +69,7 @@ const chosen = store.get('sbrPlayer');
 const camp = new Campeonato(RACERS.map(r => r.id), (() => { try { return JSON.parse(store.get('sbrCamp')); } catch { return null; } })() || { dificultad: store.get('sbrDif') || 'normal' });
 const modo = store.get('sbrModo') || 'campeonato'; // H11: 'campeonato' | 'contrarreloj' | 'exploracion'
 if (modo === 'campeonato') camp.nemesis = estadoNemesis(camp.nemesis, chosen); // T4
+if (modo === 'campeonato') store.set('sbrCamp', JSON.stringify(camp.toJSON())); // QA-168: la semilla del campeonato (objetivos) se persiste al crearla
 const nemId = modo === 'campeonato' ? nemesisDe(camp.nemesis) : null;
 const desafio = modo === 'desafio' ? desafioDe(fechaHoy(), chosen) : null; // H13
 const semanal = modo === 'semanal' ? desafioSemanal(fechaHoy(), chosen) : null; // U3

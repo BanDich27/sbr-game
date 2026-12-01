@@ -136,3 +136,12 @@ console.log('OK: bandas (barranco con 3 puentes, campo conectado por los puentes
     if (!rampaCerca(tr, r)) fail('rampaCerca a 40 u de la rampa en E' + id); r.heading += Math.PI; if (rampaCerca(tr, r)) fail('rampaCerca mirando al otro lado en E' + id); r.heading -= Math.PI; r.x -= bb.nx * 200; r.z -= bb.nz * 200; if (rampaCerca(tr, r)) fail('rampaCerca lejos en E' + id); }
   const { siguienteConsejo } = await import('../src/tutorial.js'); if (siguienteConsejo({ rampaCerca: true }, []) !== 'rampa' || siguienteConsejo({ rampaCerca: true }, ['rampa']) === 'rampa') fail('consejo de rampa una sola vez');
   console.log('OK: BB5 metros ahorrados, rampa cercana y consejo'); }
+// CC2: mejor cruce legible
+{ const { mejorCruce, textoCruce } = await import('../src/race/bandas.js'); const st = STAGES.find(s => s.id === 4), tr = new Track(st); tr.bandas = construirBandas(st, tr); tr.rios = construirRios(st, tr); tr.relieve = crearRelieve(st, tr); tr.campo = crearCampoMeta(st, tr, tr.relieve);
+  const bb = tr.bandas.find(q => q.tipo === 'barranco'), esp = bb.ancho / 2, hh = bb.huecos.find(h => h.tipo === 'puente' && Math.abs(h.u + 10) < 5) || bb.huecos[1];
+  const x = bb.cx + bb.dx * (hh.u + 60) - bb.nx * (esp + 50), z = bb.cz + bb.dz * (hh.u + 60) - bb.nz * (esp + 50), rumbo = Math.atan2(bb.nx, bb.nz);
+  const c = mejorCruce(tr, x, z, rumbo); if (!c) fail('mejorCruce devuelve null junto a una banda');
+  if (!['izq', 'der'].includes(c.lado) || c.d < 8) fail('cruce lateral: ' + JSON.stringify({ ...c, banda: 0 }));
+  const c2 = mejorCruce(tr, x, z, rumbo + Math.PI * 0.0001 + 0); const opuesto = mejorCruce(tr, x, z, rumbo + Math.PI); if (opuesto && opuesto.d === c.d && opuesto.lado === c.lado) fail('el lado depende del rumbo');
+  if (!/^(Puente|Vado|Paso|Calle) [←→↑]/.test(textoCruce(c))) fail('texto del cruce: ' + textoCruce(c));
+  console.log('OK: CC2 mejor cruce:', textoCruce(c)); }

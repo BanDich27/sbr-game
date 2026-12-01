@@ -1,4 +1,4 @@
-import { huecosCercanos, ICONO_HUECO, rampaCerca, metrosAhorrados } from './race/bandas.js';
+import { huecosCercanos, ICONO_HUECO, rampaCerca, metrosAhorrados, mejorCruce, textoCruce } from './race/bandas.js';
 import * as THREE from 'three';
 import { STAGES } from './data/stages.js';
 import { getRacer } from './data/racers.js';
@@ -190,6 +190,7 @@ const avisoEl = document.createElement('div'); document.body.appendChild(avisoEl
 avisoEl.style.cssText = 'position:fixed;top:22%;left:0;right:0;text-align:center;font:900 40px sans-serif;color:#ffe070;-webkit-text-stroke:2px #000;text-shadow:0 0 10px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s';
 const now2 = () => performance.now() / 1000; let recordT = 0, lastAviso = 0, shake = 0, tropPrev = 0;
 const vivosEl = document.createElement('div'); vivosEl.style.cssText = 'position:fixed;top:48px;left:50%;transform:translateX(-50%);z-index:6;font:bold 20px sans-serif;color:#fff;text-shadow:0 0 6px #000;display:none;pointer-events:none'; document.body.appendChild(vivosEl);
+const cruceEl = document.createElement('div'); cruceEl.style.cssText = 'position:fixed;top:30%;left:0;right:0;text-align:center;font:900 24px sans-serif;color:#ffe070;-webkit-text-stroke:1px #000;text-shadow:0 0 8px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s'; document.body.appendChild(cruceEl); let cruceT = 0, cruceBanda = null, chicoT = 0, chicoTxt = ''; const chico = t => { if (cruceT <= 0) { chicoTxt = t; chicoT = 1.1; } }; // CC2/CC8: carril pequeño (24 px)
 const cola = colaLetreros(); // X1: los avisos pasan por una cola (sin pisarse) y se achican si hay un letrero principal (grito del Stand, cuenta atrás)
 function aviso(txt, prio = 1) { cola.pedir(txt, { prio, dur: 1.1, capa: 'secundario' }); }
 function pintaAvisos(dt) {
@@ -375,7 +376,7 @@ const arranqueEl = document.createElement('div'); document.body.appendChild(arra
 let pres = 0, presK = -1, slowT = 0, slowHecho = false;
 function start() {
   vueloPrev = null; fovVuelo = 0; caePrev = 0; // QA-B1
-  cola.limpiar(); objHecho = false; finalAvisado = false; duelo = estadoDuelo(); avisoSprint = [false, false]; sfx.musica.intenso = false; if (retos.length) { retos = crearRetos(stage, track); }
+  cruceT = 0; chicoT = 0; cola.limpiar(); objHecho = false; finalAvisado = false; duelo = estadoDuelo(); avisoSprint = [false, false]; sfx.musica.intenso = false; if (retos.length) { retos = crearRetos(stage, track); }
   charla.reset();
   rivals.forEach(x => { x.cdFrase = 0; });
   consejoT = 0; consejoEl.style.opacity = 0;
@@ -510,7 +511,7 @@ function frame() {
   if (race.state === 'carrera' && !player.finished) { // JS11: feedback de acciones
     const fb = { beep: (...a) => sfx.beep(...a), aviso: t => aviso(t), particula: () => polvo(player) };
     if (input.salto && player.y < 0.05) feedback('salto', { beep: fb.beep, particula: fb.particula });
-    const noListo = (input.stand && !race.stands.ready(player, 0)) || (input.mov && !race.stands.ready(player, input.mov)); if (noListo && race.time - fbNoListo > 0.6) { fbNoListo = race.time; feedback('noListo', fb); }
+    const noListo = (input.stand && !race.stands.ready(player, 0)) || (input.mov && !race.stands.ready(player, input.mov)); if (noListo && race.time - fbNoListo > 0.6) { fbNoListo = race.time; feedback('noListo', { ...fb, aviso: () => chico(input.mov === 3 ? 'Falta Spin' : 'Recargando') }); } // CC8: texto pequeño
     const sp = !!((keys.ShiftLeft || keys.ShiftRight) && player.speed > 5 && !player.exhausted); if (sp && !fbSprint && race.time - fbSprintT > 2) { fbSprintT = race.time; feedback('esprint', { beep: fb.beep, particula: fb.particula }); } fbSprint = sp;
   }
   input.sprint = !!(keys.ShiftLeft || keys.ShiftRight);
@@ -631,7 +632,8 @@ function frame() {
   celeb?.update(dt, performance.now() / 1000);
   for (const p of race.partes) if (p.dueño === player && !p.album && modo !== 'contrarreloj') { p.album = true; const ra = registrarParte(leerPerfil(), stage.id, p.poder); if (ra.nueva) { guardarPerfil(ra.perfil); aviso('ÁLBUM: ' + p.poder.toUpperCase() + ' registrado' + (ra.premio ? ' · ¡ÁLBUM COMPLETO! +$' + ra.premio : ''), 2); } } // W4
   race.partes.forEach((p, i) => { const m = partesMesh[i]; if (!m) return; m.visible = !p.dueño; m.rotation.y += dt * 2; m.position.y = alt(m.position.x, m.position.z) + 2.2 + Math.sin(performance.now() / 400 + i) * 0.3; if (p.dueño === player && !p.avisada) { p.avisada = true; aviso('¡PARTE DEL CADÁVER SANTO!'); } });
-  if (track.sinCamino && race.state === 'carrera' && !player.finished) { const hc = huecosCercanos(track, player.x, player.z); if (hc && !hc.banda.avisada) { hc.banda.avisada = true; cola.pedir(hc.huecos.map(h => ICONO_HUECO[h.tipo] + ' ' + (h.extra ? '+' + h.extra : '0') + ' m').join(' · '), { prio: 0, dur: 3, capa: 'secundario' }); } } // N4c: huecos de la banda que llega
+  if (track.sinCamino && race.state === 'carrera' && !player.finished) { const mc = mejorCruce(track, player.x, player.z, player.heading); if (mc && !mc.banda.avisada) { mc.banda.avisada = true; cruceT = 3.5; cruceBanda = mc.banda; } } // N4c/CC2: UNA línea pequeña con el mejor cruce (se actualiza mientras dura)
+  if (chicoT > 0) { chicoT -= dt; cruceEl.textContent = chicoTxt; cruceEl.style.opacity = hud.cnt.textContent ? 0 : 1; } else if (cruceT > 0) { cruceT -= dt; const mc = cruceBanda && mejorCruce(track, player.x, player.z, player.heading); cruceEl.textContent = mc ? textoCruce(mc) : ''; cruceEl.style.opacity = mc && !hud.cnt.textContent && race.state === 'carrera' ? 1 : 0; } else cruceEl.style.opacity = 0;
   if ((player.abrevadero || 0) > abrevAvisado) { abrevAvisado = player.abrevadero; aviso('¡ABREVADERO! +25 resistencia'); } // N4b
   { // F6b: tormenta de arena en el desierto (etapa 2): la niebla se cierra y se tiñe de arena entre t 0.12 y 0.3
     const baja = esBaja(), dentro = stage.id === 2 && player.t > 0.12 && player.t < 0.3, k = Math.min(1, dt * 1.5);

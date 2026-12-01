@@ -94,3 +94,14 @@ export function metrosAhorrados(b, u) {
   if (!b?.huecos?.length) return 0;
   return Math.round(Math.min(...b.huecos.map(h => Math.abs(h.u - u))));
 }
+
+// CC2: el mejor cruce de la banda que llega, legible: { tipo, lado: 'izq'|'der'|'frente', d } con d = metros laterales hasta él (redondeado). null si no hay banda cerca. Puro.
+export const NOMBRE_HUECO = { puente: 'Puente', vado: 'Vado', paso: 'Paso', calle: 'Calle', rampa: 'Rampa' };
+export function mejorCruce(track, x, z, heading) {
+  const hc = huecosCercanos(track, x, z); if (!hc) return null;
+  const b = hc.banda, h = hc.huecos[0], real = b.huecos.find(q => q.tipo === h.tipo && q.u === h.u) || b.huecos[0];
+  const px = b.cx + b.dx * real.u, pz = b.cz + b.dz * real.u, fx = Math.sin(heading), fz = Math.cos(heading), rx = fz, rz = -fx; // derecha del rumbo
+  const lat = (px - x) * rx + (pz - z) * rz, d = Math.round(Math.abs(lat));
+  return { tipo: real.tipo, lado: d < 8 ? 'frente' : lat < 0 ? 'izq' : 'der', d: d < 8 ? 0 : d, banda: b };
+}
+export const textoCruce = c => c ? NOMBRE_HUECO[c.tipo] + ' ' + (c.lado === 'izq' ? '← ' : c.lado === 'der' ? '→ ' : '↑ ') + (c.d ? c.d + ' m' : '').trim() : '';

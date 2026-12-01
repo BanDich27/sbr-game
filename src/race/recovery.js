@@ -24,6 +24,7 @@ export function debeRecolocar(r, acel, dt) {
 }
 // Recoloca en el punto de pista más cercano mirando a la tangente, parado.
 export function recolocar(r, track, seguro) {
+  r._vuelo = null; r.y = 0; r.vy = 0; // QA-191: nada de aterrizar en el tajo tras recolocar en pleno salto
   const A = r.ai, hb = A?.bandaFija, hh = A?.huecoFijo;
   if (track.sinCamino && hb && hh) { // N4: atascado cerca de una banda → vuelve frente al hueco elegido, alineado y mirando a la banda
     const rx = r.x - hb.cx, rz = r.z - hb.cz, v = rx * hb.nx + rz * hb.nz, esp = (hb.fondo || hb.ancho || 20) / 2;

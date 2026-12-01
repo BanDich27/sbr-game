@@ -76,6 +76,6 @@ export function zonaSalto(track, r) {
 }
 // Vuelve a la orilla de partida (frente a la rampa), parado.
 export function caerBarranco(r, f) {
-  const b = f.b, esp = b.ancho / 2, v = -f.lado * (esp + 14);
+  const b = f.b, esp = b.ancho / 2, v = -f.lado * (esp + RAMPA_SALTO + 3); // fuera de la zona de rampa: no vuelve a saltar solo (QA-192)
   r.x = b.cx + b.dx * f.u + b.nx * v; r.z = b.cz + b.dz * f.u + b.nz * v; r.speed = 0; r.y = 0; r.vy = 0; r.stamina = Math.max(0, r.stamina - 0.15); r.parado = 1.5; r.cayoBarranco = (r.cayoBarranco || 0) + 1;
 }

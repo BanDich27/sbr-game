@@ -26,8 +26,9 @@ export class Race {
     });
     racers.forEach(r => { r.rampa = false; r.truco = null; r.giroVis = 0; r.partes = 0; r.usosE = 0; r.usosUtiles = 0; r.spin = 0; r.spinGanado = 0; });
     this.stands = new StandSystem(this); this.jefe = track.stage.jefe ? new Jefe(this, track.stage.jefe) : null; racers.forEach(r => { r.jefes = 0; });
-    this.hazards = new Hazards(this); this.zonas = new Zonas(this); // Y3
+    this.hazards = new Hazards(this);
     if (track.stage.abierto && track.stage.relieveFisico && !track.relieve) { track.relieve = crearRelieve(track.stage, track); track.campo = crearCampoMeta(track.stage, track, track.relieve); } // M1b/M1c (se activa con `relieveFisico` cuando el terreno 3D lo dibuje: M1d)
+    this.zonas = new Zonas(this); // Y3/Z2: tras crear relieve y campo
     this.partes = construirPartes(track.stage, track); // X8 (tras el relieve y el campo)
     this.rampas = track.stage.rampas === false ? [] : generarRampas(track.stage, track); // W5
     this.obstaculos = generarObstaculos(track.stage, track);

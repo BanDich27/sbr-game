@@ -11,3 +11,10 @@ if (!(a.fx.speedMult < 1 || a.st.efectos.some(e => e.tipo === 'speedMult'))) fai
 if (b.st.efectos.some(e => e.tipo === 'speedMult' && e.v === 0.6)) fail('el que salta debe esquivar');
 if (z.estado !== 'cd') fail('debe recargarse'); a.x = b.x = 1e5; for (let i = 0; i < 400; i++) race.zonas.update(1 / 30); if (z.estado !== 'idle') fail('no vuelve a idle');
 console.log('OK: zonas de evento (aviso, golpe, esquiva, recarga)');
+// Z2 / QA-153: en todas las etapas las zonas no están en muros ni agua y son alcanzables
+{
+  const { terrenoEn } = await import('../src/race/terrain.js'); let n = 0;
+  for (const s of STAGES) { const st2 = { ...s, relieveFisico: !!s.abierto }, tr = new Track(st2), rc = new Race(tr, RACERS.slice(0, 2).map(d => new Racer(d)));
+    for (const q of rc.zonas.lista) { n++; if (tr.relieve && (tr.relieve.muro(q.x, q.z) || !(tr.campo.restante(q.x, q.z) < 1e4))) fail(s.id + ': zona ' + q.tipo + ' en muro o inalcanzable'); if (terrenoEn(st2, tr.rios || [], q.x, q.z, 999).tipo === 'agua') fail(s.id + ': zona ' + q.tipo + ' en el agua'); } }
+  if (n < 8) fail('pocas zonas: ' + n); console.log('OK: zonas con sentido en las 7 etapas (' + n + ')');
+}

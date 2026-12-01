@@ -640,3 +640,8 @@ Antes (24 carreras E1+E4, semillas 1-12): distancia 11/24 (46 %). Ajuste: cooldo
 - 2026-12-01 (db3fd3e N4a2, IA del barranco / separación de sólidos): `npm run build` y `npm test` en verde (salida 0); `npm run e2e` en verde (campeonato, 5 FPS, sin errores de consola). Sin imports rotos ni variables sin usar en lo nuevo.
 - Carreras de comprobación con 4 semillas nuevas en E1-E7 (11 corredores, 400 s): todos terminan en ≤ 137 s, sin corredores atrapados ni lentos; ningún bug nuevo apuntado.
 - Test nuevo `tests/puentes-salida.mjs` (en `npm test`): ningún sólido cierra la salida ni la entrada de puentes/vados (37 huecos, holgura mínima 7.1 u).
+
+## Revisión QA (2026-12-01, BB6 + BB8)
+- `npm run build`, `npm test` (178 OK), `npm run e2e` y `npm run e2e:todo` en verde (exit 0, sin errores de consola); `carga:` se imprime en e2e. Menú a 390×844: sin solapes ni scroll horizontal (sin sugerencia y con «¿Probamos Fácil?»). `leerPerfil` con JSON antiguo, nulo, corrupto o con `partidas` basura: carga bien.
+- `guardarPerfil` del menú no pisa cambios: todo (racha, compras, sugerencia) va sobre la misma variable `perfil`. Sugerencia: una vez por carrera nueva (`sugN`) verificada.
+- Bugs nuevos: QA-195 (media) «¿Listo para Normal?» es rama muerta en el menú; QA-196 (baja-media) veteranos sin `partidas` arrancan en Fácil. Nit: `hud.js` registra el modo `'rapida'`, que el menú no ofrece.

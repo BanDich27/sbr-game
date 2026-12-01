@@ -160,7 +160,7 @@ function arenaFrame(dt) {
 }
 const avisoEl = document.createElement('div'); document.body.appendChild(avisoEl);
 avisoEl.style.cssText = 'position:fixed;top:22%;left:0;right:0;text-align:center;font:900 40px sans-serif;color:#ffe070;-webkit-text-stroke:2px #000;text-shadow:0 0 10px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s';
-const now2 = () => performance.now() / 1000; let recordT = 0, lastAviso = 0, avisoT = 0, shake = 0, tropPrev = 0;
+const now2 = () => performance.now() / 1000; let recordT = 0, lastAviso = 0, shake = 0, tropPrev = 0;
 const vivosEl = document.createElement('div'); vivosEl.style.cssText = 'position:fixed;top:48px;left:50%;transform:translateX(-50%);z-index:6;font:bold 20px sans-serif;color:#fff;text-shadow:0 0 6px #000;display:none;pointer-events:none'; document.body.appendChild(vivosEl);
 const cola = colaLetreros(); // X1: los avisos pasan por una cola (sin pisarse) y se achican si hay un letrero principal (grito del Stand, cuenta atrás)
 function aviso(txt, prio = 1) { cola.pedir(txt, { prio, dur: 1.1, capa: 'secundario' }); }

@@ -2,6 +2,7 @@ import { anilloTactil } from './touch.js';
 import { registrarPartida } from '../dificultadSugerida.js';
 import { premioRapido } from '../race/rapida.js';
 import { medallaDeTiempo, MEDALLAS_TIEMPO, ESTRELLAS } from '../data/medallasTiempo.js';
+import { STAGES } from '../data/stages.js';
 import { ROLES } from '../data/stands.js';
 import { puntosEquipo, BANDOS, bandoDe } from '../data/bandos.js';
 import { premioRacha, NOMBRES as NOMBRES_RACHA } from '../race/rachaAdelantos.js';
@@ -223,7 +224,7 @@ export class Hud {
           if (this.modo === 'arena') { rec = pl.arenaPremio || { dolares: 0, xp: 0 }; extraTxt += '<br>' + (pl.arenaGano ? '¡VICTORIA EN LA ARENA!' : 'Derrota en la arena') + ' · racha ' + (pl.arenaRacha || 0) + ' (mejor ' + (pl.arenaMejor || 0) + ')'; } // W7
           if (this.modo === 'rapida') rec = premioRapido(rec); // CC1: ×0.4 de una etapa
           if ((this.modo === 'contrarreloj' || this.modo === 'rapida') && mi?.finished) { // CC7: medalla de tiempo (la rápida escala por el largo del tramo)
-            const sid = race.track.stage.id, fac = race.track.stage.largo && race.track.stage.rapida ? race.track.stage.largo / 1500 : 1, md = medallaDeTiempo(sid, mi.time, fac), M = MEDALLAS_TIEMPO[sid];
+            const sid = race.track.stage.id, fac = race.track.stage.largo && race.track.stage.rapida ? race.track.stage.largo / (STAGES.find(s => s.id === sid)?.largo || 1500) : 1, md = medallaDeTiempo(sid, mi.time, fac), M = MEDALLAS_TIEMPO[sid];
             extraTxt += md ? '<br>' + ESTRELLAS[md] + ' Medalla de ' + md : (M ? '<br>Medalla de bronce a ' + Math.round(M.bronce * fac) + ' s' : '');
           }
           if (this.modo === 'contrarreloj') rec = { dolares: 0, xp: 0 }; // sin premio: solo récord y fantasma

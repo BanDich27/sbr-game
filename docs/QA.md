@@ -666,3 +666,8 @@ Todas las etapas medidas quedan por debajo de 320 draw calls (objetivo de AA6/Y5
 - `npm run build` y `npm test` en verde; `npm run e2e` y `npm run e2e:todo` (campeonato, rapida, eliminatoria, arena, jefes, final, menu) sin errores de consola ni pageerror.
 - Capturas 1280×720 y 390×844: la píldora de objetivo solo aparece en campeonato y no pisa el aviso (píldora en y 54 px / 170–188 px, aviso desde 22 % / 27 % del alto). Rápida: «Meta: 948 m», 6 corredores, sin píldora.
 - Bugs nuevos: QA-199 (contratos y logros pagan completo en Rápida) y QA-200 (Rápida cuenta en BB6 con 6 corredores, sube la tasa de podios).
+
+## Revisión QA (2026-12-01, CC4/CC5/CC7/CC9)
+- `npm run build`, `npm test`, `npm run e2e` y `npm run e2e:todo` en verde (sin errores de consola ni pageerror).
+- Tutorial CC5 (perfil nuevo, 390×844): arranca en la primera carrera, pasa a W/Shift/E y, sin ninguna pulsación, salta a los 5 s por paso (termina a los 15 s, nunca se cuelga). Rivales a 0,7 y restaurados con `/0,7` (exacto salvo error de coma flotante de 1 ulp).
+- Bugs: QA-201 (arreglado: medalla de rápida escalaba por 1500 en vez del largo real de la etapa) y QA-202 (tabla de resultados 451 px en 390 px de ancho).

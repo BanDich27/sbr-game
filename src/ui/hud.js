@@ -23,7 +23,7 @@ import { Minimap } from './minimap.js';
 import { podioImagen } from './podio.js';
 import { fmt } from '../race/race.js';
 const css = `#hud{z-index:1;position:fixed;inset:0;pointer-events:none;color:#fff;font:bold 18px sans-serif;text-shadow:0 0 4px #000}
-#hud>div{position:absolute}#h-st{top:10px;left:12px}#h-t{top:10px;right:12px;font-size:26px}
+#hud>div{position:absolute}#h-st{top:10px;left:12px}@media (max-width:600px){#h-st{font-size:12px;max-width:52vw;line-height:1.15}#h-t{font-size:20px}}#h-t{top:10px;right:12px;font-size:26px}
 #h-pos{top:44px;right:12px;font-size:30px}#h-vel{bottom:44px;right:14px;font-size:28px}
 #h-bar{bottom:16px;left:12px;width:240px;height:16px;border:2px solid #fff;background:#0006}
 #h-bar i{display:block;height:100%;background:#3c3;transition:background .2s}

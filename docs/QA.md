@@ -577,3 +577,7 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 ## Revisión QA (2026-12-01, N3d río helado/barro, QA-165/166, AA10 repetición)
 - `npm run build` y `npm test` en verde (exit 0; incluye `tests/bandas.mjs` con hielo, grieta y orilla de barro del río).
 - Revisado por código: `game.js` (galope sincronizado, repetición ≥ 1 s con guardas de `grab` nulo), `terrain.js`/`track.js` (grietas y hielo sin errores obvios); sin bugs nuevos. Nota: el galope automático solo se aplica en dispositivos táctiles (intencionado).
+
+## Revisión QA (2026-12-01, AA9 pestañas Establo, N4c/N4d huecos y carros, IA hueco fijo/desvío de muros)
+- `npm run build` y `npm test` en verde; `E2E_MODO=menu,campeonato,eliminatoria node scripts/e2e.mjs` sin errores de consola. Captura ETAPA=6 (calle con carros aparcados y carruaje) correcta.
+- Arreglado trivial: `src/race/obstacles.js` importaba dos veces de `bandas.js` (unificado en una línea). Sin variables sin usar en el código nuevo; sin bugs nuevos. Nota: e2e reporta 2 FPS (headless con swiftshader, no es regresión).

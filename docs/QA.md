@@ -494,3 +494,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm ci`, `npm run build` y `npm test` en verde (test exit 0; solo el aviso de chunk >500 kB ya conocido). Test `letreros` pasa.
 - Revisado: `avisoP`/`avisoT0` ya no existen; quedaba `avisoT` sin usar en game.js (eliminado). Reinicio: `cola.limpiar()` en `start()`, `fin`/`fin-carrera` se quitan en l. 408; sin errores de strict mode.
 - Bugs: QA-139 (opacidad X2 no se reinicia al reactivar el Stand, baja, sin verificar en navegador). Sin más bugs nuevos.
+
+## Revisión QA (2026-12-01, X9 música por etapa, X8 partes abiertas)
+- `npm ci`, `npm run build` y `npm test` en verde (exit 0; solo el aviso de chunk >500 kB ya conocido). Tests `audio` y `partes-abiertas` en OK (21 partes en 7 etapas abiertas, deterministas, fuera de muro/agua y alcanzables).
+- Revisado: `construirPartes` solo se llama desde `Race` (tras crear relieve y campo; no lo usan Stands/Hazards/Jefe en el constructor). Etapas cerradas siguen por la rama antigua. Sin errores de imports ni de variables.
+- Bugs: QA-144 (media, música de X9 desplazada una etapa respecto a su nombre) y QA-145 (nit, entrada sobrante en `PATRONES`).

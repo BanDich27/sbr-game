@@ -61,7 +61,7 @@ export function crearRelieve(stage, track) {
       if (av < hw - 2) h = -b.hondo; else if (av < hw) h = -b.hondo * (1 - (av - (hw - 2)) / 2); else if (av < hw + 20) h *= suave((av - hw) / 20);
     }
     if (rios.puentes?.length && enPuente(rios.puentes, x, z, 2.5)) h = PUENTE_ALTO; // QA-134: tablero del puente
-    if (Math.hypot(x - p0.x, z - p0.z) < 40 || Math.hypot(x - pm.x, z - pm.z) < 50) h = 0; // salida y meta a altura 0
+    { const d0 = Math.hypot(x - p0.x, z - p0.z), dm = Math.hypot(x - pm.x, z - pm.z); if (d0 < 40 || dm < 50) h = 0; else if (track.sinCamino && (d0 < 80 || dm < 100)) h *= suave(Math.min(1, (d0 - 40) / 40)) * suave(Math.min(1, (dm - 50) / 50)); } // salida y meta a altura 0 (N2: sin camino, con rampa suave: sin escalón alrededor de la meta)
     if (emb && !cfg.manzanas && track.sinCamino) { // N1c: embudo en cuña (las paredes se cierran en diagonal en el 6 % siguiente a `desde`: sin esquina contra la que clavarse)
       const kk = suave(Math.max(0, Math.min(1, (t - emb.desde) / 0.06))), semi = emb.ancho / 2 + (stage.anchoMapa / 2 - emb.ancho / 2) * (1 - kk);
       if (t >= emb.desde - 0.001 && d > semi) { h += Math.min(30, (d - semi) * 0.8); muro = true; }

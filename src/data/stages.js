@@ -72,12 +72,17 @@ export const STAGES = [
   },
   {
     id: 6, nombre: 'Etapa 6: Lago Michigan', ancho: 14, escala: 1.5,
-    zonas: [{ tipo: 'desprendimiento', t: 0.5, lado: -1, off: 60 }, { tipo: 'rayos', t: 0.75, lado: 1, off: 50 }, { tipo: 'ventisca', t: 0.62, lado: -1, off: 80 }], // Y3
+    zonas: [{ tipo: 'desprendimiento', t: 0.5, lado: -1, off: 60 }, { tipo: 'rayos', t: 0.69, lado: 1, off: 120 }, { tipo: 'ventisca', t: 0.64, lado: -1, off: 80 }], // Y3 (N2: fuera de las sierras)
     puntos: [[0, 0], [0, 130], [70, 240], [200, 280], [310, 240], [390, 330], [380, 470], [290, 560], [160, 590], [60, 650], [40, 780], [100, 870]],
     suelo: 0xe8eef2, cielo: 0xcfe0f0, pista: 0xa8b4c0,
-    abierto: true, relieveFisico: true, embudo: { desde: 0.88, ancho: 60 }, // M3: colinas nevadas, cortado de hielo y paso final entre laderas
-    relieve: { colinas: [{ t: 0.15, lado: 1, off: 80, r: 50, h: 18 }, { t: 0.4, lado: -1, off: 85, r: 55, h: 20 }, { t: 0.62, lado: 1, off: 80, r: 45, h: 16 }, { t: 0.8, lado: -1, off: 70, r: 40, h: 14 }], acantilados: [{ t0: 0.3, t1: 0.45, lado: 1, off: 55, alto: 10 }] },
-    terreno: { resistencia: 1.2 }, rios: [{ t: 0.4, largo: 240, ancho: 12 }], superficies: [{ tipo: 'hielo', t: 0.2, lado: -1, off: 28, r: 24 }, { tipo: 'hielo', t: 0.45, lado: 1, off: 32, r: 28 }, { tipo: 'hielo', t: 0.7, lado: -1, off: 30, r: 22 }], decor: 'invierno', peligro: null,
+    abierto: true, relieveFisico: true, sinCamino: true, largo: 1500, anchoMapa: 440, embudo: { desde: 0.88, ancho: 60 }, // N2: sin camino; sierra nevada con puerto y garganta, río con puente y vado, pinar nevado, grieta helada con 3 puentes y segunda sierra; paso final entre laderas
+    obstaculos: [{ tipo: 'sierra', t: 0.2, giro: -0.1, fondo: 66, alto: 30, pasos: [{ x: -130, ancho: 40, alto: 14 }, { x: 60, ancho: 24, alto: 0 }] },
+      { tipo: 'rio', t: 0.38, giro: 0.08, ancho: 18, puentes: [{ x: -60, ancho: 12 }], vados: [{ x: 100, ancho: 30 }] },
+      { tipo: 'bosque', t: 0.47, x: 50, r: 50 },
+      { tipo: 'barranco', t: 0.56, giro: -0.12, ancho: 26, hondo: 12, puentes: [{ x: -150, ancho: 12 }, { x: -20, ancho: 10 }, { x: 120, ancho: 12 }] },
+      { tipo: 'sierra', t: 0.76, giro: 0.06, fondo: 60, alto: 30, pasos: [{ x: -80, ancho: 26, alto: 0 }, { x: 110, ancho: 40, alto: 14 }] }],
+    relieve: { colinas: [{ t: 0.1, lado: 1, off: 80, r: 50, h: 18 }, { t: 0.45, lado: -1, off: 85, r: 55, h: 20 }, { t: 0.66, lado: 1, off: 80, r: 45, h: 16 }, { t: 0.84, lado: -1, off: 100, r: 40, h: 12 }] },
+    terreno: { resistencia: 1.2 }, superficies: [{ tipo: 'hielo', t: 0.3, lado: 1, off: 100, r: 24 }, { tipo: 'hielo', t: 0.45, lado: 1, off: 32, r: 28 }, { tipo: 'hielo', t: 0.7, lado: -1, off: 30, r: 22 }], decor: 'invierno', peligro: null,
   },
   {
     id: 7, nombre: 'Etapa 7: Nueva York', ancho: 14, escala: 1.5,

@@ -35,9 +35,14 @@ export const STAGES = [
     puntos: [[0, 0], [0, 120], [90, 180], [110, 280], [20, 340], [0, 440], [100, 500], [130, 600],
       [40, 660], [20, 760], [110, 820], [150, 920], [80, 1000]],
     suelo: 0x5a8a4a, cielo: 0x9ac0e0, pista: 0x8a7a6a,
-    abierto: true, relieveFisico: true, embudo: { desde: 0.88, ancho: 50 }, // M3: puerto de montaña: picos, cortados y desfiladero final
-    relieve: { colinas: [{ t: 0.12, lado: -1, off: 70, r: 45, h: 26 }, { t: 0.33, lado: 1, off: 80, r: 50, h: 30 }, { t: 0.5, lado: -1, off: 85, r: 55, h: 28 }, { t: 0.68, lado: 1, off: 75, r: 45, h: 24 }], acantilados: [{ t0: 0.25, t1: 0.4, lado: -1, off: 50, alto: 14 }, { t0: 0.55, t1: 0.7, lado: 1, off: 55, alto: 12 }], barrancos: [{ t: 0.45, lado: 1, off: 60, largo: 70, ancho: 18, hondo: 7 }] },
-    terreno: { resistencia: 1.1 }, rios: [{ t: 0.2, largo: 220, ancho: 10 }, { t: 0.75, largo: 220, ancho: 10 }], decor: 'montana', peligro: 'catch_the_rainbow', jefe: 'blackmore', jefeT: 0.6, zona: [0.35, 0.6],
+    abierto: true, relieveFisico: true, sinCamino: true, largo: 1550, anchoMapa: 440, embudo: { desde: 0.88, ancho: 50 }, // N2: sin camino; dos cordilleras con gargantas y puertos, torrente con puente y vado, pinar y desfiladero con puentes; desfiladero final
+    obstaculos: [{ tipo: 'sierra', t: 0.22, giro: 0.1, fondo: 70, alto: 34, pasos: [{ x: -120, ancho: 26, alto: 0 }, { x: 70, ancho: 44, alto: 16 }] },
+      { tipo: 'bosque', t: 0.33, x: -100, r: 60 },
+      { tipo: 'rio', t: 0.42, giro: -0.12, ancho: 16, puentes: [{ x: -40, ancho: 12 }], vados: [{ x: 110, ancho: 30 }] },
+      { tipo: 'sierra', t: 0.56, giro: 0, fondo: 64, alto: 36, pasos: [{ x: -150, ancho: 24, alto: 0 }, { x: -20, ancho: 40, alto: 18 }, { x: 140, ancho: 26, alto: 0 }] },
+      { tipo: 'barranco', t: 0.74, giro: 0.1, ancho: 26, hondo: 14, puentes: [{ x: -90, ancho: 12 }, { x: 60, ancho: 10 }] }],
+    relieve: { colinas: [{ t: 0.12, lado: -1, off: 70, r: 45, h: 26 }, { t: 0.33, lado: -1, off: 80, r: 50, h: 30 }, { t: 0.49, lado: -1, off: 85, r: 55, h: 28 }, { t: 0.66, lado: 1, off: 75, r: 45, h: 24 }] },
+    terreno: { resistencia: 1.1 }, decor: 'montana', peligro: 'catch_the_rainbow', jefe: 'blackmore', jefeT: 0.66, zona: [0.35, 0.6],
   },
   {
     id: 4, nombre: 'Etapa 4: Grandes Llanuras', ancho: 18, escala: 1.5,

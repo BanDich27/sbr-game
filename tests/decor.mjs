@@ -1,4 +1,5 @@
 // Decoración por etapa (sin WebGL): instancias finitas, <=300 por malla, fuera de la pista y determinista.
+import { PISTAS_CAMINO } from './pistaCamino.mjs';
 import * as THREE from 'three';
 import { STAGES } from '../src/data/stages.js';
 import { Track } from '../src/race/track.js';
@@ -28,11 +29,11 @@ for (const st of STAGES) {
 console.log('OK: decoración por etapa');
 {
   const { detectarCurvas } = await import('../src/render/decor.js');
-  for (const i of [2, 6]) { const n = detectarCurvas(new Track(STAGES[i])).length; if (n <= 0) fail(`etapa ${i + 1} sin chevrones`); }
+  for (const i of [2, 6]) { const n = detectarCurvas(new Track(PISTAS_CAMINO[i])).length; if (n <= 0) fail(`etapa ${i + 1} sin chevrones`); }
   console.log('OK: chevrones en curvas');
   const { buildChevrones } = await import('../src/render/decor.js');
   for (const i of [2, 6]) {
-    const track = new Track(STAGES[i]), im = buildChevrones(track);
+    const track = new Track(PISTAS_CAMINO[i]), im = buildChevrones(track);
     if (!im || im.count !== detectarCurvas(track).length) fail(`etapa ${i + 1}: nº de chevrones no coincide`);
     for (let k = 0; k < im.count; k++) {
       im.getMatrixAt(k, mat);
@@ -44,7 +45,7 @@ console.log('OK: decoración por etapa');
     }
   }
   for (const i of [2, 6]) {
-    const c = detectarCurvas(new Track(STAGES[i]));
+    const c = detectarCurvas(new Track(PISTAS_CAMINO[i]));
     for (let k = 1; k < c.length; k++) if (Math.hypot(c[k].x - c[k - 1].x, c[k].z - c[k - 1].z) < 40) fail(`etapa ${i + 1}: dos chevrones para la misma curva`);
   }
   console.log('OK: un chevrón por curva');

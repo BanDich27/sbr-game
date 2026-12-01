@@ -1,4 +1,4 @@
-import { STAGES } from '../src/data/stages.js'; import { Track } from '../src/race/track.js';
+import { PISTAS_CAMINO as STAGES } from './pistaCamino.mjs'; /* N2: atajos por curvatura del camino */ import { Track } from '../src/race/track.js';
 import { construirAtajos, manchasAtajo, tomaAtajo } from '../src/race/atajos.js'; import { terrenoEn, construirRios, construirSuperficies } from '../src/race/terrain.js';
 const fail = m => { console.error('FALLO atajos:', m); process.exit(1); };
 let total = 0;

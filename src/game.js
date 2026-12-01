@@ -168,7 +168,7 @@ function pintaAvisos(dt) {
   const t = cola.paso(dt).secundario, grande = !!(hud.shout.textContent || hud.cnt.textContent);
   if (t) avisoEl.textContent = t;
   avisoEl.style.opacity = t && race?.state !== 'resultados' ? 1 : 0; // R3: sin avisos sobre los resultados
-  avisoEl.style.top = grande ? 'calc(22% + 96px)' : '22%'; avisoEl.style.fontSize = grande ? '26px' : '40px';
+  const bajo = innerHeight < 500; avisoEl.style.top = grande ? (bajo ? 'calc(22% + 12vh)' : 'calc(22% + min(96px, 14vh))') : '22%'; avisoEl.style.fontSize = grande ? (bajo ? '20px' : '26px') : (bajo ? '28px' : '40px'); // X13: offsets relativos al alto
 }
 // F7: bocadillos de rivalidad al adelantar / ser adelantado (frases cortas, canvas redibujado solo al activarse)
 const FRASES = { diego: ['¡Quítate de mi camino!', '¡Yo soy el mejor!'], gyro: ['¡Nyo ho ho!', '¡GO! GO!'], johnny: ['No me rendiré...', '¡Voy a ganar!'], valentine: ['Por mi nación.', 'Nada personal.'], default: ['¡Te alcanzaré!', '¡Adiós!', '¡Cuidado!'] };

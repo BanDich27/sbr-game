@@ -8,7 +8,8 @@ export class Track {
   constructor(stage) {
     this.stage = stage;
     this.ancho = stage.ancho;
-    this.curve = new THREE.CatmullRomCurve3(stage.puntos.map(([x, z]) => new THREE.Vector3(x * (stage.escala || 1), 0, z * (stage.escala || 1))));
+    this.sinCamino = !!stage.sinCamino; // N1a: eje recto interno e invisible (0,0)→(0,largo); no hay camino
+    this.curve = new THREE.CatmullRomCurve3(this.sinCamino ? [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, stage.largo)] : stage.puntos.map(([x, z]) => new THREE.Vector3(x * (stage.escala || 1), 0, z * (stage.escala || 1))));
     this.pts = this.curve.getSpacedPoints(N);
     this.length = this.curve.getLength();
     // Longitud de arco acumulada hasta cada muestra, meta y radio de llegada.
@@ -18,7 +19,7 @@ export class Track {
     // Límites del mundo: bbox del trazado + 250 u (A3).
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (const p of this.pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
-    this.limites = { xMin: x0 - 250, xMax: x1 + 250, zMin: z0 - 250, zMax: z1 + 250 };
+    this.limites = this.sinCamino ? { xMin: -stage.anchoMapa / 2, xMax: stage.anchoMapa / 2, zMin: -40, zMax: stage.largo + 120 } : { xMin: x0 - 250, xMax: x1 + 250, zMin: z0 - 250, zMax: z1 + 250 };
     this.radioMeta = this.ancho * 1.5;
   }
   // Progreso en mundo abierto: punto del camino más cercano (local ±12 salvo `global`) y distancia restante a meta.
@@ -56,8 +57,8 @@ export class Track {
   buildMesh() {
     const g = new THREE.Group();
     const hw = this.ancho / 2, pos = [], idx = [], uv = [];
-    const tan = new THREE.Vector3();
-    for (let i = 0; i <= N; i++) {
+    const tan = new THREE.Vector3(), q = new THREE.Vector3();
+    if (!this.sinCamino) for (let i = 0; i <= N; i++) {
       const p = this.pts[i];
       this.tangentAt(i / N, tan);
       const nx = -tan.z, nz = tan.x;
@@ -67,6 +68,7 @@ export class Track {
       const v = i * this.length / N / 8; uv.push(0, v, 1, v);
       if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     }
+    if (!this.sinCamino) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     geo.setIndex(idx); geo.computeVertexNormals();
@@ -77,7 +79,7 @@ export class Track {
     const count = Math.floor(this.length / 20) * 2;
     const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.2, 1.2, 5),
       new THREE.MeshLambertMaterial({ color: 0xffffff }), count);
-    const m = new THREE.Matrix4(), q = new THREE.Vector3();
+    const m = new THREE.Matrix4();
     let k = 0;
     for (let s = 0; s < count / 2; s++) {
       const t = s / (count / 2);
@@ -88,6 +90,7 @@ export class Track {
       }
     }
     g.add(poles);
+    } // N1a: sin camino no hay cinta ni postes
 
     // Arcos de salida y meta (O18: arcos de bloques por etapa, render/escenarioBloque.js)
     for (const t of [0.003, 0.997]) {
@@ -96,7 +99,7 @@ export class Track {
       if (emb) { const P = this.pts, N = P.length - 1; q.set(this.meta.x, 0, this.meta.z); tan.set(P[N].x - P[N - 3].x, 0, P[N].z - P[N - 3].z).normalize(); }
       const arch = emb ? arcoMetaGigante(this.stage, emb.ancho) : arcoSalida(this.stage, this.ancho, { meta: t > 0.5, linea: t > 0.5 });
       arch.position.copy(q); arch.position.y = 0; arch.rotation.y = Math.atan2(tan.x, tan.z);
-      if (t < 0.5) { const ln = lineaSalida(this.ancho); ln.position.copy(arch.position); ln.rotation.y = arch.rotation.y; g.add(ln); arch.position.addScaledVector(tan, 14); } // X12: el arco de salida queda 14 u por delante de la parrilla: no tapa el HUD durante la cuenta
+      if (t < 0.5) { const ln = lineaSalida(this.sinCamino ? this.stage.anchoMapa : this.ancho); ln.position.copy(arch.position); ln.rotation.y = arch.rotation.y; g.add(ln); arch.position.addScaledVector(tan, 14); } // X12: el arco de salida queda 14 u por delante de la parrilla: no tapa el HUD durante la cuenta
       g.add(arch);
     }
     // Borde natural del mundo: mar (playa/ciudad) o acantilados (resto)

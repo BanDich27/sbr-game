@@ -1,7 +1,7 @@
 const { crearCampoMeta, LEJOS } = await import('../src/race/campoMeta.js'); const { crearRelieve } = await import('../src/race/relieve.js');
 const { STAGES } = await import('../src/data/stages.js'); const { Track } = await import('../src/race/track.js');
 const fail = m => { console.error('FALLO campoMeta:', m); process.exit(1); };
-const st = STAGES.find(s => s.id === 4), tr = new Track(st), R = crearRelieve(st, tr); const t0 = Date.now(); const C = crearCampoMeta(st, tr, R); const ms = Date.now() - t0;
+const st = STAGES.find(s => s.id === 5), tr = new Track(st), R = crearRelieve(st, tr); const t0 = Date.now(); const C = crearCampoMeta(st, tr, R); const ms = Date.now() - t0;
 if (ms > 6000) fail('tarda ' + ms + ' ms');
 const p0 = tr.pts[0], m = tr.meta, recta = Math.hypot(p0.x - m.x, p0.z - m.z), L = tr.acum[tr.acum.length - 1];
 if (!(C.salida >= recta * 0.9 && C.salida <= L * 1.6)) fail('salida fuera de rango: ' + C.salida + ' (recta ' + recta + ', camino ' + L + ')');

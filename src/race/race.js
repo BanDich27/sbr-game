@@ -21,7 +21,9 @@ export class Race {
     this.track = track; this.racers = racers;
     this.state = 'cuenta'; this.count = 3.99; this.time = 0; this.sprints = null;
     racers.forEach((r, i) => {
-      r.x = (i % 2 ? 3 : -3) + track.pts[0].x; r.z = 4 * Math.floor(i / 2); r.heading = 0;
+      if (track.sinCamino) { r.x = (i % 6 - 2.5) * 7; r.z = -5 * Math.floor(i / 6); } // N1a: parrilla 6×2 de lado a lado, detrás de la línea
+      else { r.x = (i % 2 ? 3 : -3) + track.pts[0].x; r.z = 4 * Math.floor(i / 2); }
+      r.heading = 0;
       r.speed = 0; r.hint = 0; r.sprintPts = 0; r.sprintsOro = 0; r.estimado = false; r.t = 0; r.finished = false; r.stamina = 1; r.exhausted = false; r.fatiga = 0; r.y = 0; r.vy = 0; r.velMax = 0; r.aciertos = 0; r.mejorCombo = 0;
     });
     racers.forEach(r => { r.rampa = false; r.truco = null; r.giroVis = 0; r.partes = 0; r.usosE = 0; r.usosUtiles = 0; r.zonaGolpes = 0; r.spin = 0; r.spinGanado = 0; });

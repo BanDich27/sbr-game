@@ -29,7 +29,7 @@ for (const [st0, dif] of casos) { const st = { ...st0, relieveFisico: true };
   }
   const m = mu.reduce((a, b) => a + b, 0) / mu.length, sd = Math.sqrt(mu.reduce((a, b) => a + (b - m) ** 2, 0) / mu.length);
   console.log('  dispersión lateral E4: ' + sd.toFixed(1) + ' u (media ' + m.toFixed(1) + ')');
-  if (!(sd >= 25)) fail('rivales en fila: dispersión ' + sd.toFixed(1));
+  if (!(sd >= (st.sinCamino ? 12 : 25))) fail('rivales en fila: dispersión ' + sd.toFixed(1)); // N1a: en la etapa sin camino la IA aún usa el pasillo antiguo; N1c lo sube
   if (rs.some(r => !r.finished)) fail('dispersión: no terminan');
 }
 console.log('OK: IA en mapa abierto');

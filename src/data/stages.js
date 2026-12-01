@@ -37,9 +37,9 @@ export const STAGES = [
     zonas: [{ tipo: 'bandidos', t: 0.6, lado: -1, off: 55 }, { tipo: 'rayos', t: 0.8, lado: 1, off: 60 }, { tipo: 'estampida', t: 0.45, lado: 1, off: 60 }], // Y3
     puntos: [[0, 0], [0, 300], [60, 520], [200, 640], [380, 680], [520, 780], [560, 960]],
     suelo: 0x9ac050, cielo: 0xa0d0ff, pista: 0xa08a5a,
-    abierto: true, relieveFisico: true, embudo: { desde: 0.88, ancho: 70 }, // M1a: etapa de prueba del mapa abierto
-    relieve: { colinas: [{ t: 0.15, lado: 1, off: 90, r: 50, h: 14 }, { t: 0.22, lado: -1, off: 110, r: 60, h: 18 }, { t: 0.55, lado: 1, off: 70, r: 45, h: 12 }, { t: 0.7, lado: -1, off: 100, r: 55, h: 16 }], acantilados: [{ t0: 0.45, t1: 0.6, lado: -1, off: 60, alto: 9 }], barrancos: [{ t: 0.4, lado: 1, off: 80, largo: 60, ancho: 22, hondo: 5 }] },
-    terreno: { resistencia: 0.9 }, rios: [{ t: 0.3, largo: 260, ancho: 12 }], puentes: [{ t: 0.3, lado: 1, off: 60, largo: 30, ancho: 6 }], decor: 'llanura', peligro: 'mandom', jefe: 'ringo', jefeT: 0.7, zona: [0.5, 0.52], eventos: [{ tipo: 'estampida', zona: [0.45, 0.65] }, { tipo: 'tren', zona: [0.25, 0.3] }],
+    abierto: true, relieveFisico: true, sinCamino: true, largo: 1500, anchoMapa: 440, embudo: { desde: 0.9, ancho: 80 }, // N1a: etapa de prueba SIN CAMINO (eje recto interno e invisible; spec sin-camino.md)
+    relieve: { colinas: [{ t: 0.15, lado: 1, off: 90, r: 50, h: 14 }, { t: 0.22, lado: -1, off: 110, r: 60, h: 18 }, { t: 0.55, lado: 1, off: 70, r: 45, h: 12 }, { t: 0.7, lado: -1, off: 100, r: 55, h: 16 }] },
+    terreno: { resistencia: 0.9 }, decor: 'llanura', peligro: 'mandom', jefe: 'ringo', jefeT: 0.7, zona: [0.5, 0.52], eventos: [{ tipo: 'estampida', zona: [0.45, 0.65] }, { tipo: 'tren', zona: [0.25, 0.3] }],
   },
   {
     id: 5, nombre: 'Etapa 5: Río Misisipi', ancho: 16, escala: 1.5,

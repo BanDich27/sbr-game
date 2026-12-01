@@ -4,7 +4,7 @@ const { Track } = await import('../src/race/track.js');
 const { crearRelieve } = await import('../src/race/relieve.js');
 const { repartoAbierto } = await import('../src/race/reparto.js');
 const { generarObstaculos } = await import('../src/race/obstacles.js');
-const stage = STAGES[3], track = new Track(stage); track.relieve = crearRelieve(stage, track);
+const stage = STAGES[4], track = new Track(stage); track.relieve = crearRelieve(stage, track);
 const a = repartoAbierto(stage, track, track.relieve, 100, 5), b = repartoAbierto(stage, track, track.relieve, 100, 5);
 assert.deepStrictEqual(a, b, 'determinista');
 assert.ok(a.length >= 90, 'colocados ' + a.length);

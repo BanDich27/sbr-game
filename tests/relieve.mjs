@@ -30,8 +30,9 @@ for (const s of STAGES.filter(s => s.abierto)) {
 }
 console.log('OK: relieve (' + ms + ' ms, celda ' + CELDA + ' u)');
 // QA-126: el acantilado (t 0.45-0.6, lado -1, off 60) tiene escalón de pared (muro) cruzándolo en perpendicular
-{
-  const a = tr.pointAt(0.52), a2 = tr.pointAt(0.522), la = Math.hypot(a2.x - a.x, a2.z - a.z), nxx = -(a2.z - a.z) / la, nzz = (a2.x - a.x) / la; let muros = 0, hmax = 0;
+{ // N1a: la etapa 4 ya no tiene acantilado propio: se prueba el relieve con un trazado antiguo sintético (puntos de la etapa 4, acantilado t 0.45-0.6)
+  const sc = { ...STAGES.find(x => x.id === 4), sinCamino: false, embudo: undefined, relieve: { acantilados: [{ t0: 0.45, t1: 0.6, lado: -1, off: 60, alto: 9 }] } }, ac = sc.relieve.acantilados[0], tr = new Track(sc), R = crearRelieve(sc, tr), tm = 0.52;
+  const a = tr.pointAt(tm), a2 = tr.pointAt(tm + 0.002), la = Math.hypot(a2.x - a.x, a2.z - a.z), nxx = -(a2.z - a.z) / la, nzz = (a2.x - a.x) / la; let muros = 0, hmax = 0;
   for (let o = 20; o <= 120; o += 2) { const x = a.x - nxx * o, z = a.z - nzz * o; if (R.muro(x, z)) muros++; hmax = Math.max(hmax, R.altura(x, z)); }
   if (muros < 2 || hmax < 6) fail('acantilado: ' + muros + ' celdas muro, altura máx ' + hmax.toFixed(1));
 }
@@ -40,7 +41,7 @@ console.log('OK: acantilado con pared');
 {
   const { STAGES } = await import('../src/data/stages.js'), { Track } = await import('../src/race/track.js'), { crearRelieve } = await import('../src/race/relieve.js');
   const { construirSuperficies, construirRios, terrenoEn } = await import('../src/race/terrain.js');
-  const st = STAGES[3], tr = new Track(st), R = crearRelieve(st, tr), rio = (tr.rios ||= construirRios(st, tr))[0];
+  const st = STAGES[4], tr = new Track(st), R = crearRelieve(st, tr), rio = (tr.rios ||= construirRios(st, tr))[0];
   const mx = (rio.ax + rio.bx) / 2 + (rio.bx - rio.ax) * 0.3, mz = (rio.az + rio.bz) / 2 + (rio.bz - rio.az) * 0.3;
   if (!(R.altura(mx, mz) < -1)) { console.error('FALLO relieve: lecho del río', R.altura(mx, mz)); process.exit(1); }
   const sup = construirSuperficies(st, tr);
@@ -51,7 +52,7 @@ console.log('OK: acantilado con pared');
 {
   const { STAGES } = await import('../src/data/stages.js'), { Track } = await import('../src/race/track.js'), { crearRelieve } = await import('../src/race/relieve.js');
   const { construirRios, terrenoEn } = await import('../src/race/terrain.js'), { crearCampoMeta } = await import('../src/race/campoMeta.js');
-  for (const id of [4, 5]) {
+  for (const id of [5]) {
     const st = { ...STAGES.find(s => s.id === id), relieveFisico: true }, tr = new Track(st), R = crearRelieve(st, tr), rios = tr.rios ||= construirRios(st, tr), b = rios.puentes[0];
     if (!b) { console.error('FALLO relieve: etapa ' + id + ' sin puente'); process.exit(1); }
     const t = terrenoEn(st, rios, b.x, b.z, 999);

@@ -51,3 +51,11 @@ Ojo: en la vista entera el LOD lejano oculta parte del agua (E5); el agua se juz
 
 ## Tareas (ROADMAP Fase 20) — orden
 MC1 validador (dev) → MC2a/MC2b ríos (dev) → MC3 contexto y bioma del decorado (dev) → MC4 bosques irregulares (dev) → MC5 asentamientos datos (dev) → MC5o asentamientos de bloques (opus) → MC6 terreno suave y montañas/sierras (opus) → MC7 borde del mundo por bioma (opus) → MC8 hitos (opus) → MC-E1…E7 revisión por etapa (opus).
+
+## Revisión MC-E (Director, 2026-12-01) y tareas MC9-MC12
+Hecho por el Director: MC5o (asentamientos de bloques + corral), MC6 (`colorVertice`: color por vértice, roca por pendiente, nieve por altura, hondonadas más oscuras; sierras con picos y cimas nevadas; montañas sueltas solo en faldas), MC7 (`render/bordeBloque.js`: borde por bioma, mar solo al oeste en E1, East River al este en E7), MC8 (`race/hitos.js` + `render/hitosBloque.js`: hito por tercio a ≥ 40 u de las rutas rectas de la IA). Rocas del decorado (decor.js) solo a ≤ 80 u de sierra/barranco/borde.
+Pendiente (lo peor que queda en las capturas):
+- **MC9**: obstáculos sueltos sin motivo: `roca_grande` y `tronco` repartidos por todo el llano (E1, E5), vallas sueltas en E4. Misma técnica que MC3 con `roca` (recolocar junto a su contexto o quitar). El validador cuenta las tres en la regla 5.
+- **MC10**: E5 sigue pareciendo una pradera. Charcas = polígono de contorno `r·(1 + Σ aₖ·sin(kθ + φₖ))` (k = 2..4) como los bosques de MC4; lecho a −1.2 u (el plano de agua del río sirve como referencia de altura); cipreses dentro marcados `enAgua` (la regla 1 ya los admite).
+- **MC11**: E7 es una explanada gris con 4 filas de manzanas. Graduar: afueras (granja/casas con corral), casas bajas en hilera, plazas. Reutilizar `TIPOS.casa`/`corral` de `asentamientosBloque.js` y `edificioGeo` de `ciudadBloque.js` (1 InstancedMesh o 1 malla horneada).
+- **MC12**: el agua de los ríos desaparece en el LOD lejano (vista cenital entera y de lejos en carrera).

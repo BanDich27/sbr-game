@@ -1,7 +1,7 @@
 // N1d: bandas de obstáculos: barranco con 3 puentes en la etapa 4 sin camino.
 import { generarObstaculos } from '../src/race/obstacles.js';
 import { STAGES } from '../src/data/stages.js'; import { Track } from '../src/race/track.js'; import { crearRelieve } from '../src/race/relieve.js'; import { crearCampoMeta } from '../src/race/campoMeta.js';
-import { construirBandas, coordBanda, hueco, puentesDeBandas } from '../src/race/bandas.js'; import { construirRios, enPuente, terrenoEn, PUENTE_ALTO } from '../src/race/terrain.js';
+import { construirBandas, coordBanda, hueco, puentesDeBandas, huecosCercanos } from '../src/race/bandas.js'; import { construirRios, enPuente, terrenoEn, PUENTE_ALTO } from '../src/race/terrain.js';
 const fail = m => { console.error('FALLO bandas:', m); process.exit(1); };
 const st = STAGES.find(s => s.id === 4), tr = new Track(st), bandas = construirBandas(st, tr);
 if (bandas.length < 4 || bandas[0].tipo !== 'barranco' || bandas[0].huecos.length !== 3) fail('bandas de la etapa 4');
@@ -82,4 +82,18 @@ console.log('OK: bandas (barranco con 3 puentes, campo conectado por los puentes
   const o = (u, v) => [r5.cx + r5.dx * u + r5.nx * v, r5.cz + r5.dz * u + r5.nz * v]; const [bx, bz] = o(-100, r5.ancho / 2 + 3);
   if (terrenoEn(s5, t5.rios, bx, bz, 999).tipo !== 'barro') fail('orilla del pantano sin barro');
   console.log('N3d: hielo, grieta y orilla de barro OK');
+}
+{ // N4d: cada carro aparcado de Nueva York es obstáculo y la calle sigue con ≥ 12 u libres
+  const { carrosCalles, tramosCalles } = await import('../src/race/bandas.js'); const s7 = STAGES.find(s => s.id === 7), t7 = new Track(s7); t7.bandas = construirBandas(s7, t7);
+  const carros = carrosCalles(s7, t7), obs = generarObstaculos(s7, t7); if (!carros.length) fail('sin carros en Nueva York');
+  for (const c of carros) if (!obs.some(o => Math.hypot(o.x - c.x, o.z - c.z) < 1.5)) fail('carro sin obstáculo');
+  for (const t of tramosCalles(s7, t7)) if (t.carro && t.W - 3 * 2 - 1.8 < 12 - 0.01 && t.W < 20) fail('calle sin hueco');
+  console.log('N4d: ' + carros.length + ' carros sólidos');
+}
+{ // N4c: huecosCercanos ordenados por recorrido extra, el mejor con 0
+  const s4 = STAGES.find(s => s.id === 4), t4 = new Track(s4); t4.bandas = construirBandas(s4, t4); t4.relieve = crearRelieve(s4, t4); t4.campo = crearCampoMeta(s4, t4, t4.relieve);
+  const b0 = t4.bandas[0], hc = huecosCercanos(t4, 0, 630 - 13 - 60); if (!hc) fail('huecosCercanos devuelve null a 60 u de la banda');
+  if (hc.huecos[0].extra !== 0 || hc.huecos.some((h, i) => i && h.extra < hc.huecos[i - 1].extra)) fail('huecos sin ordenar');
+  if (huecosCercanos(t4, 0, -100)) fail('aviso demasiado lejos');
+  console.log('N4c: huecos cercanos OK (' + hc.huecos.map(h => h.tipo + '+' + h.extra).join(' ') + ')');
 }

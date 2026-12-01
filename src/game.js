@@ -1,3 +1,4 @@
+import { huecosCercanos, ICONO_HUECO } from './race/bandas.js';
 import * as THREE from 'three';
 import { STAGES } from './data/stages.js';
 import { getRacer } from './data/racers.js';
@@ -612,6 +613,7 @@ function frame() {
   celeb?.update(dt, performance.now() / 1000);
   for (const p of race.partes) if (p.dueño === player && !p.album && modo !== 'contrarreloj') { p.album = true; const ra = registrarParte(leerPerfil(), stage.id, p.poder); if (ra.nueva) { guardarPerfil(ra.perfil); aviso('ÁLBUM: ' + p.poder.toUpperCase() + ' registrado' + (ra.premio ? ' · ¡ÁLBUM COMPLETO! +$' + ra.premio : ''), 2); } } // W4
   race.partes.forEach((p, i) => { const m = partesMesh[i]; if (!m) return; m.visible = !p.dueño; m.rotation.y += dt * 2; m.position.y = alt(m.position.x, m.position.z) + 2.2 + Math.sin(performance.now() / 400 + i) * 0.3; if (p.dueño === player && !p.avisada) { p.avisada = true; aviso('¡PARTE DEL CADÁVER SANTO!'); } });
+  if (track.sinCamino && race.state === 'carrera' && !player.finished) { const hc = huecosCercanos(track, player.x, player.z); if (hc && !hc.banda.avisada) { hc.banda.avisada = true; cola.pedir(hc.huecos.map(h => ICONO_HUECO[h.tipo] + ' ' + (h.extra ? '+' + h.extra : '0') + ' m').join(' · '), { prio: 0, dur: 3, capa: 'secundario' }); } } // N4c: huecos de la banda que llega
   { // F6b: tormenta de arena en el desierto (etapa 2): la niebla se cierra y se tiñe de arena entre t 0.12 y 0.3
     const baja = esBaja(), dentro = stage.id === 2 && player.t > 0.12 && player.t < 0.3, k = Math.min(1, dt * 1.5);
     const noct = semanal?.regla.id === 'nocturna', nTar = noct ? 12 : dentro ? 8 : baja ? NIEBLA[2] : NIEBLA[0], fTar = noct ? 70 : dentro ? 75 : baja ? NIEBLA[3] : NIEBLA[1]; // QA-59

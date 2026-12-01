@@ -1,5 +1,6 @@
 // Obstáculos deterministas (B2). Puro, sin Three. Devuelve [{ tipo, x, z, r, bajo }] y una rejilla de consulta.
 import { repartoAbierto } from './reparto.js';
+import { carrosCalles } from './bandas.js';
 import { terrenoEn } from './terrain.js';
 import { crearRelieve } from './relieve.js';
 import { construirBandas } from './bandas.js';
@@ -38,6 +39,7 @@ export function generarObstaculos(stage, track, seed = stage.id) {
   }
   if (stage.abierto && track.relieve) { // M1f: obstáculos por todo el campo abierto y arboledas (corros de árboles no saltables)
     const fijos = tipos.filter(t => !t[2]);
+    if (stage.sinCamino) for (const c of carrosCalles(stage, track)) for (const d of [-1, 1]) out.push({ tipo: 'roca_grande', x: c.x + c.ax * d * 1, z: c.z + c.az * d * 1, r: 1.4, bajo: false, oculto: true }); // N4d: carros aparcados sólidos (2 círculos a lo largo)
     for (const q of repartoAbierto(stage, track, track.relieve, stage.sinCamino ? 160 : 40, seed + 1)) { const [tipo, r, bajo] = tipos[Math.floor(rnd() * tipos.length)]; out.push({ tipo, x: q.x, z: q.z, r: r * (0.85 + rnd() * 0.3), bajo }); }
     const arbol = tipos.find(t => t[0] === 'arbol'); // QA-136: sin tipo árbol (ciudad) no hay arboledas
     if (arbol) for (const q of repartoAbierto(stage, track, track.relieve, stage.sinCamino ? 0 : 12, seed + 2)) for (let j = 0; j < 5; j++) { const a = j / 5 * Math.PI * 2 + rnd(), x = q.x + Math.cos(a) * 4, z = q.z + Math.sin(a) * 4; if (track.relieve.muro(x, z) || terrenoEn(stage, track.rios || [], x, z, 999).tipo === 'agua') continue; out.push({ tipo: arbol[0], x, z, r: arbol[1], bajo: false }); } // QA-133: sin muro ni agua

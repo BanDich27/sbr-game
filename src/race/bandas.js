@@ -19,3 +19,33 @@ export function puentesDeBandas(bandas) {
   for (const b of bandas) if (b.tipo === 'barranco' || b.tipo === 'rio') for (const h of b.huecos) if (h.tipo === 'puente') out.push({ x: b.cx + b.dx * h.u, z: b.cz + b.dz * h.u, tx: b.nx, tz: b.nz, largo: (b.ancho || 20) + 10, ancho: h.ancho, hondo: b.tipo === 'barranco' ? b.hondo : 1.5 }); // N1o: hondo = hasta dónde bajan los pilares
   return out;
 }
+
+// N4d: calles de Nueva York (manzanas + avenida final) y carros aparcados; puro, lo comparten el render (buildCalles) y los obstáculos.
+const hash = (a, b) => { let h = Math.imul(Math.round(a * 7) ^ 0x9e3779b9, 374761393) + Math.imul(Math.round(b * 13), 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+export function tramosCalles(stage, track) {
+  const tramos = [];
+  for (const b of track.bandas || []) if (b.tipo === 'manzanas') for (const h of b.huecos) if (h.tipo === 'calle') tramos.push({ x: b.cx + b.dx * h.u, z: b.cz + b.dz * h.u, ax: b.nx, az: b.nz, len: b.fondo + 8, W: h.ancho });
+  const emb = stage.embudo;
+  if (emb && stage.decor === 'ciudad') { const z0 = (emb.desde + 0.06) * stage.largo, z1 = stage.largo - 4; if (z1 > z0) tramos.push({ x: 0, z: (z0 + z1) / 2, ax: 0, az: 1, len: z1 - z0, W: emb.ancho }); }
+  for (const t of tramos) if (t.W >= 20) { const ac = t.W >= 18 ? 3 : 2, sg = hash(t.x, t.z) < 0.5 ? -1 : 1; t.carro = { a: (hash(t.z, t.x) - 0.5) * t.len * 0.5, s: sg * (t.W / 2 - ac - 1.1) }; }
+  return tramos;
+}
+// Posición mundial {x, z} de cada carro aparcado (centro).
+export const carrosCalles = (stage, track) => tramosCalles(stage, track).filter(t => t.carro).map(t => ({ x: t.x + t.ax * t.carro.a + t.az * t.carro.s, z: t.z + t.az * t.carro.a - t.ax * t.carro.s, ax: t.ax, az: t.az }));
+
+// N4c: huecos de la banda más cercana por delante (≤ 120 u) con su recorrido extra respecto al mejor, según campo.restante.
+// → null | { banda, huecos: [{ tipo, u, extra }] } ordenados por extra. Marcar `banda.avisada` es cosa del llamador.
+export function huecosCercanos(track, x, z, dMax = 120) {
+  let mejor = null;
+  for (const b of track.bandas || []) {
+    if (b.tipo === 'bosque' || !b.huecos.length) continue;
+    const c = coordBanda(b, x, z), esp = (b.fondo || b.ancho || 20) / 2, d = -c.v - esp; if (d < 0 || d > dMax) continue; // por delante, antes del borde
+    if (!mejor || d < mejor.d) mejor = { b, d, c };
+  }
+  if (!mejor || !track.campo) return null;
+  const { b } = mejor, esp = (b.fondo || b.ancho || 20) / 2, R = track.campo.restante;
+  const lista = b.huecos.map(h => { const px = b.cx + b.dx * h.u - b.nx * (esp + 6), pz = b.cz + b.dz * h.u - b.nz * (esp + 6); return { tipo: h.tipo, u: h.u, coste: Math.hypot(px - x, pz - z) + R(b.cx + b.dx * h.u + b.nx * (esp + 6), b.cz + b.dz * h.u + b.nz * (esp + 6)) }; });
+  const min = Math.min(...lista.map(h => h.coste));
+  return { banda: b, huecos: lista.map(h => ({ tipo: h.tipo, u: h.u, extra: Math.round(h.coste - min) })).sort((a, c) => a.extra - c.extra) };
+}
+export const ICONO_HUECO = { puente: '▬', vado: '≈', paso: '⛰', calle: '▦' };

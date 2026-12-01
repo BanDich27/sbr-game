@@ -55,7 +55,8 @@ export function aiInput(r, race, player, dt = 1 / 60) {
         for (const b of track.bandas || []) { if (!b.huecos.length) continue; const c = coordBanda(b, r.x, r.z), esp = (b.fondo || b.ancho || 20) / 2; if (c.v > esp + 4 || c.v < -140 || c.v < mejorV) continue; mejorB = { b, c, esp }; mejorV = c.v; }
         if (mejorB) {
           const { b, c, esp } = mejorB; let mh = null, mc = Infinity;
-          for (const h of b.huecos) { const px = b.cx + b.dx * h.u + b.nx * (esp + 14), pz = b.cz + b.dz * h.u + b.nz * (esp + 14), cost = Math.hypot(h.u - c.u, c.v) + C.restante(px, pz); if (cost < mc) { mc = cost; mh = h; } }
+          for (const h of b.huecos) { const px = b.cx + b.dx * h.u + b.nx * (esp + 14), pz = b.cz + b.dz * h.u + b.nz * (esp + 14), cost = Math.hypot(h.u - c.u, c.v) + C.restante(px, pz) - (a.huecoFijo === h ? 25 : 0); /* N4: compromiso con el hueco elegido (sin oscilar entre dos) */ if (cost < mc) { mc = cost; mh = h; } }
+          if (mh) { a.huecoFijo = mh; a.bandaFija = b; }
           if (mh) {
             const dentro = Math.abs(c.u - mh.u) <= mh.ancho / 2 + 2, vv = dentro ? esp + 14 : -esp - 16; // alineado con el hueco: lo cruza; si no, va al punto de aproximación frente a él
             tx = b.cx + b.dx * (dentro ? mh.u : mh.u) + b.nx * vv; tz = b.cz + b.dz * mh.u + b.nz * vv;
@@ -70,6 +71,10 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     if (mo && md > 5) { const lim = track.ancho / 2 + 2; track.pointAt(Math.min(1, mo.t), tmp); track.tangentAt(Math.min(1, mo.t), tan); const off = (mo.x - tmp.x) * -tan.z + (mo.z - tmp.z) * tan.x, k = Math.max(-lim, Math.min(lim, off)) - off; tx = mo.x - tan.z * k; tz = mo.z + tan.x * k; } // QA-124: el objetivo se recorta al ancho de la pista
   }
   if (race.arena && race.state === 'carrera') { const o = race.racers.find(q => q !== r); if (o) { tx = o.x; tz = o.z; } } // W7: en la arena el rival va a por su oponente
+  if (track.sinCamino && track.relieve?.muro && race.state === 'carrera') { // N4: si el rumbo al objetivo da contra un muro a 9 u, se desvía al lado libre más cercano al rumbo
+    const ang = Math.atan2(tx - r.x, tz - r.z), M = track.relieve.muro, libre = an => !M(r.x + Math.sin(an) * 9, r.z + Math.cos(an) * 9) && !M(r.x + Math.sin(an) * 5, r.z + Math.cos(an) * 5);
+    if (!libre(ang)) for (const o of [0.35, -0.35, 0.7, -0.7, 1.1, -1.1]) if (libre(ang + o)) { tx = r.x + Math.sin(ang + o) * 30; tz = r.z + Math.cos(ang + o) * 30; break; }
+  }
   let d = Math.atan2(tx - r.x, tz - r.z) - r.heading;
   d = Math.atan2(Math.sin(d), Math.cos(d));
   // Evitación: 3 sondas (frente, ±25°) a 12 u contra obstáculos no saltables; gira hacia la sonda libre.
@@ -84,7 +89,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
   if (track.campo && race.state === 'carrera' && !r.finished && !r.eliminado) { // M3: rebotando contra rocas lejos del camino (se mueve pero no avanza: < 6 u en 4 s) → vuelve al camino
     if (!a.pRef || Math.hypot(r.x - a.pRef.x, r.z - a.pRef.z) > 6) a.pRef = { x: r.x, z: r.z, t: 0 }; else if ((a.pRef.t += dt) > 4) { recolocar(r, track, a.seguro); a.pRef = null; a.sinCampo = 3; }
   }
-  if (track.sinCamino && race.state === 'carrera') { a.tSeg = (a.tSeg || 0) + dt; if (a.tSeg > 0.5 && r.speed > 3 && !track.relieve?.muro(r.x, r.z) && !(race.rejilla?.cerca(r.x, r.z, 5).length)) { a.seguro = { x: r.x, z: r.z }; a.tSeg = 0; } } // N1c: última posición segura
+  if (track.sinCamino && race.state === 'carrera') { a.tSeg = (a.tSeg || 0) + dt; if (a.tSeg > 0.5 && r.speed > 3 && !track.relieve?.muro(r.x, r.z) && ![[6, 0], [-6, 0], [0, 6], [0, -6]].some(([dx, dz]) => track.relieve?.muro(r.x + dx, r.z + dz)) /* N4: no a menos de 6 u de un muro (el borde del barranco atrapaba) */ && !(race.rejilla?.cerca(r.x, r.z, 5).length)) { a.seguro = { x: r.x, z: r.z }; a.tSeg = 0; } } // N1c: última posición segura
   if (a.parado > 3 && track.campo) { recolocar(r, track, a.seguro); a.parado = 0; a.sinCampo = 3; } // M2: pegado a una pared > 3 s → vuelve al camino
   if (a.atasco > 2) { a.ruta = 'camino'; a.atasco = 0; a.sinCampo = 4; /* M2: tras un atasco vuelve al camino unos segundos */ a.sinAtajoHasta = r.t + 0.1; } // QA-82: atascada → abandona también el atajo de riesgo
   // QA-68: sin progreso real (rebotes contra obstáculos) durante 3 s => vuelve al camino aunque la velocidad no sea nula

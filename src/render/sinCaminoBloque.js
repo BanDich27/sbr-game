@@ -2,6 +2,7 @@
 // puentes (1 malla para todos), vados (1 InstancedMesh), banderas de salida y banderines de sprint (1 InstancedMesh por línea).
 import * as THREE from 'three';
 import { hornear } from './escenarioBloque.js';
+import { tramosCalles } from '../race/bandas.js';
 
 const MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
 const TABLA = [0x8a6a40, 0x9a7848, 0x7a5c36], VIGA = 0x5a3a20, CUERDA = 0xc8b07a, PIEDRA = 0x6a6258;
@@ -89,10 +90,7 @@ export function lineaBanderas(tipo, ancho, paso = 16, hueco = 0, alt = null, z0 
 // carro aparcado a lo largo de cada calle de las filas de manzanas y de la avenida final. Todo horneado en UNA malla.
 const ACERA = 0xb8b2a6, BORDILLO = 0xdcd6cc, ADOQUIN = [0x4a4540, 0x3e3a36], HIERRO = 0x26262c;
 export function buildCalles(stage, track, alt = () => 0) {
-  const tramos = [];
-  for (const b of track.bandas || []) if (b.tipo === 'manzanas') for (const h of b.huecos) if (h.tipo === 'calle') tramos.push({ x: b.cx + b.dx * h.u, z: b.cz + b.dz * h.u, ax: b.nx, az: b.nz, len: b.fondo + 8, W: h.ancho });
-  const emb = stage.embudo;
-  if (emb && stage.decor === 'ciudad') { const z0 = (emb.desde + 0.06) * stage.largo, z1 = stage.largo - 4; if (z1 > z0) tramos.push({ x: 0, z: (z0 + z1) / 2, ax: 0, az: 1, len: z1 - z0, W: emb.ancho }); }
+  const tramos = tramosCalles(stage, track);
   const p = [];
   for (const t of tramos) {
     const rot = Math.atan2(t.ax, t.az), cx = t.az, cz = -t.ax, W = t.W, ac = W >= 18 ? 3 : 2; // a = a lo largo, s = a lo ancho (x local)
@@ -115,8 +113,8 @@ export function buildCalles(stage, track, alt = () => 0) {
         const sb = sg * (W / 2 - ac + 0.8); P(0.45, 0.8, 0.45, 0xc0302a, a + 3, sb, 0.7); P(0.58, 0.16, 0.58, 0x8a1e18, a + 3, sb, 1.15); P(0.85, 0.18, 0.18, 0xc0302a, a + 3, sb, 0.8);
       }
     }
-    if (W >= 20) { // carro aparcado junto a la acera (sin caballo)
-      const sg = hash(t.x, t.z) < 0.5 ? -1 : 1, a = (hash(t.z, t.x) - 0.5) * t.len * 0.5, s = sg * (W / 2 - ac - 1.1);
+    if (t.carro) { // carro aparcado junto a la acera (sin caballo)
+      const { a, s } = t.carro;
       P(1.8, 0.9, 3.2, 0x7a4a26, a, s, 1.2); P(1.9, 0.12, 3.3, 0x5a3418, a, s, 0.72); P(1.8, 0.5, 0.12, 0x8a5a30, a, s, 1.9);
       for (const e of [-1, 1]) for (const f of [-1, 1]) G(new THREE.CylinderGeometry(0.62, 0.62, 0.16, 10).rotateZ(Math.PI / 2), 0x2a1a10, a + e * 1.1, s + f * 1.0, 0.62);
       for (const f of [-0.6, 0.6]) P(0.1, 0.1, 2.4, 0x5a3418, a + 2.7, s + f, 0.9);

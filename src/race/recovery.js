@@ -18,6 +18,11 @@ export class Recovery {
 }
 // Recoloca en el punto de pista más cercano mirando a la tangente, parado.
 export function recolocar(r, track, seguro) {
+  const A = r.ai, hb = A?.bandaFija, hh = A?.huecoFijo;
+  if (track.sinCamino && hb && hh) { // N4: atascado cerca de una banda → vuelve frente al hueco elegido, alineado y mirando a la banda
+    const rx = r.x - hb.cx, rz = r.z - hb.cz, v = rx * hb.nx + rz * hb.nz, esp = (hb.fondo || hb.ancho || 20) / 2;
+    if (v > -esp - 60 && v < esp + 4) { const vv = -esp - 16, ux = hb.cx + hb.dx * hh.u + hb.nx * vv, uz = hb.cz + hb.dz * hh.u + hb.nz * vv; if (!track.relieve?.muro(ux, uz)) { r.x = ux; r.z = uz; r.heading = Math.atan2(hb.nx, hb.nz); r.speed = 6; if (A) A.pasillo = 0; return; } }
+  }
   if (track.sinCamino && seguro) { // N1c: vuelve a la última posición segura mirando a la bajada del campo (mejor de 8 direcciones a 10 u, sin muros)
     let mh = 0, mc = Infinity; const C = track.campo, R = track.relieve;
     if (C) for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, px = seguro.x + Math.sin(a) * 10, pz = seguro.z + Math.cos(a) * 10; if (R?.muro(px, pz)) continue; const c = C.restante(px, pz); if (c < mc) { mc = c; mh = a; } }

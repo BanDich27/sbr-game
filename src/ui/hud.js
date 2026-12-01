@@ -31,13 +31,13 @@ const css = `#hud{z-index:1;position:fixed;inset:0;pointer-events:none;color:#ff
 #h-mira{left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #ccc;border-radius:50%;opacity:.8}#h-mira.on{border-color:#f33;opacity:1}#h-fijo{display:none;color:#f33;font-size:16px;transform:translate(-50%,-100%)}
 #h-cnt{top:35%;left:0;right:0;text-align:center;font-size:90px}
 #h-res{inset:0;overflow:auto;display:none;background:#000b;pointer-events:auto;text-align:center;padding-top:60px}
-#hud.fin>*:not(#h-res){display:none!important}body.fin-carrera [data-touch]{display:none!important}#h-res .tbl{max-height:52vh;overflow:auto}#h-res table{margin:8px auto;font-size:20px}#h-res td{padding:3px 18px}#h-res button{font:inherit;margin:8px;padding:8px 18px;cursor:pointer}`;
+#hud.arena #h-meta,#hud.arena #h-pos,#hud.arena #h-tabla{display:none!important}#hud.fin>*:not(#h-res){display:none!important}body.fin-carrera [data-touch]{display:none!important}#h-res .tbl{max-height:52vh;overflow:auto}#h-res table{margin:8px auto;font-size:20px}#h-res td{padding:3px 18px}#h-res button{font:inherit;margin:8px;padding:8px 18px;cursor:pointer}`;
 export class Hud {
   constructor(stageName, onRepeat, camp, track) {
     this.camp = camp;
     if (!document.getElementById('hud-css')) { const s = document.createElement('style'); s.id = 'hud-css'; s.textContent = css; document.head.appendChild(s); } // QA-94
     const old = document.getElementById('hud'); if (old) old.remove();
-    this.el = document.createElement('div'); this.el.id = 'hud';
+    this.el = document.createElement('div'); this.el.id = 'hud'; if (store.get('sbrModo') === 'arena') this.el.classList.add('arena'); // X3: sin meta/posición/clasificación en la Arena
     this.el.innerHTML = `<div id="h-st">${stageName}</div><div id="h-t"></div><div id="h-pos"></div>
 <div id="h-vel"></div><div id="h-bar"><i></i></div><div id="h-meta"><span>▲</span> <em></em></div><div id="h-mira"></div><div id="h-fijo">◆<br><small></small></div><div id="h-cnt"></div><div id="h-st2"><span></span><b></b></div><div id="h-shout"></div>
 <div id="h-res"><h1 style="margin:0 0 6px">Resultados</h1><div class="tbl"><table></table></div><div id="h-gc"></div><button id="h-rep">Repetir</button><button id="h-next">Siguiente etapa</button><button id="h-menu">Menú</button></div>`;

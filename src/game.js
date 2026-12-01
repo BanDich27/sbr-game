@@ -112,7 +112,7 @@ const player = new Racer(def); if (modo === 'relevos') player.bando = bandoDe(de
 const perfil = leerPerfil(); player.mods = modsDePerfil(perfil); player.maestria = nivelMaestria(perfil.spinXp || 0); if (semanal?.regla.id === 'dobleSpin') player.mods.spin = (player.mods.spin ?? 1) * 2; // U3
 const capa = CABALLOS[perfil.cuadra?.puesto]?.pelaje; // O11: el caballo de la cuadra se ve con su capa
 // V4: puertas de los sprints (O18: puerta de bloques, render/escenarioBloque.js)
-SPRINT_T.forEach(T => { const p = track.pointAt(T), q = track.pointAt(Math.min(1, T + 0.002)), g = puertaSprint(stage.ancho); g.position.set(p.x, 0, p.z); g.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); scene.add(g); });
+if (modo !== 'arena') SPRINT_T.forEach(T => { const p = track.pointAt(T), q = track.pointAt(Math.min(1, T + 0.002)), g = puertaSprint(stage.ancho); g.position.set(p.x, 0, p.z); g.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); scene.add(g); });
 let avisoSprint = [false, false];
 // U2: retos de habilidad (solo Exploración): meshes sencillos (esferas = aros, postes = banderines)
 let retos = modo === 'exploracion' ? crearRetos(stage, track) : [];
@@ -143,7 +143,7 @@ function arenaColocar() { race?.stands?.limpiarFinal(); const [a, b] = salidasAr
 function arenaHud() {
   if (!arena) return; arenaEl.style.display = 'block';
   const barra = (v, col) => '<div style="flex:1;height:14px;background:#0008;border:2px solid #000"><div style="width:' + Math.round(v / ARENA.vida * 100) + '%;height:100%;background:' + col + '"></div></div>';
-  arenaEl.innerHTML = '<div style="display:flex;gap:8px;align-items:center">TÚ ' + barra(arena.vida.get(player), '#5fd35f') + '<b style="min-width:54px;text-align:center">' + Math.ceil(arena.t) + ' s</b>' + barra(arena.vida.get(rivals[0].r), '#e05050') + ' ' + nombreCorto(rivals[0].r.def) + '</div><div style="text-align:center;font-size:12px">Asalto ' + arena.asalto + ' · ' + arena.victorias.get(player) + ' - ' + arena.victorias.get(rivals[0].r) + ' · racha ' + (+store.get('sbrArenaRacha') || 0) + '</div>';
+  arenaEl.innerHTML = '<div style="display:flex;gap:8px;align-items:center">TÚ ' + barra(arena.vida.get(player), '#5fd35f') + '<b style="min-width:54px;text-align:center">' + Math.ceil(arena.t) + ' s</b>' + barra(arena.vida.get(rivals[0].r), '#e05050') + ' ' + nombreCorto(rivals[0].r.def) + '</div><div style="text-align:center;font-size:12px">Asalto ' + arena.asalto + ' · ' + arena.victorias.get(player) + ' - ' + arena.victorias.get(rivals[0].r) + ' · racha ' + (+store.get('sbrArenaRacha') || 0) + ' · Rival a ' + Math.round(Math.hypot(rivals[0].r.x - player.x, rivals[0].r.z - player.z)) + ' m</div>';
 }
 function arenaFrame(dt) {
   if (!arena || race.state !== 'carrera') return;
@@ -522,6 +522,7 @@ function frame() {
   if (!orbita) { camYaw *= Math.max(0, 1 - dt * 6); camPitch *= Math.max(0, 1 - dt * 6); }
   const vk = Math.min(1, Math.max(0, player.speed) / player.maxSpeed(true)), pc = paramsCamara(opts.camara, vk, sprintK), dist = pc.dist, ya = player.heading + camYaw + Math.PI, hzd = Math.cos(camPitch) * dist;
   back.set(Math.sin(ya) * hzd, pc.alto + Math.sin(camPitch) * dist * 1.2, Math.cos(ya) * hzd);
+  let duelK = 0, duelX = 0, duelZ = 0; if (arena && rivals[0]) { const rv = rivals[0].r, dd = Math.hypot(rv.x - player.x, rv.z - player.z); if (dd < 40) { duelK = 0.3; duelX = rv.x - player.x; duelZ = rv.z - player.z; back.multiplyScalar(1.1); } } // X3: cámara de duelo: mira hacia el rival y se aleja un 10 %
   player.aim = orbita || Math.abs(camYaw) > 0.05 ? player.heading + camYaw : undefined; // al orbitar se apunta hacia la cámara
   phase += dt * (6 + player.speed * 0.5); animateRacer(rider, phase, player.speed, dt, input.giro, 14 + 8 * player.def.stats.velocidad, estadoAnim(player));
   camera.position.lerp(target.copy(rider.position).add(back), 1 - Math.pow(1 - pc.seguir, dt * 60)); // W1: sin lag a alta velocidad
@@ -530,7 +531,7 @@ function frame() {
   if ((player.tropiezo || 0) > 0.5 && tropPrev <= 0.5) { racha = actualizarRacha(racha, "golpe", race.time).estado; if (!opts.reducirDestellos) shake = 0.4; } tropPrev = player.tropiezo || 0; // W3: tropiezo rompe la racha
   shake = opts.reducirDestellos ? 0 : Math.max(0, shake - dt); const sj = shake * 2.5;
   if (relieve) camera.position.y = Math.max(camera.position.y, alt(camera.position.x, camera.position.z) + 1.5); // M1b2: la cámara no se mete en las colinas
-  camera.lookAt(player.x + (Math.random() - 0.5) * sj, 2.5 + player.suelo + (Math.random() - 0.5) * sj, player.z + (Math.random() - 0.5) * sj);
+  camera.lookAt(player.x + duelX * duelK + (Math.random() - 0.5) * sj, 2.5 + player.suelo + (Math.random() - 0.5) * sj, player.z + duelZ * duelK + (Math.random() - 0.5) * sj);
   if (pres > 0) { // S2: 4 tarjetas de 0.8 s (3 rivales + jugador), cámara con lerp; cualquier tecla salta
     pres -= dt0; const k = Math.min(presLista.length - 1, Math.floor((1 - Math.max(0, pres) / 3.2) * presLista.length)), o = presLista[k] || player;
     if (k !== presK) { presK = k; const st = o.def.stand ? STANDS[o.def.stand] : null, col = st?.visual ? '#' + st.visual.color.toString(16).padStart(6, '0') : '#ffd34a'; const esNem = o.def.id === nemId; presCard.style.borderColor = esNem ? '#ff4040' : col; presCard.style.display = 'block'; presCard.innerHTML = (esNem ? '<small style="font-size:14px;color:#ff6060">☠ TU NÉMESIS</small><br>' : '') + o.def.nombre + '<br><small style="font-size:14px">' + (o.def.dorsal || '') + ' · ' + (st ? st.nombre : String(o.def.tecnica || '').replace(/_/g, ' ')) + '</small>'; }

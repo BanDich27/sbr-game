@@ -103,7 +103,7 @@ export class StandFx {
       if (e.tipo === 'activar' && e.definitivo && this.onEvento) this.onEvento('definitivo', e.racer, e);
       if (e.tipo !== 'activar') continue;
       const r = e.racer, v = r.st.def.visual; if (!v) { this.tecnica(r); continue; }
-      const f = this.fig(r.st.id, v, r.st.act || 1); if (!(f.userData.t > 0.3)) f.userData.t0 = 0; f.userData.t = Math.max(1.2, e.dur || 1.2); f.userData.racer = r;
+      const f = this.fig(r.st.id, v, r.st.act || 1); if (!(f.userData.t > 0.3)) { f.userData.t0 = 0; f.userData.opa = 1; } f.userData.t = Math.max(1.2, e.dur || 1.2); f.userData.racer = r;
       const a = this._anillo(); if (a) { a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(v.aura); }
       if (r.st.id === 'hey_ya' && e.valor) {
         const k = e.valor >= 1.6 ? 2 : e.valor >= 1.3 ? 1 : 0, key = 'ya' + k;

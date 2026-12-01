@@ -12,6 +12,7 @@ const TIPOS = {
 };
 function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 export function generarObstaculos(stage, track, seed = stage.id) {
+  if (stage.arena) { const v = []; v.decor = stage.decor; return v; } // W7: la arena está despejada
   const rnd = mulberry32(seed * 7919), tipos = TIPOS[stage.decor] || TIPOS.llanura, bajos = tipos.filter(t => t[2]), out = [];
   const N = track.pts.length - 1, paso = Math.max(1, Math.round(20 / (track.length / N)));
   const ok = (x, z) => Math.hypot(x - track.pts[0].x, z - track.pts[0].z) >= 40 && Math.hypot(x - track.meta.x, z - track.meta.z) >= track.radioMeta + 10;

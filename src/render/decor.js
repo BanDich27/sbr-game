@@ -47,7 +47,7 @@ export function buildDecor(stage, track) {
       const x = p.x - tan.z * c.off * c.side + (d.dx || 0), z = p.z + tan.x * c.off * c.side;
       if (d.alt) { m.makeScale(1, c.alt, 1); m.setPosition(x, c.alt / 2 * (d.ventana ? 0.999 : 1), z); }
       else { m.makeScale(c.sc, c.sc, c.sc); m.setPosition(x, d.y * c.sc, z); }
-      if (stage.relieve?.manzanas && track.relieve?.muro(x, z)) m.makeScale(0, 0, 0); // M1j: nada dentro de una manzana
+      if ((stage.relieve?.manzanas && track.relieve?.muro(x, z)) || (stage.arena && Math.hypot(x, z) < 48)) m.makeScale(0, 0, 0); // sin decorado dentro de manzanas ni en la arena // M1j: nada dentro de una manzana
       im.setMatrixAt(i, m);
     }
     im.userData.n = N; grupo.add(im);

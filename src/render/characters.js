@@ -66,7 +66,7 @@ function caraTex(d) {
     if (m === 'barba') { g.fillStyle = '#f0f0f0'; g.fillRect(36, 100, 56, 24); }
     if (m === 'cicatriz') { g.beginPath(); g.moveTo(90, 30); g.lineTo(100, 70); g.stroke(); }
   }
-  return (_caras[d.id] = new THREE.CanvasTexture(c));
+  const tx = new THREE.CanvasTexture(c); tx.userData.cacheada = true; return (_caras[d.id] = tx); // QA-190: no se libera en el podio
 }
 const _texCache = new Map(); // texturas de texto cacheadas por clave (se reutilizan entre corredores)
 function textoTex(...a) { const k = a.join('|'); if (!_texCache.has(k)) _texCache.set(k, Object.assign(crearTextoTex(...a), { userData: { cacheada: true } })); return _texCache.get(k); }

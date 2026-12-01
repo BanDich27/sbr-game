@@ -7,7 +7,7 @@ if (s.ctx !== null) fail('sin window no debería haber AudioContext');
 s.update(30, true, 1);
 s.update(0, false, 0);
 if (s.n !== 0) fail('el contador de Stand no debería cambiar sin contexto');
-for (const ev of ['cuenta', 'ya', 'meta', 'alerta', 'impacto', 'bloqueo', 'cansancio', 'desconocido']) s.evento(ev);
+for (const ev of ['cuenta', 'ya', 'meta', 'alerta', 'zona_rocas', 'zona_lazo', 'zona_rayo', 'zona_aviso', 'impacto', 'bloqueo', 'cansancio', 'desconocido']) s.evento(ev);
 s.beep(440); if (typeof s.golpeMelee !== 'function') fail('falta golpeMelee'); s.golpeMelee(); // X4
 // Retardos: se disparan si no hay pausa, y suspender(true) cancela los pendientes.
 const sleep = ms => new Promise(r => setTimeout(r, ms));

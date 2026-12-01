@@ -42,6 +42,10 @@ export class Sfx {
     else if (tipo === 'golpe') { this.beep(70, 0.1, 0.35, 'sawtooth'); }
     else if (tipo === 'bloqueado') { this.beep(1800, 0.06, 0.2, 'square'); this.beep(900, 0.1, 0.15, 'triangle'); }
     else if (tipo === 'dash') { this.beep(400, 0.18, 0.1, 'sine'); }
+    else if (tipo === 'zona_rocas') { this.beep(70, 0.35, 0.4, 'sawtooth'); this.retardo(() => this.beep(55, 0.3, 0.35, 'square'), 120); this.retardo(() => this.beep(90, 0.2, 0.3, 'sawtooth'), 260); } // Z4: derrumbe (graves en cascada)
+    else if (tipo === 'zona_lazo') { this.beep(300, 0.12, 0.2, 'triangle'); this.retardo(() => this.beep(520, 0.18, 0.2, 'triangle'), 90); this.retardo(() => this.beep(180, 0.15, 0.25, 'sawtooth'), 200); } // Z4: lazo (silbido y tirón)
+    else if (tipo === 'zona_rayo') { this.beep(2400, 0.06, 0.3, 'square'); this.retardo(() => this.beep(60, 0.5, 0.5, 'sawtooth'), 70); } // Z4: chasquido y trueno
+    else if (tipo === 'zona_aviso') { this.beep(880, 0.08, 0.15, 'square'); this.retardo(() => this.beep(660, 0.08, 0.15, 'square'), 110); }
     else if (tipo === 'impacto') { this.beep(90, 0.18, 0.35, 'sawtooth'); this.beep(180, 0.08, 0.2, 'square'); }
     else if (tipo === 'fallo') { const o = this.ctx.createOscillator(), g = this.ctx.createGain(), t = this.ctx.currentTime; o.type = 'sine'; o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(120, t + 0.18); g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18); o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.2); }
     else if (tipo === 'bloqueo') { this.beep(1200, 0.1, 0.18, 'triangle'); this.retardo(() => this.beep(1500, 0.12, 0.15, 'triangle'), 70); }

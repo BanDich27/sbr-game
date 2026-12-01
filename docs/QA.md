@@ -605,3 +605,8 @@ Antes (24 carreras E1+E4, semillas 1-12): distancia 11/24 (46 %). Ajuste: cooldo
 - `npm run build` y `npm test` en verde; `npm run e2e` (campeonato) en verde; `npm run e2e:todo` falló una vez; el fallo intermitente (`final` tras `jefes`, `window.__sbr` undefined) no se reproduce en solitario: QA-185.
 - Código MC9/MC10: sin imports rotos ni variables sin usar (quitado el parámetro `rel2` sin uso de `cand` en `obstacles.js`); `charcas()` 0.45 ms, `generarObstaculos` 18 ms, `crearRelieve` ~470 ms (coste previo, no de MC10); sin solapes de obstáculos sólidos con charcas (solo cipreses dentro, a propósito).
 - Bugs nuevos: QA-186 (comentario sobre hitos/asentamientos sin comprobación), QA-187 (lecho de charcas solo si la etapa tiene rios/puentes/obstáculos), QA-188 (nit de orden de cálculo en relieve).
+
+## Revisión QA (2026-12-01, MC11 plazas + QA-185/QA-188)
+- `npm run build`, `npm test`, `npm run e2e` y `npm run e2e:todo` en verde (exit 0, sin errores de consola; QA-185 no reaparece). Sin imports rotos ni variables sin usar en `plazas.js`, `plazasBloque.js`, `obstacles.js` (rama plazas), `game.js` ni `coherencia.mjs`.
+- Árboles de plaza (r 1.3): a más de 60 u del borde de cualquier banda (no tapan calles ni huecos en E7), fuera de muros y sobre terreno plano; IA de E7 termina con 11 corredores en normal. QA-188 correcto: el radio máximo de charca es 1.305 × r, dentro del corte 1.35 × r.
+- Sin bugs nuevos; pendientes sin cambios: QA-186 y QA-187 (MC10).

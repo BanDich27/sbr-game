@@ -232,3 +232,4 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 
 - 2026-12-01 MC9: roca_grande/tronco/valla con contexto (recolocar o quitar). Totales E4 -26 % y E7 -50 % (las vallas aleatorias de E4/E6/E7 eran el grueso; E7 se repone con MC11). balance-roles pasa a 48 carreras (semillas 1-24) por sensibilidad a cada obstáculo nuevo.
 - 2026-12-01 MC12: LOD lejano del terreno conserva valles poco profundos (mínimo del entorno si < -3 no); el cenital de etapa entera sigue mostrando agua a trozos por precisión de profundidad a 3000 u (artefacto de la captura; a 320 u el río se ve continuo).
+- 2026-12-01 QA-156: la maestría de Stand cuenta usos útiles también en Arena y Carrera de jefes (solo se excluye Contrarreloj): son combates donde el Stand se usa de verdad; bloqueos/parry de la arena cuentan. QA-151: todos los tests de IA ya corren con tests/semilla.mjs (npm test).

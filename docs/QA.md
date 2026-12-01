@@ -661,3 +661,8 @@ Antes (24 carreras E1+E4, semillas 1-12): distancia 11/24 (46 %). Ajuste: cooldo
 | E7 | 2.8 | 455 | 231 | 155 k |
 
 Todas las etapas medidas quedan por debajo de 320 draw calls (objetivo de AA6/Y5/X10b), así que no se toca `fusionar()`. Los FPS son de CPU+rasterizador por software y solo sirven para comparar antes/después; en un móvil real la GPU manda.
+
+## Revisión QA (2026-12-01, CC1/CC2/CC3/CC8)
+- `npm run build` y `npm test` en verde; `npm run e2e` y `npm run e2e:todo` (campeonato, rapida, eliminatoria, arena, jefes, final, menu) sin errores de consola ni pageerror.
+- Capturas 1280×720 y 390×844: la píldora de objetivo solo aparece en campeonato y no pisa el aviso (píldora en y 54 px / 170–188 px, aviso desde 22 % / 27 % del alto). Rápida: «Meta: 948 m», 6 corredores, sin píldora.
+- Bugs nuevos: QA-199 (contratos y logros pagan completo en Rápida) y QA-200 (Rápida cuenta en BB6 con 6 corredores, sube la tasa de podios).

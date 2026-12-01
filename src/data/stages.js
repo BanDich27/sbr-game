@@ -35,7 +35,7 @@ export const STAGES = [
     suelo: 0x9ac050, cielo: 0xa0d0ff, pista: 0xa08a5a,
     abierto: true, relieveFisico: true, embudo: { desde: 0.88, ancho: 70 }, // M1a: etapa de prueba del mapa abierto
     relieve: { colinas: [{ t: 0.15, lado: 1, off: 90, r: 50, h: 14 }, { t: 0.22, lado: -1, off: 110, r: 60, h: 18 }, { t: 0.55, lado: 1, off: 70, r: 45, h: 12 }, { t: 0.7, lado: -1, off: 100, r: 55, h: 16 }], acantilados: [{ t0: 0.45, t1: 0.6, lado: -1, off: 60, alto: 9 }], barrancos: [{ t: 0.4, lado: 1, off: 80, largo: 60, ancho: 22, hondo: 5 }] },
-    terreno: { resistencia: 0.9 }, rios: [{ t: 0.3, largo: 260, ancho: 12 }], decor: 'llanura', peligro: 'mandom', jefe: 'ringo', jefeT: 0.7, zona: [0.5, 0.52], eventos: [{ tipo: 'estampida', zona: [0.45, 0.65] }, { tipo: 'tren', zona: [0.25, 0.3] }],
+    terreno: { resistencia: 0.9 }, rios: [{ t: 0.3, largo: 260, ancho: 12 }], puentes: [{ t: 0.3, lado: 1, off: 60, largo: 30, ancho: 6 }], decor: 'llanura', peligro: 'mandom', jefe: 'ringo', jefeT: 0.7, zona: [0.5, 0.52], eventos: [{ tipo: 'estampida', zona: [0.45, 0.65] }, { tipo: 'tren', zona: [0.25, 0.3] }],
   },
   {
     id: 5, nombre: 'Etapa 5: Río Misisipi', ancho: 16, escala: 1.5,
@@ -43,7 +43,7 @@ export const STAGES = [
     suelo: 0x5a7a3a, cielo: 0xb8d8c0, pista: 0x7a6a4a,
     abierto: true, relieveFisico: true, embudo: { desde: 0.88, ancho: 70 }, // M3: ciénaga casi llana con zanjas y lomas; llegada entre terraplenes
     relieve: { colinas: [{ t: 0.3, lado: 1, off: 70, r: 40, h: 6 }, { t: 0.65, lado: -1, off: 75, r: 45, h: 7 }], barrancos: [{ t: 0.2, lado: -1, off: 60, largo: 70, ancho: 18, hondo: 3 }, { t: 0.55, lado: 1, off: 65, largo: 80, ancho: 20, hondo: 3 }] },
-    terreno: { resistencia: 1.1 }, rios: [{ t: 0.25, largo: 260, ancho: 18, vado: true }, { t: 0.5, largo: 260, ancho: 18 }, { t: 0.78, largo: 260, ancho: 18, vado: true }], superficies: [{ tipo: 'barro', t: 0.15, lado: 1, off: 30, r: 22 }, { tipo: 'barro', t: 0.38, lado: -1, off: 34, r: 26 }, { tipo: 'barro', t: 0.62, lado: 1, off: 32, r: 20 }, { tipo: 'barro', t: 0.88, lado: -1, off: 30, r: 24 }], decor: 'pantano', peligro: null,
+    terreno: { resistencia: 1.1 }, puentes: [{ t: 0.5, lado: -1, off: 70, largo: 36, ancho: 6 }], rios: [{ t: 0.25, largo: 260, ancho: 18, vado: true }, { t: 0.5, largo: 260, ancho: 18 }, { t: 0.78, largo: 260, ancho: 18, vado: true }], superficies: [{ tipo: 'barro', t: 0.15, lado: 1, off: 30, r: 22 }, { tipo: 'barro', t: 0.38, lado: -1, off: 34, r: 26 }, { tipo: 'barro', t: 0.62, lado: 1, off: 32, r: 20 }, { tipo: 'barro', t: 0.88, lado: -1, off: 30, r: 24 }], decor: 'pantano', peligro: null,
   },
   {
     id: 6, nombre: 'Etapa 6: Lago Michigan', ancho: 14, escala: 1.5,

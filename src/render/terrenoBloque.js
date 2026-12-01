@@ -145,3 +145,17 @@ export function asentar(grupo, R, dy = 0.1, ocultarEnMuro = false) {
     o.position.y += alturaHuella(R, _v.x, _v.z, r);
   }
 }
+
+// QA-134: puentes de tablas con barandillas y postes (horneados en 3 mallas por puente). Los tableros están a PUENTE_ALTO sobre y = 0 (R.altura ya los pone ahí).
+export function buildPuentes(puentes) {
+  const g = new THREE.Group(), tabla = new THREE.MeshLambertMaterial({ color: 0x8a6a40 }), viga = new THREE.MeshLambertMaterial({ color: 0x5a3a20 });
+  for (const b of puentes || []) {
+    const rot = Math.atan2(b.tx, b.tz), add = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.y = rot; g.add(m); };
+    const loc = (u, v, y) => [b.x + b.tx * u - b.tz * v, y, b.z + b.tz * u + b.tx * v]; // u a lo largo (tangente), v transversal
+    const P = (w, h, d, mat, u, v, y) => add(w, h, d, mat, ...loc(u, v, y));
+    P(b.ancho, 0.3, b.largo, tabla, 0, 0, 0.45); // tablero: cara superior a 0.6
+    for (const v of [-b.ancho / 2 + 0.15, b.ancho / 2 - 0.15]) { P(0.25, 0.25, b.largo, viga, 0, v, 1.5); for (let u = -b.largo / 2 + 1; u <= b.largo / 2; u += 4) P(0.35, 1.2, 0.35, viga, u, v, 1.2); }
+    for (const u of [-b.largo / 2 + 2, 0, b.largo / 2 - 2]) P(b.ancho + 0.4, 0.2, 0.6, viga, u, 0, -0.2); // vigas bajo el tablero
+  }
+  return g;
+}

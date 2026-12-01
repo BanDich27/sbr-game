@@ -47,3 +47,17 @@ console.log('OK: acantilado con pared');
   if (!sup.some(f => f.tipo === 'barro')) { console.error('FALLO relieve: sin barro en el barranco'); process.exit(1); }
   console.log('OK: lecho de río y barro de barranco');
 }
+// QA-134: el tablero del puente es transitable (camino) y está a 0.6 sobre el río
+{
+  const { STAGES } = await import('../src/data/stages.js'), { Track } = await import('../src/race/track.js'), { crearRelieve } = await import('../src/race/relieve.js');
+  const { construirRios, terrenoEn } = await import('../src/race/terrain.js'), { crearCampoMeta } = await import('../src/race/campoMeta.js');
+  for (const id of [4, 5]) {
+    const st = { ...STAGES.find(s => s.id === id), relieveFisico: true }, tr = new Track(st), R = crearRelieve(st, tr), rios = tr.rios ||= construirRios(st, tr), b = rios.puentes[0];
+    if (!b) { console.error('FALLO relieve: etapa ' + id + ' sin puente'); process.exit(1); }
+    const t = terrenoEn(st, rios, b.x, b.z, 999);
+    if (t.tipo !== 'camino' || Math.abs(R.altura(b.x, b.z) - 0.6) > 0.05) { console.error('FALLO relieve: puente etapa ' + id, t.tipo, R.altura(b.x, b.z)); process.exit(1); }
+    const lado = terrenoEn(st, rios, b.x - b.tz * (b.ancho / 2 + 2), b.z + b.tx * (b.ancho / 2 + 2), 999);
+    if (lado.tipo !== 'agua') { console.error('FALLO relieve: junto al puente debe ser agua, es', lado.tipo); process.exit(1); }
+  }
+  console.log('OK: puentes transitables a 0.6');
+}

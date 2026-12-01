@@ -464,3 +464,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 
 - QA-118 (Dev): equilibrio por rol, 40 carreras seeded (node scripts/balance40.mjs), etapa 1: distancia 23 %, melee 28 %, defensivo 5 %, apoyo 30 %, control 15 % (límite spec: ni >35 % ni <5 %). Ajustes: stats de Pocoloco a la baja y de Magent/Hot Pants al alza, Armadura speedMult 0.3 (antes 0) y Curar con speedMult 1.2.
 - 2026-12-01 M1i: draw calls medidos con ?debug: E3 174, E4 143-187, E5 105, E7 235 (software render); sin cambios.
+
+## Revisión QA (2026-12-01, QA-135/136 terreno/obstáculos, M1i medición, M1j ALTOS)
+- `npm ci`, `npm run build` y `npm test` en verde (test exit 0; build sin errores, solo aviso de chunk >500 kB ya conocido).
+- Revisado: `terrain.js` usa `track.pointAt` con el mismo marco que relieve (OK); `obstacles.js` guarda `arbol` undefined (OK); `decor.js` oculta instancias dentro de manzanas con escala 0 (OK, `track.relieve` en scope). Sin bugs nuevos. Comentario obsoleto de `ciudadBloque.js` (alturas 32-80, «12 InstancedMesh») corregido a 40/72.
+- Sin verificar en navegador (no se ejecutó e2e en esta pasada).

@@ -197,7 +197,7 @@ function pintaAvisos(dt) {
   if (t) avisoEl.textContent = t;
   consejoEl.style.visibility = innerHeight > innerWidth && grande ? 'hidden' : 'visible'; // BB1: en vertical el consejo se oculta con un aviso grande
   avisoEl.style.opacity = t && !cuenta && race?.state !== 'resultados' ? 1 : 0; // R3: sin avisos sobre los resultados
-  const bajo = innerHeight < 500; avisoEl.style.top = grande ? (bajo ? 'calc(22% + 12vh)' : 'calc(22% + min(96px, 14vh))') : '22%'; avisoEl.style.fontSize = grande ? (bajo ? '20px' : '26px') : (bajo ? '28px' : '40px'); // X13: offsets relativos al alto
+  const bajo = innerHeight < 500, b0 = innerHeight > innerWidth ? 'max(27%, 200px)' : '22%'; avisoEl.style.top = grande ? (bajo ? `calc(${b0} + 12vh)` : `calc(${b0} + min(96px, 14vh))`) : b0; avisoEl.style.fontSize = grande ? (bajo ? '20px' : '26px') : (bajo ? '28px' : '40px'); // X13: offsets relativos al alto; R9: en vertical, por debajo del objetivo (no se pisan)
 }
 // F7: bocadillos de rivalidad al adelantar / ser adelantado (frases cortas, canvas redibujado solo al activarse)
 const FRASES = { diego: ['¡Quítate de mi camino!', '¡Yo soy el mejor!'], gyro: ['¡Nyo ho ho!', '¡GO! GO!'], johnny: ['No me rendiré...', '¡Voy a ganar!'], valentine: ['Por mi nación.', 'Nada personal.'], default: ['¡Te alcanzaré!', '¡Adiós!', '¡Cuidado!'] };

@@ -24,6 +24,7 @@ y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP,
   _Avance (Director, 2026-12-01, N3g-N3i): calles de Nueva York con calzada, aceras, farolas y carros; balizas con banderín en cada puente/paso/vado; caras de roca de montaña sin voladizo y con estratos → Fase 19 N4 (rutas con riesgo y premio)._
   _Avance (Director, 2026-12-01, R7): niebla local de tormenta/ventisca bien desde dentro; trofeo del campeón ya no tapa al 2.º; HUD vertical con textos pisados (título/meta, tabla/objetivo/consejo, impacto) → R7a; R8 siguiente revisión._
   _Avance (Director, 2026-12-01, R8): Stands defensivo y apoyo en 390×844: 20th Century Boy ya no saca una figura gigante que tapaba la pantalla (solo la armadura); rampas del barranco al revés corregidas y señalizadas (franja, flechas, banderines); ríos limpios en E5; avisos montados, botones táctiles duplicados y río de E1 sin desembocadura → Fase 21 (BB1-BB8, MC2c, R9)._
+  _Avance (Director, 2026-12-01, R9): menú móvil rehecho (modos, dificultad y «¡A CORRER!» a la vista sin desplazar en 390×844 y 360×640); grito del Stand y avisos ya no pisan el objetivo en vertical; ría de E1 al mar comprobada; aviso de cruces ilegible y «Recargando» enorme → Fase 22 (CC1-CC9, R10)._
   **Criterio:** comparar capturas de cerca y de lejos antes de cada commit visual; los FPS no deben empeorar de forma notable. Decisiones en `DECISIONS.md`.
 
 ## Hechas

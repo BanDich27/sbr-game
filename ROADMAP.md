@@ -3,6 +3,19 @@ Cada tarea lleva etiqueta de rol: `[dev]` Sonnet, `[opus]` Director, `[qa]` Haik
 Las tareas hechas de las fases 1-7 están archivadas en `docs/historial-roadmap.md`. Specs en `docs/specs/` (lee `arquitectura.md` primero).
 Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fidelidad visual y modelos CC0 (los assets 3D son siempre `[opus]`).
 
+## Fase 22: Una carrera corta, clara y con premio (Director 2026-12-01, tras R9; ordenado por valor) — VA DESPUÉS DE BB4
+Spec: `docs/specs/fase22.md`. Ninguna tarea añade teclas.
+- [ ] CC1 [dev] Carrera rápida de 90 s: modo `rapida` (6 corredores, tramo ~1 000 m, etapa al azar), primero en el menú, «Otra» en resultados → §CC1
+- [ ] CC2 [dev] Cruces que se entienden: «Puente ← 40 m» en vez de «▬ 0 m · ▬ +19 m» (`mejorCruce`, carril pequeño, resto en minimapa) → §CC2
+- [ ] CC3 [dev] Objetivo de etapa en píldora fija con progreso («Adelanta a 3 · 1/3») y premio al cumplirlo → §CC3
+- [ ] CC4 [dev] Recompensa visible: $ y XP animados, tarjeta «¡Nuevo: …!», «Te faltan N podios para …» (`siguienteDesbloqueo`) → §CC4
+- [ ] CC5 [dev] Tutorial jugable de 10 s en la primera carrera (W → Shift → E, rivales al 70 %) → §CC5
+- [ ] CC8 [dev] Pulido de avisos: «Recargando»/«Falta Spin» pequeño, avisos de cruce/sprint/racha nunca en grande → §CC8
+- [ ] CC6 [dev] Resolución dinámica en táctil + sombras solo cerca (tras la tabla de BB4) → §CC6
+- [ ] CC7 [dev] Medallas por tiempo en cada etapa (Contrarreloj y Carrera rápida) → §CC7
+- [ ] CC9 [dev] Dificultad adaptativa suave dentro del campeonato (±8 % máx.) → §CC9
+- [ ] [opus] R10 Revisión visual tras CC1-CC4 (menú con Carrera rápida, píldora de objetivo, resultados con recompensa) a 390×844 y 1280×720.
+
 ## Fase 21: Que se entienda, que se sienta y que vaya fluido (Director 2026-12-01, tras R8; ordenado por valor) — VA ANTES QUE LO QUE QUEDE DE LA FASE 20
 Spec: `docs/specs/fase21.md`. Capturas de R8 en `capturas/r8/` y `ETAPA=n node scripts/captura-salto.mjs`.
 - [x] BB1 [dev] Cola de avisos centrales: «¡YA!» + «SPRINT a 300 m», habilidad + «¡DOBLE!», aviso + consejo ya no se pisan (carril grande/pequeño, prioridad, 0.6 s mínimo) → fase21.md §BB1
@@ -14,7 +27,7 @@ Spec: `docs/specs/fase21.md`. Capturas de R8 en `capturas/r8/` y `ETAPA=n node s
 - [x] BB8 [dev] Tiempo hasta «¡YA!»: desglose por fase con `?debug` y recorte de la más cara (incluye QA-163) → §BB8
 - [x] BB7 [dev] Ambiente sonoro por bioma (olas, viento, ranas, ciudad) por WebAudio → §BB7
 - [x] MC2c [dev] E1: el río llega al mar (ría en la playa, solo render) → §MC2c
-- [ ] [opus] R9 Revisión visual tras BB1, BB2, BB5 y MC2b/MC2c: HUD vertical y táctil, salto en vuelo, cenital E1/E4/E5; Stands de cerca de los roles control y melee a media carrera.
+- [x] [opus] R9 (hecho 2026-12-01: menú móvil reordenado —modos, dificultad y «¡A CORRER!» bajo la vista previa, lista en 3 columnas, todo sin desplazar a 390×844 y 360×640, `scripts/captura-menu.mjs`—; en vertical el grito del Stand y los avisos bajan a max(27%, 200px) y ya no pisan el objetivo; ría de E1 llega al mar; aviso de cruces ilegible y «Recargando» enorme → Fase 22 CC2/CC8) Revisión visual tras BB1, BB2, BB5 y MC2c.
 
 ## Fase 20: MAPAS COHERENTES + JUGABILIDAD SIMPLE (directivas 2026-12-01) — PRIORIDAD MÁXIMA, VA ANTES QUE TODO
 Specs: `docs/specs/jugabilidad-simple.md` (JS) y `docs/specs/mapas-coherentes.md` (MC). Orden [dev] por valor: JS1, JS2, JS3, MC1, JS4, JS5, MC2a, JS6, JS7, MC3, JS8, MC2b, MC4, MC5, JS9, JS10, JS11, JS12. Después, Fase 19 N4 y el resto.

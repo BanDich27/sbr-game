@@ -1,44 +1,51 @@
 // M1d: terreno 3D del mapa abierto por trozos (spec docs/specs/mapa-abierto.md §6). Altura de `track.relieve`
 // (rejilla de 4 u: los vértices cercanos caen justo en sus nodos, así lo que se ve coincide con la física).
-// Estilo bloque: cada celda de un solo tono (4 tonos escalonados, sin degradado), roca en pendiente, tierra en hondonadas.
+// MC6: color por vértice con mezclas suaves (antes: cada celda de un solo tono escalonado).
 // LOD por trozo (THREE.LOD): 4 u de paso cerca, 20 u lejos; faldón vertical en el borde para tapar grietas entre niveles.
 import * as THREE from 'three';
 import { CELDA } from '../race/relieve.js';
 import { materialSuelo, pinoGeo } from './escenarioBloque.js';
 
 export const TROZO = 200, LOD_LEJOS = 300;
-const TONOS = [0.86, 0.94, 1.02, 1.1];
 const ROCA = { desierto: 0xa86a44, invierno: 0x9aa4ae, montana: 0xa09080, llanura: 0xa08a6a, pantano: 0x7a7058 }, TIERRA = 0x8a6a40, NIEVE = 0xf2f6fa;
 const hash = (i, j) => { let h = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-function ruido(x, z, c) { const fx = x / c, fz = z / c, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
-  return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; }
 
-// Color de una celda como factor sobre el color base del suelo (la textura pixelada ya lleva `stage.suelo`).
-function colorCelda(stage, base, x, z, h, pend, out) {
-  let objetivo = null;
-  if (pend > 0.7) objetivo = ROCA[stage.decor] ?? 0x8a8070;
-  else if ((stage.decor === 'invierno' && h > 12) || (stage.decor === 'montana' && h > 22)) objetivo = NIEVE; // N3i: en montaña los puertos (alto ≤ 16) no salen nevados
-  else if (h < -2) objetivo = TIERRA;
-  const k = TONOS[Math.min(3, Math.floor((0.7 * ruido(x, z, 36) + 0.3 * hash(Math.floor(x / 8), Math.floor(z / 8))) * 4))];
-  if (objetivo === null) return out.setRGB(k, k, k);
-  const c = new THREE.Color(objetivo);
-  return out.setRGB(k * c.r / Math.max(0.03, base.r), k * c.g / Math.max(0.03, base.g), k * c.b / Math.max(0.03, base.b));
+// MC6: color por VÉRTICE (se interpola entre celdas: sin escalones de 8 u) como factor sobre el color base del suelo (la textura
+// pixelada ya lleva `stage.suelo`). Mezclas suaves con borde irregular por ruido: roca por pendiente, nieve por altura,
+// hondonadas algo más oscuras (tierra solo en montaña; en invierno sigue la nieve: nada de manchas marrones sobre nieve).
+const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const ruidoS = (x, z, c) => { const fx = x / c, fz = z / c, i = Math.floor(fx), j = Math.floor(fz), u = sm(0, 1, fx - i), v = sm(0, 1, fz - j);
+  return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
+const _o = new THREE.Color();
+function mezcla(out, base, k, hex, w) { if (w <= 0) return; _o.set(hex); out.r += (k * _o.r / Math.max(0.03, base.r) - out.r) * w; out.g += (k * _o.g / Math.max(0.03, base.g) - out.g) * w; out.b += (k * _o.b / Math.max(0.03, base.b) - out.b) * w; }
+export function colorVertice(stage, base, x, z, h, pend, out) {
+  const n1 = ruidoS(x, z, 36), n2 = ruidoS(x + 517, z - 211, 11), k = 0.88 + 0.16 * n1 + 0.08 * n2;
+  out.setRGB(k, k, k);
+  const d = stage.decor;
+  const hond = sm(-1.0, -3.2, h + (n2 - 0.5) * 1.6); // hondonadas y fondos de barranco
+  if (d === 'montana') mezcla(out, base, k, TIERRA, hond * 0.6);
+  else if (d !== 'invierno' && hond > 0) { const f = 1 - 0.16 * hond; out.r *= f; out.g *= f * 1.02; out.b *= f; }
+  mezcla(out, base, k, ROCA[d] ?? 0x8a8070, sm(0.45, 0.9, pend + (n1 - 0.5) * 0.25));
+  if (d === 'invierno') mezcla(out, base, k, NIEVE, sm(9, 15, h + (n1 - 0.5) * 6)); // N3i: en montaña los puertos (alto ≤ 16) no salen nevados
+  else if (d === 'montana') mezcla(out, base, k, NIEVE, sm(21, 27, h + (n1 - 0.5) * 6) * (1 - sm(0.9, 1.3, pend)));
+  return out;
 }
 
-// Malla de un trozo con paso `paso` (non-indexed: cada celda lleva su color y su normal plana).
+// Malla de un trozo con paso `paso` (non-indexed: normal plana por celda, color por vértice).
 function geoTrozo(stage, base, R, x0, z0, paso, cx, cz) {
   const n = Math.round(TROZO / paso), pos = [], col = [], uv = [], c = new THREE.Color();
-  const H = (x, z) => R.altura(x, z);
-  const quad = (ax, az, bx, bz, ha, hb, hc, hd, color) => { // a(x0,z0) b(x1,z0) c(x1,z1) d(x0,z1)
-    const v = [[ax, ha, az], [ax, hd, bz], [bx, hb, az], [bx, hb, az], [ax, hd, bz], [bx, hc, bz]];
-    for (const [x, y, z] of v) { pos.push(x - cx, y, z - cz); col.push(color.r, color.g, color.b); uv.push(x / 8, z / 8); }
+  const H = (x, z) => R.altura(x, z), e = Math.max(2, paso / 2), cols = new Float32Array((n + 1) * (n + 1) * 3);
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { // color de cada nodo una sola vez
+    const x = x0 + i * paso, z = z0 + j * paso, pend = Math.hypot(H(x + e, z) - H(x - e, z), H(x, z + e) - H(x, z - e)) / (2 * e);
+    colorVertice(stage, base, x, z, H(x, z), paso > CELDA ? pend * 1.3 : pend, c); const q = (j * (n + 1) + i) * 3; cols[q] = c.r; cols[q + 1] = c.g; cols[q + 2] = c.b;
+  }
+  const quad = (i, j, ax, az, bx, bz, ha, hb, hc, hd) => { // a(x0,z0) b(x1,z0) c(x1,z1) d(x0,z1)
+    const v = [[ax, ha, az, i, j], [ax, hd, bz, i, j + 1], [bx, hb, az, i + 1, j], [bx, hb, az, i + 1, j], [ax, hd, bz, i, j + 1], [bx, hc, bz, i + 1, j + 1]];
+    for (const [x, y, z, a, b] of v) { const q = (b * (n + 1) + a) * 3; pos.push(x - cx, y, z - cz); col.push(cols[q], cols[q + 1], cols[q + 2]); uv.push(x / 8, z / 8); }
   };
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const ax = x0 + i * paso, az = z0 + j * paso, bx = ax + paso, bz = az + paso;
-    const ha = H(ax, az), hb = H(bx, az), hc = H(bx, bz), hd = H(ax, bz);
-    const pend = Math.max(Math.abs(ha - hc), Math.abs(hb - hd)) / (paso * 1.414), hm = (ha + hb + hc + hd) / 4;
-    colorCelda(stage, base, ax + paso / 2, az + paso / 2, hm, paso > CELDA ? pend * 1.3 : pend, c);
-    quad(ax, az, bx, bz, ha, hb, hc, hd, c);
+    quad(i, j, ax, az, bx, bz, H(ax, az), H(bx, az), H(bx, bz), H(ax, bz));
   }
   // Faldón: borde bajado 6 u (las dos caras) para que no se vea el cielo entre trozos de distinto nivel.
   c.setRGB(0.7, 0.7, 0.7);

@@ -33,3 +33,11 @@ const { buildCaras, MAX_CARAS } = await import('../src/render/terrenoBloque.js')
 const caras = buildCaras(st, tr, R); if (!caras || !caras.isInstancedMesh) fail('sin caras de roca');
 if (caras.count < 50 || caras.count >= MAX_CARAS) fail('nº de caras de roca fuera de rango: ' + caras.count);
 console.log('OK: caras de roca (' + caras.count + ' bloques, ' + caras.count * 12 + ' triángulos, 1 draw call)');
+// M3d: en la etapa 5 (pantano con embudo) las paredes del embudo son árboles; el acantilado de la etapa 4 sigue con roca
+{
+  const { STAGES } = await import('../src/data/stages.js'), { Track } = await import('../src/race/track.js'), { crearRelieve } = await import('../src/race/relieve.js');
+  const s5 = STAGES[4], t5 = new Track(s5), r5 = crearRelieve(s5, t5), c5 = buildCaras(s5, t5, r5);
+  const arb = c5 && (c5.userData.arboles ? c5 : c5.children.find(h => h.userData.arboles));
+  if (s5.embudo && ['llanura', 'pantano'].includes(s5.decor) && !(arb && arb.count > 20)) fail('M3d: sin árboles en el embudo de la etapa 5');
+  console.log('OK: embudo con bosque (' + (arb ? arb.count : 0) + ' árboles)');
+}

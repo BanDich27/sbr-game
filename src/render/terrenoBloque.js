@@ -4,7 +4,7 @@
 // LOD por trozo (THREE.LOD): 4 u de paso cerca, 20 u lejos; faldón vertical en el borde para tapar grietas entre niveles.
 import * as THREE from 'three';
 import { CELDA } from '../race/relieve.js';
-import { materialSuelo } from './escenarioBloque.js';
+import { materialSuelo, pinoGeo } from './escenarioBloque.js';
 
 export const TROZO = 200, LOD_LEJOS = 300;
 const TONOS = [0.86, 0.94, 1.02, 1.1];
@@ -72,13 +72,27 @@ export function buildTerreno(stage, track, R) {
 // horizontales de 3 tonos de roca. Un solo InstancedMesh (1 draw call). Devuelve null si no hay celdas empinadas.
 export const PEND_CARA = 0.3, MAX_CARAS = 6000;
 export function buildCaras(stage, track, R) {
-  const L = track.limites, celdas = [], roca = new THREE.Color(ROCA[stage.decor] ?? 0x8a8070);
+  const L = track.limites, celdas = [], arboles = [], bosque = !!stage.embudo && ['llanura', 'pantano'].includes(stage.decor); // M3d: en llanura/pantano las paredes del embudo son bosque
+  const roca = new THREE.Color(stage.decor === 'playa' ? new THREE.Color(stage.suelo).multiplyScalar(0.85) : ROCA[stage.decor] ?? 0x8a8070);
   for (let z = L.zMin; z < L.zMax - CELDA; z += CELDA) for (let x = L.xMin; x < L.xMax - CELDA; x += CELDA) {
     const hs = [R.altura(x, z), R.altura(x + CELDA, z), R.altura(x, z + CELDA), R.altura(x + CELDA, z + CELDA)];
     const lo = Math.min(...hs), hi = Math.max(...hs);
+    if (bosque && R.muro(x + CELDA / 2, z + CELDA / 2)) {
+      const rs = track.restante(x, z, 0, true);
+      if (rs.i >= stage.embudo.desde * (track.pts.length - 1)) { // franja de 50 u de pared, ~1 árbol cada 3 celdas, máx. 1000 (presupuesto de triángulos)
+        if (rs.dist < stage.embudo.ancho / 2 + 50 && hash(Math.round(x), Math.round(z)) < 0.33 && arboles.length < 1000) arboles.push([x + CELDA / 2, z + CELDA / 2, hs[0]]);
+        continue;
+      }
+    }
     if ((hi - lo) / CELDA > PEND_CARA && R.muro(x + CELDA / 2, z + CELDA / 2) && celdas.length < MAX_CARAS) celdas.push([x + CELDA / 2, z + CELDA / 2, lo, hi]); // solo muros: no tapan cuestas por las que se puede subir
   }
-  if (!celdas.length) return null;
+  if (!celdas.length && !arboles.length) return null;
+  const bosqueIm = arboles.length ? (() => {
+    const t = new THREE.InstancedMesh(pinoGeo(stage.decor === 'pantano' ? 0x2f5a30 : 0x1f6a3a), new THREE.MeshLambertMaterial({ vertexColors: true }), arboles.length), mm = new THREE.Matrix4();
+    arboles.forEach(([x, z, y], i) => { const k = 1.2 + hash(Math.round(x), Math.round(z)) * 0.6; mm.makeScale(k, k, k); mm.setPosition(x, y, z); t.setMatrixAt(i, mm); });
+    t.userData.arboles = arboles.length; t.computeBoundingSphere(); return t;
+  })() : null;
+  if (!celdas.length) return bosqueIm;
   const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), celdas.length);
   const m = new THREE.Matrix4(), c = new THREE.Color(), q = new THREE.Quaternion(), p = new THREE.Vector3(), e = new THREE.Vector3();
   celdas.forEach(([x, z, lo, hi], i) => {
@@ -88,6 +102,7 @@ export function buildCaras(stage, track, R) {
     im.setColorAt(i, c.copy(roca).multiplyScalar(estrato));
   });
   im.castShadow = false; im.receiveShadow = true; im.computeBoundingSphere(); im.userData.caras = celdas.length;
+  if (bosqueIm) im.add(bosqueIm);
   return im;
 }
 

@@ -67,6 +67,30 @@ export function buildTerreno(stage, track, R) {
   return grupo;
 }
 
+// M1g: caras de roca de bloques en los muros del relieve (acantilados y paredes del embudo; celdas `muro` con pendiente):
+// una caja por celda de 4 u desde debajo del suelo hasta el punto más alto de la celda (escalones tipo bloque), con estratos
+// horizontales de 3 tonos de roca. Un solo InstancedMesh (1 draw call). Devuelve null si no hay celdas empinadas.
+export const PEND_CARA = 0.3, MAX_CARAS = 6000;
+export function buildCaras(stage, track, R) {
+  const L = track.limites, celdas = [], roca = new THREE.Color(ROCA[stage.decor] ?? 0x8a8070);
+  for (let z = L.zMin; z < L.zMax - CELDA; z += CELDA) for (let x = L.xMin; x < L.xMax - CELDA; x += CELDA) {
+    const hs = [R.altura(x, z), R.altura(x + CELDA, z), R.altura(x, z + CELDA), R.altura(x + CELDA, z + CELDA)];
+    const lo = Math.min(...hs), hi = Math.max(...hs);
+    if ((hi - lo) / CELDA > PEND_CARA && R.muro(x + CELDA / 2, z + CELDA / 2) && celdas.length < MAX_CARAS) celdas.push([x + CELDA / 2, z + CELDA / 2, lo, hi]); // solo muros: no tapan cuestas por las que se puede subir
+  }
+  if (!celdas.length) return null;
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), celdas.length);
+  const m = new THREE.Matrix4(), c = new THREE.Color(), q = new THREE.Quaternion(), p = new THREE.Vector3(), e = new THREE.Vector3();
+  celdas.forEach(([x, z, lo, hi], i) => {
+    const r = hash(Math.round(x), Math.round(z)), top = hi + r * 0.25, bot = lo - 1.5, w = CELDA * (1.02 + r * 0.16);
+    m.compose(p.set(x, (top + bot) / 2, z), q, e.set(w, top - bot, w)); im.setMatrixAt(i, m);
+    const estrato = [0.82, 1, 0.9][((Math.floor(hi / 3) % 3) + 3) % 3] * (0.94 + 0.12 * hash(Math.round(z), Math.round(x)));
+    im.setColorAt(i, c.copy(roca).multiplyScalar(estrato));
+  });
+  im.castShadow = false; im.receiveShadow = true; im.computeBoundingSphere(); im.userData.caras = celdas.length;
+  return im;
+}
+
 // Coloca a la altura del suelo lo que se construyó sobre y = 0 (hijos directos de `grupo`, en coordenadas de mundo).
 // InstancedMesh: cada instancia sube; mallas planas (alto < 0.5: cinta, ríos, pozos): se pliegan vértice a vértice; resto: se trasladan.
 const _m = new THREE.Matrix4(), _v = new THREE.Vector3(), _inv = new THREE.Matrix4();

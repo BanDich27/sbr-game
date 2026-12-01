@@ -28,3 +28,8 @@ disco.updateMatrixWorld(true); const v = new THREE.Vector3(); const dp = disco.g
 for (let i = 0; i < dp.count; i++) { v.fromBufferAttribute(dp, i).applyMatrix4(disco.matrixWorld); maxErr = Math.max(maxErr, Math.abs(v.y - (R.altura(v.x, v.z) + 0.13))); }
 if (maxErr > 1e-3) fail('plano no plegado al relieve: ' + maxErr);
 console.log('OK: terreno por trozos (' + g.children.length + ' trozos, ' + cerca + '/' + lejos + ' triángulos por trozo, peor caso ~' + Math.round(peor / 2) + ' visibles)');
+// M1g: caras de roca de bloques en acantilado y embudo (1 InstancedMesh, dentro del presupuesto)
+const { buildCaras, MAX_CARAS } = await import('../src/render/terrenoBloque.js');
+const caras = buildCaras(st, tr, R); if (!caras || !caras.isInstancedMesh) fail('sin caras de roca');
+if (caras.count < 50 || caras.count >= MAX_CARAS) fail('nº de caras de roca fuera de rango: ' + caras.count);
+console.log('OK: caras de roca (' + caras.count + ' bloques, ' + caras.count * 12 + ' triángulos, 1 draw call)');

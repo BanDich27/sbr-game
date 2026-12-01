@@ -378,7 +378,7 @@ function start() {
   if (jefeMesh) { scene.remove(jefeMesh); jefeMesh.userData.liberar(); jefeMesh = null; }
   hz = buildHazards(race.hazards, alt); if (hz) scene.add(hz);
   if (zonasG) { scene.remove(zonasG); zonasG = null; } zonasG = buildZonas(race.zonas.lista, alt); if (zonasG) scene.add(zonasG); // Y3
-  fx = new StandFx(scene, race); fx.alt = alt; fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
+  fx = new StandFx(scene, race); fx.alt = alt; if (player.maestriaStand >= 3) fx.maestro = player; /* Y8b: aura dorada */ fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
     if (t === 'activar') { fraseStand(r, e.slot); return; }
     if (t === 'jefeAviso') { aviso(e.texto, 2); return; }
     if (t === 'definitivo') { if (r === player) aviso('¡DEFINITIVO! ' + e.nombre, 2); return; }

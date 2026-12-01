@@ -104,6 +104,7 @@ export class StandFx {
       if (e.tipo !== 'activar') continue;
       const r = e.racer, v = r.st.def.visual; if (!v) { this.tecnica(r); continue; }
       const f = this.fig(r.st.id, v, r.st.act || 1); if (!(f.userData.t > 0.3)) { f.userData.t0 = 0; f.userData.opa = 1; } f.userData.t = Math.max(1.2, e.dur || 1.2); f.userData.racer = r;
+      if (r === this.maestro && !f.userData.dorada) { f.userData.dorada = true; for (const [m] of f.userData.mats || []) if (m.emissive) { m.emissive.setHex(0xffc830); m.emissiveIntensity = 0.45; } } // Y8b/R5: maestría 3 = figura con brillo dorado
       const a = this._anillo(); if (a) { a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(v.aura); }
       if (r.st.id === 'hey_ya' && e.valor) {
         const k = e.valor >= 1.6 ? 2 : e.valor >= 1.3 ? 1 : 0, key = 'ya' + k;
@@ -131,6 +132,11 @@ export class StandFx {
       f.rotation.y = r.heading + (id === 'ball_breaker' ? Math.sin(now * 3) * 0.4 : 0);
       const u = f.userData.uña; if (u) u.rotation.y = now * 25;
       f.scale.setScalar((0.3 + 0.7 * k) * (f.userData.base || (f.userData.base = f.scale.x)));
+    }
+    if (this.maestro) { // Y8b/R5: aura dorada de maestría 3 (solo visual): doble aro dorado que gira a los pies mientras su Stand está fuera
+      const r = this.maestro, f = r.st && this.figs[r.st.id === 'tusk' ? 'tusk' + (r.st.act || 1) : r.st.id], on = !!f?.visible;
+      if (!this.oro) { this.oro = new THREE.Group(); for (const [ri, ro] of [[1.5, 1.75], [2.1, 2.2]]) this.oro.add(new THREE.Mesh(new THREE.RingGeometry(ri, ro, 6, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd040, transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }))); this.scene.add(this.oro); this.extra.push(this.oro); }
+      this.oro.visible = on; if (on) { this.oro.position.set(r.x, (r.suelo || 0) + 0.2, r.z); this.oro.children[0].rotation.y = now * 1.5; this.oro.children[1].rotation.y = -now; const o = (this.reducirDestellos ? 0.3 : 0.55) + 0.2 * Math.sin(now * 5); for (const c of this.oro.children) c.material.opacity = o; }
     }
     for (const a of this.aura) {
       if (!a.visible) continue;

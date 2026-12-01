@@ -12,6 +12,7 @@ try {
     const page = await browser.newPage({ viewport: { width: +process.env.VW || 1280, height: +process.env.VH || 720 }, hasTouch: !!process.env.VW });
     page.on('pageerror', e => errs.push(e.message)); page.on('console', m => m.type() === 'error' && errs.push(m.text()));
     await page.addInitScript(([j, m]) => { sessionStorage.setItem('sbrPlayer', j); sessionStorage.setItem('sbrModo', m); }, [j, MODO]);
+    if (process.env.MAESTRIA) await page.addInitScript(m => { const p = JSON.parse(localStorage.getItem('sbrPerfil') || '{}'); p.maestria = Object.fromEntries(['tusk', 'ball_breaker', 'd4c', 'scary_monsters', 'twentieth_century_boy', 'oh_lonesome_me', 'hey_ya', 'cream_starter', 'mandom', 'catch_the_rainbow'].map(k => [k, m])); localStorage.setItem('sbrPerfil', JSON.stringify(p)); }, +process.env.MAESTRIA); // R5: MAESTRIA=150 → aura dorada
     await page.addInitScript(() => addEventListener('blur', e => e.stopImmediatePropagation(), true));
     await page.goto(base + '?debug&sinpres');
     await page.waitForFunction(() => document.querySelector('#h-cnt')?.textContent.includes('YA'), null, { timeout: 120000 });

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { geoMovil, MATERIAL_MOVIL } from './modelos.js';
 // Malla de los peligros de etapa: gotas suspendidas (Catch the Rainbow) y reloj gigante (Mandom).
 export function buildHazards(h, alt = () => 0) { // M1d: `alt(x, z)` = altura del suelo (mapa abierto)
@@ -59,21 +60,62 @@ function relojTex() {
   _relojTex = new THREE.CanvasTexture(cv); _relojTex.colorSpace = THREE.SRGBColorSpace; return _relojTex;
 }
 
-// Y3: zonas de evento fuera del camino. Aro en el suelo (rojo parpadeante en el aviso) y un marcador por tipo: rocas sueltas (desprendimiento),
-// 3 bandidos de bloques (lazo) y columna de luz que solo aparece en el golpe (rayos). Pocas mallas fijas, sin crear nada en el bucle.
+// R5: varias cajas [w, h, d, x, y, z, color, rotY?] (o geometrías ya hechas {g, color}) en UNA geometría con color por vértice (1 draw call).
+function cajas(lista) {
+  const gs = lista.map(c => {
+    let g; if (c.g) g = c.g; else { g = new THREE.BoxGeometry(c[0], c[1], c[2]); if (c[7]) g.rotateY(c[7]); if (c[8]) g.rotateZ(c[8]); g.translate(c[3], c[4], c[5]); }
+    g = g.index ? g.toNonIndexed() : g; if (g.attributes.uv) g.deleteAttribute('uv');
+    const col = new THREE.Color(c.g ? c.color : c[6]), a = new Float32Array(g.attributes.position.count * 3);
+    for (let k = 0; k < a.length; k += 3) { a[k] = col.r; a[k + 1] = col.g; a[k + 2] = col.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g;
+  });
+  return mergeGeometries(gs);
+}
+// Bandido de bloques (estilo jinete del juego): botas, pantalón, camisa con chaleco, pañuelo rojo tapando la boca, sombrero de vaquero
+// negro y un brazo en alto con el lazo. dx/dz = sitio dentro del grupo; giro = hacia dónde mira; c = color de camisa.
+function bandido(dx, dz, giro, c, lazo) {
+  const P = [], s = Math.sin(giro), k = Math.cos(giro), at = (x, z) => [dx + x * k + z * s, dz - x * s + z * k];
+  const add = (w, h, d, x, y, z, col, rx = 0) => { const [px, pz] = at(x, z); P.push([w, h, d, px, y, pz, col, giro, rx]); };
+  add(0.32, 0.22, 0.42, -0.2, 0.11, 0.05, 0x2a1a10); add(0.32, 0.22, 0.42, 0.2, 0.11, 0.05, 0x2a1a10); // botas
+  add(0.3, 0.7, 0.32, -0.2, 0.57, 0, 0x4a3a2a); add(0.3, 0.7, 0.32, 0.2, 0.57, 0, 0x4a3a2a); // piernas
+  add(0.78, 0.12, 0.4, 0, 0.96, 0, 0x2a1a10); add(0.16, 0.12, 0.05, 0, 0.96, 0.21, 0xc9a43a); // cinturón con hebilla
+  add(0.76, 0.74, 0.38, 0, 1.38, 0, c); add(0.24, 0.7, 0.4, -0.28, 1.38, 0, 0x3a2a1a); add(0.24, 0.7, 0.4, 0.28, 1.38, 0, 0x3a2a1a); // camisa y chaleco
+  add(0.22, 0.66, 0.24, -0.5, 1.36, 0, c); add(0.2, 0.2, 0.2, -0.5, 0.94, 0, 0xc89870); // brazo izquierdo abajo
+  add(0.22, 0.66, 0.24, 0.5, 2.0, 0, c); add(0.2, 0.2, 0.2, 0.5, 2.42, 0, 0xc89870); // brazo derecho en alto
+  add(0.6, 0.56, 0.54, 0, 2.05, 0, 0xc89870); add(0.62, 0.24, 0.56, 0, 1.92, 0.01, 0xc02020); // cabeza y pañuelo rojo
+  add(0.14, 0.08, 0.02, -0.14, 2.17, 0.28, 0x101010); add(0.14, 0.08, 0.02, 0.14, 2.17, 0.28, 0x101010); // ojos
+  add(1.15, 0.07, 1.05, 0, 2.36, 0, 0x181010); add(0.62, 0.32, 0.58, 0, 2.54, 0, 0x181010); add(0.64, 0.08, 0.6, 0, 2.43, 0, 0x8a2a20); // sombrero con cinta
+  if (lazo) { const [px, pz] = at(0.5, 0); P.push({ g: new THREE.TorusGeometry(0.75, 0.06, 4, 12).rotateX(-Math.PI / 2 + 0.3).translate(px, 2.75, pz), color: 0xc8a060 }); }
+  return P;
+}
+// Y3: zonas de evento fuera del camino. Aro en el suelo (rojo parpadeante en el aviso) y un marcador por tipo (R5: 1-2 mallas por zona):
+// desprendimiento = rocas sueltas + señal amarilla de «!»; bandidos = 3 bandidos de bloques con lazo; rayos = nube negra de tormenta
+// encima (visible de lejos, relampaguea en el aviso), árbol quemado y columna de luz en el golpe.
+let _mvz;
 export function buildZonas(zonas, alt = () => 0) {
   const g = new THREE.Group(); if (!zonas?.length) return null;
-  const col = { desprendimiento: 0x8a7a68, bandidos: 0x5a3a20, rayos: 0xffffff };
+  const mat = _mvz ||= new THREE.MeshLambertMaterial({ vertexColors: true });
   const items = zonas.map(z => {
     const y = alt(z.x, z.z), grupo = new THREE.Group(); grupo.position.set(z.x, y, z.z);
     const aro = new THREE.Mesh(new THREE.RingGeometry(z.r - 0.6, z.r, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd34a, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); aro.position.y = 0.25; grupo.add(aro);
-    let col3 = null;
-    if (z.tipo === 'desprendimiento') for (let i = 0; i < 5; i++) { const a = i * 1.3, r = 3 + (i % 3) * 3; const c = new THREE.Mesh(new THREE.BoxGeometry(1.6 + (i % 2), 1.3, 1.6), new THREE.MeshLambertMaterial({ color: col.desprendimiento })); c.position.set(Math.cos(a) * r, 0.6, Math.sin(a) * r); c.rotation.y = i; grupo.add(c); }
-    else if (z.tipo === 'bandidos') for (let i = 0; i < 3; i++) { const b = new THREE.Group(), t = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.6, 0.6), new THREE.MeshLambertMaterial({ color: [0x3a2a20, 0x6a2020, 0x2a3a5a][i] })), h = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.7), new THREE.MeshLambertMaterial({ color: 0xd8a878 })), s = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.12, 8), new THREE.MeshLambertMaterial({ color: 0x2a1a10 })); t.position.y = 1.6; h.position.y = 2.7; s.position.y = 3.1; b.add(t, h, s); b.position.set(-2 + i * 2, 0, (i % 2) * 1.5); grupo.add(b); }
-    else { col3 = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 80, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); col3.position.y = 40; col3.visible = false; grupo.add(col3); }
-    g.add(grupo); return { z, aro, col3 };
+    let col3 = null, nube = null; const P = [];
+    if (z.tipo === 'desprendimiento') {
+      for (let i = 0; i < 7; i++) { const a = i * 1.3, r = 2 + (i % 3) * 3.2, w = 1.4 + (i % 3) * 0.6; P.push([w, w * 0.8, w, Math.cos(a) * r, w * 0.38, Math.sin(a) * r, [0x8a7a68, 0x6e6052, 0x9a8a74][i % 3], i]); }
+      const sx = z.r - 1.5; P.push([0.18, 2.4, 0.18, sx, 1.2, 0, 0x6a4a2a], [1.3, 1.3, 0.12, sx, 2.6, 0, 0xf0c020, 0, Math.PI / 4], [0.18, 0.55, 0.16, sx, 2.72, 0, 0x101010], [0.18, 0.16, 0.16, sx, 2.27, 0, 0x101010]); // señal «!»
+    } else if (z.tipo === 'bandidos') {
+      P.push(...bandido(-2.4, 0, 0.3, 0x6a2020, true), ...bandido(0, 1.4, 0, 0x2a3a5a, false), ...bandido(2.4, 0, -0.3, 0x5a5a3a, true));
+      P.push([0.2, 1.1, 0.2, 4.6, 0.55, -1.5, 0x6a4a2a], [0.2, 1.1, 0.2, 6.4, 0.55, -1.5, 0x6a4a2a], [2.2, 0.14, 0.1, 5.5, 0.9, -1.5, 0x8a6a4a]); // poste de atar
+    } else {
+      P.push([0.5, 4, 0.5, 0, 2, 0, 0x2a2420, 0, 0.12], [0.24, 1.6, 0.24, 0.5, 3.4, 0, 0x2a2420, 0, -0.8], [0.2, 1.2, 0.2, -0.5, 2.8, 0, 0x2a2420, 0, 0.9]); // árbol quemado
+      const N = []; for (let i = 0; i < 9; i++) { const a = i * 2.4, r = (i % 3) * 3.5, w = 6 + (i % 2) * 3; N.push([w, 2.2 + (i % 3), w * 0.8, Math.cos(a) * r, 28 + (i % 2) * 1.5, Math.sin(a) * r, [0x3a3a48, 0x2a2a36, 0x4a4a5a][i % 3], i * 0.7]); }
+      nube = new THREE.Mesh(cajas(N), new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x000000 })); grupo.add(nube);
+      col3 = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 28, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); col3.position.y = 14; col3.visible = false; grupo.add(col3);
+    }
+    if (P.length) { const m = new THREE.Mesh(cajas(P), mat); m.castShadow = true; grupo.add(m); }
+    g.add(grupo); return { z, aro, col3, nube };
   });
-  g.userData.update = tt => { for (const { z, aro, col3 } of items) {
+  g.userData.update = tt => { for (const { z, aro, col3, nube } of items) {
+    if (nube) nube.material.emissive.setHex(z.estado === 'aviso' && Math.sin(tt * 23) > 0.6 ? 0x8890c0 : (col3?.visible ? 0xffffff : 0));
     aro.material.color.setHex(z.estado === 'aviso' ? 0xff3030 : 0xffd34a); aro.material.opacity = z.estado === 'aviso' ? 0.5 + 0.4 * Math.sin(tt * 18) : z.estado === 'cd' ? 0.12 : 0.3;
     if (col3) col3.visible = z.estado === 'cd' && z.t > z.cfg.cd - 0.25;
   } };

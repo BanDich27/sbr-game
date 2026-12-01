@@ -12,3 +12,4 @@ for (const q of a) { assert.ok(!track.relieve.muro(q.x, q.z)); assert.ok(track.r
 const obs = generarObstaculos(stage, track);
 assert.ok(obs.some(o => track.restante(o.x, o.z, 0, true).dist > 150), 'obstáculos lejos del camino');
 console.log('OK: reparto abierto (' + a.length + ' puntos, ' + obs.length + ' obstáculos)');
+for (const o of obs) if (o.tipo === 'arbol') assert.ok(!track.relieve.muro(o.x, o.z), 'árbol en muro');

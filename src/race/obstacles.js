@@ -1,5 +1,6 @@
 // Obstáculos deterministas (B2). Puro, sin Three. Devuelve [{ tipo, x, z, r, bajo }] y una rejilla de consulta.
 import { repartoAbierto } from './reparto.js';
+import { terrenoEn } from './terrain.js';
 const TIPOS = {
   playa: [['roca', 1.2, true], ['tronco', 1.0, true], ['roca_grande', 2.3, false]],
   desierto: [['cactus', 0.9, false], ['roca', 1.2, true], ['roca_grande', 2.4, false]],
@@ -34,8 +35,9 @@ export function generarObstaculos(stage, track, seed = stage.id) {
     const fijos = tipos.filter(t => !t[2]);
     for (const q of repartoAbierto(stage, track, track.relieve, 40, seed + 1)) { const [tipo, r, bajo] = tipos[Math.floor(rnd() * tipos.length)]; out.push({ tipo, x: q.x, z: q.z, r: r * (0.85 + rnd() * 0.3), bajo }); }
     const arbol = (tipos.find(t => t[0] === 'arbol') || fijos[0] || tipos[0]);
-    for (const q of repartoAbierto(stage, track, track.relieve, 12, seed + 2)) for (let j = 0; j < 5; j++) { const a = j / 5 * Math.PI * 2 + rnd(); out.push({ tipo: arbol[0], x: q.x + Math.cos(a) * 4, z: q.z + Math.sin(a) * 4, r: arbol[1], bajo: false }); }
+    for (const q of repartoAbierto(stage, track, track.relieve, 12, seed + 2)) for (let j = 0; j < 5; j++) { const a = j / 5 * Math.PI * 2 + rnd(), x = q.x + Math.cos(a) * 4, z = q.z + Math.sin(a) * 4; if (track.relieve.muro(x, z) || terrenoEn(stage, track.rios || [], x, z, 999).tipo === 'agua') continue; out.push({ tipo: arbol[0], x, z, r: arbol[1], bajo: false }); } // QA-133: sin muro ni agua
   }
+  if (track.relieve?.muro) for (let i = out.length - 1; i >= 0; i--) if (track.relieve.muro(out[i].x, out[i].z)) out.splice(i, 1); // QA-133: ninguno dentro de muros
   out.decor = stage.decor; // solo visual: tono de las rocas por etapa (obstaclesFx)
   return out;
 }

@@ -152,7 +152,7 @@ export class StandSystem {
       const fx = r.fx; Object.assign(fx, freshFx(), { rebufo: fx.rebufo });
       r.st.efectos = r.st.efectos.filter(e => (e.restante -= dt) > 0);
       for (const e of r.st.efectos) {
-        if (e.tipo === 'speedMult') { fx.speedMult = Math.min(1.35, fx.speedMult * e.v); // QA-150: tope de +35 % al apilar bonos if (e.noStamina) fx.noStamina = true; }
+        if (e.tipo === 'speedMult') { fx.speedMult = Math.min(1.35, fx.speedMult * e.v); /* QA-150: tope +35 % */ if (e.noStamina) fx.noStamina = true; }
         else if (e.tipo === 'invuln') { fx.invuln = true; if (e.refleja) fx.refleja = true; }
         else if (e.tipo === 'fantasma') fx.fantasma = true;
         else if (e.tipo === 'revelar') fx.revelar = true;

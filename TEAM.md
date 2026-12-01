@@ -42,5 +42,5 @@ Los subagentes no lanzan a nadie: devuelven su informe al orquestador, que decid
 
 ## QA / Mantenimiento (Haiku)
 - Dueño de: `tests/`, `docs/QA.md`, sección "Bugs (QA)" del ROADMAP.
-- Cada ejecución: `npm ci && npm run build && npm test`; revisa errores obvios en el código nuevo (imports rotos, variables sin usar, bucles de render pesados); amplía `tests/` con comprobaciones sencillas; apunta bugs encontrados como tareas `[dev]` en "Bugs (QA)" con pasos claros; arregla solo cosas triviales (typos, imports, formato). Registra un resumen de 3 líneas en `docs/QA.md`.
+- Cada ejecución: `npm ci && npm run build && npm test`; revisa errores obvios en el código nuevo (imports rotos, variables sin usar, bucles de render pesados); amplía `tests/` con comprobaciones sencillas; apunta bugs encontrados como tareas `[dev]` en "Bugs (QA)" con pasos claros; arregla solo cosas triviales (typos, imports, formato). Registra un resumen de 3 líneas en `docs/QA.md`. Si el cambio toca `src/ui/` o `src/game.js`, ejecuta además `npm run e2e` (o `npm run e2e:todo` cuando exista, AA1): los errores de pantalla (resultados, campeón, menú) no los ve `npm test`.
 - Si todo está bien y no hay cambios nuevos desde tu última ejecución (mira `git log`), termina sin hacer nada.

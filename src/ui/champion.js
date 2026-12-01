@@ -5,6 +5,7 @@ import { getRacer } from '../data/racers.js';
 import { fmt } from '../race/race.js';
 import { varianteDe } from '../data/vestuario.js';
 import { leerPerfil } from '../perfil.js';
+import { buildTrofeo } from '../render/trofeoBloque.js';
 
 // Pantalla de campeón: podio 3D con el top 3, confeti y tabla de la GC. Spec: docs/specs/campeon.md.
 export function showChampion(camp, playerId, nuevos, { onNuevo, onMenu, fanfare }) {
@@ -28,6 +29,7 @@ export function showChampion(camp, playerId, nuevos, { onNuevo, onMenu, fanfare 
     const b = new THREE.Mesh(new THREE.BoxGeometry(3, h, 3), toonMat(col)); b.position.set(x, h / 2, 0); addOutline(b, 0.03); scene.add(b);
     const dj = getRacer(gc[k].id), vj = gc[k].id === playerId ? varianteDe(playerId, perfilP.vestuario?.puesto?.[playerId]) : undefined; const m = buildRacer(vj ? { ...dj, variante: vj } : dj, { detalle: 'alto' }); m.position.set(x, h, 0); m.scale.setScalar(0.9); scene.add(m); modelos.push(m);
   });
+  const trofeo = buildTrofeo(); trofeo.material.userData.propio = true; trofeo.position.set(0, 0, 2.6); scene.add(trofeo); // R6: trofeo de bloques delante del escalón de oro
   // Confeti: pool fijo de partículas que caen y se reciclan
   const N = 300, pos3 = new Float32Array(N * 3), col = new Float32Array(N * 3), vel = new Float32Array(N), c = new THREE.Color();
   for (let i = 0; i < N; i++) { pos3.set([(Math.random() - 0.5) * 20, Math.random() * 14, (Math.random() - 0.5) * 12], i * 3); vel[i] = 1.5 + Math.random() * 2; c.setHSL(Math.random(), 0.9, 0.55); col.set([c.r, c.g, c.b], i * 3); }
@@ -37,6 +39,7 @@ export function showChampion(camp, playerId, nuevos, { onNuevo, onMenu, fanfare 
   renderer.setAnimationLoop(t => {
     const dt = Math.min(0.05, (t - last) / 1000); last = t; const s = (t - t0) / 1000;
     cam.position.set(Math.sin(s * 0.3) * 12, 4.5, Math.cos(s * 0.3) * 12); cam.lookAt(0, 1.8, 0);
+    trofeo.rotation.y = s * 0.8; trofeo.position.y = Math.abs(Math.sin(s * 2)) * 0.15;
     modelos.forEach((m, i) => { m.rotation.y = Math.sin(s + i) * 0.4; animateRacer(m, s * 4, 3); });
     for (let i = 0; i < N; i++) { pos3[i * 3 + 1] -= vel[i] * dt; if (pos3[i * 3 + 1] < 0) pos3[i * 3 + 1] = 14; }
     g.attributes.position.needsUpdate = true; renderer.render(scene, cam);

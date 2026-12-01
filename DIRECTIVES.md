@@ -37,6 +37,7 @@ y las mueve a la sección "Hechas" con fecha. Si una orden choca con el ROADMAP,
   _Avance (Director, 2026-12-01, R3): Arena, HUD táctil, menú y resultados revisados con capturas; concha de 20th Century Boy y doble de D4C ya no tapan al jinete; resultados sin consejos encima → X11-X14 (HUD táctil, arco de salida, textos de impacto, menú) y R4 (Stands de cerca)._
   _Avance (Director, 2026-12-01, R4): D4C de perfil, Mandom (masa de placas con tubos y aguja) y Catch the Rainbow rehechos con referencia; concha de 20th Century Boy con casco y antenas; capturas a mitad de carrera → Fase 16 (Y1-Y9: equilibrio de roles, rutas, eventos, bugs y rendimiento)._
   _Avance (Director, 2026-12-01, R5): capturas de cada zona de evento y de resultados con maestría; bandidos de bloques con pañuelo, sombrero y lazo, señal de desprendimiento, nube de tormenta y aura dorada de maestría 3; zonas mal colocadas (río, dentro de montaña) y podio pequeño → Fase 17 (Z1-Z10, R6)._
+  _Avance (Director, 2026-12-01, R6): estampida con bisontes de bloques que cruzan, remolino de arena/nieve que gira y carruaje con caballo ida y vuelta (antes cajas simples); trofeo de bloques en la pantalla de campeón → Fase 18 (AA1-AA10, R7)._
   **Criterio:** comparar capturas de cerca y de lejos antes de cada commit visual; los FPS no deben empeorar de forma notable. Decisiones en `DECISIONS.md`.
 
 ## Hechas

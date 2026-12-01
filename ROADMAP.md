@@ -12,7 +12,7 @@ Spec: `docs/specs/fase21.md`. Capturas de R8 en `capturas/r8/` y `ETAPA=n node s
 - [ ] BB3 [dev] Menú con 3 modos a la vista (Campeonato, Contrarreloj, Desafío del día) + «Más modos ▸»; en móvil «¡A CORRER!» fijo abajo → §BB3
 - [ ] BB4 [dev] Rendimiento medido en móvil (`scripts/perf-movil.mjs`, CPU ×4, 390×844) y contador de draw calls fiable; cierra AA6/Y5/X10b/V11 → §BB4
 - [x] BB8 [dev] Tiempo hasta «¡YA!»: desglose por fase con `?debug` y recorte de la más cara (incluye QA-163) → §BB8
-- [ ] BB7 [dev] Ambiente sonoro por bioma (olas, viento, ranas, ciudad) por WebAudio → §BB7
+- [x] BB7 [dev] Ambiente sonoro por bioma (olas, viento, ranas, ciudad) por WebAudio → §BB7
 - [ ] MC2c [dev] E1: el río llega al mar (ría en la playa, solo render) → §MC2c
 - [ ] [opus] R9 Revisión visual tras BB1, BB2, BB5 y MC2b/MC2c: HUD vertical y táctil, salto en vuelo, cenital E1/E4/E5; Stands de cerca de los roles control y melee a media carrera.
 

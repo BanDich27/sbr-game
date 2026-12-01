@@ -64,6 +64,7 @@ import { lineaBanderas, buildCalles, buildBalizas } from './render/sinCaminoBloq
 import { buildAbrevaderos } from './render/abrevaderosBloque.js';
 import { buildAsentamientos } from './render/asentamientosBloque.js';
 import { buildHitos } from './render/hitosBloque.js';
+import { Ambiente } from './audio/ambiente.js';
 import { buildSaltos } from './render/saltosBloque.js';
 import { buildPlazas } from './render/plazasBloque.js';
 import { buildCharcas } from './render/charcasBloque.js';
@@ -255,7 +256,7 @@ document.addEventListener('visibilitychange', clearKeys);
 let saltoPulse = false, fbNoListo = -9, fbSprint = false, fbSprintT = -9;
 const input = { acel: 0, giro: 0, sprint: false, stand: false };
 
-const sfx = new Sfx();
+const sfx = new Sfx(); const ambiente = new Ambiente(sfx, stage); // BB7: ambiente sonoro por bioma
 const dust = new Dust(scene, stage.suelo), dustCampo = new Dust(scene, new THREE.Color(stage.suelo).multiplyScalar(0.85).getHex(), 60), splash = new Dust(scene, 0xcfe8ff, 60, 2.4); // P1: polvo por terreno y salpicaduras
 const chispas = new Dust(scene, 0xffd060, 48, 2.2); // X4: chispas del golpe cuerpo a cuerpo
 const polvo = (r) => { if ((opts.reducirDestellos || esBaja()) && Math.random() < 0.5) return; const t = r.terreno?.tipo; if (t === 'agua') { if (r.speed > 4) { splash.emit(r.x, r.z, r.heading, 0.2 + r.suelo, 0.8); splash.emit(r.x, r.z, r.heading, 0.2 + r.suelo, -0.8); } } else (t === 'campo' ? dustCampo : dust).emit(r.x, r.z, r.heading, 0.3 + r.suelo); };
@@ -624,6 +625,7 @@ function frame() {
   if (opts.calidad === 'auto' && race.state === 'carrera' && pres <= 0 && decidirCalidad(calEst, fpsMed, dt0)) { bajaAuto = true; try { sessionStorage.setItem('sbrBajaAuto', '1'); } catch {} aplicarOpciones(); aviso('Calidad reducida para ir más fluido'); }
   if (DEBUG) { fpsN++; fpsT += dt; if (fpsT >= 0.5) { dbg.textContent = `${Math.round(fpsN / fpsT)} FPS · ${renderer.info.render.calls} draw calls · ${renderer.info.render.triangles} tris`; fpsN = 0; fpsT = 0; } }
   sfx.update(player.speed, race.state === 'carrera' && !paused, race.stands.nPlayer, player.t, stage.id);
+  ambiente.update(dt, player.speed, race.state === 'carrera' && !paused && !replay && !player.finished); // BB7
   dustAcc += dt; if (dustAcc > 0.05) { dustAcc = 0; if (player.speed > 8 || (player.terreno?.tipo === 'agua' && player.speed > 4)) polvo(player); for (const { r } of rivals) if ((r.speed > 8 || (r.terreno?.tipo === 'agua' && r.speed > 4)) && Math.random() < 0.3) polvo(r); }
   track.monumento?.userData.update(performance.now() / 1000);
   celeb?.update(dt, performance.now() / 1000);

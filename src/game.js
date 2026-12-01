@@ -190,9 +190,10 @@ const vivosEl = document.createElement('div'); vivosEl.style.cssText = 'position
 const cola = colaLetreros(); // X1: los avisos pasan por una cola (sin pisarse) y se achican si hay un letrero principal (grito del Stand, cuenta atrás)
 function aviso(txt, prio = 1) { cola.pedir(txt, { prio, dur: 1.1, capa: 'secundario' }); }
 function pintaAvisos(dt) {
-  const t = cola.paso(dt).secundario, grande = !!(hud.shout.textContent || hud.cnt.textContent);
+  const cuenta = !!hud.cnt.textContent, t = cola.paso(cuenta ? 0 : dt).secundario, grande = !!(hud.shout.textContent || cuenta); // BB1: mientras se ve la cuenta atrás / «¡YA!» la cola secundaria espera (no se pierde)
   if (t) avisoEl.textContent = t;
-  avisoEl.style.opacity = t && race?.state !== 'resultados' ? 1 : 0; // R3: sin avisos sobre los resultados
+  if (typeof consejoEl !== 'undefined') consejoEl.style.visibility = innerHeight > innerWidth && grande ? 'hidden' : 'visible'; // BB1: en vertical el consejo se oculta con un aviso grande
+  avisoEl.style.opacity = t && !cuenta && race?.state !== 'resultados' ? 1 : 0; // R3: sin avisos sobre los resultados
   const bajo = innerHeight < 500; avisoEl.style.top = grande ? (bajo ? 'calc(22% + 12vh)' : 'calc(22% + min(96px, 14vh))') : '22%'; avisoEl.style.fontSize = grande ? (bajo ? '20px' : '26px') : (bajo ? '28px' : '40px'); // X13: offsets relativos al alto
 }
 // F7: bocadillos de rivalidad al adelantar / ser adelantado (frases cortas, canvas redibujado solo al activarse)

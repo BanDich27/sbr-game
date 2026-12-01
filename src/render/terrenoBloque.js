@@ -24,8 +24,8 @@ export function colorVertice(stage, base, x, z, h, pend, out) {
   const d = stage.decor;
   const hond = sm(-1.0, -3.2, h + (n2 - 0.5) * 1.6); // hondonadas y fondos de barranco
   if (d === 'playa') { const W = (stage.anchoMapa || 440) / 2; mezcla(out, base, k, 0x9aa860, 0.8 * sm(0.3, 0.75, (x + W) / (2 * W) + (n1 - 0.5) * 0.35)); } // MC-E1: arena junto al mar (oeste) → pradera costera seca tierra adentro
-  else if (d === 'pantano') mezcla(out, base, k, n2 > 0.5 ? 0x4e5a2c : 0x5d5634, 0.55 * sm(0.5, 0.72, n1)); // MC-E5: manchas oliva y de fango (no pradera uniforme)
-  else if (d === 'ciudad' && stage.largo) mezcla(out, base, k, n2 > 0.55 ? 0x8a7a52 : 0x7f9450, 0.9 * (1 - sm(0.2, 0.42, z / stage.largo + (n1 - 0.5) * 0.12))); // MC-E7: afueras de hierba y tierra (t < 0.3) → adoquín gris de la ciudad
+  else if (d === 'pantano') { const w = 0.55 * sm(0.5, 0.72, n1); mezcla(out, base, k, 0x4e5a2c, w); mezcla(out, base, k, 0x5d5634, w * sm(0.3, 0.7, n2)); } // MC-E5: manchas oliva y de fango (no pradera uniforme)
+  else if (d === 'ciudad' && stage.largo) { const w = 0.9 * (1 - sm(0.17, 0.235, z / stage.largo + (n1 - 0.5) * 0.04)); mezcla(out, base, k, 0x7f9450, w); mezcla(out, base, k, 0x8a7a52, w * 0.6 * sm(0.4, 0.8, n1)); } // MC-E7: afueras de hierba y tierra (t < 0.3) → adoquín gris de la ciudad
   if (d !== 'invierno' && hond > 0) { const f = 1 - 0.16 * hond; out.r *= f; out.g *= f * 1.02; out.b *= f; }
   mezcla(out, base, k, ROCA[d] ?? 0x8a8070, d === 'montana' ? sm(0.62, 1.0, pend + (n1 - 0.5) * 0.25) : sm(0.45, 0.9, pend + (n1 - 0.5) * 0.25)); // en montaña las laderas del relieve (amp 22) siguen verdes
   if (d === 'invierno') mezcla(out, base, k, NIEVE, sm(9, 15, h + (n1 - 0.5) * 6)); // N3i: en montaña los puertos (alto ≤ 16) no salen nevados
@@ -65,10 +65,11 @@ function geoTrozo(stage, base, R, x0, z0, paso, cx, cz) {
 
 export function buildTerreno(stage, track, R) {
   const grupo = new THREE.Group(), L = track.limites, base = new THREE.Color(stage.suelo);
-  const mat = materialSuelo(stage, 8); mat.vertexColors = true; mat.needsUpdate = true; // textura con repetición 1 por UV (uv = mundo / 8)
+  const matCiudad = materialSuelo(stage, 8); matCiudad.vertexColors = true; matCiudad.needsUpdate = true; // textura con repetición 1 por UV (uv = mundo / 8)
   const nx = Math.ceil((L.xMax - L.xMin) / TROZO), nz = Math.ceil((L.zMax - L.zMin) / TROZO);
+  let matAfueras = null; if (stage.decor === 'ciudad' && stage.largo) { matAfueras = materialSuelo({ ...stage, id: stage.id + 'afueras', decor: 'llanura' }, 8); matAfueras.vertexColors = true; } // MC-E7: las afueras con textura de hierba, no losas teñidas
   for (let b = 0; b < nz; b++) for (let a = 0; a < nx; a++) {
-    const x0 = L.xMin + a * TROZO, z0 = L.zMin + b * TROZO, cx = x0 + TROZO / 2, cz = z0 + TROZO / 2;
+    const x0 = L.xMin + a * TROZO, z0 = L.zMin + b * TROZO, cx = x0 + TROZO / 2, cz = z0 + TROZO / 2, mat = matAfueras && z0 + TROZO <= stage.largo * 0.25 ? matAfueras : matCiudad;
     const lod = new THREE.LOD(); lod.position.set(cx, 0, cz);
     lod.addLevel(new THREE.Mesh(geoTrozo(stage, base, R, x0, z0, CELDA, cx, cz), mat), 0);
     lod.addLevel(new THREE.Mesh(geoTrozo(stage, base, R, x0, z0, CELDA * 5, cx, cz), mat), LOD_LEJOS);

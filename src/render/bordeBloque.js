@@ -70,8 +70,11 @@ function ciudad(L, rnd, out) { // frente de edificios en N/S/O y muelle al E; Br
   const ladrillo = [0x9a4a32, 0x7a5a4a, 0x8a8a96, 0x9a8a78, 0x6a6a74, 0xa86a4a];
   lados(L, 22, 20, (x, z, nx, nz, tx, tz, lado) => {
     if (lado === 'E') return;
-    const H = 18 + rnd() * 34 + (lado === 'N' ? 14 : 0), W = 20 + rnd() * 4, D = 22, giro = Math.atan2(-tz, tx), c = ladrillo[Math.floor(rnd() * ladrillo.length)];
+    const t = (z - L.zMin) / (L.zMax - L.zMin), f = 0.12 + 0.88 * Math.min(1, Math.max(0, (t - 0.18) / 0.4)); // MC-E7: la ciudad crece hacia la meta (afueras con casas bajas y arboleda)
+    if (t < 0.3 && rnd() < 0.55 - t) { for (let k = 0; k < 2; k++) out.push(...arbol(PAL.llanura, x + tx * (rnd() - 0.5) * 16 + nx * rnd() * 8, -0.5, z + tz * (rnd() - 0.5) * 16 + nz * rnd() * 8, 1 + rnd() * 0.5, rnd)); return; }
+    const H = 6 + rnd() * 4 + f * (12 + rnd() * 30 + (lado === 'N' ? 14 : 0)), W = 20 + rnd() * 4, D = 22, giro = Math.atan2(-tz, tx), c = ladrillo[Math.floor(rnd() * ladrillo.length)];
     out.push([W, H + 8, D, c, x, H / 2 - 4, z, giro], [W + 0.8, 1.2, D + 0.8, 0x4a4542, x, H + 0.6, z, giro]);
+    if (H < 14) out.push([W * 0.9, 3.2, D * 0.62, 0x5a3a2e, x, H + 1.8, z, giro], [W * 0.7, 1.6, D * 0.3, 0x5a3a2e, x, H + 4, z, giro]); // tejado escalonado de casa baja
     const fx = x - nx * (D / 2 + 0.1), fz = z - nz * (D / 2 + 0.1); // fachada que mira al mapa: filas de ventanas
     for (let y = 4; y < H - 2; y += 4.2) out.push([W * 0.82, 1.6, 0.3, rnd() < 0.15 ? 0xf0d890 : 0x2c3440, fx, y, fz, giro]);
   });

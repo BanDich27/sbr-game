@@ -9,7 +9,7 @@ Spec: `docs/specs/fase22.md`. Ninguna tarea añade teclas.
 - [x] CC2 [dev] Cruces que se entienden: «Puente ← 40 m» en vez de «▬ 0 m · ▬ +19 m» (`mejorCruce`, carril pequeño, resto en minimapa) → §CC2
 - [x] CC3 [dev] Objetivo de etapa en píldora fija con progreso («Adelanta a 3 · 1/3») y premio al cumplirlo → §CC3
 - [x] CC4 [dev] Recompensa visible: $ y XP animados, tarjeta «¡Nuevo: …!», «Te faltan N podios para …» (`siguienteDesbloqueo`) → §CC4
-- [ ] CC5 [dev] Tutorial jugable de 10 s en la primera carrera (W → Shift → E, rivales al 70 %) → §CC5
+- [x] CC5 [dev] Tutorial jugable de 10 s en la primera carrera (W → Shift → E, rivales al 70 %) → §CC5
 - [x] CC8 [dev] Pulido de avisos: «Recargando»/«Falta Spin» pequeño, avisos de cruce/sprint/racha nunca en grande → §CC8
 - [ ] CC6 [dev] Resolución dinámica en táctil + sombras solo cerca (tras la tabla de BB4) → §CC6
 - [x] CC7 [dev] Medallas por tiempo en cada etapa (Contrarreloj y Carrera rápida) → §CC7

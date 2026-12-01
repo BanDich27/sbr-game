@@ -126,6 +126,7 @@ export class StandFx {
         const radio = 2.4 * (f.userData.base || f.scale.x || 1), tapa = u < 1.1 && Math.hypot(px, py, pz) < radio;
         f.userData.opa = (f.userData.opa ?? 1) + ((tapa ? 0.35 : 1) - (f.userData.opa ?? 1)) * Math.min(1, dt * 8); vis = Math.min(fixed, f.userData.opa);
       }
+      if (r.ai && this.camara) { const C = this.camara.position, dc = Math.hypot(f.position.x - C.x, f.position.z - C.z), obj = dc < 6 ? 0.35 : 1; f.userData.opa = (f.userData.opa ?? 1) + (obj - (f.userData.opa ?? 1)) * Math.min(1, dt * 8); vis = Math.min(fixed, f.userData.opa); } // Y6: la figura de un rival pegada a la cámara se vuelve translúcida
       setOpacidad(f, vis); f.position.set(r.x + cs * ox - sn * oz, (r.suelo || 0) + (of[2] || 0) + Math.sin(now * 3) * 0.15 + (1 - k) * 0.5, r.z - sn * ox - cs * oz);
       f.rotation.y = r.heading + (id === 'ball_breaker' ? Math.sin(now * 3) * 0.4 : 0);
       const u = f.userData.uña; if (u) u.rotation.y = now * 25;

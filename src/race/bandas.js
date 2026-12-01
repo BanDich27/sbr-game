@@ -6,7 +6,7 @@ export function construirBandas(stage, track) {
     const g = o.giro || 0, dx = Math.cos(g), dz = Math.sin(g), nx = -dz, nz = dx, cz = (o.t ?? 0) * L;
     if (o.tipo === 'bosque') { out.push({ tipo: 'bosque', t: o.t, cx: o.x || 0, cz, r: o.r, dx: 1, dz: 0, nx: 0, nz: 1, huecos: [] }); continue; }
     const huecos = [...(o.puentes || []).map(h => ({ tipo: 'puente', u: h.x, ancho: h.ancho })), ...(o.vados || []).map(h => ({ tipo: 'vado', u: h.x, ancho: h.ancho })), ...(o.pasos || []).map(h => ({ tipo: 'paso', u: h.x, ancho: h.ancho, alto: h.alto || 0 })), ...(o.calles || []).map(h => ({ tipo: 'calle', u: h.x, ancho: h.ancho }))]; // N2: manzanas = fila de edificios de lado a lado con calles
-    out.push({ tipo: o.tipo, t: o.t, cx: 0, cz, dx, dz, nx, nz, ancho: o.ancho, hondo: o.hondo, fondo: o.fondo, alto: o.alto, huecos, helado: !!o.helado, barro: !!o.barro, grietas: (o.grietas || []).map(h => ({ u: h.x, ancho: h.ancho })) }); // N3d: río helado (hielo + grietas de agua) / orillas de barro
+    out.push({ tipo: o.tipo, t: o.t, cx: 0, cz, dx, dz, nx, nz, ancho: o.ancho, hondo: o.hondo, saltos: (o.saltos || []).map(h => ({ u: h.x, ancho: h.ancho })), fondo: o.fondo, alto: o.alto, huecos, helado: !!o.helado, barro: !!o.barro, grietas: (o.grietas || []).map(h => ({ u: h.x, ancho: h.ancho })) }); // N3d: río helado (hielo + grietas de agua) / orillas de barro
   }
   return out;
 }
@@ -56,3 +56,26 @@ export function radioBosque(b, ang) {
   return b.r * (1 + k); // |k| ≤ 0.35
 }
 export const dentroBosque = (b, x, z) => Math.hypot(x - b.cx, z - b.cz) <= radioBosque(b, Math.atan2(z - b.cz, x - b.cx));
+
+// N4a: salto del barranco. Rampa de 12 u en cada orilla, 10 u de ancho, lejos de los puentes. A ≥ 80 % de la velocidad máxima el corredor vuela al otro lado;
+// con menos aterriza en el tajo: vuelve a la orilla de partida (−15 de resistencia y 1.5 s de parón). El campo de flujo NO lo usa (la IA va a los puentes).
+export const VY_SALTO = 19, RAMPA_SALTO = 18;
+export function zonaSalto(track, r) {
+  for (const b of track.bandas || []) {
+    if (b.tipo !== 'barranco' || !b.saltos?.length) continue;
+    const { u, v } = coordBanda(b, r.x, r.z), esp = b.ancho / 2;
+    for (const s of b.saltos) {
+      if (Math.abs(u - s.u) > s.ancho / 2 + 2) continue;
+      for (const lado of [-1, 1]) {
+        const d = lado * v; // d < 0: en la orilla `lado`... (d = distancia con signo hacia el tajo)
+        if (d >= -esp - RAMPA_SALTO && d <= -esp + 1 && Math.sin(r.heading) * b.nx * lado + Math.cos(r.heading) * b.nz * lado > 0.6 && r.speed > 6) return { b, lado, u: s.u };
+      }
+    }
+  }
+  return null;
+}
+// Vuelve a la orilla de partida (frente a la rampa), parado.
+export function caerBarranco(r, f) {
+  const b = f.b, esp = b.ancho / 2, v = -f.lado * (esp + 14);
+  r.x = b.cx + b.dx * f.u + b.nx * v; r.z = b.cz + b.dz * f.u + b.nz * v; r.speed = 0; r.y = 0; r.vy = 0; r.stamina = Math.max(0, r.stamina - 0.15); r.parado = 1.5; r.cayoBarranco = (r.cayoBarranco || 0) + 1;
+}

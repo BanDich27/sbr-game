@@ -116,3 +116,16 @@ console.log('OK: bandas (barranco con 3 puentes, campo conectado por los puentes
   for (let i = 0; i < arb.length; i++) for (let j = i + 1; j < arb.length; j++) if (Math.hypot(arb[i].x - arb[j].x, arb[i].z - arb[j].z) < 4) fail('árboles a < 4 u');
   console.log('N4/MC4: bosque irregular (variación ' + ((mx - mn) / bq.r * 100).toFixed(0) + ' %, ' + arb.length + ' árboles)');
 }
+// N4a: salto del barranco (E4: barranco t 0.42, salto en u = 75)
+{ const { Race } = await import('../src/race/race.js'), { Racer } = await import('../src/race/racer.js'), { RACERS } = await import('../src/data/racers.js');
+  const s4 = { ...STAGES.find(s => s.id === 4) }, t4 = new Track(s4), rs = RACERS.slice(0, 2).map(d => new Racer(d)), race = new Race(t4, rs); race.state = 'carrera';
+  const bb = t4.bandas.find(q => q.tipo === 'barranco'), sa = bb.saltos[0], esp = bb.ancho / 2;
+  if (!sa || bb.huecos.some(h => Math.abs(h.u - sa.u) < 40)) fail('salto lejos de los puentes (> 40 u)');
+  const corre = (frac) => { const r = rs[0]; r.x = bb.cx + bb.dx * sa.u - bb.nx * (esp + 40); r.z = bb.cz + bb.dz * sa.u - bb.nz * (esp + 40); r.heading = Math.atan2(bb.nx, bb.nz); r.dirMov = r.heading; r.speed = frac * r.maxSpeed(false); r.y = 0; r.vy = 0; r._vuelo = null; r.parado = 0; r.stamina = 1; r.cayoBarranco = 0;
+    for (let i = 0; i < 600; i++) { if (!r._vuelo) r.speed = frac * r.maxSpeed(false); race.update(1 / 60, [{ acel: 0, giro: 0 }, { acel: 0, giro: 0 }]); if (coordBanda(bb, r.x, r.z).v > esp + 4 || r.cayoBarranco) break; }
+    return { v: coordBanda(bb, r.x, r.z).v, cayo: r.cayoBarranco, st: r.stamina, parado: r.parado, r }; };
+  const rapido = corre(1); if (rapido.cayo || rapido.v < esp + 2) fail('a velocidad máxima el salto cruza: v=' + rapido.v.toFixed(1) + ' cayó=' + rapido.cayo);
+  const lento = corre(0.55); if (!lento.cayo || lento.v > -esp || lento.st > 0.9 || lento.parado <= 0) fail('a media velocidad cae y vuelve a la orilla de partida: ' + JSON.stringify({ v: lento.v, c: lento.cayo, st: lento.st }));
+  if (t4.campo && t4.campo.restante(bb.cx + bb.dx * sa.u + bb.nx * (esp + 10), bb.cz + bb.dz * sa.u + bb.nz * (esp + 10)) >= 5e4 === false) { /* el campo llega al otro lado por los puentes: bien */ }
+  const limite = corre(0.82); if (limite.cayo || limite.v < esp + 2) fail('a ≥ 80 % de la velocidad máxima el salto cruza: v=' + limite.v.toFixed(1));
+  console.log('OK: salto del barranco'); }

@@ -1,6 +1,7 @@
 import { crearAbrevaderos, ABREVADERO } from './abrevaderos.js';
 import { TECNICAS } from '../data/stands.js';
 import { LLUVIA } from '../data/clima.js';
+import { zonaSalto, caerBarranco, VY_SALTO } from './bandas.js';
 import { terrenoEn, construirRios, construirPozos, construirSuperficies } from './terrain.js';
 // Giro efectivo: a más velocidad, peor giro (B1).
 import { crearCb } from './combate.js';
@@ -32,16 +33,19 @@ export class Racer {
   }
   update(dt, input, track) {
     const fx = this.fx;
+    if (this.parado > 0) { this.parado -= dt; input = { acel: 0, giro: 0, sprint: false }; this.speed *= Math.max(0, 1 - 8 * dt); } // N4a: parón tras caer al barranco
+    if (this._vuelo && this.y <= 0) { const f = this._vuelo; this._vuelo = null; if (track.relieve?.muro(this.x, this.z)) caerBarranco(this, f); } // N4a: aterriza dentro del tajo = cae
+    else if (!this._vuelo && !this.finished) { const z = zonaSalto(track, this); if (z && this.y <= 0) { this._vuelo = z; this.y = 0.001; this.vy = Math.min(1, this.speed / (0.8 * this.maxSpeed(false))) * VY_SALTO; } } // N4a: rampa a ≥ 50 % de la velocidad máxima: salta; a ≥ 80 % cruza
     if (fx?.stun) { input = { acel: 0, giro: 0, sprint: false }; this.speed *= Math.max(0, 1 - 8 * dt); }
     // Salto (B3): por flanco, en suelo y con resistencia; en el aire casi no hay control.
     const aire = this.y > 0;
     if (input.salto && !aire && this.stamina > 0.08) { this.vy = this.mods.salto; this.y = 0.001; this.stamina -= 0.08 * (this.mods.costeSalto ?? 1); }
-    if (this.y > 0) { this.vy -= 20 * dt; this.y += this.vy * dt; if (this.y <= 0) { this.y = 0; this.vy = 0; } }
+    if (this.y > 0) { this.vy -= (this._vuelo ? 12 : 20) * dt; this.y += this.vy * dt; if (this.y <= 0) { this.y = 0; this.vy = 0; } }
     const enAire = this.y > 0;
     if (enAire) input = { ...input, acel: 0, giro: input.giro * 0.3 };
     const sprint = input.sprint && !this.cb.bloqueo && this.stamina > 0.02 && !this.exhausted && input.acel > 0;
     this.speed += input.acel * 22 * (this.mods.acel ?? 1) * dt;
-    this.speed *= 1 - 0.6 * dt;
+    if (!this._vuelo) this.speed *= 1 - 0.6 * dt; // N4a: el vuelo del barranco no pierde velocidad
     const max = this.maxSpeed(sprint);
     if (this.speed > max) this.speed += (max - this.speed) * Math.min(1, 4 * dt);
     this.speed = Math.max(-5, this.speed);
@@ -61,17 +65,17 @@ export class Racer {
     this.z += Math.cos(this.dirMov) * this.speed * dt;
     const R = track.relieve; // M1b: relieve del mapa abierto (solo si la etapa lo tiene)
     if (R) {
-      if (R.muro(this.x, this.z) && !R.muro(ox, oz)) { // pared: se desliza a lo largo de ella o se frena (si ya está dentro de una, puede salir)
+      if (!this._vuelo && R.muro(this.x, this.z) && !R.muro(ox, oz)) { // pared: se desliza a lo largo de ella o se frena (si ya está dentro de una, puede salir)
         if (!R.muro(this.x, oz)) this.z = oz; else if (!R.muro(ox, this.z)) this.x = ox; else { this.x = ox; this.z = oz; }
         this.speed *= 0.5;
       }
-      this.pend = R.pendiente(this.x, this.z, this.dirMov); this.suelo += (R.altura(this.x, this.z) - this.suelo) * Math.min(1, dt / 0.15);
+      this.pend = this._vuelo ? 0 : R.pendiente(this.x, this.z, this.dirMov); if (!this._vuelo) this.suelo += (R.altura(this.x, this.z) - this.suelo) * Math.min(1, dt / 0.15);
     } else { this.pend = 0; this.suelo = 0; }
     if (this.cb.dashT > 0) { // dash lateral (H7)
       const dx0 = this.x, dz0 = this.z; // QA-128: el dash tampoco atraviesa paredes
       this.cb.dashT -= dt;
       if (this.cb.dashDir) { this.x += -Math.cos(this.heading) * 18 * dt * this.cb.dashDir; this.z += Math.sin(this.heading) * 18 * dt * this.cb.dashDir; }
-      if (R && R.muro(this.x, this.z)) { this.x = dx0; this.z = dz0; }
+      if (R && !this._vuelo && R.muro(this.x, this.z)) { this.x = dx0; this.z = dz0; }
     }
 
     const L = track.limites;

@@ -22,7 +22,7 @@ export const STAGES = [
       [370, 820], [240, 900], [180, 1020]],
     suelo: 0xd9824a, cielo: 0xffb070, pista: 0xb86a3a,
     abierto: true, relieveFisico: true, sinCamino: true, largo: 1500, anchoMapa: 440, embudo: { desde: 0.86, ancho: 60 }, // N2: sin camino; cañón con 3 puentes, cordillera de mesas con garganta y puerto, segundo cañón y bosque de cactus; llegada por un cañón entre mesas
-    obstaculos: [{ tipo: 'barranco', t: 0.25, giro: 0.12, ancho: 28, hondo: 14, puentes: [{ x: -140, ancho: 12 }, { x: 10, ancho: 10 }, { x: 150, ancho: 12 }] },
+    obstaculos: [{ tipo: 'barranco', t: 0.25, giro: 0.12, ancho: 28, hondo: 14, saltos: [{ x: 70, ancho: 10 }], puentes: [{ x: -140, ancho: 12 }, { x: 10, ancho: 10 }, { x: 150, ancho: 12 }] },
       { tipo: 'bosque', t: 0.38, x: 90, r: 50 },
       { tipo: 'sierra', t: 0.52, giro: -0.08, fondo: 60, alto: 26, pasos: [{ x: -60, ancho: 24, alto: 0 }, { x: 120, ancho: 40, alto: 12 }] },
       { tipo: 'barranco', t: 0.72, giro: 0, ancho: 24, hondo: 10, puentes: [{ x: -100, ancho: 12 }, { x: 90, ancho: 12 }] }],
@@ -50,7 +50,7 @@ export const STAGES = [
     puntos: [[0, 0], [0, 300], [60, 520], [200, 640], [380, 680], [520, 780], [560, 960]],
     suelo: 0x9ac050, cielo: 0xa0d0ff, pista: 0xa08a5a,
     abierto: true, relieveFisico: true, sinCamino: true, largo: 1500, anchoMapa: 440, embudo: { desde: 0.9, ancho: 80 },
-    obstaculos: [{ tipo: 'barranco', t: 0.42, giro: -0.1, ancho: 26, hondo: 12, puentes: [{ x: -150, ancho: 12 }, { x: -10, ancho: 10 }, { x: 140, ancho: 14 }] },
+    obstaculos: [{ tipo: 'barranco', t: 0.42, giro: -0.1, ancho: 26, hondo: 12, saltos: [{ x: 75, ancho: 10 }], puentes: [{ x: -150, ancho: 12 }, { x: -10, ancho: 10 }, { x: 140, ancho: 14 }] },
       { tipo: 'sierra', t: 0.64, giro: 0, fondo: 70, alto: 32, pasos: [{ x: -100, ancho: 26, alto: 0 }, { x: 120, ancho: 44, alto: 14 }] },
       { tipo: 'rio', t: 0.2, giro: 0.15, ancho: 16, puentes: [{ x: -120, ancho: 12 }, { x: 70, ancho: 10 }], vados: [{ x: 160, ancho: 30 }] },
       { tipo: 'bosque', t: 0.8, x: -40, r: 70 }], // N1d/N1e/N1f // N1a: etapa de prueba SIN CAMINO (eje recto interno e invisible; spec sin-camino.md)
@@ -79,7 +79,7 @@ export const STAGES = [
     obstaculos: [{ tipo: 'sierra', t: 0.2, giro: -0.1, fondo: 66, alto: 30, pasos: [{ x: -130, ancho: 40, alto: 14 }, { x: 60, ancho: 24, alto: 0 }] },
       { tipo: 'rio', t: 0.38, giro: 0.08, ancho: 18, helado: true, puentes: [{ x: -60, ancho: 12 }], vados: [], grietas: [{ x: 100, ancho: 12 }, { x: -140, ancho: 9 }] },
       { tipo: 'bosque', t: 0.47, x: 50, r: 50 },
-      { tipo: 'barranco', t: 0.56, giro: -0.12, ancho: 26, hondo: 12, puentes: [{ x: -150, ancho: 12 }, { x: -20, ancho: 10 }, { x: 115, ancho: 14 }] },
+      { tipo: 'barranco', t: 0.56, giro: -0.12, ancho: 26, hondo: 12, saltos: [{ x: 40, ancho: 10 }], puentes: [{ x: -150, ancho: 12 }, { x: -20, ancho: 10 }, { x: 115, ancho: 14 }] },
       { tipo: 'sierra', t: 0.76, giro: 0.06, fondo: 60, alto: 30, pasos: [{ x: -80, ancho: 26, alto: 0 }, { x: 110, ancho: 40, alto: 14 }] }],
     relieve: { colinas: [{ t: 0.1, lado: 1, off: 80, r: 50, h: 18 }, { t: 0.45, lado: -1, off: 85, r: 55, h: 20 }, { t: 0.66, lado: 1, off: 80, r: 45, h: 16 }, { t: 0.84, lado: -1, off: 100, r: 40, h: 12 }] },
     terreno: { resistencia: 1.2 }, superficies: [{ tipo: 'hielo', t: 0.3, lado: 1, off: 100, r: 24 }, { tipo: 'hielo', t: 0.45, lado: 1, off: 32, r: 28 }, { tipo: 'hielo', t: 0.7, lado: -1, off: 30, r: 22 }], decor: 'invierno', peligro: null,

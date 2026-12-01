@@ -1,4 +1,4 @@
-// MC10: charcas del pantano (puro). 6-10 charcas de contorno irregular entre las bandas, lejos de cualquier hueco, asentamiento o hito.
+// MC10: charcas del pantano (puro). 6-10 charcas de contorno irregular entre las bandas (la distancia a las bandas deja libres sus huecos, asentamientos y hitos, que cuelgan de ellas), lejos de colinas y de otras charcas.
 import { radioBosque } from './bandas.js';
 export const FACTOR_CHARCA = 1.35; // el contorno llega a r·(1 ± 0.35)
 const hash = n => { let h = Math.imul(n | 0, 374761393) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };

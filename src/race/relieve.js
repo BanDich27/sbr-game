@@ -20,7 +20,7 @@ export function crearRelieve(stage, track) {
   const colinas = (cfg.colinas || []).map(c => ({ ...marco(c.t, c.lado, c.off), r: c.r, h: c.h }));
   const acantilados = (cfg.acantilados || []).map(a => ({ a: marco(a.t0, a.lado, a.off), b: marco(a.t1, a.lado, a.off), alto: a.alto }));
   const barrancos = (cfg.barrancos || []).map(b => { const c = marco(b.t, b.lado, b.off), q = marco(Math.min(1, b.t + 0.01), b.lado, b.off), l = Math.hypot(q.x - c.x, q.z - c.z) || 1; return { ...c, dx: (q.x - c.x) / l, dz: (q.z - c.z) / l, largo: b.largo, ancho: b.ancho, hondo: b.hondo }; });
-  const rios = stage.rios?.length || stage.puentes?.length || stage.obstaculos?.length ? (track.rios ||= construirRios(stage, track)) : []; // QA-127: lecho de los ríos a −1.5 u
+  const rios = stage.rios?.length || stage.puentes?.length || stage.obstaculos?.length || stage.decor === 'pantano' ? (track.rios ||= construirRios(stage, track)) : []; // QA-127: lecho de los ríos a −1.5 u
   const dRio = (x, z, r) => { const dx = r.bx - r.ax, dz = r.bz - r.az, u = Math.max(0, Math.min(1, ((x - r.ax) * dx + (z - r.az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - r.ax - u * dx, z - r.az - u * dz); };
   const bandas = track.bandas ||= construirBandas(stage, track); // N1d
   const emb = stage.embudo || null, p0 = pts[0], pm = track.meta;

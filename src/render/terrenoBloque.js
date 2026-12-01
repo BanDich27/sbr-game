@@ -33,7 +33,9 @@ export function colorVertice(stage, base, x, z, h, pend, out) {
 // Malla de un trozo con paso `paso` (non-indexed: normal plana por celda, color por vértice).
 function geoTrozo(stage, base, R, x0, z0, paso, cx, cz) {
   const n = Math.round(TROZO / paso), pos = [], col = [], uv = [], c = new THREE.Color();
-  const H = (x, z) => R.altura(x, z), e = Math.max(2, paso / 2), cols = new Float32Array((n + 1) * (n + 1) * 3);
+  const hp = paso / 2, H = paso <= CELDA ? (x, z) => R.altura(x, z) : (x, z) => { // MC12: en el LOD lejano los valles poco profundos (ríos, lecho a −1.5) se conservan: el nodo toma la altura mínima de su entorno, si no el agua queda tapada
+    const h = R.altura(x, z); let m = h; for (const [dx, dz] of [[hp, 0], [-hp, 0], [0, hp], [0, -hp]]) m = Math.min(m, R.altura(x + dx, z + dz));
+    return m < h - 0.6 && m > -3 ? m : h; }, e = Math.max(2, paso / 2), cols = new Float32Array((n + 1) * (n + 1) * 3);
   for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { // color de cada nodo una sola vez
     const x = x0 + i * paso, z = z0 + j * paso, pend = Math.hypot(H(x + e, z) - H(x - e, z), H(x, z + e) - H(x, z - e)) / (2 * e);
     colorVertice(stage, base, x, z, H(x, z), paso > CELDA ? pend * 1.3 : pend, c); const q = (j * (n + 1) + i) * 3; cols[q] = c.r; cols[q + 1] = c.g; cols[q + 2] = c.b;

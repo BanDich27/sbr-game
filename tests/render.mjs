@@ -33,7 +33,7 @@ for (const d of RACERS) {
 
 // 2) StandFx con escena y carrera falsas.
 const scene = { add() {} };
-const racer = { def: { id: 'test' }, x: 5, z: 5, heading: 0, st: { id: 'scary_monsters', efectos: [], def: { visual: { forma: 'dinosaurio', color: 0x3fa04a, aura: 0xb0ff80 } } } };
+const racer = { def: { id: 'test' }, x: 5, z: 5, heading: 0, st: { id: 'd4c', efectos: [], def: { visual: { forma: 'humanoide', color: 0x3fa04a, aura: 0xb0ff80 } } } };
 const modelo = new THREE.Object3D();
 const S = { events: [], proyectiles: [] };
 const race = { stands: S, racers: [racer], track: { length: 100, pointAt: (pt, P) => P.set(pt, 0, 0), tangentAt: (pt, T) => T.set(1, 0, 0) } };
@@ -53,6 +53,12 @@ S.proyectiles = [];
 fx.update(2); fx.update(0.01); // la figura se oculta en el frame siguiente a agotar t
 if (fig.visible || fx.aura.some(a => a.visible) || fx.proj[0].visible) fail('los efectos no se ocultan al terminar');
 
+// 2b) N00: Scary Monsters no saca figura fantasma: transforma al propio Diego (_dinoHasta) y deja el aura.
+{ const dg = { def: { id: 'diego' }, x: 0, z: 0, heading: 0, st: { id: 'scary_monsters', efectos: [], def: { visual: { forma: 'dinosaurio', color: 0x3a98b8, aura: 0xa0f0ff } } } };
+  const n0 = Object.keys(fx.figs).length; S.events.push({ tipo: 'activar', racer: dg }); fx.update(0.01);
+  if (Object.keys(fx.figs).length !== n0) fail('Scary Monsters no debe sacar figura de Stand aparte');
+  if (!(dg._dinoHasta > performance.now() / 1000)) fail('Scary Monsters debe transformar a Diego al activarse');
+  fx.update(2); fx.update(0.01); }
 // 2c) _anillo(): usa un anillo libre; si todos están ocupados, recicla el más antiguo (mayor t).
 fx.aura.forEach((a, i) => { a.visible = true; a.userData.t = i * 0.1; });
 if (fx._anillo() !== fx.aura[5]) fail('_anillo no recicla el anillo más antiguo');

@@ -1,29 +1,29 @@
 // O13/O14 (estilo bloque, directiva 2026-11-30): criaturas de bloques por código que sustituyen a los GLB Quaternius
 // (raptor de Scary Monsters y bisonte de la estampida). Mismas reglas que bloque.js: cajas limpias, color liso, fusionadas.
 import * as THREE from 'three';
-import { B, piv, fusionar } from './bloque.js';
+import { B, piv, fusionar, mesh, tex, matTex } from './bloque.js';
 import { hornearPiezas } from './ciudadBloque.js';
 
 // ---- O13: velociraptor de Scary Monsters. Mira a +Z, origen en la cadera. Opciones:
 // montado: piernas abiertas a horcajadas (Diego sobre su caballo); casco: color del casco de jockey de Diego (o null);
 // cuerpo/vientre/oscuro: colores (la figura de Stand usa los del Stand).
 // userData.mixer.update(dt) anima cola, mandíbula y cabeza (misma interfaz que el AnimationMixer del GLB al que sustituye).
-export function raptorBloque({ montado = false, casco = null, cuerpo = 0x3fa04a, vientre = 0x8fdc6a, oscuro = 0x23662c, garra = 0xf4f0e0, extra = null } = {}) {
+export function raptorBloque({ montado = false, casco = null, cuerpo = 0x3fa04a, vientre = 0x8fdc6a, oscuro = 0x23662c, garra = 0xf4f0e0, extra = null, torso = cuerpo, muslo = cuerpo, brazo = cuerpo, ojo = 0xffd23a, pupila = 0x101010, cabeza = 1 } = {}) {
   const g = new THREE.Group(), r = piv(g, 0, 0, 0);
   // tronco: pelvis + pecho algo más alto (postura horizontal con el pecho erguido)
-  B(r, 0.62, 0.6, 0.9, cuerpo, 0, 0.12, 0.05, -0.12);
-  B(r, 0.56, 0.62, 0.62, cuerpo, 0, 0.3, 0.68, -0.3);
+  B(r, 0.62, 0.6, 0.9, torso, 0, 0.12, 0.05, -0.12);
+  B(r, 0.56, 0.62, 0.62, torso, 0, 0.3, 0.68, -0.3);
   B(r, 0.5, 0.16, 1.1, vientre, 0, -0.14, 0.35, -0.2);
   for (let i = 0; i < 4; i++) B(r, 0.14, 0.1, 0.22, oscuro, 0, 0.45 + i * 0.05, -0.25 + i * 0.3, -0.2); // franjas del lomo
   // cuello y cabeza
   B(r, 0.32, 0.6, 0.34, cuerpo, 0, 0.72, 1.0, 0.55);
   B(r, 0.24, 0.5, 0.06, vientre, 0, 0.64, 1.14, 0.55);
-  const cab = piv(r, 0, 1.02, 1.18);
+  const cab = piv(r, 0, 1.02, 1.18); cab.scale.setScalar(cabeza);
   B(cab, 0.44, 0.38, 0.58, cuerpo, 0, 0, 0.14);
   B(cab, 0.34, 0.24, 0.42, cuerpo, 0, -0.04, 0.6);
   B(cab, 0.36, 0.06, 0.5, oscuro, 0, 0.17, 0.3); // ceja/cresta
   for (const s of [-1, 1]) {
-    B(cab, 0.03, 0.12, 0.14, 0xffd23a, s * 0.225, 0.05, 0.22); B(cab, 0.035, 0.08, 0.05, 0x101010, s * 0.23, 0.05, 0.25); // ojo amarillo
+    B(cab, 0.03, 0.12, 0.14, ojo, s * 0.225, 0.05, 0.22); B(cab, 0.035, 0.08, 0.05, pupila, s * 0.23, 0.05, 0.25); // ojo
     B(cab, 0.03, 0.04, 0.04, 0x101010, s * 0.1, 0.02, 0.81); // narina
     for (let i = 0; i < 4; i++) B(cab, 0.04, 0.07, 0.04, 0xf4f0e0, s * 0.15, -0.18, 0.45 + i * 0.1); // dientes de arriba
   }
@@ -47,14 +47,14 @@ export function raptorBloque({ montado = false, casco = null, cuerpo = 0x3fa04a,
     const h = piv(r, s * 0.3, 0.32, 0.9); h.rotation.set(0.6, 0, s * 0.15);
     B(h, 0.12, 0.3, 0.14, cuerpo, 0, -0.14, 0);
     const c = piv(h, 0, -0.28, 0); c.rotation.x = -1.1;
-    B(c, 0.11, 0.26, 0.12, cuerpo, 0, -0.12, 0);
+    B(c, 0.11, 0.26, 0.12, brazo, 0, -0.12, 0);
     for (let i = 0; i < 3; i++) B(c, 0.03, 0.12, 0.03, garra, (i - 1) * 0.035, -0.3, 0.03);
   }
   // patas: muslo -> espinilla -> metatarso + pie con garra en hoz
   for (const s of [-1, 1]) {
     const cad = piv(r, s * 0.3, -0.02, 0.05);
     if (montado) cad.rotation.set(-1.0, 0, s * 0.55); else cad.rotation.x = -0.6;
-    B(cad, 0.26, 0.5, 0.36, cuerpo, 0, -0.22, 0);
+    B(cad, 0.26, 0.5, 0.36, muslo, 0, -0.22, 0);
     const rod = piv(cad, 0, -0.46, 0); rod.rotation.x = montado ? 1.5 : 1.15;
     B(rod, 0.16, 0.48, 0.18, cuerpo, 0, -0.22, 0);
     const tob = piv(rod, 0, -0.46, 0); tob.rotation.x = montado ? -0.4 : -0.55;
@@ -73,10 +73,45 @@ export function raptorBloque({ montado = false, casco = null, cuerpo = 0x3fa04a,
   return g;
 }
 
+// N00 (directiva 2026-12-01): Diego transformado por Scary Monsters. No es un dinosaurio genérico ni un Stand aparte:
+// es el propio Diego hecho raptor. Piel turquesa de su jersey con la rejilla dorada (que en el Stand es la del vientre),
+// rayas azul marino del lomo, ojos verdes con ceja dura y labios verde oscuro, casco de jockey con «DIO» y colgantes,
+// melena rubia por los lados y la nuca, púas doradas del Stand saliendo del casco, guantes marrones y muslos beige.
+const PIEL_D = 0x4aaec4, VIENTRE_D = 0xa8e4ee, MARINO = 0x1a3a70, ORO = 0xe0b830;
+const decalD = (p, w, h, t, x, y, z, ry = 0) => mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true }), p, x, y, z, 0, ry);
+export function raptorDiego({ montado = false, pelo = 0xf0d070, casco = 0x5ab0b8 } = {}) {
+  const rejilla = matTex('escamasDiego', tex('escamasDiego', 64, 64, g => {
+    g.fillStyle = '#4aaec4'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#3e9cb4'; for (let y = 0; y < 64; y += 8) for (let x = (y / 8 % 2) * 4; x < 64; x += 8) g.fillRect(x, y, 4, 3); // escamas
+    g.strokeStyle = '#e0c860'; g.lineWidth = 2.5; for (let i = -64; i < 128; i += 21) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 64, 64); g.stroke(); g.beginPath(); g.moveTo(i + 64, 0); g.lineTo(i, 64); g.stroke(); }
+  }));
+  const dio = tex('dio', 64, 24, g => { g.font = 'bold 22px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = '#1a4a50'; g.strokeText('DIO', 32, 13); g.fillStyle = '#d8f8f8'; g.fillText('DIO', 32, 13); });
+  const cOsc = new THREE.Color(casco).multiplyScalar(0.75).getHex();
+  return raptorBloque({ montado, cuerpo: PIEL_D, vientre: VIENTRE_D, oscuro: MARINO, garra: 0xf0c020, torso: rejilla, muslo: 0xd8c8a0, brazo: 0xa06a2a,
+    ojo: 0xf4f4f0, pupila: 0x2a8a4a, cabeza: 1.3, extra: (r, cab) => {
+      // cuello alto del jersey y rayas marino del cuello (como el Stand)
+      B(r, 0.42, 0.24, 0.44, rejilla, 0, 0.5, 0.86, 0.55);
+      for (const s of [-1, 1]) for (let i = 0; i < 3; i++) B(r, 0.03, 0.06, 0.2, MARINO, s * 0.165, 0.68 + i * 0.12, 0.98 + i * 0.06, 0.55);
+      // cara de Diego: ceja dura inclinada, labios verde oscuro, boca roja
+      for (const s of [-1, 1]) { B(cab, 0.05, 0.045, 0.2, 0x8a7030, s * 0.23, 0.14, 0.22, 0.25); B(cab, 0.03, 0.035, 0.42, 0x3a6a2a, s * 0.172, -0.15, 0.6); }
+      B(cab, 0.26, 0.03, 0.4, 0xa03030, 0, -0.165, 0.6);
+      // casco de jockey con «DIO» delante, detrás y a los lados; visera y colgantes
+      B(cab, 0.52, 0.2, 0.54, casco, 0, 0.28, 0.06); B(cab, 0.42, 0.08, 0.44, casco, 0, 0.41, 0.06); B(cab, 0.44, 0.04, 0.2, cOsc, 0, 0.2, 0.42, 0.12);
+      decalD(cab, 0.4, 0.15, dio, 0, 0.29, 0.335); decalD(cab, 0.4, 0.15, dio, 0, 0.29, -0.215, Math.PI);
+      for (const s of [-1, 1]) { decalD(cab, 0.36, 0.13, dio, s * 0.265, 0.29, 0.06, s * Math.PI / 2);
+        B(cab, 0.025, 0.24, 0.025, 0x2a2a2a, s * 0.27, 0.08, -0.02); B(cab, 0.04, 0.12, 0.09, 0xc8c8b0, s * 0.275, -0.08, -0.02); }
+      // púas doradas de Scary Monsters asomando por detrás del casco
+      for (let i = 0; i < 5; i++) { const a = -0.9 + i * 0.45, pz = piv(cab, Math.sin(a) * 0.2, 0.34, -0.16); pz.rotation.set(-0.8, 0, -a * 0.9); B(pz, 0.03, 0.26, 0.03, ORO, 0, 0.13, 0); B(pz, 0.07, 0.07, 0.07, 0xf0c020, 0, 0.27, 0); }
+      // melena rubia lisa: mechones sobre la frente, a los lados hasta la mandíbula y por la nuca
+      for (let i = 0; i < 4; i++) B(cab, 0.09, 0.12, 0.05, pelo, -0.15 + i * 0.1, 0.14 - (i % 2) * 0.03, 0.44, 0, 0, -0.3);
+      for (const s of [-1, 1]) { B(cab, 0.07, 0.36, 0.34, pelo, s * 0.25, -0.02, -0.02); B(cab, 0.07, 0.2, 0.08, pelo, s * 0.25, -0.16, 0.18, 0, 0, s * 0.1); }
+      for (let i = 0; i < 5; i++) B(cab, 0.1, 0.42 + (i % 2) * 0.1, 0.06, pelo, -0.2 + i * 0.1, -0.08 - (i % 2) * 0.05, -0.19, 0.35);
+    } });
+}
+
 // Raptor para el modelo del corredor (Diego transformado). Origen = el de `rider` (0,4 sobre las caderas del jinete).
-export function raptorJinete(montado, casco) {
-  const g = raptorBloque({ montado, casco });
-  g.position.set(0, montado ? -0.32 : -0.18, montado ? -0.3 : 0); g.scale.setScalar(montado ? 0.68 : 0.9); // montado: más pequeño y atrás, sin tapar la cabeza del caballo
+export function raptorJinete(montado, d = null) {
+  const g = d ? raptorDiego({ montado, pelo: d.look.pelo, casco: d.look.acento }) : raptorBloque({ montado });
+  g.position.set(0, montado ? -0.32 : -0.18, montado ? -0.3 : 0); g.scale.setScalar(montado ? 0.74 : 0.95); // montado: algo atrás, sin tapar la cabeza del caballo
   g.visible = false; return g;
 }
 

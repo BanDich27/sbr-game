@@ -103,6 +103,10 @@ export class StandFx {
       if (e.tipo === 'activar' && e.definitivo && this.onEvento) this.onEvento('definitivo', e.racer, e);
       if (e.tipo !== 'activar') continue;
       const r = e.racer, v = r.st.def.visual; if (!v) { this.tecnica(r); continue; }
+      if (r.st.id === 'scary_monsters') { // N00: sin Stand fantasma aparte: el propio Diego se transforma en raptor (estadoAnim.dino)
+        r._dinoHasta = Math.max(r._dinoHasta || 0, now + Math.max(1.2, e.dur || 1.2));
+        const a = this._anillo(); if (a) { a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(v.aura); } continue;
+      }
       const f = this.fig(r.st.id, v, r.st.act || 1); if (!(f.userData.t > 0.3)) { f.userData.t0 = 0; f.userData.opa = 1; } f.userData.t = Math.max(1.2, e.dur || 1.2); f.userData.racer = r;
       if (r === this.maestro && !f.userData.dorada) { f.userData.dorada = true; for (const [m] of f.userData.mats || []) if (m.emissive) { m.emissive.setHex(0xffc830); m.emissiveIntensity = 0.45; } } // Y8b/R5: maestría 3 = figura con brillo dorado
       const a = this._anillo(); if (a) { a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(v.aura); }

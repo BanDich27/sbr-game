@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { toonMesh } from './toon.js';
 import { humanoideBloque, B, piv, fusionar, mesh, estrella } from './bloque.js';
-import { raptorBloque } from './criaturasBloque.js';
+import { raptorDiego } from './criaturasBloque.js';
 // Figuras de Stands (spec stands-figuras.md G6-G7). Cada figura: grupo con origen en el suelo, mirando a +z.
 // P1 (directiva 2026-11-30, parecido real): rehechas una a una mirando la ficha Infobox del manga
 // (`referencias/<id>_N.png`, ver docs/specs/fichas-visuales.md). Estilo bloque, pero con la silueta y los colores de cada Stand.
@@ -204,15 +204,10 @@ export function conchaVeinte() {
   fusionar(g); return g;
 }
 
-// ---- Scary Monsters: velociraptor azul turquesa, rayas azul marino, rejilla dorada en el vientre, corona de púas doradas y garras amarillas
+// ---- Scary Monsters (N00): no hay figura fantasma aparte; en carrera Diego se transforma (characters.js). Para la galería
+// de Stands se muestra el mismo Diego-raptor de pie.
 function scaryMonsters() {
-  const g = new THREE.Group();
-  const r = raptorBloque({ cuerpo: 0x3a98b8, vientre: 0xa8e4ee, oscuro: 0x1a3a70, garra: 0xf0c020, extra: (cu, cab) => {
-    for (let i = 0; i < 7; i++) { const a = -1.2 + i * 0.4; const pz = piv(cab, Math.sin(a) * 0.18, 0.18, -0.1 - Math.cos(a) * 0.04); pz.rotation.set(-0.35, 0, -a * 0.85); B(pz, 0.035, 0.34, 0.035, 0xe0a820, 0, 0.17, 0); B(pz, 0.08, 0.08, 0.08, 0xf0c020, 0, 0.36, 0); }
-    for (const s of [-1, 1]) { for (let i = 0; i < 3; i++) { B(cu, 0.03, 0.5, 0.03, 0xe0c040, s * 0.285, 0.28, 0.5 + i * 0.16, -0.3); B(cu, 0.03, 0.03, 0.5, 0xe0c040, s * 0.285, 0.12 + i * 0.16, 0.66, -0.3); }
-      for (let i = 0; i < 3; i++) B(cu, 0.03, 0.08, 0.2, 0x1a3a70, s * 0.165, 0.62 + i * 0.12, 0.95 + i * 0.05, 0.55); }
-  } });
-  r.position.y = 0.95; g.add(r); g.scale.setScalar(1.35); return g;
+  const g = new THREE.Group(), r = raptorDiego(); r.position.y = 0.95; g.add(r); g.scale.setScalar(1.35); return g;
 }
 
 // ---- Oh! Lonesome Me: Mountain Tim troceado (sombrero de cebra, chal de leopardo, camisa gris, guantes morados) y unido por su cuerda

@@ -240,7 +240,7 @@ function buildRacerBloque(d, alto) {
   }
   g.add(rider); g.userData.parts = parts;
   parts.legs = d.caballo ? null : J.piernas; parts.rig = J.rig;
-  if (d.stand === 'scary_monsters') { parts.humano = rider.children.slice(); parts.dino = raptorJinete(!!d.caballo, d.look.acento); rider.add(parts.dino); } // O13: raptor de bloques
+  if (d.stand === 'scary_monsters') { parts.humano = rider.children.slice(); parts.dino = raptorJinete(!!d.caballo, d); rider.add(parts.dino); } // O13: raptor de bloques
   return g;
 }
 

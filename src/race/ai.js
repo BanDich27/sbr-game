@@ -4,6 +4,7 @@ import { tomaAtajo } from './atajos.js';
 import { construirSuperficies } from './terrain.js';
 import { iaDe } from '../data/ia.js';
 import { recolocar } from './recovery.js';
+import { coordBanda } from './bandas.js';
 const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
 // IA de rivales: sigue la pista con carril propio, ritmo por stats y goma elástica suave.
 export function initAi(r, opts = { dificultad: 'normal', etapa: 0 }) {
@@ -49,6 +50,18 @@ export function aiInput(r, race, player, dt = 1 / 60) {
       const e = 6, gx = C.restante(r.x + e, r.z) - C.restante(r.x - e, r.z), gz = C.restante(r.x, r.z + e) - C.restante(r.x, r.z - e);
       let bx = -gx, bz = -gz; const bl = Math.hypot(bx, bz);
       if (bl > 0.5) { bx /= bl; bz /= bl; const pp = pesoPasillo > 0 ? Math.max(-1, Math.min(1, (pasObj - (-r.x)) / 40)) * (r.t < 0.38 ? 0.9 : 0) * Math.min(1, pesoPasillo / 0.6) : 0; /* el carril solo reparte a los rivales antes del primer barranco; después manda el gradiente */ bx += -pp; const l2 = Math.hypot(bx, bz) || 1; tx = r.x + bx / l2 * 30; tz = r.z + bz / l2 * 30; }
+      { // N3b: al acercarse a una banda con huecos (puente/paso/vado/calle) apunta al CENTRO del hueco (antes de la banda) y lo cruza en línea recta; el gradiente solo decide qué hueco
+        let mejorB = null, mejorV = -Infinity;
+        for (const b of track.bandas || []) { if (!b.huecos.length) continue; const c = coordBanda(b, r.x, r.z), esp = (b.fondo || b.ancho || 20) / 2; if (c.v > esp + 4 || c.v < -140 || c.v < mejorV) continue; mejorB = { b, c, esp }; mejorV = c.v; }
+        if (mejorB) {
+          const { b, c, esp } = mejorB; let mh = null, mc = Infinity;
+          for (const h of b.huecos) { const px = b.cx + b.dx * h.u + b.nx * (esp + 14), pz = b.cz + b.dz * h.u + b.nz * (esp + 14), cost = Math.hypot(h.u - c.u, c.v) + C.restante(px, pz); if (cost < mc) { mc = cost; mh = h; } }
+          if (mh) {
+            const dentro = Math.abs(c.u - mh.u) <= mh.ancho / 2 + 2, vv = dentro ? esp + 14 : -esp - 16; // alineado con el hueco: lo cruza; si no, va al punto de aproximación frente a él
+            tx = b.cx + b.dx * (dentro ? mh.u : mh.u) + b.nx * vv; tz = b.cz + b.dz * mh.u + b.nz * vv;
+          }
+        }
+      }
     }
   }
   if (P.desvioPartes && race.partes) { const pa = race.partes.find(q => !q.dueño && Math.hypot(q.x - r.x, q.z - r.z) < (track.campo ? Math.max(P.desvioPartes, 200) : P.desvioPartes)); if (pa && (!track.relieve || [0.25, 0.5, 0.75, 1].every(k => !track.relieve.muro(r.x + (pa.x - r.x) * k, r.z + (pa.z - r.z) * k)))) { tx = pa.x; tz = pa.z; } } // Pocoloco va a por las partes

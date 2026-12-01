@@ -158,7 +158,7 @@ function pintaObjetivo() {
   if (modo === 'campeonato' && camp.etapaActual === ULTIMA_ETAPA_CAMPEONATO && !finalAvisado && race.state === 'carrera' && race.time > 1.6) { finalAvisado = true; aviso('¡GRAN FINAL! PUNTOS ×1,5', 3); } // AA4
   if (!objetivoEtapa) return; if (race.state === 'resultados' || (!opts.hudCompleto && race.time > 6)) { objEl.style.display = 'none'; return; } objEl.style.display = 'block'; /* JS7: el objetivo solo se ve 6 s (salvo HUD completo) */
   if (innerWidth >= 600) Object.assign(objEl.style, { left: '50%', right: 'auto', top: '54px', transform: 'translateX(-50%)', maxWidth: '60vw', textAlign: 'center', fontSize: '14px' }); // QA-177: al girar a horizontal se restaura
-  else Object.assign(objEl.style, { left: 'auto', right: '12px', top: '156px', transform: 'none', maxWidth: '46vw', textAlign: 'right', fontSize: '12px' }); // AA5: en vertical bajo la clasificación
+  else Object.assign(objEl.style, { left: 'auto', right: '12px', top: (Math.max(...['h-pos', 'h-tabla'].map(i => { const e = document.getElementById(i); return e && e.offsetHeight ? e.getBoundingClientRect().bottom : 0; }), 50) + 6) + 'px', transform: 'none', maxWidth: '46vw', textAlign: 'right', fontSize: '12px' }); // AA5: en vertical bajo la clasificación
   const nem = nemId ? race.racers.find(x => x.def.id === nemId) : null, ok = cumple(objetivoEtapa, { sprintPts: player.sprintPts, sprintsOro: player.sprintsOro, stamina: player.stamina, partes: player.partes, aciertos: player.aciertos, zonaGolpes: player.zonaGolpes, delanteNemesis: !!nem && player.t > nem.t, finished: true }) && objetivoEtapa.id !== 'resistencia' && objetivoEtapa.id !== 'nemesis' && objetivoEtapa.id !== 'zonas';
   if (ok && !objHecho) { objHecho = true; aviso('¡OBJETIVO CUMPLIDO!', 2); }
   objEl.innerHTML = (objHecho ? '<s style="opacity:.6">' : '') + '🎯 ' + objetivoEtapa.texto + (objHecho ? '</s> ✔' : '');
@@ -352,7 +352,7 @@ const flash = Object.assign(document.createElement('div'), {});
 flash.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:#b08a50;opacity:0;mix-blend-mode:multiply;z-index:0';
 document.body.appendChild(flash);
 // P10: consejos contextuales (solo Campeonato/Exploración en la etapa 1; cada uno una vez, guardados en localStorage)
-const consejoEl = document.createElement('div'); consejoEl.style.cssText = 'position:fixed;' + (innerHeight > innerWidth ? 'top:150px;' : 'bottom:14%;') + 'left:50%;transform:translateX(-50%);max-width:80%;padding:8px 16px;background:#000b;color:#fff;font:bold 16px sans-serif;border:2px solid #ffd34a;border-radius:8px;z-index:6;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center'; document.body.appendChild(consejoEl);
+const consejoEl = document.createElement('div'); consejoEl.style.cssText = 'position:fixed;' + (innerHeight > innerWidth ? 'top:56%;' : 'bottom:14%;') + 'left:50%;transform:translateX(-50%);max-width:min(92vw,420px);padding:8px 16px;background:#000b;color:#fff;font:bold 16px sans-serif;border:2px solid #ffd34a;border-radius:8px;z-index:6;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center'; document.body.appendChild(consejoEl);
 let consejoT = 0; const consejosVistos = (() => { try { const v = JSON.parse(localStorage.getItem('sbrConsejos')); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch { return []; } })();
 function consejos(dt) {
   if (consejoT > 0 && (consejoT -= dt) <= 0) consejoEl.style.opacity = 0;

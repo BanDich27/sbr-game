@@ -1,3 +1,4 @@
+import { qDe } from '../stands/standSystem.js';
 import * as THREE from 'three';
 import { DIFICULTADES } from '../data/dificultad.js';
 import { tomaAtajo } from './atajos.js';
@@ -58,7 +59,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
           for (const h of b.huecos) { const px = b.cx + b.dx * h.u + b.nx * (esp + 14), pz = b.cz + b.dz * h.u + b.nz * (esp + 14), cost = Math.hypot(h.u - c.u, c.v) + C.restante(px, pz) - (a.huecoFijo === h ? 25 : 0) - (r.stamina < 0.5 && track.abrevaderos?.some(w => w.hueco === h && !w.usados.has(r)) ? 15 : 0); /* N4: compromiso con el hueco elegido (sin oscilar entre dos) */ if (cost < mc) { mc = cost; mh = h; } }
           if (mh) { a.huecoFijo = mh; a.bandaFija = b; }
           if (mh) {
-            const dentro = Math.abs(c.u - mh.u) <= mh.ancho / 2 + 2, vv = dentro ? esp + 14 : -esp - 16; // alineado con el hueco: lo cruza; si no, va al punto de aproximación frente a él
+            const dentro = Math.abs(c.u - mh.u) <= mh.ancho / 2 + 2, vv = dentro ? esp + 14 : -esp - 16 - Math.min(26, Math.abs(c.u - mh.u) * 0.8); /* N4: más recorrido de alineación cuanto más torcido llega */ // alineado con el hueco: lo cruza; si no, va al punto de aproximación frente a él
             tx = b.cx + b.dx * (dentro ? mh.u : mh.u) + b.nx * vv; tz = b.cz + b.dz * mh.u + b.nz * vv;
           }
         }
@@ -75,6 +76,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     const ang = Math.atan2(tx - r.x, tz - r.z), M = track.relieve.muro, libre = an => !M(r.x + Math.sin(an) * 9, r.z + Math.cos(an) * 9) && !M(r.x + Math.sin(an) * 5, r.z + Math.cos(an) * 5);
     if (!libre(ang)) for (const o of [0.35, -0.35, 0.7, -0.7, 1.1, -1.1]) if (libre(ang + o)) { tx = r.x + Math.sin(ang + o) * 30; tz = r.z + Math.cos(ang + o) * 30; break; }
   }
+  a.tgt = [tx, tz]; // depuración (tests)
   let d = Math.atan2(tx - r.x, tz - r.z) - r.heading;
   d = Math.atan2(Math.sin(d), Math.cos(d));
   // Evitación: 3 sondas (frente, ±25°) a 12 u contra obstáculos no saltables; gira hacia la sonda libre.
@@ -125,7 +127,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     } }
   // H1: movimientos 2 y 3 (Q/F): con la espera propia y solo si el slot 0 no se lanza ahora
   let mov = 0; a.movEspera = (a.movEspera ?? 2) - dt;
-  if (!quiere && race.state === 'carrera' && a.movEspera <= 0) for (const sl of (r.spin >= 1 && !(P.gastoSpin === false && r.t < 0.7) ? [3, 1, 2] : [1, 2])) {
+  if (!quiere && race.state === 'carrera' && a.movEspera <= 0) for (const sl of (r.spin >= 1 && !(P.gastoSpin === false && r.t < 0.7) ? [3, qDe(r.st.def)] : [qDe(r.st.def)])) { // JS5: la IA usa solo E, la Q elegida y la definitiva
     if (!race.stands.aiWants(r, sl) || Math.random() > D.standIA * 0.6) continue;
     mov = sl; a.movEspera = 2 + Math.random() * 3;
     const o = ['projectile', 'melee'].includes((sl === 3 ? r.st.def.definitivo : r.st.def.extra[sl - 1]).efecto.tipo) && (race.stands.rivalAhead(r, 80) || race.stands.rivalAhead(r, 400));
@@ -134,7 +136,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
   }
   // H7: combate ligero. Golpea con probabilidad por segundo si hay rival al alcance; bloquea o esquiva proyectiles cercanos.
   let golpe = false, bloqueo = false, dash = null;
-  if (race.state === 'carrera') {
+  if (race.state === 'carrera' && race.arena) { // JS6: golpe/bloqueo/dash solo en la Arena
     if (race.stands.enConoMejor(r, 1.2, 5, false) && Math.random() < (D.agresividad ?? 1.5) * (P.agresividad ?? 1) * dt) golpe = true;
     const amenaza = race.stands.proyectiles.some(p => p.owner !== r && Math.hypot(p.x - r.x, p.z - r.z) < 12 && (r.x - p.x) * p.vx + (r.z - p.z) * p.vz > 0);
     if (amenaza && Math.random() > D.error) bloqueo = true;

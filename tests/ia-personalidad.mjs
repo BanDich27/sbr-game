@@ -11,7 +11,7 @@ for (const k of Object.keys(IA)) if (!RACERS.some(r => r.id === k)) fail('id des
 if (Object.keys(iaDe('constructor')).length) fail('clave heredada');
 // golpes en 60 s simulados con un rival pegado delante: Diego golpea más que Valentine (mismo número de intentos)
 const golpes = id => { let n = 0; const tr = new Track(STAGES[0]), pj = new Racer(getRacer('johnny')), r = new Racer(getRacer(id)); initAi(r, { dificultad: 'normal', etapa: 0 });
-  const race = new Race(tr, [pj, r]); race.state = 'carrera';
+  const race = new Race(tr, [pj, r]); race.state = 'carrera'; race.arena = true; // JS6: la IA solo golpea en la Arena
   for (let i = 0; i < 60 * 60; i++) { pj.x = r.x; pj.z = r.z + 3; pj.heading = 0; r.heading = 0; r.stamina = 1; if (aiInput(r, race, pj, 1 / 60).golpe) n++; }
   return n; };
 let d = 0, v = 0; for (let k = 0; k < 5; k++) { d += golpes('diego'); v += golpes('valentine'); }

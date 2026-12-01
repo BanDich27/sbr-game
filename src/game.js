@@ -60,6 +60,7 @@ import { jefeBloque } from './render/jefesBloque.js';
 import { puertaSprint, materialSuelo, rampaGeo, RAMPA } from './render/escenarioBloque.js';
 import { enRampa } from './race/rampas.js';
 import { store } from './storage.js';
+import { colaLetreros } from './ui/letreros.js';
 import { Arena, ARENA, etapaArena, salidasArena, limitarArena, rachaArena } from './race/arena.js';
 
 const chosen = store.get('sbrPlayer');
@@ -161,8 +162,13 @@ const avisoEl = document.createElement('div'); document.body.appendChild(avisoEl
 avisoEl.style.cssText = 'position:fixed;top:22%;left:0;right:0;text-align:center;font:900 40px sans-serif;color:#ffe070;-webkit-text-stroke:2px #000;text-shadow:0 0 10px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s';
 const now2 = () => performance.now() / 1000; let recordT = 0, lastAviso = 0, avisoT = 0, shake = 0, tropPrev = 0;
 const vivosEl = document.createElement('div'); vivosEl.style.cssText = 'position:fixed;top:48px;left:50%;transform:translateX(-50%);z-index:6;font:bold 20px sans-serif;color:#fff;text-shadow:0 0 6px #000;display:none;pointer-events:none'; document.body.appendChild(vivosEl);
-let avisoP = 0, avisoT0 = -1e9; // S1: un aviso de menor prioridad no pisa a otro que lleva < 0.6 s visible
-function aviso(txt, prio = 1) { const n = performance.now(); if (n - avisoT0 < 600 && prio < avisoP) return; avisoP = prio; avisoT0 = n; avisoEl.textContent = txt; avisoEl.style.opacity = 1; clearTimeout(avisoT); avisoT = setTimeout(() => { avisoEl.style.opacity = 0; }, 1100); }
+const cola = colaLetreros(); // X1: los avisos pasan por una cola (sin pisarse) y se achican si hay un letrero principal (grito del Stand, cuenta atrás)
+function aviso(txt, prio = 1) { cola.pedir(txt, { prio, dur: 1.1, capa: 'secundario' }); }
+function pintaAvisos(dt) {
+  const t = cola.paso(dt).secundario, grande = !!(hud.shout.textContent || hud.cnt.textContent);
+  if (t) avisoEl.textContent = t;
+  avisoEl.style.opacity = t ? 1 : 0; avisoEl.style.top = grande ? 'calc(22% + 96px)' : '22%'; avisoEl.style.fontSize = grande ? '26px' : '40px';
+}
 // F7: bocadillos de rivalidad al adelantar / ser adelantado (frases cortas, canvas redibujado solo al activarse)
 const FRASES = { diego: ['¡Quítate de mi camino!', '¡Yo soy el mejor!'], gyro: ['¡Nyo ho ho!', '¡GO! GO!'], johnny: ['No me rendiré...', '¡Voy a ganar!'], valentine: ['Por mi nación.', 'Nada personal.'], default: ['¡Te alcanzaré!', '¡Adiós!', '¡Cuidado!'] };
 function bocadillo() {
@@ -344,7 +350,7 @@ const presCard = document.createElement('div'); presCard.style.cssText = 'positi
 const presLook = new THREE.Vector3(); let presLista = [];
 let pres = 0, presK = -1, slowT = 0, slowHecho = false;
 function start() {
-  avisoP = 0; avisoT0 = -1e9; duelo = estadoDuelo(); avisoSprint = [false, false]; sfx.musica.intenso = false; if (retos.length) { retos = crearRetos(stage, track); }
+  cola.limpiar(); duelo = estadoDuelo(); avisoSprint = [false, false]; sfx.musica.intenso = false; if (retos.length) { retos = crearRetos(stage, track); }
   charla.reset();
   rivals.forEach(x => { x.cdFrase = 0; });
   consejoT = 0; consejoEl.style.opacity = 0;
@@ -586,7 +592,7 @@ function frame() {
   viento.update(dt, camera.position); dust.update(dt, camera.position); dustCampo.update(dt, camera.position); splash.update(dt, camera.position);
   if (race.hazards.aviso && race.hazards.avisado !== race.hazards.nAvisos) { race.hazards.avisado = race.hazards.nAvisos; { aviso(race.hazards.aviso === 'estampida' ? '¡ESTAMPIDA!' : race.hazards.aviso === 'tren' ? '¡TREN!' : '¡CARRUAJES!'); if (race.hazards.aviso === 'tren') { sfx.beep(520, 0.5, 0.2, 'sawtooth'); sfx.retardo(() => sfx.beep(390, 0.7, 0.2, 'sawtooth'), 450); } } }
   hz?.userData.update?.(race.clock || 0); fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
-  hud.update(race, player, dt, camera); if (pres > 0) hud.cnt.textContent = ''; // Q1: sin «4» de cuenta durante la presentación
+  hud.update(race, player, dt, camera); if (pres > 0) hud.cnt.textContent = ''; pintaAvisos(dt); // Q1: sin «4» de cuenta durante la presentación
   renderer.render(scene, camera);
 }
 aplicarOpciones();

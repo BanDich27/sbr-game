@@ -96,7 +96,7 @@ export class Racer {
     const n = track.restante(this.x, this.z, this.hint, (this._f = (this._f || 0) + 1) % 10 === 0);
     this.hint = n.i; this.restante = n.restante;
     this.t = Math.min(1, Math.max(0, 1 - n.restante / track.acum[track.acum.length - 1]));
-    if (track.campo) { this.restante = track.campo.restante(this.x, this.z); this.t = Math.min(1, Math.max(0, 1 - this.restante / track.campo.salida)); } // M1c: progreso por distancia real a meta (mapa abierto)
+    if (track.campo) { const cr = track.campo.restante(this.x, this.z); if (cr < 5e4 && (cr < track.campo.salida * 1.2 || this.t === 0)) { this.restante = cr; this.t = Math.min(1, Math.max(0, 1 - this.restante / track.campo.salida)); } } // Y4: dentro de un muro/manzana el campo vale «infinito»: se conserva el último progreso válido (t no salta a 0) // M1c: progreso por distancia real a meta (mapa abierto)
     track.rios ||= construirRios(track.stage, track);
     track.superficies ||= construirSuperficies(track.stage, track);
     this.terreno = terrenoEn(track.stage, track.rios, this.x, this.z, n.dist, track.superficies);

@@ -1,4 +1,5 @@
 // Obstáculos deterministas (B2). Puro, sin Three. Devuelve [{ tipo, x, z, r, bajo }] y una rejilla de consulta.
+import { repartoAbierto } from './reparto.js';
 const TIPOS = {
   playa: [['roca', 1.2, true], ['tronco', 1.0, true], ['roca_grande', 2.3, false]],
   desierto: [['cactus', 0.9, false], ['roca', 1.2, true], ['roca_grande', 2.4, false]],
@@ -28,6 +29,12 @@ export function generarObstaculos(stage, track, seed = stage.id) {
       const x = p.x + nx * off, z = p.z + nz * off;
       if (ok(x, z)) out.push({ tipo, x, z, r: Math.min(r, 1.3), bajo: true });
     }
+  }
+  if (stage.abierto && track.relieve) { // M1f: obstáculos por todo el campo abierto y arboledas (corros de árboles no saltables)
+    const fijos = tipos.filter(t => !t[2]);
+    for (const q of repartoAbierto(stage, track, track.relieve, 40, seed + 1)) { const [tipo, r, bajo] = tipos[Math.floor(rnd() * tipos.length)]; out.push({ tipo, x: q.x, z: q.z, r: r * (0.85 + rnd() * 0.3), bajo }); }
+    const arbol = (tipos.find(t => t[0] === 'arbol') || fijos[0] || tipos[0]);
+    for (const q of repartoAbierto(stage, track, track.relieve, 12, seed + 2)) for (let j = 0; j < 5; j++) { const a = j / 5 * Math.PI * 2 + rnd(); out.push({ tipo: arbol[0], x: q.x + Math.cos(a) * 4, z: q.z + Math.sin(a) * 4, r: arbol[1], bajo: false }); }
   }
   out.decor = stage.decor; // solo visual: tono de las rocas por etapa (obstaclesFx)
   return out;

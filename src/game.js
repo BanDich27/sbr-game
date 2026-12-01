@@ -88,6 +88,7 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(30, 50, 
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), materialSuelo(stage)); // O21
 ground.rotation.x = -Math.PI / 2; scene.add(ground);
 const track = new Track(stage);
+const relieve = stage.abierto && stage.relieveFisico ? (track.relieve = crearRelieve(stage, track)) : null;
 const trackG = track.buildMesh(); scene.add(trackG);
 const obsG = buildObstacles(generarObstaculos(track.stage, track)); scene.add(obsG);
 
@@ -98,7 +99,6 @@ sea.rotation.x = -Math.PI / 2; sea.position.set(-340, 0.02, 700); if (stage.id =
 const decorG = buildDecor(stage, track); scene.add(decorG);
 const chev = buildChevrones(track); if (chev) scene.add(chev);
 // M1d: mapa abierto con relieve: terreno 3D por trozos en vez del plano; todo lo construido a y = 0 se asienta en el suelo
-const relieve = stage.abierto && stage.relieveFisico ? (track.relieve = crearRelieve(stage, track)) : null;
 const alt = (x, z) => relieve ? relieve.altura(x, z) : 0;
 const NIEBLA = relieve ? [120, 520, 80, 360] : [60, 260, 40, 180]; // near, far, near baja, far baja (M1d: 520 u en mapa abierto)
 if (relieve) { track.campo = crearCampoMeta(stage, track, relieve); ground.material = new THREE.MeshLambertMaterial({ color: stage.suelo }); ground.position.y = -8; scene.add(buildTerreno(stage, track, relieve)); { const caras = buildCaras(stage, track, relieve); if (caras) scene.add(caras); } if (relieve.manzanas?.length) scene.add(buildManzanas(relieve.manzanas, stage.id)); asentar(trackG, relieve); asentar(obsG, relieve); asentar(decorG, relieve, 0.1, true); }

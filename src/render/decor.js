@@ -1,3 +1,4 @@
+import { repartoAbierto } from '../race/reparto.js';
 import * as THREE from 'three';
 import { construirSuperficies } from '../race/terrain.js';
 import { edificioGeo, farolaGeo, barrilGeo, rascacieloGeo } from './ciudadBloque.js';
@@ -28,7 +29,10 @@ export function buildDecor(stage, track) {
   let seed = 7 + stage.id; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const share = {}; // semilla compartida por grupo: mismas posiciones para las piezas de un mismo objeto
   for (const d of defs) {
-    const im = new THREE.InstancedMesh(typeof d.geo === 'function' ? d.geo() : d.geo, d.vc ? (lamVC ||= new THREE.MeshLambertMaterial({ vertexColors: true })) : lam(d.color), d.n);
+    // M1f: en mapa abierto, 60 % más de instancias repartidas por todo el campo
+    const extra = stage.abierto && track.relieve && !d.alt && !d.edif && d.dist && d.dist[0] >= 0 ? repartoAbierto(stage, track, track.relieve, Math.round(d.n * 0.6), stage.id * 31 + defs.indexOf(d)) : [], N = d.n + extra.length;
+    const im = new THREE.InstancedMesh(typeof d.geo === 'function' ? d.geo() : d.geo, d.vc ? (lamVC ||= new THREE.MeshLambertMaterial({ vertexColors: true })) : lam(d.color), N);
+    for (let i = d.n; i < N; i++) { const sc = d.sc ? d.sc[0] + rnd() * (d.sc[1] - d.sc[0]) : 0.8 + rnd() * 0.6; m.makeScale(sc, sc, sc); m.setPosition(extra[i - d.n].x, d.y * sc, extra[i - d.n].z); im.setMatrixAt(i, m); }
     for (let i = 0; i < d.n; i++) {
       const key = d.g ? d.g + i : null;
       let c = key && share[key];
@@ -45,7 +49,7 @@ export function buildDecor(stage, track) {
       else { m.makeScale(c.sc, c.sc, c.sc); m.setPosition(x, d.y * c.sc, z); }
       im.setMatrixAt(i, m);
     }
-    im.userData.n = d.n; grupo.add(im);
+    im.userData.n = N; grupo.add(im);
   }
   // T2: manchas de barro/hielo (discos planos, un InstancedMesh por tipo; no se recortan con escalarDecor)
   track.superficies ||= construirSuperficies(stage, track);

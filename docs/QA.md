@@ -1,5 +1,10 @@
 # QA log
 
+## Revisión QA (2026-12-01, W9 Récords, W5b rampa, QA-137)
+- `npm run build` y `npm test` en verde (exit 0, sin FAIL). Sin imports rotos: `limpiarFinal` existe en `standSystem.js`; `tablaRecords` usa 7 etapas, igual que `STAGES`; fantasmas sin `id` caen en `def` (`RACERS.find(...) || def`); botón Récords sin colisión de ids/clases con Pase y Álbum.
+- Bugs nuevos: QA-139 (baja) la tabla muestra el id del corredor en vez del nombre; QA-140 (baja) el impostor de rivales lejanos no sigue la rampa (W5b). Sin verificar en navegador.
+- W5b: `yRampa` recorre `race.rampas` por cada corredor y frame (coste bajo, 0-2 rampas por etapa).
+
 ## Revisión QA (2026-12-01, QA-127 lecho/barro, M3d bosque en embudos, QA-133 verificado)
 - `npm ci`, `npm run build` y `npm test` en verde (exit 0). Sin imports circulares (terrain→atajos, relieve→terrain, obstacles→reparto→terrain). QA-133 verificado: 0 obstáculos en muro en etapas 1–7.
 - `buildCaras` medido: etapa 4 57 ms, etapa 5 54 ms (20 k y 15 k llamadas a `restante`, aceptable como coste de carga). Test de tiempo añadido a `tests/terrenoBloque.mjs`.

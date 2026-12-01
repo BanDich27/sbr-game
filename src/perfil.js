@@ -80,6 +80,10 @@ export function comprarPersonaje(perfil, id) {
 }
 // H2b: maestría del Spin
 export const MAESTRIAS = ['Rotación', 'Rotación de acero', 'Rotación perfecta', 'Golden Spin'];
+// Y8: maestría de cada Stand/técnica: +1 por uso útil según su rol (impacto, golpe acertado, bloqueo…). Niveles: 0 / 25 / 75 / 150 usos.
+export const UMBRALES_STAND = [0, 25, 75, 150];
+export const nivelStand = n => UMBRALES_STAND.reduce((nv, u, i) => ((n || 0) >= u ? i : nv), 0);
+export const sumarMaestria = (perfil, id, n) => (!id || !(n > 0) ? perfil : { ...perfil, maestria: { ...(perfil.maestria || {}), [id]: ((perfil.maestria || {})[id] || 0) + n } });
 export const nivelMaestria = spinXp => (spinXp >= 250 ? 3 : spinXp >= 100 ? 2 : spinXp >= 30 ? 1 : 0);
 
 // T5: cuadra (inmutables → { ok, perfil })

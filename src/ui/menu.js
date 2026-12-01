@@ -1,5 +1,6 @@
 import { MODELOS } from '../render/modelos.js';
 import { leerRecords, tablaRecords } from '../records.js';
+import { nivelStand, UMBRALES_STAND } from '../perfil.js';
 import { opts } from '../options.js';
 import { fechaHoy, desafioSemanal, diasHastaLunes, PREMIO_SEMANAL } from '../desafio.js';
 import { TITULOS, desbloqueados, elegirTitulo, tituloDe } from '../data/titulos.js';
@@ -70,7 +71,8 @@ export function showMenu(onStart, saved, onContinue) {
     sel = d; refrescaSemanal(); if (model) { scene.remove(model); disposeModel(model); } const vr = varianteDe(d.id, perfil.vestuario?.puesto?.[d.id]); model = buildRacer(vr ? { ...d, variante: vr } : d, { detalle: 'alto' }); scene.add(model);
     { const bb = new THREE.Box3().setFromObject(model), h = Math.max(bb.max.y - bb.min.y, 0.5), cy = (bb.max.y + bb.min.y) / 2, dist = h * 0.62 / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)); cam.position.set(0, cy + 0.3, Math.max(4, dist)); cam.lookAt(0, cy, 0); } // X14: encuadra al jinete con su caballo (ocupa ~80 % del alto)
     const st = d.stand ? STANDS[d.stand] : null, bar = v => `<i style="width:${Math.round(v * 100)}px"></i>`;
-    txt.innerHTML = `<h2 style="margin:8px 0 2px">${d.nombre}</h2><div>${st ? 'Stand: ' + st.nombre : 'Técnica: ' + String(d.tecnica).replace(/_/g, ' ')}</div>${ROLES[(st || TECNICAS[d.tecnica])?.rol] ? '<div><span style="display:inline-block;width:18px;height:18px;border-radius:50%;text-align:center;font:bold 12px/18px sans-serif;background:' + ROLES[(st || TECNICAS[d.tecnica]).rol].color + '">' + ROLES[(st || TECNICAS[d.tecnica]).rol].icono + '</span> Rol: ' + ROLES[(st || TECNICAS[d.tecnica]).rol].nombre + '</div>' : ''}
+    const mUsos = (perfil.maestria || {})[d.stand || d.tecnica] || 0, mNv = nivelStand(mUsos), mSig = UMBRALES_STAND[mNv + 1]; // Y8: maestría del Stand
+    txt.innerHTML = `<h2 style="margin:8px 0 2px">${d.nombre}</h2><div style="font-size:12px;color:#ffd34a">Maestría ${mNv}/3 · ${mUsos}${mSig ? '/' + mSig : ''} usos</div><div>${st ? 'Stand: ' + st.nombre : 'Técnica: ' + String(d.tecnica).replace(/_/g, ' ')}</div>${ROLES[(st || TECNICAS[d.tecnica])?.rol] ? '<div><span style="display:inline-block;width:18px;height:18px;border-radius:50%;text-align:center;font:bold 12px/18px sans-serif;background:' + ROLES[(st || TECNICAS[d.tecnica]).rol].color + '">' + ROLES[(st || TECNICAS[d.tecnica]).rol].icono + '</span> Rol: ' + ROLES[(st || TECNICAS[d.tecnica]).rol].nombre + '</div>' : ''}
 <div class="st">Velocidad ${bar(d.stats.velocidad)}</div><div class="st">Resistencia ${bar(d.stats.resistencia)}</div><div class="st">Manejo ${bar(d.stats.manejo)}</div>`;
     lista.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.id === d.id));
     refrescaBloqueo();

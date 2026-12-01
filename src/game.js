@@ -32,7 +32,7 @@ import { ganarSpin } from './stands/standSystem.js';
 import { openControles } from './ui/ayuda.js';
 import { desafioDe, desafioSemanal, fechaHoy } from './desafio.js';
 import { JEFES } from './race/jefes.js';
-import { leerPerfil, guardarPerfil, modsDePerfil, nivelMaestria, registrarParte, bonusAlbum } from './perfil.js';
+import { leerPerfil, guardarPerfil, modsDePerfil, nivelMaestria, nivelStand, registrarParte, bonusAlbum } from './perfil.js';
 import { CABALLOS } from './data/caballos.js';
 import { PELAJES, conPelaje } from './render/caballoBloque.js';
 import { estadoNemesis, nemesisDe, sumar as sumarNem } from './race/nemesis.js';
@@ -109,7 +109,7 @@ if (relieve) { track.campo = crearCampoMeta(stage, track, relieve); ground.mater
 // Corredor jugador
 const def = getRacer(chosen);
 const player = new Racer(def); if (modo === 'relevos') player.bando = bandoDe(def.id); // W8
-const perfil = leerPerfil(); player.mods = modsDePerfil(perfil); player.maestria = nivelMaestria(perfil.spinXp || 0); if (semanal?.regla.id === 'dobleSpin') player.mods.spin = (player.mods.spin ?? 1) * 2; // U3
+const perfil = leerPerfil(); player.mods = modsDePerfil(perfil); player.maestria = nivelMaestria(perfil.spinXp || 0); player.maestriaStand = nivelStand((perfil.maestria || {})[def.stand || def.tecnica]); player.usosUtiles = 0; if (semanal?.regla.id === 'dobleSpin') player.mods.spin = (player.mods.spin ?? 1) * 2; // U3
 const capa = CABALLOS[perfil.cuadra?.puesto]?.pelaje; // O11: el caballo de la cuadra se ve con su capa
 // V4: puertas de los sprints (O18: puerta de bloques, render/escenarioBloque.js)
 if (modo !== 'arena') SPRINT_T.forEach(T => { const p = track.pointAt(T), q = track.pointAt(Math.min(1, T + 0.002)), g = puertaSprint(stage.ancho); g.position.set(p.x, 0, p.z); g.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); scene.add(g); });
@@ -391,6 +391,8 @@ function start() {
     if (t === 'jefeGolpe') { flotar('¡GOLPE!', r, '#ffd800'); return; }
     if (t === 'combo') { if (r === player) { aviso('¡COMBO x' + e.n + '!'); sfx.beep(520 + 120 * e.n, 0.1, 0.15, 'triangle'); } return; }
     if (t === 'fallo') { if (r === player) sfx.evento('fallo'); return; }
+    if (r === player && (t === 'bloqueo' || t === 'parry')) player.usosUtiles = (player.usosUtiles || 0) + 1; // Y8
+    if (e?.por === player && (t === 'impacto' || t === 'golpe')) player.usosUtiles = (player.usosUtiles || 0) + 1;
     if (t === 'esquiva') { if (r === player) aviso('¡ESQUIVA!'); return; }
     if (t === 'zona') { const z = e.zona, d = Math.hypot(z.x - player.x, z.z - player.z); if (e.fase === 'aviso' && d < 70) aviso({ desprendimiento: '¡ROCAS!', bandidos: '¡BANDIDOS!', rayos: '¡RAYOS!' }[z.tipo], 2); if (e.fase === 'golpe' && d < 80) sfx.evento('impacto'); return; } // Y3
     if (t === 'santo') { aviso(r === player ? '¡CADÁVER SANTO!' : '¡' + r.def.nombre + ': CADÁVER SANTO!', 2); if (r === player) { sfx.beep(660, 0.3, 0.25, 'sawtooth'); if (!opts.reducirDestellos) shake = 0.3; } return; }

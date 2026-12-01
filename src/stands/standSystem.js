@@ -136,7 +136,7 @@ export class StandSystem {
     }
     if (!ok) return false;
     r.st.poseT = 0.8; // E4b: pose de Stand
-    if (slot === 3) { r.spin = 0; } if (slot === 0) r.usosE = (r.usosE || 0) + 1; r.carga = 0; if (slot === 0) r.st.cd = cd; else if (slot < 3) r.st.cds[slot] = cd;
+    if (slot === 3) { r.spin = 0; } if (slot === 0) r.usosE = (r.usosE || 0) + 1; r.carga = 0; if (slot === 0) r.st.cd = (r.maestriaStand || 0) >= 1 ? cd * 0.9 : cd; /* Y8: maestría 1 = −10 % de recarga de E */ else if (slot < 3) r.st.cds[slot] = cd;
     this.events.push({ tipo: 'activar', racer: r, nombre: mv.nombre, valor: this.lastV, slot, definitivo: slot === 3 });
     if (r === this.race.racers[0]) this.nPlayer++;
     if (r === this.race.racers[0]) this.shout = { texto: `¡${mv.nombre}!`, t: slot === 3 ? 1.6 : 1, def: slot === 3 };

@@ -113,3 +113,8 @@ console.log('OK: equipamiento P5');
   if (P.registrarParte(p, 3, 'ojos').premio !== 0) f('premio repetido'); if (P.registrarParte(p, 9, 'ojos').nueva || P.registrarParte(p, 1, 'raro').nueva) f('inválidas');
   if (JSON.stringify(P.limpiaAlbum('x')) !== '{}' || P.limpiaAlbum({ '1-ojos': true, '9-ojos': true, '1-ojos2': 1 })['9-ojos']) f('limpia');
   console.log('OK: álbum del Cadáver'); }
+{ // Y8: maestría de Stand
+  const { nivelStand, sumarMaestria, PERFIL_VACIO } = await import('../src/perfil.js');
+  const p = sumarMaestria(sumarMaestria(PERFIL_VACIO, 'tusk', 20), 'tusk', 10), q = sumarMaestria(p, undefined, 5);
+  if (p.maestria.tusk !== 30 || nivelStand(24) !== 0 || nivelStand(25) !== 1 || nivelStand(75) !== 2 || nivelStand(999) !== 3 || q !== p || PERFIL_VACIO.maestria) { console.error('FALLO perfil: maestría de Stand'); process.exit(1); }
+}

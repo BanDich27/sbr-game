@@ -6,7 +6,7 @@ import { opts, nombreTecla } from '../options.js';
 const est = (el, k, v) => { const c = (el._c ||= {}); if (c[k] !== v) { c[k] = v; el.style[k] = v; } };
 const txt = (el, v) => { if (el._t !== v) { el._t = v; el.textContent = v; } };
 import { desafioDe, fechaHoy, cumple, semanaDe, PREMIO_SEMANAL } from '../desafio.js';
-import { leerPerfil, guardarPerfil, aplicarRecompensa, rangoDe, recompensaEtapa } from '../perfil.js';
+import { leerPerfil, guardarPerfil, aplicarRecompensa, rangoDe, recompensaEtapa, nivelStand, sumarMaestria } from '../perfil.js';
 import { comprobarLogros } from '../data/logros.js';
 import { COFRE } from '../data/contratos.js';
 import { tituloDe } from '../data/titulos.js';
@@ -207,6 +207,7 @@ export class Hud {
           if (this.modo === 'contrarreloj') rec = { dolares: 0, xp: 0 }; // sin premio: solo récord y fantasma
           else if (this.modo === 'exploracion' || this.modo === 'jefes') { const d = 150 * (pl.partes || 0) + 300 * (pl.jefes || 0); rec = { dolares: d, xp: Math.round(d / 5) }; }
           const a = aplicarRecompensa(leerPerfil(), rec, pl.spinGanado || 0);
+          if (pl.usosUtiles && this.modo !== 'contrarreloj') { const sid = pl.def.stand || pl.def.tecnica, nv0 = nivelStand((a.perfil.maestria || {})[sid]); a.perfil = sumarMaestria(a.perfil, sid, pl.usosUtiles); extraTxt += '<br>+' + pl.usosUtiles + ' maestría de Stand' + (nivelStand(a.perfil.maestria[sid]) > nv0 ? ' · ¡NIVEL ' + nivelStand(a.perfil.maestria[sid]) + '!' : ''); } // Y8
           if (this.modo === 'semanal' && this.semanalOk !== undefined) a.perfil.semanal = this.semanalOk;
           if (this.modo === 'desafio' && this.desafioOk) { a.perfil.desafios[fechaHoy()] = true; }
           const lg = this.modo === 'contrarreloj' ? { perfil: a.perfil, nuevos: [] } : comprobarLogros(a.perfil, { puesto, finished: true, velMax: (pl.velMax || 0) * 3.6, aciertos: pl.aciertos || 0, mejorCombo: pl.mejorCombo || 0, partes: pl.partes || 0, jefes: pl.jefes || 0, modo: this.modo, dificultad: store.get('sbrDif') || 'normal' }, fechaHoy());

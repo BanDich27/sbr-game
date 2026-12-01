@@ -1,3 +1,4 @@
+import { opts } from '../options.js';
 // Minimapa del trazado + tabla de posiciones en vivo + barra de progreso. Spec: docs/specs/hud-minimapa.md.
 export function proyector(pts, w, h, margen, estirar = false) { // estirar: escala x y z por separado (mapas muy alargados como las etapas sin camino)
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -65,6 +66,7 @@ export class Minimap {
       for (const z of race.zonas?.lista || []) { const q = this.proj(z); c.fillStyle = z.estado === 'aviso' ? '#ff3030' : { desprendimiento: '#b09070', bandidos: '#e08040', rayos: '#9ad0ff', estampida: '#a06030', tormentaArena: '#e0c080', ventisca: '#e0f0ff', carruaje: '#c0c0c0' }[z.tipo] || '#ffffff'; c.beginPath(); c.moveTo(q[0], q[1] - 3.5); c.lineTo(q[0] + 3.5, q[1] + 3); c.lineTo(q[0] - 3.5, q[1] + 3); c.closePath(); c.fill(); } // Y3b: zonas de evento (triángulos)
       const p = this.proj(player); c.fillStyle = '#ffd800'; c.strokeStyle = '#fff'; c.lineWidth = 2;
       c.beginPath(); c.arc(p[0], p[1], 5, 0, 7); c.fill(); c.stroke();
+      if (opts.daltonico) { c.font = 'bold 15px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#000'; c.fillText('★', p[0], p[1] + 5); } // DD9: el jugador siempre es una estrella con colores accesibles
     }
     this.tt += dt;
     if (this.tt >= 0.25) {

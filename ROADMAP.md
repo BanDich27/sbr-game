@@ -13,7 +13,7 @@ Spec: `docs/specs/fase23.md`. Ninguna tarea añade teclas.
 - [x] DD6 [dev] Brújula clara («🦴 Parte del Santo ↗ 149 m» en píldora) y paso del tutorial que no tapa el caballo en vertical → §DD6
 - [x] DD7 [dev] Ahorro de batería en táctil: tope 30 FPS en carrera, 20 en menú/resultados, sin render con pausa/pestaña oculta → §DD7
 - [x] DD8 [dev] Música que acompaña: capas al ir 1.º, definitiva y final; ducking en avisos grandes → §DD8
-- [ ] DD9 [dev] Accesibilidad: colores accesibles con formas (roles, medallas, minimapa) y «reducir movimiento» → §DD9
+- [x] DD9 [dev] Accesibilidad: colores accesibles con formas (roles, medallas, minimapa) y «reducir movimiento» → §DD9
 - [ ] DD10 [dev] Bugs/deudas: R7b, MC2b y la recarga/cuenta atrás tras «¡YA!» vista en R10 → §DD10
 - [ ] [opus] R11 Revisión visual tras DD2-DD5 (fantasma, etiquetas de Stand, resultados en una pantalla) a 390×844 y 1280×720.
 

@@ -19,6 +19,7 @@ import { DIFICULTADES } from '../data/dificultad.js';
 import { debeDibujar, TOPE_FPS } from '../calidad.js';
 import { medallaDeTiempo, ESTRELLAS } from '../data/medallasTiempo.js';
 import { sugerirDificultad, marcarSugerencia, limpiaPartidas } from '../dificultadSugerida.js';
+import { aplicarPaletaRoles } from './accesible.js';
 import { STANDS, TECNICAS, ROLES } from '../data/stands.js';
 import { buildRacer, animateRacer } from '../render/characters.js';
 import { EQUIPO, MAX_PUESTOS } from '../data/equipo.js';
@@ -91,7 +92,7 @@ export function showMenu(onStart, saved, onContinue) {
     const s = sugerirDificultad(perfil, dif); if (s && limpiaPartidas(perfil.partidas).n > 0) { const sb = document.createElement('button'); sb.className = 'r pre'; sb.style.cssText = 'display:block;margin:6px auto;font-size:14px;border-color:#ffd34a'; sb.textContent = s === 'normal' ? '¿Listo para Normal?' : '¿Probamos Fácil?'; sb.onclick = () => { dif = s; [...difEl.children].forEach(c => c.classList.toggle('sel', c.textContent === DIFICULTADES[s].nombre)); sb.remove(); }; difEl.parentNode.insertBefore(sb, difEl); perfil = marcarSugerencia(perfil, s); guardarPerfil(perfil); }
   }
   el.querySelector('#opc').onclick = () => openOptions(el, () => { // QA-13: las opciones visuales se aplican también en el menú
-    document.body.classList.toggle('hud-grande', opts.hudGrande); document.body.classList.toggle('daltonico', !!opts.daltonico); document.body.style.setProperty('--hud-escala', (opts.hudEscala ?? 1) * (opts.hudGrande ? 1.3 : 1));
+    document.body.classList.toggle('hud-grande', opts.hudGrande); document.body.classList.toggle('daltonico', !!opts.daltonico); aplicarPaletaRoles(ROLES, !!opts.daltonico); document.body.style.setProperty('--hud-escala', (opts.hudEscala ?? 1) * (opts.hudGrande ? 1.3 : 1));
   });
   { // H5: establo de mejoras de caballo
     const bc = document.createElement('button'); bc.className = 'r'; bc.textContent = 'Controles'; bc.style.marginLeft = '8px'; bc.onclick = () => openControles(el); el.querySelector('#opc').after(bc);

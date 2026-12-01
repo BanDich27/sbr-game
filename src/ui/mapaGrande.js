@@ -11,7 +11,7 @@ export function abrirMapa(ctx, onCerrar) {
   let vivo = true; cv.onclick = () => cerrar(); addEventListener('resize', () => cerrar(), { once: true }); // QA-40: al redimensionar se cierra
   const cerrar = () => { if (!vivo) return; vivo = false; cv.remove(); onCerrar && onCerrar(); };
   const punto = (p, r, col) => { const q = proj(p); g.fillStyle = col; g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fill(); g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke(); return q; };
-  const bg = document.createElement('canvas'); bg.width = W * dpr; bg.height = H * dpr; const b = bg.getContext('2d'); b.scale(dpr, dpr); b.lineJoin = b.lineCap = 'round';
+  const bg = document.createElement('canvas'); bg.width = W * dpr; bg.height = H * dpr; const b = bg.getContext('2d'); b.scale(dpr, dpr); b.lineJoin = b.lineCap = 'round'; b.fillStyle = '#0b1118f2'; b.fillRect(0, 0, W, H); /* QA-178: panel de fondo casi opaco */
   { // fondo estático: camino, ríos, abrevaderos, meta
     const pr = track.pts.map(proj), paso = Math.max(1, Math.floor(pr.length / 200)), trazar = () => { b.beginPath(); for (let i = 0; i < pr.length; i += paso) (i ? b.lineTo(pr[i][0], pr[i][1]) : b.moveTo(pr[i][0], pr[i][1])); b.lineTo(pr[pr.length - 1][0], pr[pr.length - 1][1]); };
     if (!track.sinCamino) { trazar(); b.strokeStyle = '#000'; b.lineWidth = 12; b.stroke(); trazar(); b.strokeStyle = '#e8d8b0'; b.lineWidth = 7; b.stroke(); } else { dibujarBandas(b, proj, track, 2.2); b.strokeStyle = '#3c3'; b.lineWidth = 5; const a0 = proj({ x: track.limites.xMin, z: 0 }), a1 = proj({ x: track.limites.xMax, z: 0 }); b.beginPath(); b.moveTo(a0[0], a0[1]); b.lineTo(a1[0], a1[1]); b.stroke(); } // N1h: sin camino: bandas y línea de salida

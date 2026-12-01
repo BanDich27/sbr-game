@@ -1,5 +1,8 @@
 # QA log
 
+## Revisión QA (2026-12-01, N4a salto del barranco)
+- `npm run build`, `npm test` y `npm run e2e` en verde (exit 0). Simulación de 15 carreras (E2/E4/E6, 11 IA, seeds distintos): 0 saltos de IA, 0 caídas, todos terminan en 104-135 s; parada máx. 3.0 s (umbral de recolocar ya existente).
+- Jugadores: `zonaSalto` usa solo `track.bandas[].saltos`, que solo existen en E2/E4/E6 (sinCamino). Etapas con relieve sin salto no cambian; `_vuelo` se limpia al aterrizar. Bugs nuevos: QA-191 (recolocar en vuelo) y QA-192 (ciclo caída-salto en la rampa, decisión de diseño). Quitada una línea muerta en `tests/bandas.mjs`.
 ## Revisión QA (2026-12-01, Z5 objetivos de etapa, QA-164)
 - `npm ci`, `npm run build` y `npm test` en verde (exit 0). Z5 revisado: +3 por objetivo se suma una sola vez en `calcular`; `zonas`, `resistencia` y `nemesis` no se marcan en vivo.
 - Bugs nuevos: QA-167 (alta) la ×1,5 de la final nunca se aplica en campaña (usa índice 6 y la campaña acaba en 4); QA-168 (baja) semilla no persistida hasta acabar etapa; QA-169 (baja) sentido de `t` en `delanteNemesis` sin verificar.

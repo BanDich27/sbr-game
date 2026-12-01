@@ -126,6 +126,5 @@ console.log('OK: bandas (barranco con 3 puentes, campo conectado por los puentes
     return { v: coordBanda(bb, r.x, r.z).v, cayo: r.cayoBarranco, st: r.stamina, parado: r.parado, r }; };
   const rapido = corre(1); if (rapido.cayo || rapido.v < esp + 2) fail('a velocidad máxima el salto cruza: v=' + rapido.v.toFixed(1) + ' cayó=' + rapido.cayo);
   const lento = corre(0.55); if (!lento.cayo || lento.v > -esp || lento.st > 0.9 || lento.parado <= 0) fail('a media velocidad cae y vuelve a la orilla de partida: ' + JSON.stringify({ v: lento.v, c: lento.cayo, st: lento.st }));
-  if (t4.campo && t4.campo.restante(bb.cx + bb.dx * sa.u + bb.nx * (esp + 10), bb.cz + bb.dz * sa.u + bb.nz * (esp + 10)) >= 5e4 === false) { /* el campo llega al otro lado por los puentes: bien */ }
   const limite = corre(0.82); if (limite.cayo || limite.v < esp + 2) fail('a ≥ 80 % de la velocidad máxima el salto cruza: v=' + limite.v.toFixed(1));
   console.log('OK: salto del barranco'); }

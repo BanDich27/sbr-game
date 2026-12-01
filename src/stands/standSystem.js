@@ -232,7 +232,7 @@ export class StandSystem {
       case 'fantasma': return !!race.rejilla?.cerca(r.x, r.z, 10).length;
       case 'invuln': { // QA-114 / Z1: amenaza = proyectil enemigo llegando en < 0,6 s o rival melee a < 8 u con el golpe listo (80 % de las veces por amenaza)
         if (r.st.efectos.length !== 0) return false;
-        const proy = this.proyectiles.some(p => p.owner !== r && Math.hypot(p.x - r.x, p.z - r.z) < Math.max(15, 0.6 * (p.speed || p.v || 40)));
+        const proy = this.proyectiles.some(p => p.owner !== r && Math.hypot(p.x - r.x, p.z - r.z) < Math.max(15, 0.6 * Math.hypot(p.vx || 0, p.vz || 0)));
         const melee = this.race.racers.some(o => o !== r && !o.finished && !o.eliminado && !(r.bando && o.bando === r.bando) && o.st?.def?.rol === 'melee' && (o.st.cd || 0) <= 0 && Math.hypot(o.x - r.x, o.z - r.z) < 8);
         if (!proy && !melee) return false;
         return Math.random() < 0.8; }

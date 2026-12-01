@@ -46,7 +46,7 @@ export function showChampion(camp, playerId, nuevos, { onNuevo, onMenu, fanfare 
   });
   const cerrar = () => {
     renderer.setAnimationLoop(null);
-    scene.traverse(o => { if (!o.geometry?.userData?.compartida) o.geometry?.dispose(); if (o.material?.map && !o.material.map.userData?.cacheada) o.material.map.dispose(); if (o.material?.userData?.propio) o.material.dispose(); });
+    scene.traverse(o => { if (!o.geometry?.userData?.compartida) o.geometry?.dispose(); if (o.material?.map && !o.material.map.userData?.cacheada) o.material.map.dispose?.(); if (o.material?.userData?.propio) o.material.dispose?.(); });
     renderer.dispose(); renderer.forceContextLoss?.(); el.remove(); // QA-159
   };
   ui.querySelector('.n').onclick = () => { cerrar(); onNuevo(); }; ui.querySelector('.m').onclick = () => { cerrar(); onMenu(); };

@@ -1,4 +1,4 @@
-// S13: prueba de humo en navegador (fuera de `npm test`). Abre la carrera, salta la presentación, acelera 5 s,
+// S13/AA1: prueba de humo en navegador (fuera de `npm test`). Abre la carrera, salta la presentación, acelera 5 s,
 // (E2E_MODO=jefes|semanal|eliminatoria… prueba otros modos) pulsa E/Q y falla si hay errores de consola o FPS = 0. Uso: npm run e2e  (requiere Chromium de Playwright).
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
@@ -11,14 +11,34 @@ const base = server.resolvedUrls.local[0];
 const sistema = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium'].find(p => p && existsSync(p));
 let exe; try { exe = existsSync(chromium.executablePath()) ? undefined : sistema; } catch { exe = sistema; }
 const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const errores = []; let fps = 0; const modo = process.env.E2E_MODO || 'campeonato'; let resumen = '';
-try {
+const errores = []; let fps = 0; const modos = (process.env.E2E_MODO || 'campeonato').split(','); const resumenes = [];
+const nuevaPagina = async (modo, init) => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-  page.on('response', r => { if (r.status() === 404) errores.push('404 ' + r.url()); });
-  page.on('console', m => { if (m.type() === 'error' && !m.text().includes('404')) errores.push(m.text()); });
-  page.on('pageerror', e => errores.push('pageerror: ' + e.message));
-  await page.addInitScript(([j, m]) => { sessionStorage.setItem('sbrPlayer', j); sessionStorage.setItem('sbrModo', m); }, [RACERS[0].id, process.env.E2E_MODO || 'campeonato']);
+  page.on('response', r => { if (r.status() === 404) errores.push(`[${modo}] 404 ` + r.url()); });
+  page.on('console', m => { if (m.type() === 'error' && !m.text().includes('404')) errores.push(`[${modo}] ` + m.text()); });
+  page.on('pageerror', e => errores.push(`[${modo}] pageerror: ` + e.message));
+  if (init) await page.addInitScript(init.fn, init.arg);
   await page.addInitScript(() => addEventListener('blur', e => e.stopImmediatePropagation(), true)); // en headless la ventana pierde el foco y el juego se pausaría
+  return page;
+};
+// AA1: el menú principal: abre y cierra cada panel sin errores de página
+async function probarMenu() {
+  const page = await nuevaPagina('menu', { fn: () => { sessionStorage.removeItem('sbrPlayer'); }, arg: null });
+  await page.goto(base); await page.waitForSelector('#menu', { timeout: 60000 });
+  const n = await page.evaluate(() => document.querySelectorAll('#menu button').length);
+  for (let i = 0; i < n; i++) {
+    const info = await page.evaluate(i => { const b = [...document.querySelectorAll('#menu button')][i]; return b ? { id: b.id, txt: b.textContent, lista: !!b.closest('.lista') } : null; }, i);
+    if (!info || info.id === 'go' || info.lista) continue;
+    await page.evaluate(i => [...document.querySelectorAll('#menu button')][i]?.click(), i); await page.waitForTimeout(250);
+    await page.evaluate(() => { document.querySelectorAll('#menu .cerrar, #menu [data-cerrar]').forEach(b => b.click()); });
+  }
+  resumenes.push(`menú: ${n} botones probados`); await page.close();
+}
+async function probarCarrera(modo) {
+  let resumen = '';
+  const final = modo === 'final', modoJuego = final ? 'campeonato' : modo;
+  const init = { fn: ([j, m, f]) => { sessionStorage.setItem('sbrPlayer', j); sessionStorage.setItem('sbrModo', m); if (f) sessionStorage.setItem('sbrCamp', JSON.stringify({ dificultad: 'normal', etapaActual: 4, puntos: {}, tiempo: {}, semilla: 1 })); }, arg: [RACERS[0].id, modoJuego, final] };
+  const page = await nuevaPagina(modo, init);
   await page.goto(base + '?debug&sinpres');
   await page.waitForFunction(() => document.querySelector('#h-cnt')?.textContent.includes('YA'), null, { timeout: 90000 }); // carga + cuenta atrás (lenta con WebGL por software)
   await page.keyboard.down('KeyW');
@@ -45,12 +65,19 @@ try {
     if (!res.perfil.pase) errores.push(`[${modo}] pase no se guarda`);
     if (['campeonato', 'eliminatoria', 'semanal'].includes(modo) && !(res.perfil.dolares > 0 && res.perfil.xp > 0)) errores.push(`[${modo}] dólares/XP no se guardan (${res.perfil.dolares}/${res.perfil.xp})`);
   }
+  if (final) { // AA1: la última etapa lleva a la pantalla de campeón
+    await page.evaluate(() => document.querySelector('#h-next')?.click());
+    if (!(await page.waitForFunction(() => document.body.textContent.includes('CAMPEÓN'), null, { timeout: 30000 }).then(() => true, () => false))) errores.push('[final] no aparece la pantalla de campeón');
+    await page.waitForTimeout(800); await page.evaluate(() => document.querySelector('.m')?.click()); await page.close(); return;
+  }
   await page.evaluate(() => window.__sbr.iniciarRepeticion());
   if (!(await page.waitForFunction(() => !!window.__sbr.replay(), null, { timeout: 8000 }).then(() => true, () => false))) errores.push('la repetición no se inicia'); // QA-86
   await page.waitForTimeout(1500);
   await page.keyboard.press('Escape'); await page.waitForTimeout(400);
   if (await page.evaluate(() => !!window.__sbr.replay())) errores.push('Esc no cierra la repetición');
-} finally { await browser.close(); await server.close(); }
+  resumenes.push(`${modo}: ${resumen}`); await page.close();
+}
+try { for (const m of modos) { if (m === 'menu') await probarMenu(); else await probarCarrera(m); } } finally { await browser.close(); await server.close(); }
 if (errores.length) { console.error('FALLO e2e: errores de consola:\n' + errores.join('\n')); process.exit(1); }
-if (!(fps > 0)) { console.error('FALLO e2e: FPS = 0'); process.exit(1); }
-console.log(`OK e2e [${modo}]: sin errores de consola, ${fps} FPS; ${resumen}`);
+if (modos.some(m => m !== 'menu' && m !== 'final') && !(fps > 0)) { console.error('FALLO e2e: FPS = 0'); process.exit(1); }
+console.log(`OK e2e [${modos.join(',')}]: sin errores de consola, ${fps} FPS; ${resumenes.join(' | ')}`);

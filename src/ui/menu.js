@@ -1,4 +1,5 @@
 import { MODELOS } from '../render/modelos.js';
+import { store } from '../storage.js';
 import { leerRecords, tablaRecords } from '../records.js';
 import { opts } from '../options.js';
 import { fechaHoy, desafioSemanal, diasHastaLunes, PREMIO_SEMANAL } from '../desafio.js';

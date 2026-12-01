@@ -12,7 +12,7 @@ const hash = (i, j) => { let h = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663
 
 // MC6: color por VÉRTICE (se interpola entre celdas: sin escalones de 8 u) como factor sobre el color base del suelo (la textura
 // pixelada ya lleva `stage.suelo`). Mezclas suaves con borde irregular por ruido: roca por pendiente, nieve por altura,
-// hondonadas algo más oscuras (tierra solo en montaña; en invierno sigue la nieve: nada de manchas marrones sobre nieve).
+// hondonadas algo más oscuras (sin manchas de tierra; en invierno sigue la nieve: nada de manchas marrones sobre nieve).
 const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const ruidoS = (x, z, c) => { const fx = x / c, fz = z / c, i = Math.floor(fx), j = Math.floor(fz), u = sm(0, 1, fx - i), v = sm(0, 1, fz - j);
   return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
@@ -23,11 +23,10 @@ export function colorVertice(stage, base, x, z, h, pend, out) {
   out.setRGB(k, k, k);
   const d = stage.decor;
   const hond = sm(-1.0, -3.2, h + (n2 - 0.5) * 1.6); // hondonadas y fondos de barranco
-  if (d === 'montana') mezcla(out, base, k, TIERRA, hond * 0.6);
-  else if (d !== 'invierno' && hond > 0) { const f = 1 - 0.16 * hond; out.r *= f; out.g *= f * 1.02; out.b *= f; }
-  mezcla(out, base, k, ROCA[d] ?? 0x8a8070, sm(0.45, 0.9, pend + (n1 - 0.5) * 0.25));
+  if (d !== 'invierno' && hond > 0) { const f = 1 - 0.16 * hond; out.r *= f; out.g *= f * 1.02; out.b *= f; }
+  mezcla(out, base, k, ROCA[d] ?? 0x8a8070, d === 'montana' ? sm(0.62, 1.0, pend + (n1 - 0.5) * 0.25) : sm(0.45, 0.9, pend + (n1 - 0.5) * 0.25)); // en montaña las laderas del relieve (amp 22) siguen verdes
   if (d === 'invierno') mezcla(out, base, k, NIEVE, sm(9, 15, h + (n1 - 0.5) * 6)); // N3i: en montaña los puertos (alto ≤ 16) no salen nevados
-  else if (d === 'montana') mezcla(out, base, k, NIEVE, sm(21, 27, h + (n1 - 0.5) * 6) * (1 - sm(0.9, 1.3, pend)));
+  else if (d === 'montana') mezcla(out, base, k, NIEVE, sm(26, 32, h + (n1 - 0.5) * 6) * (1 - sm(0.9, 1.3, pend)));
   return out;
 }
 
@@ -121,9 +120,10 @@ export function buildCaras(stage, track, R) {
     im.setColorAt(i, c.copy(roca).multiplyScalar(estrato));
   });
   im.castShadow = false; im.receiveShadow = true; im.computeBoundingSphere(); im.userData.caras = celdas.length;
-  if (stage.decor === 'invierno') { // N1o: losa de nieve encima de cada cara de roca (cimas y bordes de gargantas/puertos)
-    const nv = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: NIEVE }), celdas.length);
-    celdas.forEach(([x, z, lo, hi], i) => { const r = hash(Math.round(x), Math.round(z)), w = CELDA * (1.08 + r * 0.16); m.compose(p.set(x, hi + r * 0.25 + 0.2, z), q, e.set(w, 0.5, w)); nv.setMatrixAt(i, m); });
+  const nevadas = stage.decor === 'invierno' ? celdas : stage.decor === 'montana' ? celdas.filter(([x, z, lo, hi]) => hi > 30 + hash(Math.round(z), Math.round(x)) * 6) : []; // MC6: en montaña, nieve solo en las cimas altas de las sierras
+  if (nevadas.length) { // N1o: losa de nieve encima de cada cara de roca (cimas y bordes de gargantas/puertos)
+    const nv = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: NIEVE }), nevadas.length);
+    nevadas.forEach(([x, z, lo, hi], i) => { const r = hash(Math.round(x), Math.round(z)), w = CELDA * (1.08 + r * 0.16); m.compose(p.set(x, hi + r * 0.25 + 0.2, z), q, e.set(w, 0.5, w)); nv.setMatrixAt(i, m); });
     nv.computeBoundingSphere(); im.add(nv);
   }
   if (bosqueIm) im.add(bosqueIm);

@@ -597,3 +597,6 @@ Por etapa (r1 apoyo, r2 solapes, r3 agua continua, r4 puentes, r5 contexto): E1 
 
 ## AA2 Equilibrio de roles (2026-12-01)
 Antes (24 carreras E1+E4, semillas 1-12): distancia 11/24 (46 %). Ajuste: cooldown Tusk 8→13 y Ball Breaker 10→12; Diego resistencia 0.60→0.66. Después: distancia 8, defensivo 5, apoyo 7, melee 2, control 2; Sandman 2/24. `tests/balance-roles.mjs` (13 s) en `npm test`.
+- 2026-12-01 (d8c7829 AA2, 5dc8a30 "AA7", 6222dab AA7 real: stageRun/standFx/hud): `npm run build` en verde; `npm test` en verde en HEAD limpio (170 OK, salida 0), pero en el árbol de trabajo falla `tests/decor.mjs` por `relieve.js` sin commit (MC6, bug QA-184). `balance-roles.mjs` y `racha.mjs` pasan; `npm run e2e` (campeonato) OK.
+- Revisados `stageRun.js` (`rachas`, `maestros`, `registrar`), `standFx.js` (`maestro` como Set, `oros` por maestro en `extra` para `dispose`), `game.js` (`camp`/`rivals`/`modo` en ámbito) y `hud.js` (★): sin imports rotos ni variables sin uso. Nit: `hud.js` `nom` busca el corredor dos veces (sin efecto).
+- Mensaje mal etiquetado: el commit 5dc8a30 "AA7" solo contiene MC6 (`terrenoBloque.js`) y la lógica AA7 está en 6222dab "MC5o". Sin tests nuevos (la racha tiene `tests/racha.mjs`; el aura requiere WebGL). Bug apuntado: QA-184.

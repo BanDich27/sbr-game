@@ -51,8 +51,8 @@ export function crearRelieve(stage, track) {
     }
     for (const b of bandas) if (b.tipo === 'sierra') { // N1e: sierra = muro de `alto` u y `fondo` de ancho cruzando todo el mapa, con pasos (garganta llana y estrecha / puerto ancho en cuesta)
       const { u, v } = coordBanda(b, x, z), av = Math.abs(v), hw = b.fondo / 2; if (av > hw + 1) continue;
-      const g = hueco(b, u, 8); let local = b.alto, Lr = 6;
-      if (g) { const wg = suave(Math.max(0, Math.min(1, (Math.abs(u - g.u) - g.ancho / 2) / 8))); local = g.alto + (b.alto - g.alto) * wg; Lr = 6 + (Math.max(6, g.alto / 0.5) - 6) * (1 - wg); }
+      const g = hueco(b, u, 8), cima = b.alto * (0.7 + 0.75 * ruido(u, b.cz, 38, s + 13)) * (0.8 + 0.2 * Math.max(0, 1 - av / hw)); let local = cima, Lr = 6; // MC6: picos de alturas variadas y cresta (no techo plano)
+      if (g) { const wg = suave(Math.max(0, Math.min(1, (Math.abs(u - g.u) - g.ancho / 2) / 8))); local = g.alto + (cima - g.alto) * wg; Lr = 6 + (Math.max(6, g.alto / 0.5) - 6) * (1 - wg); }
       const p = av < hw - Lr ? 1 : av < hw ? 1 - suave((av - (hw - Lr)) / Lr) : 0; h += local * p;
       if (av < hw && !(g && Math.abs(u - g.u) <= g.ancho / 2)) muro = true; // toda la sierra es pared salvo el corredor de cada paso (nadie puede subirse a la cima y quedar encerrado)
     }

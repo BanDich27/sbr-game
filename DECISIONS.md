@@ -177,3 +177,8 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - (2026-12-01) QA-136: sin tipo 'arbol' en la etapa (ciudad) no se generan arboledas.
 - (2026-12-01) M1i: medido E3 174 / E4 143-187 / E5 105 / E7 235 draw calls (swiftshader, 20 FPS por software, orientativo). Sin fusionar niveles lejanos: GPU real aguanta; E7 se ataca en M1j.
 - (2026-12-01) M1j: manzanas con 2 alturas (40/72) → 6 InstancedMesh; decorado dentro de manzanas con escala 0; el plano del río se mantiene (coherente con la física de agua en calles).
+
+## 2026-12-01 — R1 (Director)
+- Reloj de Mandom: torre junto al camino (ancho/2 + 9 u) mirando a los que llegan, en vez de disco flotante sobre la pista. `clock` guarda tangente y ancho.
+- Borde del mundo de interior: sierra de bloques instanciados (3 filas, color por etapa) en lugar de 4 cajas lisas; playa/ciudad siguen con el mar plano.
+- `window.__sbr` expone `scene` y `camera` solo con `?debug` para `scripts/captura-pick.mjs` (identificar objetos en capturas).

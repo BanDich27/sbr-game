@@ -645,3 +645,8 @@ Antes (24 carreras E1+E4, semillas 1-12): distancia 11/24 (46 %). Ajuste: cooldo
 - `npm run build`, `npm test` (178 OK), `npm run e2e` y `npm run e2e:todo` en verde (exit 0, sin errores de consola); `carga:` se imprime en e2e. Menú a 390×844: sin solapes ni scroll horizontal (sin sugerencia y con «¿Probamos Fácil?»). `leerPerfil` con JSON antiguo, nulo, corrupto o con `partidas` basura: carga bien.
 - `guardarPerfil` del menú no pisa cambios: todo (racha, compras, sugerencia) va sobre la misma variable `perfil`. Sugerencia: una vez por carrera nueva (`sugN`) verificada.
 - Bugs nuevos: QA-195 (media) «¿Listo para Normal?» es rama muerta en el menú; QA-196 (baja-media) veteranos sin `partidas` arrancan en Fácil. Nit: `hud.js` registra el modo `'rapida'`, que el menú no ofrece.
+
+## Revisión QA (2026-12-01, BB7 + BB3)
+- `npm run build`, `npm test`, `npm run e2e` y `npm run e2e:todo` en verde (exit 0, sin errores de consola; menú: 34 botones probados). Ambiente: sin nodos colgados (un solo juego de fuentes por página, osciladores de un solo uso, sin audio en resultados ni repetición; respeta silencio y volumen vía `sfx.master`).
+- Bug QA-197 (media, BB3): a 390×844 el botón «¡A CORRER!» tapa «Campeonato» y «Contrarreloj» al cargar el menú, y tocarlos inicia la carrera. Sin cambios en `src/` por QA (requiere ajustar el layout).
+- Bug QA-198 (nit, BB7): el ambiente crea sus fuentes de ruido también en menú y galería (a volumen 0). Pendiente de arreglo en `src/audio/ambiente.js`.

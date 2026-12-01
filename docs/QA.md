@@ -541,3 +541,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm run build` en verde. `npm test` en verde en la última ejecución (tras Y2b cf2a2ea); antes falló por `ia-personalidad` (Sandman sin `remate`, arreglado por Y2b) y una caída intermitente de `tests/ai.mjs` etapa 7 (QA-157, sin reproducir en 3 ejecuciones).
 - Revisado por lectura: `Zonas` se crea tras relieve y campo, y sin `stage.zonas` no hace nada (arena y etapas cerradas bien). Aviso de zona con `race.time > 3` presente en `game.js`. Bugs nuevos: QA-161 (`p.speed||p.v` cae a 40 y el umbral de invuln queda en 24 u en vez de 36), QA-162 (cambio de balance `carrera_a_pie` sin descripción en el commit heartbeat), QA-163 (coste de `buscaSitio` sin medir).
 - No revisado en detalle: podio mayor, botón de pausa con `data-touch` y el uso de E en defensivos (sin hallazgos en la lectura rápida).
+
+## Revisión QA (2026-12-01, QA-167/168, ReferenceError camp, Z7b, Z3)
+- `npm run build` y `npm test` en verde (exit 0). `captura-stands` y `captura-pos` sin errores de página (solo 404 de `/favicon.ico`, QA-172). Nuevo `tests/hud-resultados.mjs` (stub de DOM): la pantalla de resultados del campeonato no lanza ReferenceError; verificado que falla si se reintroduce `camp` (mutación, revertida).
+- Bugs [dev]: QA-170 (reabre QA-10: `sbrCamp` sin migración en `game.js` l. 69, media), QA-171 (Z3: estampida/tormenta/ventisca/carruaje usan el visual de rayos) y QA-172 (nit: falta favicon).
+- Sin cambios en `src/`. Limitación: `hud-resultados` solo cubre el camino de resultados de campeonato, no los botones ni la pantalla de podio.

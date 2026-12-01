@@ -14,3 +14,8 @@ const sin = c.calcular(res.map(r => ({ ...r, objetivo: false }))); if (n.puntos.
 const cf = new Campeonato(ids, { semilla: 5, etapaActual: ULTIMA_ETAPA_CAMPEONATO }), nf = cf.calcular(res.map(r => ({ ...r, objetivo: false })));
 if (!(nf.puntos.a > sin.puntos.a)) fail('×1,5 en la final');
 console.log('OK: objetivos de etapa y gran final');
+// CC3: progreso y píldora
+{ const { OBJETIVOS, textoPildora } = await import('../src/race/objetivos.js'); const f = m => { console.error('FALLO objetivos:', m); process.exit(1); };
+  for (const o of OBJETIVOS) { if (!o.corto || o.corto.length > 24) f('texto corto de ' + o.id); const p = o.progreso({}); if (p !== null && !(p.de >= 1 && p.n >= 0 && p.n <= p.de)) f('progreso inicial de ' + o.id); if ((textoPildora(o, {}) || '').length > 28) f('píldora > 28 car. ' + o.id); }
+  const g = OBJETIVOS.find(o => o.id === 'golpes'); if (textoPildora(g, { aciertos: 1 }) !== 'Acierta golpes · 1/3' || g.progreso({ aciertos: 9 }).n !== 3) f('golpes 1/3');
+  if (OBJETIVOS.find(o => o.id === 'sprint').progreso({ sprintPts: 2 }).n !== 1) f('sprint'); if (OBJETIVOS.find(o => o.id === 'resistencia').progreso({}) !== null) f('no contable'); console.log('OK: píldora de objetivo con progreso'); }

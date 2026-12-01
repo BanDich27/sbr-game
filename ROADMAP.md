@@ -7,7 +7,7 @@ Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fid
 Spec: `docs/specs/fase22.md`. Ninguna tarea añade teclas.
 - [ ] CC1 [dev] Carrera rápida de 90 s: modo `rapida` (6 corredores, tramo ~1 000 m, etapa al azar), primero en el menú, «Otra» en resultados → §CC1
 - [x] CC2 [dev] Cruces que se entienden: «Puente ← 40 m» en vez de «▬ 0 m · ▬ +19 m» (`mejorCruce`, carril pequeño, resto en minimapa) → §CC2
-- [ ] CC3 [dev] Objetivo de etapa en píldora fija con progreso («Adelanta a 3 · 1/3») y premio al cumplirlo → §CC3
+- [x] CC3 [dev] Objetivo de etapa en píldora fija con progreso («Adelanta a 3 · 1/3») y premio al cumplirlo → §CC3
 - [ ] CC4 [dev] Recompensa visible: $ y XP animados, tarjeta «¡Nuevo: …!», «Te faltan N podios para …» (`siguienteDesbloqueo`) → §CC4
 - [ ] CC5 [dev] Tutorial jugable de 10 s en la primera carrera (W → Shift → E, rivales al 70 %) → §CC5
 - [x] CC8 [dev] Pulido de avisos: «Recargando»/«Falta Spin» pequeño, avisos de cruce/sprint/racha nunca en grande → §CC8

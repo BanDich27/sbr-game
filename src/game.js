@@ -71,7 +71,7 @@ import { buildCharcas } from './render/charcasBloque.js';
 import { enRampa } from './race/rampas.js';
 import { store } from './storage.js';
 import { colaLetreros } from './ui/letreros.js';
-import { objetivoDe, cumple } from './race/objetivos.js';
+import { objetivoDe, cumple, textoPildora } from './race/objetivos.js';
 import { Arena, ARENA, etapaArena, salidasArena, limitarArena, rachaArena } from './race/arena.js';
 
 const chosen = store.get('sbrPlayer');
@@ -154,17 +154,18 @@ const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || r
 // F2: avisos grandes y temblor de cámara
 let arena = null, arenaPausa = 0, zonasG = null;
 // Z5: objetivo de etapa del campeonato (una línea bajo la posición, tachada al cumplirlo)
-const objEl = document.createElement('div'); objEl.style.cssText = 'position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:2;max-width:60vw;text-align:center;font:bold 14px sans-serif;color:#ffe070;text-shadow:0 0 4px #000;pointer-events:none;display:none'; document.body.appendChild(objEl);
+const objEl = document.createElement('div'); objEl.style.cssText = 'position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:2;max-width:60vw;text-align:center;font:bold 14px sans-serif;color:#ffe070;text-shadow:0 0 4px #000;pointer-events:none;display:none;background:#000a;border:1px solid #fff6;border-radius:12px;padding:1px 8px'; document.body.appendChild(objEl);
 const objetivoEtapa = modo === 'campeonato' ? objetivoDe(camp.semilla, camp.etapaActual) : null;
 let objHecho = false, finalAvisado = false;
 function pintaObjetivo() {
   if (modo === 'campeonato' && camp.etapaActual === ULTIMA_ETAPA_CAMPEONATO && !finalAvisado && race.state === 'carrera' && race.time > 1.6) { finalAvisado = true; aviso('¡GRAN FINAL! PUNTOS ×1,5', 3); } // AA4
-  if (!objetivoEtapa) return; if (race.state === 'resultados' || (!opts.hudCompleto && race.time > 6)) { objEl.style.display = 'none'; return; } objEl.style.display = 'block'; /* JS7: el objetivo solo se ve 6 s (salvo HUD completo) */
+  if (!objetivoEtapa) return; if (race.state === 'resultados') { objEl.style.display = 'none'; return; } objEl.style.display = 'block'; /* CC3: píldora fija toda la carrera */
   if (innerWidth >= 600) Object.assign(objEl.style, { left: '50%', right: 'auto', top: '54px', transform: 'translateX(-50%)', maxWidth: '60vw', textAlign: 'center', fontSize: '14px' }); // QA-177: al girar a horizontal se restaura
   else Object.assign(objEl.style, { left: 'auto', right: '12px', top: (Math.max(...['h-pos', 'h-tabla'].map(i => { const e = document.getElementById(i); return e && e.offsetHeight ? e.getBoundingClientRect().bottom : 0; }), 50) + 6) + 'px', transform: 'none', maxWidth: '46vw', textAlign: 'right', fontSize: '12px' }); // AA5: en vertical bajo la clasificación
   const nem = nemId ? race.racers.find(x => x.def.id === nemId) : null, ok = cumple(objetivoEtapa, { sprintPts: player.sprintPts, sprintsOro: player.sprintsOro, stamina: player.stamina, partes: player.partes, aciertos: player.aciertos, zonaGolpes: player.zonaGolpes, delanteNemesis: !!nem && player.t > nem.t, finished: true }) && objetivoEtapa.id !== 'resistencia' && objetivoEtapa.id !== 'nemesis' && objetivoEtapa.id !== 'zonas';
   if (ok && !objHecho) { objHecho = true; aviso('¡OBJETIVO CUMPLIDO!', 2); }
-  objEl.innerHTML = (objHecho ? '<s style="opacity:.6">' : '') + '🎯 ' + objetivoEtapa.texto + (objHecho ? '</s> ✔' : '');
+  objEl.style.borderColor = objHecho ? '#6f6' : '#fff6';
+  objEl.innerHTML = (objHecho ? '<s style="opacity:.6">' : '') + '🎯 ' + textoPildora(objetivoEtapa, { sprintPts: player.sprintPts, sprintsOro: player.sprintsOro, partes: player.partes, aciertos: player.aciertos }) + (objHecho ? '</s> ✔' : '');
 }
 const arenaEl = document.createElement('div'); arenaEl.style.cssText = 'position:fixed;top:72px;left:50%;transform:translateX(-50%);width:min(560px,70vw);z-index:2;pointer-events:none;font:700 14px sans-serif;color:#fff;text-shadow:0 0 4px #000;display:none'; document.body.appendChild(arenaEl);
 function arenaColocar() { race?.stands?.limpiarFinal(); const [a, b] = salidasArena(); [[player, a], [rivals[0].r, b]].forEach(([r, s]) => { r.x = s.x; r.z = s.z; r.heading = s.heading; r.speed = 0; }); }

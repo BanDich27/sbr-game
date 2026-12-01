@@ -245,7 +245,7 @@ const chispas = new Dust(scene, 0xffd060, 48, 2.2); // X4: chispas del golpe cue
 const polvo = (r) => { if ((opts.reducirDestellos || esBaja()) && Math.random() < 0.5) return; const t = r.terreno?.tipo; if (t === 'agua') { if (r.speed > 4) { splash.emit(r.x, r.z, r.heading, 0.2 + r.suelo, 0.8); splash.emit(r.x, r.z, r.heading, 0.2 + r.suelo, -0.8); } } else (t === 'campo' ? dustCampo : dust).emit(r.x, r.z, r.heading, 0.3 + r.suelo); };
 // W5b: altura visual de la cuña bajo un corredor en suelo (el jinete sube por la rampa en vez de atravesarla)
 // X4b: retroceso visual (solo dibujo) del que recibe un golpe melee: 1,5 u en 0,2 s alejándose del atacante y giro de ~15°
-function retroceso(r, dt) { const q = r.retro; if (!q || q.t <= 0) return null; q.t -= dt; const k = Math.sin(Math.PI * Math.max(0, 1 - q.t / 0.2)); return { dx: q.dx * 1.5 * k, dz: q.dz * 1.5 * k, giro: 0.26 * k * q.lado }; }
+function retroceso(r, dt) { const q = r.retro; if (!q || q.t <= 0) return null; q.t -= dt; const k = Math.sin(Math.PI * Math.min(1, Math.max(0, 1 - q.t / 0.2))); return { dx: q.dx * 1.5 * k, dz: q.dz * 1.5 * k, giro: 0.26 * k * q.lado }; }
 const yRampa = r => { if (r.y > 0 || !race?.rampas?.length) return 0; for (const q of race.rampas) { const k = enRampa(q, r.x, r.z); if (k >= 0) return k * RAMPA.alto; } return 0; };
 const MAT_RAMPA = new THREE.MeshLambertMaterial({ vertexColors: true }); let rampaMeshes = []; // W5
 let partesMesh = [], jefeMesh = null; const cloneMeshes = [];

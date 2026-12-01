@@ -1,4 +1,4 @@
-import { arcoSalida, arcoMetaGigante, materialCamino } from '../render/escenarioBloque.js';
+import { arcoSalida, arcoMetaGigante, lineaSalida, materialCamino } from '../render/escenarioBloque.js';
 import * as THREE from 'three';
 import { buildMeta } from '../render/meta.js';
 import { construirRios, construirPozos } from './terrain.js';
@@ -94,9 +94,9 @@ export class Track {
       this.pointAt(t, q); this.tangentAt(t, tan);
       const emb = t > 0.5 && this.stage.embudo; // M1e2: meta de lado a lado del embudo, justo en el plano de llegada de cruzaMeta
       if (emb) { const P = this.pts, N = P.length - 1; q.set(this.meta.x, 0, this.meta.z); tan.set(P[N].x - P[N - 3].x, 0, P[N].z - P[N - 3].z).normalize(); }
-      const arch = emb ? arcoMetaGigante(this.stage, emb.ancho) : arcoSalida(this.stage, this.ancho, { meta: t > 0.5 });
+      const arch = emb ? arcoMetaGigante(this.stage, emb.ancho) : arcoSalida(this.stage, this.ancho, { meta: t > 0.5, linea: t > 0.5 });
       arch.position.copy(q); arch.position.y = 0; arch.rotation.y = Math.atan2(tan.x, tan.z);
-      if (t < 0.5) arch.position.addScaledVector(tan, 14); // X12: el arco de salida queda 14 u por delante de la parrilla: no tapa el HUD durante la cuenta
+      if (t < 0.5) { const ln = lineaSalida(this.ancho); ln.position.copy(arch.position); ln.rotation.y = arch.rotation.y; g.add(ln); arch.position.addScaledVector(tan, 14); } // X12: el arco de salida queda 14 u por delante de la parrilla: no tapa el HUD durante la cuenta
       g.add(arch);
     }
     // Borde natural del mundo: mar (playa/ciudad) o acantilados (resto)

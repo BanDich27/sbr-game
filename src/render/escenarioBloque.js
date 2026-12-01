@@ -180,7 +180,9 @@ function pancarta(g, texto, ancho, alto, fondo, y, z = 0.32) {
 }
 // Arco de salida (o de meta con `meta`): dos torres de madera/hierro sobre zócalo, travesaño con pancarta, banderas y
 // público a los lados. `ancho` = ancho de la pista. Devuelve un Group (2 mallas horneadas + 2 planos de pancarta).
-export function arcoSalida(stage, ancho, { meta = false } = {}) {
+// QA-146: la línea de salida a cuadros se hornea aparte para poder dejarla en la parrilla aunque el arco se adelante
+export function lineaSalida(ancho) { return new THREE.Mesh(hornear([...Array(Math.ceil(ancho / 1.2))].map((_, i) => [1.2, 0.04, 0.6, i % 2 ? 0xf0f0f0 : 0x1a1a1a, -ancho / 2 + 0.6 + i * 1.2, 0.08, 0])), MAT_VC); }
+export function arcoSalida(stage, ancho, { meta = false, linea = true } = {}) {
   const E = ESTILO[stage.decor] || ESTILO.llanura, hw = ancho / 2 + 3.5, H = 8, p = [];
   let seed = 11 + (stage.id || 0) + (meta ? 50 : 0); const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (const s of [-1, 1]) {
@@ -196,7 +198,7 @@ export function arcoSalida(stage, ancho, { meta = false } = {}) {
   if (E.nieve) p.push([hw * 2 + 1.4, 0.2, 0.9, 0xf2f6fa, 0, H + 0.55, 0]);
   // banderines triangulares colgando bajo la pancarta
   for (let i = 0; i < Math.floor(hw * 2 / 1.1); i++) p.push({ g: new THREE.ConeGeometry(0.3, 0.6, 3), c: i % 2 ? E.bandera[0] : E.bandera[1], p: [-hw + 0.8 + i * 1.1, H - 2.85, 0], r: [Math.PI, 0, 0] });
-  if (!meta) p.push(...[...Array(Math.ceil(ancho / 1.2))].map((_, i) => [1.2, 0.04, 0.6, i % 2 ? 0xf0f0f0 : 0x1a1a1a, -ancho / 2 + 0.6 + i * 1.2, 0.08, 0])); // línea de salida
+  if (!meta && linea) p.push(...[...Array(Math.ceil(ancho / 1.2))].map((_, i) => [1.2, 0.04, 0.6, i % 2 ? 0xf0f0f0 : 0x1a1a1a, -ancho / 2 + 0.6 + i * 1.2, 0.08, 0])); // línea de salida
   const g = new THREE.Group(), arco = new THREE.Mesh(hornear(p), MAT_VC); arco.castShadow = true; g.add(arco);
   const pub = []; for (const s of [-1, 1]) publico(pub, 16, s * (hw + 4), -7, rnd, s);
   const pm = new THREE.Mesh(hornear(pub), MAT_VC); g.add(pm);

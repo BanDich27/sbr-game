@@ -128,3 +128,11 @@ console.log('OK: bandas (barranco con 3 puentes, campo conectado por los puentes
   const lento = corre(0.55); if (!lento.cayo || lento.v > -esp || lento.st > 0.9 || lento.parado <= 0) fail('a media velocidad cae y vuelve a la orilla de partida: ' + JSON.stringify({ v: lento.v, c: lento.cayo, st: lento.st }));
   const limite = corre(0.82); if (limite.cayo || limite.v < esp + 2) fail('a ≥ 80 % de la velocidad máxima el salto cruza: v=' + limite.v.toFixed(1));
   console.log('OK: salto del barranco'); }
+// BB5: metros ahorrados y rampa cercana
+{ const { metrosAhorrados, rampaCerca } = await import('../src/race/bandas.js'); const { Track: T } = await import('../src/race/track.js');
+  for (const id of [2, 4, 6]) { const st = STAGES.find(s => s.id === id), tr = new T(st); tr.bandas = construirBandas(st, tr); const bb = tr.bandas.find(q => q.tipo === 'barranco'), sa = bb.saltos[0], esp = bb.ancho / 2;
+    if (!(metrosAhorrados(bb, sa.u) > 30)) fail('metrosAhorrados > 30 en E' + id + ': ' + metrosAhorrados(bb, sa.u));
+    const r = { x: bb.cx + bb.dx * sa.u - bb.nx * (esp + 40), z: bb.cz + bb.dz * sa.u - bb.nz * (esp + 40), heading: Math.atan2(bb.nx, bb.nz) };
+    if (!rampaCerca(tr, r)) fail('rampaCerca a 40 u de la rampa en E' + id); r.heading += Math.PI; if (rampaCerca(tr, r)) fail('rampaCerca mirando al otro lado en E' + id); r.heading -= Math.PI; r.x -= bb.nx * 200; r.z -= bb.nz * 200; if (rampaCerca(tr, r)) fail('rampaCerca lejos en E' + id); }
+  const { siguienteConsejo } = await import('../src/tutorial.js'); if (siguienteConsejo({ rampaCerca: true }, []) !== 'rampa' || siguienteConsejo({ rampaCerca: true }, ['rampa']) === 'rampa') fail('consejo de rampa una sola vez');
+  console.log('OK: BB5 metros ahorrados, rampa cercana y consejo'); }

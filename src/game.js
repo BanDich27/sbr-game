@@ -1,4 +1,4 @@
-import { huecosCercanos, ICONO_HUECO } from './race/bandas.js';
+import { huecosCercanos, ICONO_HUECO, rampaCerca, metrosAhorrados } from './race/bandas.js';
 import * as THREE from 'three';
 import { STAGES } from './data/stages.js';
 import { getRacer } from './data/racers.js';
@@ -284,7 +284,7 @@ function guardarFantasma() {
 function crearJefeMesh(j) { const g = jefeBloque(j.id); scene.add(g); return g; } // O17: jefes de bloques (render/jefesBloque.js)
 const escudo = new THREE.Mesh(new THREE.CircleGeometry(1.8, 20), new THREE.MeshBasicMaterial({ color: 0x4aa8ff, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); escudo.visible = false; scene.add(escudo); // H7: bloqueo
 // H9: textos flotantes proyectados sobre el objetivo (pool de 6 divs)
-const flotEls = []; let ultHit = 0, flotI = 0, hitStop = 0, fovPunch = 0; const vFlot = new THREE.Vector3();
+const flotEls = []; let ultHit = 0, flotI = 0, hitStop = 0, fovPunch = 0, fovVuelo = 0, vueloPrev = null, caePrev = 0; const vFlot = new THREE.Vector3();
 function flotar(txt, r, color) {
   if (Math.hypot(r.x - player.x, r.z - player.z) > 90) return;
   let el = flotEls[flotI++ % 6]; if (!el) { el = document.createElement('div'); el.style.cssText = 'position:fixed;z-index:3;pointer-events:none;font:900 34px sans-serif;-webkit-text-stroke:2px #000;text-shadow:0 0 8px #000;transform:translate(-50%,-50%)'; document.body.appendChild(el); flotEls[(flotI - 1) % 6] = el; }
@@ -357,11 +357,12 @@ const consejoEl = document.createElement('div'); consejoEl.style.cssText = 'posi
 let consejoT = 0; const consejosVistos = (() => { try { const v = JSON.parse(localStorage.getItem('sbrConsejos')); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch { return []; } })();
 function consejos(dt) {
   if (consejoT > 0 && (consejoT -= dt) <= 0) consejoEl.style.opacity = 0;
-  if (consejoT > 0 || !opts.consejos || stage.id !== 1 || !(modo === 'campeonato' || modo === 'exploracion') || race.state !== 'carrera') return;
+  const rampa = !consejosVistos.includes('rampa') && rampaCerca(track, player); // BB5
+  if (consejoT > 0 || !opts.consejos || (stage.id !== 1 && !rampa) || !(modo === 'campeonato' || modo === 'exploracion') || race.state !== 'carrera') return;
   const fx = player.x + Math.sin(player.heading) * 15, fz = player.z + Math.cos(player.heading) * 15;
   const e = { tiempo: race.time, obstaculoBajo: !!race.rejilla?.cerca(fx, fz, 8).some(o => o.bajo), rivalEnCono: !!race.stands.enConoMejor(player, 0.35, 60, false), standListo: race.stands.ready(player, 0),
-    usoE: race.stands.nPlayer > 0, rivalCerca: race.racers.some(o => o !== player && !o.eliminado && Math.hypot(o.x - player.x, o.z - player.z) < 4), pozoCerca: !!track.pozos?.some(w => Math.hypot(player.x - w.x, player.z - w.z) < 30), stamina: player.stamina };
-  const id = siguienteConsejo(e, consejosVistos); if (!id) return;
+    usoE: race.stands.nPlayer > 0, rivalCerca: race.racers.some(o => o !== player && !o.eliminado && Math.hypot(o.x - player.x, o.z - player.z) < 4), pozoCerca: !!track.pozos?.some(w => Math.hypot(player.x - w.x, player.z - w.z) < 30), stamina: player.stamina, rampaCerca: rampa };
+  const id = siguienteConsejo(e, consejosVistos); if (!id || (stage.id !== 1 && id !== 'rampa')) return;
   consejosVistos.push(id); try { localStorage.setItem('sbrConsejos', JSON.stringify(consejosVistos)); } catch {}
   consejoEl.textContent = textoConsejo(id, player.st?.def?.rol || STANDS[player.def.stand]?.rol, apuntable(), player.st?.id || player.def.stand); consejoEl.style.opacity = 1; consejoT = 3.5;
 }
@@ -519,6 +520,12 @@ function frame() {
   consejos(dt);
   actualizarFantasma(dt);
   fovPunch = Math.max(0, fovPunch - dt);
+  { // BB5: el salto del barranco se siente: «¡SALTO!» y viento al despegar, FOV +8 en el aire, «+N m» al cruzar o «¡Al barranco!» si caes
+    const v = player._vuelo, cae = player.cayoBarranco || 0;
+    if (v && !vueloPrev) { aviso('¡SALTO!', 2); if (!opts.reducirDestellos) fovVuelo = 8; sfx.beep(220, 0.5, 0.12, 'sawtooth'); sfx.beep(330, 0.4, 0.08, 'triangle'); }
+    if (!v && vueloPrev) { fovVuelo = 0; if (cae > caePrev) { aviso('¡Al barranco!', 2); sfx.beep(70, 0.3, 0.4, 'sawtooth'); } else aviso('+' + metrosAhorrados(vueloPrev.b, vueloPrev.u) + ' m', 2); }
+    vueloPrev = v || null; caePrev = cae;
+  }
   const bubs = [];
   const MAX_COMPLETOS = esBaja() ? 2 : 3; // R1b: solo los más cercanos llevan el modelo completo (~30 mallas); el resto, impostor (mismo modelo horneado, 2 mallas)
   const completos = new Set(); // QA-13/149: histéresis: el que ya es completo la conserva hasta el 115 % de la distancia de corte; un impostor solo asciende por debajo del 85 %
@@ -566,7 +573,7 @@ function frame() {
   player.aim = orbita || Math.abs(camYaw) > 0.05 ? player.heading + camYaw : undefined; // al orbitar se apunta hacia la cámara
   phase += dt * (6 + player.speed * 0.5); animateRacer(rider, phase, player.speed, dt, input.giro, 14 + 8 * player.def.stats.velocidad, estadoAnim(player));
   camera.position.lerp(target.copy(rider.position).add(back), 1 - Math.pow(1 - pc.seguir, dt * 60)); // W1: sin lag a alta velocidad
-  camera.fov += (pc.fov - (fovPunch > 0 ? 6 : 0) - camera.fov) * 0.08; camera.updateProjectionMatrix();
+  camera.fov += (pc.fov + fovVuelo - (fovPunch > 0 ? 6 : 0) - camera.fov) * 0.08; camera.updateProjectionMatrix();
   if (player.sprinting && !opts.reducirDestellos) camera.position.y += (Math.random() - 0.5) * 0.1;
   if ((player.tropiezo || 0) > 0.5 && tropPrev <= 0.5) { racha = actualizarRacha(racha, "golpe", race.time).estado; if (!opts.reducirDestellos) shake = 0.4; } tropPrev = player.tropiezo || 0; // W3: tropiezo rompe la racha
   shake = opts.reducirDestellos ? 0 : Math.max(0, shake - dt); const sj = shake * 2.5;

@@ -7,7 +7,7 @@ Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fid
 Spec: `docs/specs/fase21.md`. Capturas de R8 en `capturas/r8/` y `ETAPA=n node scripts/captura-salto.mjs`.
 - [x] BB1 [dev] Cola de avisos centrales: «¡YA!» + «SPRINT a 300 m», habilidad + «¡DOBLE!», aviso + consejo ya no se pisan (carril grande/pequeño, prioridad, 0.6 s mínimo) → fase21.md §BB1
 - [x] BB2 [dev] Táctil sin botones duplicados: anillo de recarga y nombre en los botones táctiles E/Q/F, círculos del HUD ocultos en táctil (deshace la causa de QA-194) → §BB2
-- [ ] BB5 [dev] El salto del barranco se siente: consejo de la rampa, FOV en vuelo, «¡SALTO!», «+N m» ahorrados al aterrizar, «¡Al barranco!» al caer → §BB5
+- [x] BB5 [dev] El salto del barranco se siente: consejo de la rampa, FOV en vuelo, «¡SALTO!», «+N m» ahorrados al aterrizar, «¡Al barranco!» al caer → §BB5
 - [ ] BB6 [dev] Primera partida en Fácil y sugerencia de dificultad (`sugerirDificultad`) tras podio o 3 carreras fuera → §BB6
 - [ ] BB3 [dev] Menú con 3 modos a la vista (Campeonato, Contrarreloj, Desafío del día) + «Más modos ▸»; en móvil «¡A CORRER!» fijo abajo → §BB3
 - [ ] BB4 [dev] Rendimiento medido en móvil (`scripts/perf-movil.mjs`, CPU ×4, 390×844) y contador de draw calls fiable; cierra AA6/Y5/X10b/V11 → §BB4

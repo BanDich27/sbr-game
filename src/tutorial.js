@@ -5,6 +5,7 @@ export const CONSEJOS = {
   stand: 'E: tu Stand. Pulsa para disparar al rival más cercano.',
   moves: 'Q es tu segunda habilidad. F con el Spin lleno: definitivo.',
   combate: 'Rival pegado: E o Q y tu Stand actúa solo.', // R8: V/C/X ya no existen en carrera (JS)
+  rampa: 'Rampa: llega a tope (Shift) y vuela el barranco.',
   pozo: 'Pasa despacio por el pozo para recuperar resistencia.',
 };
 // R2: el consejo de E depende del rol del Stand (apoyo y defensa no disparan; el melee pide pegarse).
@@ -25,6 +26,7 @@ export function textoConsejo(id, rol, apunta, standId) { if (id !== 'stand') ret
 // e: { tiempo, obstaculoBajo, rivalEnCono, standListo, usoE, rivalCerca, pozoCerca, stamina }
 export function siguienteConsejo(e, vistos = []) {
   const v = id => !vistos.includes(id);
+  if (v('rampa') && e.rampaCerca) return 'rampa'; // BB5: una sola vez, en cualquier etapa
   if (v('sprint') && e.tiempo > 1 && e.tiempo < 30) return 'sprint';
   if (v('salto') && e.obstaculoBajo) return 'salto';
   if (v('stand') && e.rivalEnCono && e.standListo) return 'stand';

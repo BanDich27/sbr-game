@@ -79,3 +79,18 @@ export function caerBarranco(r, f) {
   const b = f.b, esp = b.ancho / 2, v = -f.lado * (esp + RAMPA_SALTO + 3); // fuera de la zona de rampa: no vuelve a saltar solo (QA-192)
   r.x = b.cx + b.dx * f.u + b.nx * v; r.z = b.cz + b.dz * f.u + b.nz * v; r.speed = 0; r.y = 0; r.vy = 0; r.stamina = Math.max(0, r.stamina - 0.15); r.parado = 1.5; r.cayoBarranco = (r.cayoBarranco || 0) + 1;
 }
+
+// BB5: ¿hay una rampa de salto delante a ≤ dMax u y se va hacia ella? (consejo de una sola vez). Puro.
+export function rampaCerca(track, r, dMax = 60) {
+  for (const b of track.bandas || []) {
+    if (b.tipo !== 'barranco' || !b.saltos?.length) continue;
+    const { u, v } = coordBanda(b, r.x, r.z), esp = b.ancho / 2;
+    for (const s of b.saltos) { if (Math.abs(u - s.u) > 25) continue; for (const lado of [-1, 1]) { const d = -lado * v - esp; /* distancia al borde del tajo desde la orilla `lado` */ if (d >= RAMPA_SALTO && d <= dMax + RAMPA_SALTO && Math.sin(r.heading) * b.nx * lado + Math.cos(r.heading) * b.nz * lado > 0.5 && lado * v < 0) return true; } }
+  }
+  return false;
+}
+// BB5: metros que ahorra saltar por `u` frente al puente/paso/vado más cercano de la banda (desplazamiento lateral hasta él). 0 si no hay huecos. Puro.
+export function metrosAhorrados(b, u) {
+  if (!b?.huecos?.length) return 0;
+  return Math.round(Math.min(...b.huecos.map(h => Math.abs(h.u - u))));
+}

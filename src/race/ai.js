@@ -33,7 +33,10 @@ export function aiInput(r, race, player, dt = 1 / 60) {
   if (cercaMeta) { const P = track.pts, N = P.length - 1, ex = P[N].x - P[N - 3].x, ez = P[N].z - P[N - 3].z, l = Math.hypot(ex, ez) || 1; tx = track.meta.x + ex / l * 15; tz = track.meta.z + ez / l * 15; } // M3: junto a la meta, directo a cruzar la línea (las sondas de muro chocaban con el fondo del embudo y daban media vuelta)
   else if (track.campo && a.ruta !== 'atajo' && !(a.sinCampo > 0)) { // M2: mapa abierto: sigue el campo de distancias (mejor de 9 direcciones a 30 u; las paredes cuentan como ∞)
     const R = track.relieve, C = track.campo; let mejor = null, mc = Infinity;
-    for (let k = -4; k <= 4; k++) { const ang = r.heading + k * 0.35, px = r.x + Math.sin(ang) * 30, pz = r.z + Math.cos(ang) * 30; if (R?.muro(px, pz) || R?.muro(r.x + Math.sin(ang) * 15, r.z + Math.cos(ang) * 15)) continue; const c = C.restante(px, pz) + Math.abs(k) * 4 + (a.sesgo || 0) * k; if (c < mc) { mc = c; mejor = [px, pz]; } }
+    a.pasillo ??= [-90, -60, -30, 0, 0, 30, 60, 90][Math.floor(Math.random() * 8)]; // R1a: pasillo lateral preferido (cada rival su ruta), se anula al acercarse a la meta
+    const pesoPasillo = 0.25 * Math.max(0, Math.min(1, (0.9 - r.t) / 0.1));
+    const lat = (px, pz) => { const q = track.restante(px, pz, r.hint || 0, true), p0 = track.pts[q.i], p1 = track.pts[Math.min(track.pts.length - 1, q.i + 1)], l = Math.hypot(p1.x - p0.x, p1.z - p0.z) || 1; return ((px - p0.x) * -(p1.z - p0.z) + (pz - p0.z) * (p1.x - p0.x)) / l; };
+    for (let k = -4; k <= 4; k++) { const ang = r.heading + k * 0.35, px = r.x + Math.sin(ang) * 30, pz = r.z + Math.cos(ang) * 30; if (R?.muro(px, pz) || R?.muro(r.x + Math.sin(ang) * 15, r.z + Math.cos(ang) * 15)) continue; const c = C.restante(px, pz) + Math.abs(k) * 4 + (a.sesgo || 0) * k + pesoPasillo * Math.abs(lat(px, pz) - a.pasillo); if (c < mc) { mc = c; mejor = [px, pz]; } }
     if (mejor) { tx = mejor[0]; tz = mejor[1]; }
   }
   if (P.desvioPartes && race.partes) { const pa = race.partes.find(q => !q.dueño && Math.hypot(q.x - r.x, q.z - r.z) < P.desvioPartes); if (pa) { tx = pa.x; tz = pa.z; } } // Pocoloco va a por las partes

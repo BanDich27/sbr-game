@@ -18,4 +18,18 @@ for (const [st0, dif] of casos) { const st = { ...st0, relieveFisico: true };
   if (maxQuieto > 3.5) fail(st.id + '/' + dif + ': parado ' + maxQuieto.toFixed(1) + ' s');
   console.log('  etapa ' + st.id + ' ' + dif + ': terminan en ' + Math.max(...rs.map(r => r.time)).toFixed(0) + ' s, parada máx ' + maxQuieto.toFixed(1) + ' s');
 }
+// R1a: con 8 rivales en la etapa 4 no van en fila: dispersión lateral (desv. típica de la distancia al camino) ≥ 15 u entre t 0.3 y 0.7
+{
+  const st = { ...STAGES.find(s => s.id === 4), relieveFisico: true }, track = new Track(st), rs = RACERS.slice(0, 8).map(d => new Racer(d)); rs.forEach(r => initAi(r, { dificultad: 'normal', etapa: 3 }));
+  const race = new Race(track, rs), NO = { acel: 0, giro: 0, sprint: false }, mu = [];
+  for (let i = 0; i < 60 * 300 && rs.some(r => !r.finished); i++) {
+    race.update(1 / 60, rs.map(r => race.state === 'cuenta' ? NO : aiInput(r, race, rs[0])));
+    if (race.state === 'resultados') race.state = 'carrera';
+    if (i % 60 === 0) for (const r of rs) if (r.t > 0.3 && r.t < 0.7) mu.push(track.restante(r.x, r.z, 0, true).dist);
+  }
+  const m = mu.reduce((a, b) => a + b, 0) / mu.length, sd = Math.sqrt(mu.reduce((a, b) => a + (b - m) ** 2, 0) / mu.length);
+  console.log('  dispersión lateral E4: ' + sd.toFixed(1) + ' u (media ' + m.toFixed(1) + ')');
+  if (!(sd >= 15)) fail('rivales en fila: dispersión ' + sd.toFixed(1));
+  if (rs.some(r => !r.finished)) fail('dispersión: no terminan');
+}
 console.log('OK: IA en mapa abierto');

@@ -60,7 +60,8 @@ export function buildMeta(stage, meta, tangente, ancho = 14) {
   const C = new THREE.Vector3(), O = new THREE.Vector3(), M = new THREE.Matrix4(), T = new THREE.Matrix4();
   const proxy = cam => { // matriz «acercar y escalar respecto a la cámara» (k = 1 cerca: sin cambios)
     C.setFromMatrixPosition(cam.matrixWorld); O.setFromMatrixPosition(root.matrixWorld);
-    const k = Math.min(1, PROX / Math.max(1, C.distanceTo(O)));
+    const dist = C.distanceTo(O), k = Math.min(1, PROX / Math.max(1, dist));
+    col.material.opacity = 0.08 + 0.32 * Math.max(0, Math.min(1, (dist - 150) / 250)); // R1c: de cerca no parece un pilar macizo
     M.makeTranslation(C.x, C.y, C.z).multiply(T.makeScale(k, k, k)).multiply(T.makeTranslation(-C.x, -C.y, -C.z)).multiply(root.matrixWorld);
   };
   root.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false;

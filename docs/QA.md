@@ -1,5 +1,10 @@
 # QA log
 
+## Revisión QA (2026-12-01, BB1/BB2/BB5)
+- `npm ci`, `npm run build`, `npm test`, `npm run e2e` y `npm run e2e:todo` en verde (exit 0). Sin cambios en `src/` ni `tests/`.
+- TDZ revisado: `consejoEl`, `fovVuelo`, `vueloPrev`, `caePrev` y `consejosVistos` se inicializan antes de `start()` (l. 452) y de `setAnimationLoop` (l. 654); replay no llama a `pintaAvisos`/BB5. Bugs: QA-B1 (baja, «+N m» espurio si se reinicia en pleno salto) y QA-B2 (nit, `typeof` sobre const en TDZ; latente).
+- Anillo táctil inocuo en escritorio (`getElementById` null → retorno). En E1/E3/E5/E7 no hay bandas de barranco: `zonaSalto` y `rampaCerca` dan falso y el bloque BB5 no hace nada.
+
 ## Revisión QA (2026-12-01, N4a salto del barranco)
 - `npm run build`, `npm test` y `npm run e2e` en verde (exit 0). Simulación de 15 carreras (E2/E4/E6, 11 IA, seeds distintos): 0 saltos de IA, 0 caídas, todos terminan en 104-135 s; parada máx. 3.0 s (umbral de recolocar ya existente).
 - Jugadores: `zonaSalto` usa solo `track.bandas[].saltos`, que solo existen en E2/E4/E6 (sinCamino). Etapas con relieve sin salto no cambian; `_vuelo` se limpia al aterrizar. Bugs nuevos: QA-191 (recolocar en vuelo) y QA-192 (ciclo caída-salto en la rampa, decisión de diseño). Quitada una línea muerta en `tests/bandas.mjs`.

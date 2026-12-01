@@ -38,7 +38,7 @@ export const RACERS = [
   },
   {
     id: 'sandman', nombre: 'Sandman', dorsal: 'E-1',
-    stats: { velocidad: 0.6, resistencia: 1.0, manejo: 0.9 },
+    stats: { velocidad: 0.6, resistencia: 0.9, manejo: 0.9 },
     stand: null, tecnica: 'carrera_a_pie',
     caballo: null, // corre a pie: modelo sin caballo
     look: { piel: 0xc07850, ropa: 0x8a2020, acento: 0x90c8a0, pelo: 0x1a1010,
@@ -46,7 +46,7 @@ export const RACERS = [
   },
   {
     id: 'hot_pants', nombre: 'Hot Pants', dorsal: 'F-1',
-    stats: { velocidad: 0.78, resistencia: 0.82, manejo: 0.8 },
+    stats: { velocidad: 0.8, resistencia: 0.82, manejo: 0.8 },
     stand: 'cream_starter', tecnica: null,
     caballo: { nombre: 'Caballo de Hot Pants', color: 0xf0e8dc, crin: 0xc0b0a0, crinEstilo: 'trenzada' },
     look: { modelo: 'mujer', piel: 0xf3cfb0, ropa: 0xc0408a, acento: 0xe8c030, pelo: 0xd090d0,
@@ -62,7 +62,7 @@ export const RACERS = [
   },
   {
     id: 'magent', nombre: 'Magent Magent', dorsal: 'H-1',
-    stats: { velocidad: 0.78, resistencia: 0.8, manejo: 0.75 },
+    stats: { velocidad: 0.8, resistencia: 0.8, manejo: 0.75 },
     stand: 'twentieth_century_boy', tecnica: null,
     caballo: { nombre: 'Caballo de Magent', color: 0x5a3a2a, crin: 0x222222, lucero: true },
     look: { piel: 0xe8c0a0, ropa: 0x6a2040, acento: 0xe0a0c0, pelo: 0x3a1a20,

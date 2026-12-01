@@ -52,7 +52,7 @@ export function golpear(race, r) {
   if (race.stands.add(o, { tipo: 'stun', restante: GOLPE.stun })) {
     o.speed *= 0.75;
     const dx = o.x - r.x, dz = o.z - r.z, d = Math.hypot(dx, dz) || 1; o.x += dx / d * 1.5; o.z += dz / d * 1.5; // empuje lateral
-    ganarSpin(r, 0.1); robarParte(race, r, o);
+    ganarSpin(r, 0.1); robarParte(race, r, o); race.stands.add(r, { tipo: 'speedMult', restante: 2, v: 1.05 }); // Y1: el golpe que acierta da un pequeño premio de velocidad
   }
   else return 'inmune'; // invulnerable: sin feedback de golpe
   race.stands.events.push({ tipo: 'golpe', racer: o, por: r });

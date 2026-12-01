@@ -98,12 +98,13 @@ export class StandSystem {
         if (ef.alcanceMelee || ef.stunMelee) this.add(r, { tipo: 'buff', restante: ef.duracion, alcance: ef.alcanceMelee || 1, stun: ef.stunMelee || 1 }); // QA-115
         break;
       }
-      case 'staminaRestore': r.stamina = Math.min(1, r.stamina + ef.cantidad); if (ef.speedMult) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult }); break;
+      case 'staminaRestore': { const baja = r.stamina < 0.4; r.stamina = Math.min(1, r.stamina + ef.cantidad); if (baja) this.add(r, { tipo: 'speedMult', restante: 3, v: 1.1 }); } // Y1: curarse con poca resistencia también da +10 % de velocidad 3 s
+        if (ef.speedMult) this.add(r, { tipo: 'speedMult', restante: ef.duracion, v: ef.speedMult }); break;
       case 'melee': { // golpe cuerpo a cuerpo en cono; sin objetivo también gasta cooldown
         const bf = r.st.efectos.find(x => x.tipo === 'buff'), o = this.enConoMejor(r, ef.cono * (tienePoder(race, r, 'ojos') ? 1.2 : 1), ef.alcance * (bf?.alcance || 1), false); // QA-115: Forma raptor +30 % de alcance
-        if (o && o.fx.refleja) { const c = o.st.efectos.find(x => x.refleja && x.contra) || {}; this.add(r, { tipo: 'stun', restante: c.contra ?? 0.8 }); this.events.push({ tipo: 'bloqueo', racer: o }); ganarSpin(o, 0.15); } // J2: el reflejo devuelve el golpe
+        if (o && o.fx.refleja) { const c = o.st.efectos.find(x => x.refleja && x.contra) || {}; this.add(r, { tipo: 'stun', restante: c.contra ?? 0.8 }); this.events.push({ tipo: 'bloqueo', racer: o }); ganarSpin(o, 0.15); this.add(o, { tipo: 'speedMult', restante: 2, v: 1.1 }); } // J2: el reflejo devuelve el golpe; Y1: el defensivo sale disparado (+10 % 2 s)
         else if (o && this.add(o, { tipo: 'stun', restante: ef.stun * pot * (bf?.stun || 1) })) { // Mundo jurásico: +50 % de stun
-          this.acierto(r, slot); o.speed *= 0.6; ganarSpin(r, 0.10); robarParte(race, r, o);
+          this.acierto(r, slot); o.speed *= 0.6; ganarSpin(r, 0.10); robarParte(race, r, o); this.add(r, { tipo: 'speedMult', restante: 2, v: 1.08 }); this.add(o, { tipo: 'speedMult', restante: 1.5, v: 0.7 }); // Y1: el melee que acierta gana +8 % 2 s y frena al rival (-30 % 1,5 s)
           if (ef.empuje) { const dx = o.x - r.x, dz = o.z - r.z, d = Math.hypot(dx, dz) || 1; o.x += dx / d * ef.empuje; o.z += dz / d * ef.empuje; } // J1: empuje
           if (ef.roba) { const q = Math.min(o.stamina, ef.roba); o.stamina -= q; r.stamina = Math.min(1, r.stamina + q); }
           this.events.push({ tipo: 'impacto', racer: o, por: r, melee: true });
@@ -188,7 +189,7 @@ export class StandSystem {
           continue;
         }
         if (t.fx.refleja && t.fx.invuln && !p.reflejado) { const c = t.st.efectos.find(x => x.refleja && x.contra); if (c && p.owner !== t) this.add(p.owner, { tipo: 'stun', restante: c.contra }); /* QA-110b: Contragolpe */ if (p.owner !== t) p.vuelve = { a: p.owner, t: 1 }; /* QA-123 */ p.homingOrig = !!p.homing; p.vx = -p.vx; p.vz = -p.vz; p.owner = t; p.recorrido = 0; p.homing = true; p.reflejado = 1; t.stamina = Math.min(1, t.stamina + 0.2); this.events.push({ tipo: 'bloqueo', racer: t }); ganarSpin(t, 0.15); return true; } // J2: reflejo
-        if (t.fx.invuln && t.st.efectos.some(e => e.bloqueo)) { t.stamina = Math.min(1, t.stamina + 0.2); ganarSpin(t, 0.15); this.events.push({ tipo: 'bloqueo', racer: t }); }
+        if (t.fx.invuln && t.st.efectos.some(e => e.bloqueo)) { t.stamina = Math.min(1, t.stamina + 0.2); ganarSpin(t, 0.15); this.add(t, { tipo: 'speedMult', restante: 2, v: 1.1 }); /* Y1: bloquear da +10 % 2 s */ this.events.push({ tipo: 'bloqueo', racer: t }); }
         if (!t.fx.invuln && t.cb?.bloqueo && esParry(t)) { ganarSpin(t, PARRY.spin); this.events.push({ tipo: 'parry', racer: t, por: p.owner }); return false; } // U5: el proyectil se anula
         if (!t.fx.invuln) {
           if (p.stun) { if (this.add(t, { tipo: 'stun', restante: p.stun * (t.cb?.bloqueo ? 0.5 : 1) }) && p.owner.cb) robarParte(this.race, p.owner, t); }

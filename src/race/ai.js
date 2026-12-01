@@ -11,6 +11,8 @@ export function initAi(r, opts = { dificultad: 'normal', etapa: 0 }) {
   r.maestria = D.maestria ?? 0; // H2b: maestría del Spin de la IA según dificultad
   r.ai = { carril: (Math.random() - 0.5) * 8, carrilObj: 0, dif: lo + Math.random() * (hi - lo) + (opts.etapa || 0) * D.rampaEtapa, giro: 0, nombre: r.def.nombre, D, ruta: Math.random() < 0.4 ? 'atajo' : 'camino', atasco: 0 };
 }
+// Y3b: coste extra de pisar una zona de evento (la IA la rodea, salvo los temerarios: salto siempre / agresividad > 1)
+function zonaCoste(race, x, z, P) { if (!race.zonas || P.salto || (P.agresividad || 1) > 1.2) return 0; for (const q of race.zonas.lista) if (Math.hypot(x - q.x, z - q.z) < q.r + 2) return 45; return 0; }
 export function aiInput(r, race, player, dt = 1 / 60) {
   const track = race.track, a = r.ai, P = iaDe(r.def.id), D0 = a.D || DIFICULTADES.normal; // V3: personalidad
   a.sesgo ??= (Math.random() - 0.5) * 8; // M2: preferencia personal de ruta en el mapa abierto
@@ -39,7 +41,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     const pesoPasillo = (r.t > 0.03 ? 0.6 : 0) * Math.max(0, Math.min(1, (0.9 - r.t) / 0.05)); // R1a/Y2: peso más fuerte, se anula entre t 0.85 y 0.9
     const lat = (px, pz) => { const q = track.restante(px, pz, r.hint || 0, true), p0 = track.pts[q.i], p1 = track.pts[Math.min(track.pts.length - 1, q.i + 1)], l = Math.hypot(p1.x - p0.x, p1.z - p0.z) || 1; return ((px - p0.x) * -(p1.z - p0.z) + (pz - p0.z) * (p1.x - p0.x)) / l; };
     const pa = a.tipoRuta === 'cima' ? (race.partes || []).filter(q => !q.dueño && Math.hypot(q.x - r.x, q.z - r.z) < 200).sort((u, v) => Math.hypot(u.x - r.x, u.z - r.z) - Math.hypot(v.x - r.x, v.z - r.z))[0] : null, pasObj = pa ? lat(pa.x, pa.z) : a.pasillo;
-    for (let k = -4; k <= 4; k++) { const ang = r.heading + k * 0.35, px = r.x + Math.sin(ang) * 30, pz = r.z + Math.cos(ang) * 30; if (R?.muro(px, pz) || R?.muro(r.x + Math.sin(ang) * 15, r.z + Math.cos(ang) * 15)) continue; const c = C.restante(px, pz) + Math.abs(k) * 4 + (a.sesgo || 0) * k + pesoPasillo * Math.abs(lat(px, pz) - pasObj); if (c < mc) { mc = c; mejor = [px, pz]; } }
+    for (let k = -4; k <= 4; k++) { const ang = r.heading + k * 0.35, px = r.x + Math.sin(ang) * 30, pz = r.z + Math.cos(ang) * 30; if (R?.muro(px, pz) || R?.muro(r.x + Math.sin(ang) * 15, r.z + Math.cos(ang) * 15)) continue; const c = C.restante(px, pz) + Math.abs(k) * 4 + (a.sesgo || 0) * k + pesoPasillo * Math.abs(lat(px, pz) - pasObj) + zonaCoste(race, px, pz, P); if (c < mc) { mc = c; mejor = [px, pz]; } }
     if (mejor) { tx = mejor[0]; tz = mejor[1]; }
   }
   if (P.desvioPartes && race.partes) { const pa = race.partes.find(q => !q.dueño && Math.hypot(q.x - r.x, q.z - r.z) < (track.campo ? Math.max(P.desvioPartes, 200) : P.desvioPartes)); if (pa && (!track.relieve || [0.25, 0.5, 0.75, 1].every(k => !track.relieve.muro(r.x + (pa.x - r.x) * k, r.z + (pa.z - r.z) * k)))) { tx = pa.x; tz = pa.z; } } // Pocoloco va a por las partes

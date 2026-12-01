@@ -1,6 +1,6 @@
 // P10: consejos contextuales. Puro: `siguienteConsejo(e, vistos)` devuelve el id del consejo a mostrar o null.
 export const CONSEJOS = {
-  sprint: 'Mantén Shift para esprintar. Púlsalo al compás de la pisada para gastar menos.',
+  sprint: 'Mantén Shift para esprintar (gasta resistencia).',
   salto: '¡Espacio para saltar!',
   stand: 'E: tu Stand. Mantén para apuntar, suelta para disparar.',
   moves: 'Q es tu segunda habilidad. F con el Spin lleno: definitivo.',

@@ -238,18 +238,6 @@ function avisoProyectil(dt) {
   alertaEl.style.background = 'linear-gradient(' + (izq ? '90deg' : '270deg') + ',rgba(255,40,40,.55),rgba(255,40,40,0))'; alertaEl.style.opacity = opts.reducirDestellos ? 0.5 : 1;
   if (alertaCd <= 0) { sfx.evento('alerta'); alertaCd = 0.8; }
 }
-// F4: galope rítmico. Shift al compás de la pisada (ventana 0.15 s) da impulso y resistencia; fallar cansa algo más.
-const ritmoEl = document.createElement('div'); document.body.appendChild(ritmoEl);
-ritmoEl.style.cssText = 'position:fixed;bottom:22%;left:0;right:0;text-align:center;font:bold 22px sans-serif;color:#7CFC8A;text-shadow:0 0 6px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .2s';
-let ritmoT = 0;
-addEventListener('keydown', e => {
-  if ((cc(e) !== 'ShiftLeft' && cc(e) !== 'ShiftRight') || e.repeat || paused || !race || race.state !== 'carrera' || player.speed < 6 || player.exhausted) return;
-  const rate = 6 + player.speed * 0.5, f = ((phase % Math.PI) + Math.PI) % Math.PI, d = Math.min(f, Math.PI - f) / rate; // segundos hasta la pisada
-  const ok = d <= 0.15;
-  if (ok) { ganarSpin(player, 0.06); player.speed += 1.2; player.stamina = Math.min(1, player.stamina + 0.04); ritmoEl.textContent = '¡RITMO!'; ritmoEl.style.color = '#7CFC8A'; }
-  else { ganarSpin(player, -0.02); player.stamina = Math.max(0, player.stamina - 0.03); ritmoEl.textContent = 'Fuera de ritmo'; ritmoEl.style.color = '#ff9a7a'; }
-  ritmoEl.style.opacity = 1; clearTimeout(ritmoT); ritmoT = setTimeout(() => { ritmoEl.style.opacity = 0; }, 500);
-});
 addEventListener('keyup', e => { keys[cc(e)] = false; keys[e.code] = false; }); // QA-32: libera también la tecla física
 setupTouch(keys, () => { standPulse = true; }, () => { resetPulse = true; }, () => { saltoPulse = true; }, n => { movPulse = n === 1 ? qDe(player.st?.def) : n === 3 ? 3 : 0; }, () => { golpePulse = true; }, () => { dashPulse = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); }, () => { santoPulse = true; });
 const clearKeys = () => { for (const k in keys) keys[k] = false; if (opts.autoGalope !== false && ('ontouchstart' in window || navigator.maxTouchPoints > 0)) keys.KeyW = true; }; // QA-164: el galope automático sobrevive a blur/visibilitychange
@@ -385,7 +373,7 @@ function start() {
   if (hz) { scene.remove(hz); hz.traverse(c => { if (!c.geometry?.userData.compartida) c.geometry?.dispose(); if (c.material !== MATERIAL_MOVIL) c.material?.dispose(); }); }
   racha = rachaInicial(); player.mejorRacha = 0; abrevAvisado = 0;
   for (const x of rivals) { x.r.eliminado = false; x.r.estimado = false; x.delante = null; } // QA-88
-  race = new Race(track, [player, ...rivals.map(x => x.r)]); if (track.decorGrande?.length) { race.obstaculos.push(...track.decorGrande); race.rejilla = new Rejilla(race.obstaculos); } race.finAlJefe = modo === 'jefes'; grab = crearGrabador(race.racers.length); finRepeticion(); track.clima = lluvia ? { lluvia: true } : null; race.reglas = semanal?.regla || null; track.reglas = race.reglas; if (race.reglas?.id === 'nocturna') { scene.fog.near = 12; scene.fog.far = 70; } race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; }); // N3a: el decorado grande de las etapas sin camino es sólido
+  race = new Race(track, [player, ...rivals.map(x => x.r)]); if (track.decorGrande?.length) { race.obstaculos.push(...track.decorGrande); race.rejilla = new Rejilla(race.obstaculos); } race.finAlJefe = modo === 'jefes'; grab = crearGrabador(race.racers.length); finRepeticion(); track.clima = lluvia ? { lluvia: true } : null; race.reglas = semanal?.regla || null; track.reglas = race.reglas; if (race.reglas?.id === 'nocturna') { scene.fog.near = 12; scene.fog.far = 70; } race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; }); // N3a: el decorado grande de las etapas sin camino es sólido
   player.spin = modo === 'contrarreloj' ? 0 : Math.min(1, bonusAlbum(leerPerfil())); // W4 (QA-100: no en contrarreloj): Spin inicial por etapas completas del Álbum
   rampaMeshes.forEach(m => scene.remove(m)); rampaMeshes = race.rampas.map(q => { const m = new THREE.Mesh(rampaGeo(stage.decor), MAT_RAMPA); m.position.set(q.x, alt(q.x, q.z), q.z); m.rotation.y = q.heading; scene.add(m); return m; }); // W5
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
@@ -530,7 +518,7 @@ function frame() {
       const d = r.t > player.t; rv.cd -= dt;
       if (rv.delante === true && !d) { player.adelantamientos = (player.adelantamientos || 0) + 1; // QA-55: cuenta siempre, sin cooldown ni distancia
         const ra = actualizarRacha(racha, 'adelanto', race.time); racha = ra.estado; player.mejorRacha = racha.mejor; // W3
-        if (racha.nivel > 0) player.spin = Math.min(1, (player.spin || 0) + SPIN_ADELANTO);
+        player.spin = Math.min(1, (player.spin || 0) + SPIN_ADELANTO); /* JS2: cada adelantamiento da Spin (compensa el ritmo quitado) */
         if (ra.subio) { aviso(NOMBRES_RACHA[racha.nivel] + ' +' + Math.round(SPIN_ADELANTO * 100) + '% Spin', 2); sfx.beep(520 + 140 * racha.nivel, 0.12, 0.2, 'triangle'); } }
       if (rv.delante !== null && d !== rv.delante && rv.cd <= 0 && Math.hypot(r.x - player.x, r.z - player.z) < 25) { rv.cd = 8; if (race.time >= 5 && Math.hypot(r.x - camera.position.x, r.z - camera.position.z) >= 6 && charla.pedir(r.def.id, 1, race.time)) decir(rv, r.def.id, r.def.id === nemId ? FRASES_NEM : undefined); if (d && rv.delante === false && modo === 'campeonato') camp.nemesis = sumarNem(camp.nemesis, r.def.id, 1); if (!d && race.time >= 5 && now2() - lastAviso > 2) { aviso('¡ADELANTAMIENTO!', 0); lastAviso = now2(); } }
       rv.delante = d;

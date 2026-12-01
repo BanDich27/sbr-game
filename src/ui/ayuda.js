@@ -2,7 +2,7 @@
 import { opts, nombreTecla } from '../options.js';
 const T = k => nombreTecla(opts.teclas?.[k] || { stand: 'KeyE', mov2: 'KeyQ', ult: 'KeyF', salto: 'Space', sprint: 'ShiftLeft' }[k]);
 const filas = () => [
-  ['W / ↑', 'Acelerar'], ['A D / ← →', 'Girar'], [T('sprint'), 'Esprintar (púlsalo al compás de la pisada: ¡RITMO!)'], [T('salto'), 'Saltar'],
+  ['W / ↑', 'Acelerar'], ['A D / ← →', 'Girar'], [T('sprint'), 'Esprintar (mantén; gasta resistencia)'], [T('salto'), 'Saltar'],
   [T('stand'), 'Stand / habilidad 1 (mantén para apuntar)'], [T('mov2'), 'Habilidad 2'], [T('ult'), 'Definitivo (barra de Spin llena)'],
   ['V / clic', 'Golpear'], ['C (mantener)', 'Bloquear'], ['X', 'Dash lateral (A/D) o adelante'], ['Clic derecho + ratón', 'Orbitar la cámara'],
   ['H', 'Poder Santo (3 partes distintas)'], ['Roles', '◎ Distancia: apunta de lejos · ✖ Cuerpo a cuerpo: pégate al rival · ⬢ Defensivo: bloquea y devuelve · ✚ Apoyo: cura y ayuda · ↻ Control: cambia el orden'], ['R', 'Recolocarte en el camino'], ['P / Esc', 'Pausa'], ['M', 'Silencio'],

@@ -9,3 +9,9 @@ const TABLA = { tusk: 'Agujero giratorio', ball_breaker: 'Rotación curativa', s
 for (const [id, nombre] of Object.entries(TABLA)) { const ab = STANDS[id], m = movimientosJugables(ab); if (m.length !== 3 || m.some(x => !x)) fail(id + ': 3 movimientos existentes'); if (new Set(m).size !== 3) fail(id + ': movimientos repetidos'); if (m[1].nombre !== nombre) fail(id + ': Q debe ser «' + nombre + '» y es «' + m[1].nombre + '»'); }
 for (const [id, ab] of Object.entries({ ...STANDS, ...TECNICAS })) { const m = movimientosJugables(ab); if (m[1] && qDe(ab) !== 1 && qDe(ab) !== 2) fail(id + ': q fuera de rango'); }
 console.log('OK: controles E/Q/F y migración de opciones');
+{ // JS2: sin minijuego de ritmo; cada adelantamiento da Spin
+  const { readFileSync } = await import('node:fs'); const g = readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
+  if (/Fuera de ritmo|¡RITMO!/.test(g)) fail('queda el minijuego de ritmo en game.js');
+  if (!/player\.spin = Math\.min\(1, \(player\.spin \|\| 0\) \+ SPIN_ADELANTO\)/.test(g) || /if \(racha\.nivel > 0\) player\.spin/.test(g)) fail('el adelantamiento debe dar Spin siempre');
+  console.log('OK: sin ritmo y con Spin por adelantar');
+}

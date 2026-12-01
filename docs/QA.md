@@ -474,3 +474,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm run build` y `npm test` en verde (exit 0). Test `ia-abierta` pasa: dispersión lateral E4 67.1 u (≥ 15), sin paradas.
 - Medido `aiInput` con 11 rivales (node, E4/E7): media 0.13–0.17 ms por frame, picos ~2 ms por las 9 llamadas `restante(…, true)` del `lat()`; aceptable, vigilar si crece el nº de rivales.
 - Bugs: QA-13 (popping del impostor al cambiar de rango, sin histéresis). Sin verificar en navegador.
+
+## Revisión QA (2026-12-01, QA-13 histéresis LOD, QA-134 puentes, W7 Arena de Stands)
+- `npm ci`, `npm run build` y `npm test` en verde (exit 0; solo el aviso de chunk >500 kB ya conocido). Tests de arena, relieve (puentes) e IA en OK.
+- Revisado: arena (vida/asaltos/premio, racha, reinicio y HUD ocultado al terminar; `arenaEl` se crea una vez y el cambio de modo recarga la página, sin fugas). Puentes: `buildPuentes` en `game.js` L105, `enPuente` en `terrenoEn` y `relieve`; sin bugs. Melee sí se emite (`standSystem.js` L109).
+- Bugs: QA-137 (arrastre de efectos entre asaltos de la arena, sin verificar) y QA-138 (comentario de QA-13 invertido, nit). Sin cambios de código.

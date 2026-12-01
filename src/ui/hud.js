@@ -33,7 +33,7 @@ const css = `#hud{z-index:1;position:fixed;inset:0;pointer-events:none;color:#ff
 #h-mira{left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #ccc;border-radius:50%;opacity:.8}#h-mira.on{border-color:#f33;opacity:1}#h-fijo{display:none;color:#f33;font-size:16px;transform:translate(-50%,-100%)}
 #h-cnt{top:35%;left:0;right:0;text-align:center;font-size:90px}
 #h-res{inset:0;overflow:auto;display:none;background:#000b;pointer-events:auto;text-align:center;padding-top:60px}
-@media (max-height:500px){.h-mini{width:84px!important;height:84px!important}}#hud.arena #h-meta,#hud.arena #h-pos,#hud.arena #h-tabla{display:none!important}#hud.fin>*:not(#h-res){display:none!important}body.fin-carrera [data-touch]{display:none!important}#h-res .tbl{max-height:52vh;overflow:auto}#h-btns{position:sticky;bottom:0;background:#000c;padding:4px 0;z-index:3}#h-res button{margin:4px!important;padding:6px 14px!important}#h-res table{margin:8px auto;font-size:20px}#h-res td{padding:3px 18px}#h-res button{font:inherit;margin:8px;padding:8px 18px;cursor:pointer}`;
+@media (max-height:500px){.h-mini{width:84px!important;height:84px!important}}@keyframes aparece{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}#hud.arena #h-meta,#hud.arena #h-pos,#hud.arena #h-tabla{display:none!important}#hud.fin>*:not(#h-res){display:none!important}body.fin-carrera [data-touch]{display:none!important}#h-res .tbl{max-height:52vh;overflow:auto}#h-btns{position:sticky;bottom:0;background:#000c;padding:4px 0;z-index:3}#h-res button{margin:4px!important;padding:6px 14px!important}#h-res table{margin:8px auto;font-size:20px}#h-res td{padding:3px 18px}#h-res button{font:inherit;margin:8px;padding:8px 18px;cursor:pointer}`;
 export class Hud {
   constructor(stageName, onRepeat, camp, track) {
     this.camp = camp;
@@ -172,9 +172,11 @@ export class Hud {
         this.objetivoOk = this.modo === 'campeonato' && cumpleObjetivo(objetivoDe(this.camp.semilla, this.camp.etapaActual), { sprintPts: pl0.sprintPts, sprintsOro: pl0.sprintsOro, stamina: pl0.stamina, partes: pl0.partes, aciertos: pl0.aciertos, zonaGolpes: pl0.zonaGolpes, delanteNemesis: iN >= 0 && iP < iN, finished: pl0.finished });
         this.lastRes = rr.map(r => ({ id: r.def.id, finished: (r.finished || !!r.estimado) && !r.eliminado, time: r.time, partes: r.partes || 0, sprintPts: r.sprintPts || 0, objetivo: r === pl0 && this.objetivoOk }));
       }
-      const ult = this.camp.etapaActual >= 4, camp0 = this.modo === 'campeonato', gc = camp0 ? this.camp.vistaPrevia(this.lastRes) : [];
+      const ult = this.camp.etapaActual >= 4, camp0 = this.modo === 'campeonato', gc = camp0 ? this.camp.vistaPrevia(this.lastRes) : [], prev = camp0 ? this.camp.general() : [];
       if (camp0) this.gc.innerHTML = `<h2>${ult ? 'Ganador del Steel Ball Run: ' + nom(gc[0].id) : 'Clasificación general'}</h2><table>` +
-        gc.map((g, i) => `<tr><td>${i + 1}º</td><td>${nom(g.id)}</td><td>${g.puntos} pts</td><td>${fmt(g.tiempoTotal)}</td></tr>`).join('') + '</table>';
+        gc.map((g, i) => { // Z5b/AA4: flecha de puestos ganados/perdidos respecto a la general previa, puntos de la etapa y némesis resaltado
+          const antes = prev.findIndex(p => p.id === g.id), d = antes - i, ganado = g.puntos - (prev[antes]?.puntos || 0), nem = this.camp.nemesis && nemesisDe(this.camp.nemesis) === g.id;
+          return `<tr style="animation:aparece .35s ${i * 0.08}s both${g.id === store.get('sbrPlayer') ? ';color:#ffd800' : ''}"><td>${i + 1}º</td><td>${d > 0 ? '<span style="color:#5fe05f">▲' + d + '</span>' : d < 0 ? '<span style="color:#ff6060">▼' + -d + '</span>' : '·'}</td><td>${nom(g.id)}${nem ? ' <span style="color:#ff6060">☠</span>' : ''}</td><td>${g.puntos} pts <small style="color:#9f9">+${ganado}</small></td><td>${fmt(g.tiempoTotal)}</td></tr>`; }).join('') + '</table>';
       if (this.modo === 'relevos') { // W8: clasificación por equipos
         const eq = puntosEquipo(this.lastRes.slice().sort((x, y) => (y.finished - x.finished) || (x.time - y.time)));
         this.gc.innerHTML = '<h2>Equipos (menos puntos = mejor)</h2><table>' + eq.map((e, i) => `<tr><td>${i + 1}º</td><td style="color:${BANDOS[e.bando].color}">${BANDOS[e.bando].nombre}${bandoDe(store.get('sbrPlayer') || '') === e.bando ? ' ★' : ''}</td><td>${e.puntos} pts</td></tr>`).join('') + '</table>';

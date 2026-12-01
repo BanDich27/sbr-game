@@ -5,7 +5,7 @@ import { Celebracion } from './render/meta.js';
 import { Track } from './race/track.js';
 import { Racer } from './race/racer.js';
 import { Race } from './race/race.js';
-import { Campeonato } from './race/stageRun.js';
+import { Campeonato, ULTIMA_ETAPA_CAMPEONATO } from './race/stageRun.js';
 import { buildDecor, buildChevrones, escalarDecor } from './render/decor.js';
 import { buildTerreno, buildCaras, asentar, buildPuentes } from './render/terrenoBloque.js';
 import { buildManzanas } from './render/ciudadBloque.js';
@@ -143,8 +143,9 @@ let arena = null, arenaPausa = 0, zonasG = null;
 // Z5: objetivo de etapa del campeonato (una línea bajo la posición, tachada al cumplirlo)
 const objEl = document.createElement('div'); objEl.style.cssText = 'position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:2;max-width:60vw;text-align:center;font:bold 14px sans-serif;color:#ffe070;text-shadow:0 0 4px #000;pointer-events:none;display:none'; document.body.appendChild(objEl);
 const objetivoEtapa = modo === 'campeonato' ? objetivoDe(camp.semilla, camp.etapaActual) : null;
-let objHecho = false;
+let objHecho = false, finalAvisado = false;
 function pintaObjetivo() {
+  if (modo === 'campeonato' && camp.etapaActual === ULTIMA_ETAPA_CAMPEONATO && !finalAvisado && race.state === 'carrera' && race.time > 1.6) { finalAvisado = true; aviso('¡GRAN FINAL! PUNTOS ×1,5', 3); } // AA4
   if (!objetivoEtapa) return; if (race.state === 'resultados') { objEl.style.display = 'none'; return; } objEl.style.display = 'block';
   if (innerWidth < 600) Object.assign(objEl.style, { left: 'auto', right: '12px', top: '156px', transform: 'none', maxWidth: '46vw', textAlign: 'right', fontSize: '12px' }); // AA5: en vertical bajo la clasificación
   const nem = nemId ? race.racers.find(x => x.def.id === nemId) : null, ok = cumple(objetivoEtapa, { sprintPts: player.sprintPts, sprintsOro: player.sprintsOro, stamina: player.stamina, partes: player.partes, aciertos: player.aciertos, zonaGolpes: player.zonaGolpes, delanteNemesis: !!nem && player.t > nem.t, finished: true }) && objetivoEtapa.id !== 'resistencia' && objetivoEtapa.id !== 'nemesis' && objetivoEtapa.id !== 'zonas';
@@ -367,7 +368,7 @@ const presCard = document.createElement('div'); presCard.style.cssText = 'positi
 const presLook = new THREE.Vector3(); let presLista = [];
 let pres = 0, presK = -1, slowT = 0, slowHecho = false;
 function start() {
-  cola.limpiar(); objHecho = false; duelo = estadoDuelo(); avisoSprint = [false, false]; sfx.musica.intenso = false; if (retos.length) { retos = crearRetos(stage, track); }
+  cola.limpiar(); objHecho = false; finalAvisado = false; duelo = estadoDuelo(); avisoSprint = [false, false]; sfx.musica.intenso = false; if (retos.length) { retos = crearRetos(stage, track); }
   charla.reset();
   rivals.forEach(x => { x.cdFrase = 0; });
   consejoT = 0; consejoEl.style.opacity = 0;

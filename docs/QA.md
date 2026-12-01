@@ -527,3 +527,8 @@ Bot «jugador medio» (ritmo 0.9), 6 carreras por celda: Fácil 4/6 y 3/6 victor
 - `npm run build` en verde; `npm test` en verde en 2 de 3 ejecuciones (una caída intermitente en `tests/ai.mjs` etapa 7, QA-157). Corregido solo el doble import de `perfil.js` en `src/ui/menu.js`.
 - Bug alta-media: `leerPerfil()` no conserva `maestria` (QA-154), así que la maestría de Stand no progresa; `usosUtiles` no se reinicia al reiniciar (QA-155) y Arena/Jefes otorgan maestría (QA-156, decisión).
 - Y6 (figuras cerca de cámara) y Y9 (umbral 6 u en `dust.js`) revisados por lectura: sin errores obvios ni imports rotos.
+
+## Revisión QA (2026-12-01, Y8b/Z1/Z2/Z7/Z9)
+- `npm run build` en verde. `npm test` en verde en la última ejecución (tras Y2b cf2a2ea); antes falló por `ia-personalidad` (Sandman sin `remate`, arreglado por Y2b) y una caída intermitente de `tests/ai.mjs` etapa 7 (QA-157, sin reproducir en 3 ejecuciones).
+- Revisado por lectura: `Zonas` se crea tras relieve y campo, y sin `stage.zonas` no hace nada (arena y etapas cerradas bien). Aviso de zona con `race.time > 3` presente en `game.js`. Bugs nuevos: QA-161 (`p.speed||p.v` cae a 40 y el umbral de invuln queda en 24 u en vez de 36), QA-162 (cambio de balance `carrera_a_pie` sin descripción en el commit heartbeat), QA-163 (coste de `buscaSitio` sin medir).
+- No revisado en detalle: podio mayor, botón de pausa con `data-touch` y el uso de E en defensivos (sin hallazgos en la lectura rápida).

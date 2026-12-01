@@ -42,7 +42,7 @@ export const STAGES = [
       { tipo: 'sierra', t: 0.64, giro: 0, fondo: 70, alto: 32, pasos: [{ x: -100, ancho: 26, alto: 0 }, { x: 120, ancho: 44, alto: 14 }] },
       { tipo: 'rio', t: 0.2, giro: 0.15, ancho: 16, puentes: [{ x: -120, ancho: 12 }, { x: 70, ancho: 10 }], vados: [{ x: 160, ancho: 30 }] },
       { tipo: 'bosque', t: 0.8, x: -40, r: 70 }], // N1d/N1e/N1f // N1a: etapa de prueba SIN CAMINO (eje recto interno e invisible; spec sin-camino.md)
-    relieve: { colinas: [{ t: 0.15, lado: 1, off: 90, r: 50, h: 14 }, { t: 0.22, lado: -1, off: 110, r: 60, h: 18 }, { t: 0.55, lado: 1, off: 70, r: 45, h: 12 }, { t: 0.7, lado: -1, off: 100, r: 55, h: 16 }] },
+    relieve: { colinas: [{ t: 0.07, lado: 1, off: 90, r: 50, h: 14 }, { t: 0.1, lado: -1, off: 110, r: 60, h: 18 }, { t: 0.55, lado: 1, off: 70, r: 45, h: 12 }, { t: 0.7, lado: -1, off: 100, r: 55, h: 16 }] },
     terreno: { resistencia: 0.9 }, decor: 'llanura', peligro: 'mandom', jefe: 'ringo', jefeT: 0.7, zona: [0.5, 0.52], eventos: [{ tipo: 'estampida', zona: [0.45, 0.65] }, { tipo: 'tren', zona: [0.25, 0.3] }],
   },
   {

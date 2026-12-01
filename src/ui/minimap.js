@@ -1,10 +1,24 @@
 // Minimapa del trazado + tabla de posiciones en vivo + barra de progreso. Spec: docs/specs/hud-minimapa.md.
-export function proyector(pts, w, h, margen) {
+export function proyector(pts, w, h, margen, estirar = false) { // estirar: escala x y z por separado (mapas muy alargados como las etapas sin camino)
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   for (const p of pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
-  const s = Math.min((w - 2 * margen) / ((x1 - x0) || 1), (h - 2 * margen) / ((z1 - z0) || 1));
-  const ox = (w - (x1 - x0) * s) / 2, oz = (h - (z1 - z0) * s) / 2;
-  return p => [ox + (p.x - x0) * s, h - (oz + (p.z - z0) * s)];
+  const sx0 = (w - 2 * margen) / ((x1 - x0) || 1), sz0 = (h - 2 * margen) / ((z1 - z0) || 1), s = Math.min(sx0, sz0), sx = estirar ? sx0 : s, sz = estirar ? sz0 : s;
+  const ox = (w - (x1 - x0) * sx) / 2, oz = (h - (z1 - z0) * sz) / 2;
+  return p => [ox + (p.x - x0) * sx, h - (oz + (p.z - z0) * sz)];
+}
+// N1h: sin camino el eje recto no tiene ancho: el mapa se proyecta sobre las esquinas de los límites del mundo.
+export const puntosMapa = track => (track.sinCamino ? [{ x: track.limites.xMin, z: track.limites.zMin }, { x: track.limites.xMax, z: track.limites.zMax }] : track.pts);
+// N1h: dibuja las bandas de obstáculos (barranco marrón, río azul, sierra gris, bosque verde) con sus huecos en color claro. `k` = grosor base (px).
+export function dibujarBandas(g, proj, track, k = 1) {
+  const W = (track.stage.anchoMapa || 440) / 2 + 10, P = (b, u, v = 0) => proj({ x: b.cx + b.dx * u + b.nx * v, z: b.cz + b.dz * u + b.nz * v });
+  const linea = (b, u0, u1, col, lw) => { const a = P(b, u0), c = P(b, u1); g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); g.stroke(); };
+  for (const b of track.bandas || []) {
+    if (b.tipo === 'bosque') { const c = proj({ x: b.cx, z: b.cz }), e = proj({ x: b.cx + b.r, z: b.cz }); g.fillStyle = '#2f7a3a99'; g.beginPath(); g.arc(c[0], c[1], Math.abs(e[0] - c[0]), 0, 7); g.fill(); continue; }
+    const col = { barranco: '#5a3a20', rio: '#4aa8ff', sierra: '#8a8a94' }[b.tipo] || '#fff', lw = b.tipo === 'sierra' ? Math.max(3 * k, Math.abs(P(b, 0, b.fondo / 2)[1] - P(b, 0, -b.fondo / 2)[1])) : (b.tipo === 'barranco' ? 4 : 3) * k;
+    const hs = [...b.huecos].sort((p, q) => p.u - q.u); let u = -W;
+    for (const h of hs) { linea(b, u, h.u - h.ancho / 2, col, lw); linea(b, h.u - h.ancho / 2, h.u + h.ancho / 2, h.tipo === 'vado' ? '#a8d8ff' : '#f0e4b8', Math.max(lw * 0.8, 2 * k)); u = h.u + h.ancho / 2; }
+    linea(b, u, W, col, lw);
+  }
 }
 export function proyectar(pts, w, h, margen) { const f = proyector(pts, w, h, margen); return pts.map(f); }
 export class Minimap {
@@ -13,14 +27,14 @@ export class Minimap {
     this.cv = Object.assign(document.createElement('canvas'), { width: S, height: S });
     this.cv.className = 'h-mini'; this.cv.style.cssText = 'position:absolute;top:40px;left:12px;pointer-events:none;opacity:.9';
     parent.appendChild(this.cv); this.ctx = this.cv.getContext('2d');
-    const proj = proyector(track.pts, S, S, 10); this.proj = p => { const q = proj(p); return [Math.max(3, Math.min(S - 3, q[0])), Math.max(3, Math.min(S - 3, q[1]))]; }; const pr = track.pts.map(proj);
+    const proj = proyector(puntosMapa(track), S, S, 10, track.sinCamino); this.proj = p => { const q = proj(p); return [Math.max(3, Math.min(S - 3, q[0])), Math.max(3, Math.min(S - 3, q[1]))]; }; const pr = track.pts.map(proj);
     const idx = Array.from({ length: 41 }, (_, i) => Math.round(i * (pr.length - 1) / 40));
     this.pr = pr; this.bg = document.createElement('canvas'); this.bg.width = this.bg.height = S;
     const g = this.bg.getContext('2d'); g.lineJoin = g.lineCap = 'round';
     const trazar = () => { g.beginPath(); idx.forEach((k, i) => (i ? g.lineTo(pr[k][0], pr[k][1]) : g.moveTo(pr[k][0], pr[k][1]))); };
     g.fillStyle = '#0006'; g.fillRect(0, 0, S, S);
-    trazar(); g.strokeStyle = '#000'; g.lineWidth = 6; g.stroke();
-    trazar(); g.strokeStyle = '#e8d8b0'; g.lineWidth = 3; g.stroke();
+    if (!track.sinCamino) { trazar(); g.strokeStyle = '#000'; g.lineWidth = 6; g.stroke();
+    trazar(); g.strokeStyle = '#e8d8b0'; g.lineWidth = 3; g.stroke(); } else { dibujarBandas(g, proj, track, 1); g.strokeStyle = '#3c3'; g.lineWidth = 2; const a0 = proj({ x: track.limites.xMin, z: 0 }), a1 = proj({ x: track.limites.xMax, z: 0 }); g.beginPath(); g.moveTo(a0[0], a0[1]); g.lineTo(a1[0], a1[1]); g.stroke(); } // N1h
     // ríos (azul) y meta (bandera)
     g.strokeStyle = '#4aa8ff'; g.lineWidth = 2;
     for (const r of track.rios || []) { const a = proj({ x: r.ax, z: r.az }), b = proj({ x: r.bx, z: r.bz }); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }

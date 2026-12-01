@@ -10,8 +10,8 @@ if (Math.abs(R.altura(p0.x, p0.z)) > 1e-6 || Math.abs(R.altura(pm.x, pm.z)) > 1e
 // el camino queda aplanado y transitable
 let maxCam = 0; for (let t = 0.05; t < 0.95; t += 0.01) { const p = tr.pointAt(t); maxCam = Math.max(maxCam, Math.abs(R.altura(p.x, p.z))); if (R.muro(p.x, p.z)) fail('muro sobre el camino en t=' + t.toFixed(2)); }
 if (maxCam > 3) fail('el camino no está aplanado: ' + maxCam);
-// colinas: la primera colina (t 0.15, lado 1, off 90) es más alta que el llano
-const q = tr.pointAt(0.15), q2 = tr.pointAt(0.152), l = Math.hypot(q2.x - q.x, q2.z - q.z), cx = q.x - (q2.z - q.z) / l * 90, cz = q.z + (q2.x - q.x) / l * 90;
+// colinas: la primera colina (t 0.07, lado 1, off 90) es más alta que el llano
+const q = tr.pointAt(0.07), q2 = tr.pointAt(0.072), l = Math.hypot(q2.x - q.x, q2.z - q.z), cx = q.x - (q2.z - q.z) / l * 90, cz = q.z + (q2.x - q.x) / l * 90;
 if (!(R.altura(cx, cz) > 8)) fail('colina 1: ' + R.altura(cx, cz));
 // embudo: en t=0.95 a 60 u del camino hay pared (muro), en el camino no
 const e = tr.pointAt(0.95), e2 = tr.pointAt(0.952), le = Math.hypot(e2.x - e.x, e2.z - e.z), ex = e.x - (e2.z - e.z) / le * 60, ez = e.z + (e2.x - e.x) / le * 60;

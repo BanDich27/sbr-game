@@ -13,6 +13,6 @@ if (tr.relieve.muro(w.x, w.z)) fail('el corredor atravesó la pared'); if (Math.
 // sin relieve todo igual: suelo 0
 const tr2 = new Track(st), q = new Racer(getRacer('gyro')); q.update(1 / 60, { acel: 1, giro: 0, sprint: false }, tr2); if (q.suelo !== 0 || q.pend !== 0) fail('sin relieve: suelo/pend');
 // subir una colina eleva `suelo`
-const c = tr.pointAt(0.15), c2 = tr.pointAt(0.152), lc = Math.hypot(c2.x - c.x, c2.z - c.z), cx = c.x - (c2.z - c.z) / lc * 90, cz = c.z + (c2.x - c.x) / lc * 90;
+const c = tr.pointAt(0.07), c2 = tr.pointAt(0.072), lc = Math.hypot(c2.x - c.x, c2.z - c.z), cx = c.x - (c2.z - c.z) / lc * 90, cz = c.z + (c2.x - c.x) / lc * 90;
 const h = new Racer(getRacer('gyro')); h.x = cx; h.z = cz; for (let i = 0; i < 60; i++) h.update(1 / 60, { acel: 0, giro: 0, sprint: false }, tr); if (!(h.suelo > 4)) fail('suelo sobre la colina: ' + h.suelo);
 console.log('OK: física sobre relieve');

@@ -34,3 +34,10 @@ console.log('OK: etapa 4 sin camino (eje recto, límites, parrilla, meta, sin pa
   if (!(hz.drops.length === 0 || (Math.max(...hz.drops.map(d => d.x)) - Math.min(...hz.drops.map(d => d.x))) > 80)) fail('gotas concentradas en el eje');
   console.log('OK: sprints por plano, rampas repartidas (' + rampas.map(q => q.x.toFixed(0)).join(',') + ')');
 }
+// N1h: el proyector del minimapa no degenera con el eje recto y las bandas caen dentro del canvas
+{
+  const { proyector, puntosMapa } = await import('../src/ui/minimap.js'), S = 120, proj = proyector(puntosMapa(tr), S, S, 10, true);
+  const a = proj({ x: tr.limites.xMin, z: tr.limites.zMin }), c = proj({ x: tr.limites.xMax, z: tr.limites.zMax }); if (!(Math.abs(c[0] - a[0]) > 0.4 * S)) fail('el minimapa degenera: ancho proyectado ' + Math.abs(c[0] - a[0]).toFixed(1));
+  tr.bandas ||= (await import('../src/race/bandas.js')).construirBandas(st, tr); for (const b of tr.bandas) { const q = proj({ x: b.cx, z: b.cz }); if (q[0] < 0 || q[0] > S || q[1] < 0 || q[1] > S) fail('banda fuera del canvas'); }
+  console.log('OK: minimapa sin camino (ancho proyectado ' + Math.abs(c[0] - a[0]).toFixed(0) + ' de ' + S + ' px)');
+}

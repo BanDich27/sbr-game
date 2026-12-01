@@ -36,7 +36,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
   else if (track.campo && (track.sinCamino || (a.ruta !== 'atajo' && !(a.sinCampo > 0)))) { // N1c: sin camino siempre campo de flujo (sin atajo ni objetivo en el eje) // M2: mapa abierto: sigue el campo de distancias (mejor de 9 direcciones a 30 u; las paredes cuentan como ∞)
     const R = track.relieve, C = track.campo; let mejor = null, mc = Infinity;
     if (a.pasillo === undefined) { // Y2: tipo de ruta por corredor (reparto ~40 % directa / 40 % llana / 20 % cima): directa = camino, llana = ±70 u de rodeo, cima = hacia la parte libre más cercana
-      let h = 0; for (const ch of r.def.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const k = h % 5; a.tipoRuta = k < 2 ? 'directa' : k < 4 ? 'llana' : 'cima'; a.pasillo = a.tipoRuta === 'llana' ? (h & 8 ? 70 : -70) : 0;
+      let h = 0; for (const ch of r.def.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const k = h % 5; a.tipoRuta = k < 2 ? 'directa' : k < 4 ? 'llana' : 'cima'; a.pasillo = track.sinCamino ? (((h >> 3) % 5) - 2) * 75 : a.tipoRuta === 'llana' ? (h & 8 ? 70 : -70) : 0; // N1c2: sin camino cada corredor prefiere un carril (−150…150) y así reparte los puentes
     }
     // Y2b: si en 8 s no avanza ≥ 0.012 de t, el pasillo se desactiva 12 s (evita dar vueltas a una manzana o a una parte inalcanzable)
     a.pChk ??= { t: r.t, s: 0 }; if ((a.pChk.s += dt) >= 8) { a.sinPasillo = r.t - a.pChk.t < 0.012 ? 12 : 0; a.pChk = { t: r.t, s: 0 }; } if (a.sinPasillo > 0) a.sinPasillo -= dt;
@@ -48,7 +48,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     if (track.sinCamino) { // N1c: sin camino se sigue el GRADIENTE del campo (centrado en los pasos estrechos); el sesgo de pasillo y la sonda anterior solo deciden cuando el gradiente es casi nulo
       const e = 6, gx = C.restante(r.x + e, r.z) - C.restante(r.x - e, r.z), gz = C.restante(r.x, r.z + e) - C.restante(r.x, r.z - e);
       let bx = -gx, bz = -gz; const bl = Math.hypot(bx, bz);
-      if (bl > 0.5) { bx /= bl; bz /= bl; const pp = pesoPasillo > 0 ? Math.max(-1, Math.min(1, (pasObj - (-r.x)) / 40)) * 0.35 : 0; /* pasillo: pequeño giro lateral */ bx += -pp; const l2 = Math.hypot(bx, bz) || 1; tx = r.x + bx / l2 * 30; tz = r.z + bz / l2 * 30; }
+      if (bl > 0.5) { bx /= bl; bz /= bl; const pp = pesoPasillo > 0 ? Math.max(-1, Math.min(1, (pasObj - (-r.x)) / 40)) * (r.t < 0.38 ? 0.9 : 0) * Math.min(1, pesoPasillo / 0.6) : 0; /* el carril solo reparte a los rivales antes del primer barranco; después manda el gradiente */ bx += -pp; const l2 = Math.hypot(bx, bz) || 1; tx = r.x + bx / l2 * 30; tz = r.z + bz / l2 * 30; }
     }
   }
   if (P.desvioPartes && race.partes) { const pa = race.partes.find(q => !q.dueño && Math.hypot(q.x - r.x, q.z - r.z) < (track.campo ? Math.max(P.desvioPartes, 200) : P.desvioPartes)); if (pa && (!track.relieve || [0.25, 0.5, 0.75, 1].every(k => !track.relieve.muro(r.x + (pa.x - r.x) * k, r.z + (pa.z - r.z) * k)))) { tx = pa.x; tz = pa.z; } } // Pocoloco va a por las partes

@@ -21,15 +21,17 @@ for (const [st0, dif] of casos) { const st = { ...st0, relieveFisico: true };
 // R1a: con 8 rivales en la etapa 4 no van en fila: dispersión lateral (desv. típica de la distancia al camino) ≥ 25 u entre t 0.3 y 0.7
 {
   const st = { ...STAGES.find(s => s.id === 4), relieveFisico: true }, track = new Track(st), rs = RACERS.slice(0, 8).map(d => new Racer(d)); rs.forEach(r => initAi(r, { dificultad: 'normal', etapa: 3 }));
-  const race = new Race(track, rs), NO = { acel: 0, giro: 0, sprint: false }, mu = [];
+  const race = new Race(track, rs), NO = { acel: 0, giro: 0, sprint: false }, mu = [], cruce = new Map();
   for (let i = 0; i < 60 * 300 && rs.some(r => !r.finished); i++) {
     race.update(1 / 60, rs.map(r => race.state === 'cuenta' ? NO : aiInput(r, race, rs[0])));
     if (race.state === 'resultados') race.state = 'carrera';
     if (i % 60 === 0) for (const r of rs) if (r.t > 0.3 && r.t < 0.7) mu.push(track.restante(r.x, r.z, 0, true).dist);
+    for (const r of rs) if (st.sinCamino && !cruce.has(r) && r.z >= 630) cruce.set(r, r.x); // N1: x al cruzar el barranco
   }
   const m = mu.reduce((a, b) => a + b, 0) / mu.length, sd = Math.sqrt(mu.reduce((a, b) => a + (b - m) ** 2, 0) / mu.length);
   console.log('  dispersión lateral E4: ' + sd.toFixed(1) + ' u (media ' + m.toFixed(1) + ')');
   if (!(sd >= (st.sinCamino ? 12 : 25))) fail('rivales en fila: dispersión ' + sd.toFixed(1)); // N1a: en la etapa sin camino la IA aún usa el pasillo antiguo; N1c lo sube
+  if (st.sinCamino) { const us = [-150, -10, 140], usados = new Set([...cruce.values()].map(x => us.reduce((b, u, k) => (Math.abs(x - u) < Math.abs(x - us[b]) ? k : b), 0))); console.log('  puentes del barranco usados: ' + [...usados].join(',')); if (usados.size < 2) fail('los rivales usan un solo puente: ' + [...cruce.values()].map(x => x.toFixed(0)).join(',')); }
   if (rs.some(r => !r.finished)) fail('dispersión: no terminan: ' + rs.filter(r => !r.finished).map(r => r.def.id + '@' + r.x.toFixed(0) + ',' + r.z.toFixed(0) + ' h' + (track.relieve.altura(r.x, r.z)).toFixed(1)).join(' '));
 }
 console.log('OK: IA en mapa abierto');

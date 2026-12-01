@@ -1,9 +1,8 @@
 // Obstáculos deterministas (B2). Puro, sin Three. Devuelve [{ tipo, x, z, r, bajo }] y una rejilla de consulta.
 import { repartoAbierto } from './reparto.js';
-import { carrosCalles } from './bandas.js';
+import { carrosCalles, construirBandas } from './bandas.js';
 import { terrenoEn } from './terrain.js';
 import { crearRelieve } from './relieve.js';
-import { construirBandas } from './bandas.js';
 import { crearCampoMeta } from './campoMeta.js';
 const TIPOS = {
   playa: [['roca', 1.2, true], ['tronco', 1.0, true], ['roca_grande', 2.3, false]],

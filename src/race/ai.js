@@ -55,7 +55,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
         for (const b of track.bandas || []) { if (!b.huecos.length) continue; const c = coordBanda(b, r.x, r.z), esp = (b.fondo || b.ancho || 20) / 2; if (c.v > esp + 4 || c.v < -140 || c.v < mejorV) continue; mejorB = { b, c, esp }; mejorV = c.v; }
         if (mejorB) {
           const { b, c, esp } = mejorB; let mh = null, mc = Infinity;
-          for (const h of b.huecos) { const px = b.cx + b.dx * h.u + b.nx * (esp + 14), pz = b.cz + b.dz * h.u + b.nz * (esp + 14), cost = Math.hypot(h.u - c.u, c.v) + C.restante(px, pz) - (a.huecoFijo === h ? 25 : 0); /* N4: compromiso con el hueco elegido (sin oscilar entre dos) */ if (cost < mc) { mc = cost; mh = h; } }
+          for (const h of b.huecos) { const px = b.cx + b.dx * h.u + b.nx * (esp + 14), pz = b.cz + b.dz * h.u + b.nz * (esp + 14), cost = Math.hypot(h.u - c.u, c.v) + C.restante(px, pz) - (a.huecoFijo === h ? 25 : 0) - (r.stamina < 0.5 && track.abrevaderos?.some(w => w.hueco === h && !w.usados.has(r)) ? 15 : 0); /* N4: compromiso con el hueco elegido (sin oscilar entre dos) */ if (cost < mc) { mc = cost; mh = h; } }
           if (mh) { a.huecoFijo = mh; a.bandaFija = b; }
           if (mh) {
             const dentro = Math.abs(c.u - mh.u) <= mh.ancho / 2 + 2, vv = dentro ? esp + 14 : -esp - 16; // alineado con el hueco: lo cruza; si no, va al punto de aproximación frente a él

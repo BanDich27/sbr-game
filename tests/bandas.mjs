@@ -97,3 +97,14 @@ console.log('OK: bandas (barranco con 3 puentes, campo conectado por los puentes
   if (huecosCercanos(t4, 0, -100)) fail('aviso demasiado lejos');
   console.log('N4c: huecos cercanos OK (' + hc.huecos.map(h => h.tipo + '+' + h.extra).join(' ') + ')');
 }
+{ // N4b: un abrevadero por banda con ≥ 2 huecos, fuera de muros/agua; +25 una sola vez por corredor
+  const { crearAbrevaderos, ABREVADERO } = await import('../src/race/abrevaderos.js'), { Race } = await import('../src/race/race.js'), { Racer } = await import('../src/race/racer.js'), { RACERS } = await import('../src/data/racers.js');
+  const s4 = { ...STAGES.find(s => s.id === 4), relieveFisico: true }, t4 = new Track(s4), rs = RACERS.slice(0, 2).map(d => new Racer(d)), race = new Race(t4, rs);
+  const ab = t4.abrevaderos || crearAbrevaderos(t4), conHuecos = t4.bandas.filter(b => b.tipo !== 'bosque' && b.huecos.length >= 2).length;
+  if (ab.length < 1 || ab.length > conHuecos) fail('abrevaderos: ' + ab.length + ' para ' + conHuecos + ' bandas');
+  for (const w of ab) { if (t4.relieve.muro(w.x, w.z)) fail('abrevadero en muro'); if (terrenoEn(s4, t4.rios, w.x, w.z, 999).tipo === 'agua') fail('abrevadero en agua'); }
+  const r = rs[0], w = ab[0]; race.state = 'carrera'; r.x = w.x; r.z = w.z; r.stamina = 0.3; r.speed = 5; race.update(1 / 60, [{ acel: 0, giro: 0 }, { acel: 0, giro: 0 }]);
+  if (Math.abs(r.stamina - 0.55) > 0.05) fail('abrevadero no da +25 (' + r.stamina.toFixed(2) + ')');
+  const s1 = r.stamina; r.x = w.x; r.z = w.z; race.update(1 / 60, [{ acel: 0, giro: 0 }, { acel: 0, giro: 0 }]); if (r.stamina > s1 + 0.01 || r.abrevadero !== 1) fail('abrevadero se repite');
+  console.log('N4b: ' + ab.length + ' abrevaderos, +25 una vez');
+}

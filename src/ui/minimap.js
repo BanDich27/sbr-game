@@ -39,6 +39,7 @@ export class Minimap {
     g.strokeStyle = '#4aa8ff'; g.lineWidth = 2;
     for (const r of track.rios || []) { const a = proj({ x: r.ax, z: r.az }), b = proj({ x: r.bx, z: r.bz }); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
     g.save(); g.setLineDash([3, 3]); g.strokeStyle = '#ffb040'; g.lineWidth = 2; for (const at of track.atajos || []) { const a = proj(at.a), b = proj(at.b); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } g.restore(); // V5: atajos (discontinua)
+    g.fillStyle = '#8ad8ff'; for (const w of track.abrevaderos || []) { const a = proj(w); g.fillRect(a[0] - 2.5, a[1] - 2.5, 5, 5); } // N4b
     g.fillStyle = '#4aa8ff'; for (const w of track.pozos || []) { const a = proj(w); g.beginPath(); g.arc(a[0], a[1], 3, 0, 7); g.fill(); }
     const mt = proj(track.meta); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(mt[0], mt[1]); g.lineTo(mt[0], mt[1] - 9); g.stroke(); g.fillStyle = '#e02030'; g.fillRect(mt[0], mt[1] - 9, 6, 4);
     g.fillStyle = '#3c3'; g.fillRect(pr[0][0] - 3, pr[0][1] - 3, 6, 6);

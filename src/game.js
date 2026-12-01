@@ -60,6 +60,7 @@ import { buildRacer, animateRacer, impostor } from './render/characters.js';
 import { jefeBloque } from './render/jefesBloque.js';
 import { puertaSprint, materialSuelo, rampaGeo, RAMPA } from './render/escenarioBloque.js';
 import { lineaBanderas, buildCalles, buildBalizas } from './render/sinCaminoBloque.js';
+import { buildAbrevaderos } from './render/abrevaderosBloque.js';
 import { enRampa } from './race/rampas.js';
 import { store } from './storage.js';
 import { colaLetreros } from './ui/letreros.js';
@@ -108,7 +109,7 @@ const chev = buildChevrones(track); if (chev) scene.add(chev);
 // M1d: mapa abierto con relieve: terreno 3D por trozos en vez del plano; todo lo construido a y = 0 se asienta en el suelo
 const alt = (x, z) => relieve ? relieve.altura(x, z) : 0;
 const NIEBLA = relieve ? [120, 520, 80, 360] : [60, 260, 40, 180]; // near, far, near baja, far baja (M1d: 520 u en mapa abierto)
-if (relieve) { track.campo = crearCampoMeta(stage, track, relieve); ground.material = new THREE.MeshLambertMaterial({ color: stage.suelo }); ground.position.y = -8; scene.add(buildTerreno(stage, track, relieve)); { const caras = buildCaras(stage, track, relieve); if (caras) scene.add(caras); } if (relieve.manzanas?.length) scene.add(buildManzanas(relieve.manzanas, stage.id)); asentar(trackG, relieve); asentar(obsG, relieve); asentar(decorG, relieve, 0.1, true); if (track.rios?.puentes?.length) scene.add(buildPuentes(track.rios.puentes)); if (track.sinCamino) for (const o of [buildCalles(stage, track, alt), buildBalizas(stage, track, alt)]) if (o) scene.add(o); } // N3g/N3h: calles de NY y balizas de huecos
+if (relieve) { track.campo = crearCampoMeta(stage, track, relieve); ground.material = new THREE.MeshLambertMaterial({ color: stage.suelo }); ground.position.y = -8; scene.add(buildTerreno(stage, track, relieve)); { const caras = buildCaras(stage, track, relieve); if (caras) scene.add(caras); } if (relieve.manzanas?.length) scene.add(buildManzanas(relieve.manzanas, stage.id)); asentar(trackG, relieve); asentar(obsG, relieve); asentar(decorG, relieve, 0.1, true); if (track.rios?.puentes?.length) scene.add(buildPuentes(track.rios.puentes)); if (track.sinCamino) for (const o of [buildCalles(stage, track, alt), buildBalizas(stage, track, alt), buildAbrevaderos(stage, track, alt)]) if (o) scene.add(o); } // N3g/N3h: calles de NY y balizas de huecos
 
 // Corredor jugador
 const def = getRacer(chosen);
@@ -352,7 +353,7 @@ msg.style.cssText = 'position:fixed;top:30%;left:0;right:0;text-align:center;fon
 document.body.appendChild(msg);
 let celeb = null, lastCnt = 4, lastStam = 1, metaHecho = false, yaHecho = false;
 let racha = rachaInicial(); // W3
-let race, hud, fx, hz, duelo = estadoDuelo(), grab = null, replay = null; // V1: grabación y repetición
+let abrevAvisado = 0, race, hud, fx, hz, duelo = estadoDuelo(), grab = null, replay = null; // V1: grabación y repetición
 const flash = Object.assign(document.createElement('div'), {});
 flash.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:#b08a50;opacity:0;mix-blend-mode:multiply;z-index:0';
 document.body.appendChild(flash);
@@ -382,7 +383,7 @@ function start() {
   sfx.reset(); rec.reset(); lastCnt = 4; lastStam = 1; metaHecho = false; yaHecho = false;
   if (fx) fx.dispose();
   if (hz) { scene.remove(hz); hz.traverse(c => { if (!c.geometry?.userData.compartida) c.geometry?.dispose(); if (c.material !== MATERIAL_MOVIL) c.material?.dispose(); }); }
-  racha = rachaInicial(); player.mejorRacha = 0;
+  racha = rachaInicial(); player.mejorRacha = 0; abrevAvisado = 0;
   for (const x of rivals) { x.r.eliminado = false; x.r.estimado = false; x.delante = null; } // QA-88
   race = new Race(track, [player, ...rivals.map(x => x.r)]); if (track.decorGrande?.length) { race.obstaculos.push(...track.decorGrande); race.rejilla = new Rejilla(race.obstaculos); } race.finAlJefe = modo === 'jefes'; grab = crearGrabador(race.racers.length); finRepeticion(); track.clima = lluvia ? { lluvia: true } : null; race.reglas = semanal?.regla || null; track.reglas = race.reglas; if (race.reglas?.id === 'nocturna') { scene.fog.near = 12; scene.fog.far = 70; } race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); clearTimeout(ritmoT); ritmoEl.style.opacity = 0; avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; }); // N3a: el decorado grande de las etapas sin camino es sólido
   player.spin = modo === 'contrarreloj' ? 0 : Math.min(1, bonusAlbum(leerPerfil())); // W4 (QA-100: no en contrarreloj): Spin inicial por etapas completas del Álbum
@@ -614,6 +615,7 @@ function frame() {
   for (const p of race.partes) if (p.dueño === player && !p.album && modo !== 'contrarreloj') { p.album = true; const ra = registrarParte(leerPerfil(), stage.id, p.poder); if (ra.nueva) { guardarPerfil(ra.perfil); aviso('ÁLBUM: ' + p.poder.toUpperCase() + ' registrado' + (ra.premio ? ' · ¡ÁLBUM COMPLETO! +$' + ra.premio : ''), 2); } } // W4
   race.partes.forEach((p, i) => { const m = partesMesh[i]; if (!m) return; m.visible = !p.dueño; m.rotation.y += dt * 2; m.position.y = alt(m.position.x, m.position.z) + 2.2 + Math.sin(performance.now() / 400 + i) * 0.3; if (p.dueño === player && !p.avisada) { p.avisada = true; aviso('¡PARTE DEL CADÁVER SANTO!'); } });
   if (track.sinCamino && race.state === 'carrera' && !player.finished) { const hc = huecosCercanos(track, player.x, player.z); if (hc && !hc.banda.avisada) { hc.banda.avisada = true; cola.pedir(hc.huecos.map(h => ICONO_HUECO[h.tipo] + ' ' + (h.extra ? '+' + h.extra : '0') + ' m').join(' · '), { prio: 0, dur: 3, capa: 'secundario' }); } } // N4c: huecos de la banda que llega
+  if ((player.abrevadero || 0) > abrevAvisado) { abrevAvisado = player.abrevadero; aviso('¡ABREVADERO! +25 resistencia'); } // N4b
   { // F6b: tormenta de arena en el desierto (etapa 2): la niebla se cierra y se tiñe de arena entre t 0.12 y 0.3
     const baja = esBaja(), dentro = stage.id === 2 && player.t > 0.12 && player.t < 0.3, k = Math.min(1, dt * 1.5);
     const noct = semanal?.regla.id === 'nocturna', nTar = noct ? 12 : dentro ? 8 : baja ? NIEBLA[2] : NIEBLA[0], fTar = noct ? 70 : dentro ? 75 : baja ? NIEBLA[3] : NIEBLA[1]; // QA-59

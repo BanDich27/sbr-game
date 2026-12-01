@@ -1,3 +1,4 @@
+import { crearAbrevaderos, ABREVADERO } from './abrevaderos.js';
 import { TECNICAS } from '../data/stands.js';
 import { LLUVIA } from '../data/clima.js';
 import { terrenoEn, construirRios, construirPozos, construirSuperficies } from './terrain.js';
@@ -80,6 +81,8 @@ export class Racer {
     // Pozos/oasis: parar o pasar despacio recupera resistencia
     track.pozos ||= construirPozos(track.stage, track);
     this.enPozo = this.y === 0 && this.speed < 8 && track.pozos.some(w => Math.hypot(this.x - w.x, this.z - w.z) < w.r);
+    if (track.abrevaderos === undefined) track.abrevaderos = track.sinCamino ? crearAbrevaderos(track) : []; // N4b
+    for (const w of track.abrevaderos) if (!w.usados.has(this) && !this.finished && Math.hypot(this.x - w.x, this.z - w.z) < ABREVADERO.r) { w.usados.add(this); this.stamina = Math.min(1, this.stamina + ABREVADERO.bonus); this.abrevadero = (this.abrevadero || 0) + 1; }
     // Resistencia
     const k = this.terreno.resist * (track.stage.terreno?.resistencia ?? 1) * (1.5 - this.def.stats.resistencia) * this.mods.resist * (fx?.noStamina ? 0 : 1) * (this.def.tecnica === 'carrera_a_pie' ? TECNICAS.carrera_a_pie.efecto.resistenciaMult : 1);
     // Fatiga (B4): sube al esprintar y baja al no hacerlo; encarece el sprint y frena la recuperación.

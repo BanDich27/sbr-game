@@ -613,7 +613,7 @@ function frame() {
   arranqueEl.style.opacity = race.state === 'cuenta' && pres <= 0 && modo !== 'arena' ? 1 : 0; // JS8: banda de controles durante la cuenta atrás
   const cnt = race.state === 'cuenta' ? Math.ceil(race.count) : 0;
   if (cnt !== lastCnt) { if (cnt > 0) sfx.evento('cuenta'); else if (!yaHecho) { sfx.evento('ya'); yaHecho = true; } lastCnt = cnt; }
-  if (player.finished && !metaHecho) { metaHecho = true; guardarFantasma(); sfx.evento('meta'); celeb?.celebrar(true); const mejor = mejorTiempo(leerRecords(), modo, store.get('sbrDif'), camp.etapaActual + 1)?.t; if ((modo === 'campeonato' || modo === 'contrarreloj') && (mejor === undefined || player.time < mejor)) recordT = setTimeout(() => aviso('¡RÉCORD!'), 700); }
+  if (player.finished && !metaHecho) { metaHecho = true; if (tutEst) { try { guardarPerfil({ ...leerPerfil(), tutorialHecho: true }); } catch {} for (const x of rivals) x.r.ai.dif /= 0.7; tutEst = null; consejoEl.style.opacity = 0; } /* CC5: acabar la carrera cierra el tutorial */ guardarFantasma(); sfx.evento('meta'); celeb?.celebrar(true); const mejor = mejorTiempo(leerRecords(), modo, store.get('sbrDif'), camp.etapaActual + 1)?.t; if ((modo === 'campeonato' || modo === 'contrarreloj') && (mejor === undefined || player.time < mejor)) recordT = setTimeout(() => aviso('¡RÉCORD!'), 700); }
   if (player.stamina < 0.2 && lastStam >= 0.2) sfx.evento('cansancio');
   lastStam = player.stamina;
   if (race.state === 'carrera') SPRINT_T.forEach((T, i) => { const pp = track.sinCamino ? player.z / stage.largo : player.t; if (!avisoSprint[i] && pp >= T - 300 / track.length && pp < T) { avisoSprint[i] = true; aviso('SPRINT a 300 m', 1); } }); // V4

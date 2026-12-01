@@ -25,7 +25,7 @@ Orquestador: lanza al Director YA. Ver las dos directivas de DIRECTIVES.md. Va p
 - [x] M1h [dev] (hecho con M1e2 por el Director) Franja a cuadros de la meta de lado a lado del embudo (render de M1e) a la altura del suelo (`alt()` de game.js), visible de lejos; captura de la llegada en la etapa 4.
 - [ ] M1i [dev] Rendimiento del terreno abierto: con `?debug` medir draw calls (~+40 por los trozos) y FPS en etapa 4; si hace falta, fusionar los niveles lejanos de los trozos fuera de `LOD_LEJOS` en una sola malla o bajar `LOD_LEJOS` en calidad baja; anotar en `docs/QA.md`.
 - [ ] QA-131 [dev] (media, Director 2026-12-01) Etapa 4: un objeto gris redondo con una raya negra vertical (¿roca/obstáculo o peligro?) aparece flotando sobre el camino hacia t ≈ 0.6 (captura `ETAPA=3 node scripts/captura-pos.mjs x:0.5:1:0 c2:0.58:-1:30:120` → capturas/pos-c2.png). Identificarlo y asentarlo en el suelo (`asentar` o `alt()` de game.js).
-- [ ] M3 [opus] Pasar el resto de etapas a mapa abierto con su relieve propio y revisión visual con capturas.
+- [ ] M3 [opus] (en curso: E2 desierto hecha 2026-12-01 con mesas, 2 acantilados, arroyo seco y cañón final de 60 u; tests de relieve e IA recorren todas las etapas abiertas) Pasar el resto de etapas a mapa abierto con su relieve propio y revisión visual con capturas.
 
 ## Fase 12: PARECIDO REAL CON REFERENCIAS (directiva 2026-11-30) — PRIORIDAD PRINCIPAL, VA ANTES QUE TODO
 Orquestador: lanza al Director YA en la siguiente vuelta y, hasta cerrar esta fase, cada tanda empieza por estas tareas (los bugs y la Fase 11 esperan).

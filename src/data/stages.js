@@ -14,6 +14,8 @@ export const STAGES = [
     puntos: [[0, 0], [0, 220], [-70, 400], [10, 540], [150, 600], [290, 570], [390, 660],
       [370, 820], [240, 900], [180, 1020]],
     suelo: 0xd9824a, cielo: 0xffb070, pista: 0xb86a3a,
+    abierto: true, relieveFisico: true, embudo: { desde: 0.86, ancho: 60 }, // M3: cañón final entre mesas
+    relieve: { colinas: [{ t: 0.12, lado: -1, off: 80, r: 40, h: 20 }, { t: 0.3, lado: 1, off: 95, r: 55, h: 24 }, { t: 0.62, lado: -1, off: 85, r: 45, h: 18 }, { t: 0.75, lado: 1, off: 110, r: 60, h: 26 }], acantilados: [{ t0: 0.2, t1: 0.34, lado: 1, off: 55, alto: 12 }, { t0: 0.66, t1: 0.8, lado: -1, off: 60, alto: 10 }], barrancos: [{ t: 0.5, lado: 1, off: 70, largo: 80, ancho: 20, hondo: 6 }] },
     terreno: { resistencia: 1.3 }, rios: [{ t: 0.4, largo: 220, ancho: 10 }], decor: 'desierto', peligro: 'desprendimientos', zona: [0.55, 0.8], jefe: 'sandman', jefeT: 0.45,
   },
   {

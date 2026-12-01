@@ -1,7 +1,7 @@
 const { crearRelieve, CELDA } = await import('../src/race/relieve.js');
 const { STAGES } = await import('../src/data/stages.js'); const { Track } = await import('../src/race/track.js');
 const fail = m => { console.error('FALLO relieve:', m); process.exit(1); };
-const st = STAGES.find(s => s.abierto); if (!st || st.id !== 4) fail('etapa 4 con abierto');
+const st = STAGES.find(s => s.id === 4); if (!st || st.id !== 4) fail('etapa 4 con abierto');
 const tr = new Track(st); const t0 = Date.now(); const R = crearRelieve(st, tr); const ms = Date.now() - t0;
 if (ms > 8000) fail('crear el relieve tarda ' + ms + ' ms');
 const p0 = tr.pts[0], pm = tr.meta;
@@ -20,7 +20,13 @@ const a = R.altura(cx, cz); let ok = false; for (let ang = 0; ang < 6.28; ang +=
 // fuera de la rejilla: altura 0, sin muro
 if (R.altura(1e6, 1e6) !== 0 || R.muro(1e6, 1e6)) fail('fuera de rejilla');
 // el resto de etapas no cambian
-if (STAGES.filter(s => s.abierto).length !== 1) fail('solo la etapa 4 es abierta');
+// M3: cada etapa abierta: salida/meta a 0, camino aplanado y sin muros, paredes del embudo
+for (const s of STAGES.filter(s => s.abierto)) {
+  const T = new Track(s), Rs = crearRelieve(s, T), e = s.id + ': ';
+  if (Math.abs(Rs.altura(T.pts[0].x, T.pts[0].z)) > 1e-6 || Math.abs(Rs.altura(T.meta.x, T.meta.z)) > 1e-6) fail(e + 'salida y meta a altura 0');
+  for (let t = 0.03; t < 0.97; t += 0.01) { const p = T.pointAt(t); if (Math.abs(Rs.altura(p.x, p.z)) > 3) fail(e + 'camino sin aplanar en t=' + t.toFixed(2)); if (Rs.muro(p.x, p.z)) fail(e + 'muro sobre el camino en t=' + t.toFixed(2)); }
+  if (s.embudo) { const a = T.pointAt(0.97), b = T.pointAt(0.972), l = Math.hypot(b.x - a.x, b.z - a.z), d = s.embudo.ancho / 2 + 25; if (!Rs.muro(a.x - (b.z - a.z) / l * d, a.z + (b.x - a.x) / l * d)) fail(e + 'embudo sin pared'); }
+}
 console.log('OK: relieve (' + ms + ' ms, celda ' + CELDA + ' u)');
 // QA-126: el acantilado (t 0.45-0.6, lado -1, off 60) tiene escalón de pared (muro) cruzándolo en perpendicular
 {

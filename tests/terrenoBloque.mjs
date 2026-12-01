@@ -4,7 +4,7 @@ const { crearRelieve } = await import('../src/race/relieve.js');
 const { STAGES } = await import('../src/data/stages.js'); const { Track } = await import('../src/race/track.js');
 const { buildTerreno, asentar, TROZO, LOD_LEJOS } = await import('../src/render/terrenoBloque.js');
 const fail = m => { console.error('FALLO terrenoBloque:', m); process.exit(1); };
-const st = STAGES.find(s => s.abierto), tr = new Track(st), R = crearRelieve(st, tr);
+const st = STAGES.find(s => s.id === 4), tr = new Track(st), R = crearRelieve(st, tr);
 const g = buildTerreno(st, tr, R), L = tr.limites;
 if (g.children.length !== Math.ceil((L.xMax - L.xMin) / TROZO) * Math.ceil((L.zMax - L.zMin) / TROZO)) fail('nº de trozos');
 const tris = m => m.geometry.attributes.position.count / 3;

@@ -11,7 +11,8 @@ import { qDe } from '../stands/standSystem.js';
 const est = (el, k, v) => { const c = (el._c ||= {}); if (c[k] !== v) { c[k] = v; el.style[k] = v; } };
 const txt = (el, v) => { if (el._t !== v) { el._t = v; el.textContent = v; } };
 import { desafioDe, fechaHoy, cumple, semanaDe, PREMIO_SEMANAL } from '../desafio.js';
-import { leerPerfil, guardarPerfil, aplicarRecompensa, rangoDe, recompensaEtapa, nivelStand, sumarMaestria } from '../perfil.js';
+import { RACERS } from '../data/racers.js';
+import { leerPerfil, guardarPerfil, aplicarRecompensa, rangoDe, recompensaEtapa, nivelStand, sumarMaestria, desbloqueado, siguienteDesbloqueo } from '../perfil.js';
 import { comprobarLogros } from '../data/logros.js';
 import { COFRE } from '../data/contratos.js';
 import { tituloDe } from '../data/titulos.js';
@@ -227,7 +228,7 @@ export class Hud {
           }
           if (this.modo === 'contrarreloj') rec = { dolares: 0, xp: 0 }; // sin premio: solo récord y fantasma
           else if (this.modo === 'exploracion' || this.modo === 'jefes') { const d = 150 * (pl.partes || 0) + 300 * (pl.jefes || 0); rec = { dolares: d, xp: Math.round(d / 5) }; }
-          const a = aplicarRecompensa(leerPerfil(), rec, pl.spinGanado || 0);
+          const perfilAntes = leerPerfil(), a = aplicarRecompensa(perfilAntes, rec, pl.spinGanado || 0); // CC4: perfilAntes para detectar desbloqueos
           if (pl.usosUtiles && this.modo !== 'contrarreloj') { const sid = pl.def.stand || pl.def.tecnica, nv0 = nivelStand((a.perfil.maestria || {})[sid]); a.perfil = sumarMaestria(a.perfil, sid, pl.usosUtiles); extraTxt += '<br>+' + pl.usosUtiles + ' maestría de Stand' + (nivelStand(a.perfil.maestria[sid]) > nv0 ? ' · ¡NIVEL ' + nivelStand(a.perfil.maestria[sid]) + '!' : ''); } // Y8
           if (this.modo === 'semanal' && this.semanalOk !== undefined) a.perfil.semanal = this.semanalOk;
           if (this.modo === 'desafio' && this.desafioOk) { a.perfil.desafios[fechaHoy()] = true; }
@@ -236,13 +237,15 @@ export class Hud {
           const ct = this.modo === 'rapida' ? { estado: a.perfil.contratos, premio: { dolares: 0, xp: 0 }, completados: [], cofre: false } : progresar(a.perfil.contratos, fechaHoy(), { puesto, finished: true, velMax: (pl.velMax || 0) * 3.6, aciertos: pl.aciertos || 0, mejorCombo: pl.mejorCombo || 0, partes: pl.partes || 0, jefes: pl.jefes || 0, usosE: pl.usosE || 0, modo: this.modo, dificultad: store.get('sbrDif') || 'normal' });
           a.perfil = { ...a.perfil, contratos: ct.estado, dolares: a.perfil.dolares + ct.premio.dolares, xp: a.perfil.xp + ct.premio.xp };
           const pz = sumarXpPase(a.perfil, mesDe(fechaHoy()), rec.xp + ct.premio.xp); a.perfil = pz.perfil; // V2: XP del mes para el pase
-          guardarPerfil(a.perfil); const logroTxt = (pz.subio ? '<br>¡NIVEL DE PASE ' + pz.subio + '!' : '') + lg.nuevos.map(l => '<br>¡LOGRO! ' + l.nombre + ' (+$' + l.premio + ')').join('') + ct.completados.map(c => '<br>¡CONTRATO! ' + c.texto + ' (+$' + c.premio + ')').join('') + (ct.cofre ? '<br>¡COFRE DIARIO! +$' + COFRE.dolares : '');
+          const desbAntes = RACERS.filter(r => desbloqueado(perfilAntes, r.id)).length, desbDespues = RACERS.filter(r => desbloqueado(a.perfil, r.id)).length; // CC4
+          const nuevoTxt = desbDespues > desbAntes ? '<br>¡NUEVO PERSONAJE DESBLOQUEADO!' : ''; const sigDesb = siguienteDesbloqueo(a.perfil, Object.fromEntries(RACERS.map(r => [r.id, r.nombre]))), sigTxt = sigDesb ? '<br><small style="font:13px sans-serif;color:#cfe">' + sigDesb.texto + '</small>' : '';
+          guardarPerfil(a.perfil); const logroTxt = nuevoTxt + (pz.subio ? '<br>¡NIVEL DE PASE ' + pz.subio + '!' : '') + lg.nuevos.map(l => '<br>¡LOGRO! ' + l.nombre + ' (+$' + l.premio + ')').join('') + ct.completados.map(c => '<br>¡CONTRATO! ' + c.texto + ' (+$' + c.premio + ')').join('') + (ct.cofre ? '<br>¡COFRE DIARIO! +$' + COFRE.dolares : '');
           const xpIni = Math.max(0, a.perfil.xp - rec.xp - ct.premio.xp), sube = rangoDe(a.perfil.xp).nivel > rangoDe(xpIni).nivel; // QA-92: con el XP total (incl. contratos)
           const animaBarra = () => requestAnimationFrame(() => requestAnimationFrame(() => { const b = prem.querySelector('i[data-w]'); if (b) b.style.width = b.dataset.w + '%'; })); // QA-56
           const tarjetas = h => h.split('<br>').filter(Boolean).map((t, i) => `<div style="display:block;margin:3px auto;max-width:min(420px,92vw);padding:2px 10px;font:700 15px/1.25 sans-serif;border:2px solid #fff6;border-radius:8px;background:#0006;animation:aparece .3s both;animation-delay:${(i * 0.25).toFixed(2)}s">${t}</div>`).join(''); // X5c: premios en tarjetas que aparecen una a una (0,25 s)
           const fin = (d, x) => '+$' + d + ' · +' + x + ' XP', resto = tarjetas(extraTxt + logroTxt + (sube ? '<br>¡SUBES DE RANGO: ' + rangoDe(a.perfil.xp).nombre + '!' : ''))
             + '<br><small style="font:14px sans-serif;color:#fff">Vel. máx ' + Math.round((pl.velMax || 0) * 3.6) + ' km/h · Aciertos ' + (pl.aciertos || 0) + ' · Partes ' + (pl.partes || 0) + ' · Mejor combo x' + (pl.mejorCombo || 0) + ' · Adelantamientos ' + (pl.adelantamientos || 0) + ' · Mejor racha ' + (pl.mejorRacha || 0) + '</small>'
-            + '<div style="margin:6px auto;width:260px;height:12px;border:2px solid #fff;background:#0007;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:' + (sube ? 0 : Math.round(rangoDe(xpIni).progreso * 100)) + '%;background:#ffd34a;transition:width 1.2s" data-w="' + Math.round(rangoDe(a.perfil.xp).progreso * 100) + '"></i></div><small style="font:13px sans-serif;color:#fff">' + rangoDe(a.perfil.xp).nombre + (rangoDe(a.perfil.xp).siguiente !== null ? ' · ' + a.perfil.xp + '/' + rangoDe(a.perfil.xp).siguiente + ' XP' : ' · rango máximo') + '</small>';
+            + '<div style="margin:6px auto;width:260px;height:12px;border:2px solid #fff;background:#0007;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:' + (sube ? 0 : Math.round(rangoDe(xpIni).progreso * 100)) + '%;background:#ffd34a;transition:width 1.2s" data-w="' + Math.round(rangoDe(a.perfil.xp).progreso * 100) + '"></i></div><small style="font:13px sans-serif;color:#fff">' + rangoDe(a.perfil.xp).nombre + (rangoDe(a.perfil.xp).siguiente !== null ? ' · ' + a.perfil.xp + '/' + rangoDe(a.perfil.xp).siguiente + ' XP' : ' · rango máximo') + '</small>' + sigTxt;
           if (opts.reducirDestellos) { prem.innerHTML = fin(rec.dolares, rec.xp) + resto; animaBarra(); } // P4: cuenta animada (se salta con clic o con reducirDestellos)
           else { const t0 = performance.now(); let hecho = false; const paso = () => { if (hecho) return; const k = Math.min(1, (performance.now() - t0) / 1200); prem.innerHTML = fin(Math.round(rec.dolares * k), Math.round(rec.xp * k)) + (k >= 1 ? resto : ''); if (k < 1) requestAnimationFrame(paso); else animaBarra(); }; paso(); prem.onclick = () => { hecho = true; prem.innerHTML = fin(rec.dolares, rec.xp) + resto; animaBarra(); }; }
         } else if (!(mi && mi.finished)) { const pe = race.racers.find(r => r.def.id === id); prem.textContent = pe?.eliminado ? 'ELIMINADO – puesto ' + (1 + this.lastRes.findIndex(r => r.id === id)) : ''; }

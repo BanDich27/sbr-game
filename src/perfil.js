@@ -128,3 +128,15 @@ export function registrarParte(perfil, etapa, poder) {
   if (albumCompleto(p) && !p.album.premio) { p = { ...p, album: { ...p.album, premio: true }, dolares: p.dolares + PREMIO_ALBUM }; premio = PREMIO_ALBUM; }
   return { perfil: p, nueva: true, premio };
 }
+
+// CC4: el próximo desbloqueo más cercano → { texto, falta: { xp, dolares }, id } | null. Se desbloquea por rango (XP) o pagando; devuelve la vía más corta.
+export function siguienteDesbloqueo(perfil, nombres = {}) {
+  let mejor = null;
+  for (const id of Object.keys(BLOQUEO)) {
+    if (desbloqueado(perfil, id)) continue; const b = BLOQUEO[id], xp = Math.max(0, RANGOS[b.rango][0] - (perfil.xp || 0)), dolares = Math.max(0, b.precio - (perfil.dolares || 0));
+    const rel = Math.min(xp / Math.max(1, RANGOS[b.rango][0]), dolares / Math.max(1, b.precio)); // lo cerca que está por la mejor vía (0 = ya)
+    if (!mejor || rel < mejor.rel) mejor = { id, xp, dolares, rel, b };
+  }
+  if (!mejor) return null; const n = nombres[mejor.id] || mejor.id, viaXp = mejor.xp / Math.max(1, RANGOS[mejor.b.rango][0]) <= mejor.dolares / Math.max(1, mejor.b.precio);
+  return { id: mejor.id, falta: { xp: mejor.xp, dolares: mejor.dolares }, texto: viaXp ? 'Te faltan ' + mejor.xp + ' XP (rango ' + RANGOS[mejor.b.rango][1] + ') para desbloquear a ' + n : 'Te faltan $' + mejor.dolares + ' para desbloquear a ' + n };
+}

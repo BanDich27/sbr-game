@@ -121,3 +121,9 @@ console.log('OK: equipamiento P5');
   const p = sumarMaestria(sumarMaestria(PERFIL_VACIO, 'tusk', 20), 'tusk', 10), q = sumarMaestria(p, undefined, 5);
   if (p.maestria.tusk !== 30 || nivelStand(24) !== 0 || nivelStand(25) !== 1 || nivelStand(75) !== 2 || nivelStand(999) !== 3 || q !== p || PERFIL_VACIO.maestria) { console.error('FALLO perfil: maestría de Stand'); process.exit(1); }
 }
+// CC4: siguiente desbloqueo
+{ const { siguienteDesbloqueo, PERFIL_VACIO } = await import('../src/perfil.js'); const f = m => { console.error('FALLO perfil CC4:', m); process.exit(1); };
+  const p0 = { ...PERFIL_VACIO, xp: 100, dolares: 900, desbloqueados: [] }, s0 = siguienteDesbloqueo(p0, { diego: 'Diego Brando', valentine: 'Funny Valentine' });
+  if (!s0 || s0.id !== 'diego' || s0.falta.xp !== 200 || s0.falta.dolares !== 600) f('diego: ' + JSON.stringify(s0)); if (!/Diego Brando/.test(s0.texto) || !/Te faltan/.test(s0.texto)) f('texto ' + s0.texto);
+  const p1 = { ...p0, xp: 5000, dolares: 99999 }; if (siguienteDesbloqueo(p1) !== null) f('todo desbloqueado → null');
+  const p2 = { ...p0, xp: 400 }; if (siguienteDesbloqueo(p2).id !== 'valentine') f('tras Diego (rango 1) apunta a Valentine'); console.log('OK: siguiente desbloqueo'); }

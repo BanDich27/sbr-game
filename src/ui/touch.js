@@ -3,7 +3,7 @@ export function setupTouch(keys, onStand, onReset, onSalto, onMov, onGolpe, onDa
   if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) return;
   const css = 'position:fixed;z-index:5;box-sizing:border-box;width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:#0007;color:#fff;font:bold 20px sans-serif;touch-action:none;user-select:none;';
   const mk = (txt, pos, down, up) => {
-    const b = document.createElement('div'); b.textContent = txt; b.style.cssText = css + pos;
+    const b = document.createElement('div'); b.textContent = txt; b.dataset.touch = '1'; b.style.cssText = css + pos;
     b.addEventListener('touchstart', e => { e.preventDefault(); down(); }, { passive: false });
     b.addEventListener('touchend', e => { e.preventDefault(); up(); }, { passive: false });
     b.addEventListener('touchcancel', up);

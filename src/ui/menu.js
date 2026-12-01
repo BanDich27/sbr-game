@@ -1,5 +1,6 @@
 import { MODELOS } from '../render/modelos.js';
 import { store } from '../storage.js';
+import { movimientosDe } from '../stands/standSystem.js';
 import { leerRecords, tablaRecords } from '../records.js';
 import { opts } from '../options.js';
 import { fechaHoy, desafioSemanal, diasHastaLunes, PREMIO_SEMANAL } from '../desafio.js';
@@ -71,9 +72,11 @@ export function showMenu(onStart, saved, onContinue) {
     sel = d; refrescaSemanal(); if (model) { scene.remove(model); disposeModel(model); } const vr = varianteDe(d.id, perfil.vestuario?.puesto?.[d.id]); model = buildRacer(vr ? { ...d, variante: vr } : d, { detalle: 'alto' }); scene.add(model);
     { const bb = new THREE.Box3().setFromObject(model), h = Math.max(bb.max.y - bb.min.y, 0.5), cy = (bb.max.y + bb.min.y) / 2, dist = h * 0.62 / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)); cam.position.set(0, cy + 0.3, Math.max(4, dist)); cam.lookAt(0, cy, 0); } // X14: encuadra al jinete con su caballo (ocupa ~80 % del alto)
     const st = d.stand ? STANDS[d.stand] : null, bar = v => `<i style="width:${Math.round(v * 100)}px"></i>`;
+    const FRASE = { distancia: 'Apunta y dispara de lejos: mantén E para apuntar, suelta para lanzar.', melee: 'Pégate al rival: golpea de cerca para frenarlo y ganar velocidad.', defensivo: 'Protégete: usa la E cuando te ataquen, bloquea y devuelve el golpe.', apoyo: 'No ataca: te da suerte, ánimos y ventajas.', control: 'Engaña y controla: cambia de sitio, rebobina o corta el paso.' };
+    let ayudaMov = ''; try { const rol0 = (st || TECNICAS[d.tecnica])?.rol, ms = st ? movimientosDe(st) : []; ayudaMov = (FRASE[rol0] || '') + (ms.length ? '<br><b>E</b> ' + ms[0].nombre + (ms[1] ? ' · <b>Q</b> ' + ms[1].nombre : '') + (ms[2] ? ' · <b>F</b> ' + ms[2].nombre : '') + (ms[3] ? ' · <b>G</b> ' + ms[3].nombre : '') : ''); } catch (e) { ayudaMov = ''; console.error('ayuda de rol:', e.message); } // AA8: ayuda por rol
     const mUsos = (perfil.maestria || {})[d.stand || d.tecnica] || 0, mNv = nivelStand(mUsos), mSig = UMBRALES_STAND[mNv + 1]; // Y8: maestría del Stand
     txt.innerHTML = `<h2 style="margin:8px 0 2px">${d.nombre}</h2><div style="font-size:12px;color:#ffd34a">Maestría ${mNv}/3 · ${mUsos}${mSig ? '/' + mSig : ''} usos</div><div>${st ? 'Stand: ' + st.nombre : 'Técnica: ' + String(d.tecnica).replace(/_/g, ' ')}</div>${ROLES[(st || TECNICAS[d.tecnica])?.rol] ? '<div><span style="display:inline-block;width:18px;height:18px;border-radius:50%;text-align:center;font:bold 12px/18px sans-serif;background:' + ROLES[(st || TECNICAS[d.tecnica]).rol].color + '">' + ROLES[(st || TECNICAS[d.tecnica]).rol].icono + '</span> Rol: ' + ROLES[(st || TECNICAS[d.tecnica]).rol].nombre + '</div>' : ''}
-<div class="st">Velocidad ${bar(d.stats.velocidad)}</div><div class="st">Resistencia ${bar(d.stats.resistencia)}</div><div class="st">Manejo ${bar(d.stats.manejo)}</div>`;
+<div style="font-size:12px;max-width:300px;opacity:.92;margin:2px 0">${ayudaMov}</div><div class="st">Velocidad ${bar(d.stats.velocidad)}</div><div class="st">Resistencia ${bar(d.stats.resistencia)}</div><div class="st">Manejo ${bar(d.stats.manejo)}</div>`;
     lista.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.id === d.id));
     refrescaBloqueo();
   };

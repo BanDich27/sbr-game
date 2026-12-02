@@ -11,6 +11,7 @@
     "captura": "node scripts/captura.mjs",
     "referencias": "node scripts/referencias.mjs",
     "e2e": "node scripts/e2e.mjs",
+    "hud:cajas": "node scripts/hud-cajas.mjs",
     "e2e:todo": "E2E_MODO=campeonato,rapida,reto,eliminatoria,arena,jefes,final,menu node scripts/e2e.mjs",
     "captura:setup": "npx playwright install --with-deps chromium"
   },

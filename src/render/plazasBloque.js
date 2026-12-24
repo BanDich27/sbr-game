@@ -13,5 +13,5 @@ export function buildPlazas(stage, track, alt = () => 0) {
     for (const t of p.arboles) { const ty = alt(t.x, t.z); gs.push(col(new THREE.BoxGeometry(2.6, 0.5, 2.6).translate(t.x, ty + 0.25, t.z), 0x5a4a3a), col(new THREE.CylinderGeometry(0.35, 0.45, 3, 6).translate(t.x, ty + 2, t.z), 0x6a4a2a), col(new THREE.IcosahedronGeometry(2.2, 0).translate(t.x, ty + 4.6, t.z), 0x3f8a3a)); }
     for (const f of p.farolas) { const fy = alt(f.x, f.z); gs.push(col(new THREE.CylinderGeometry(0.12, 0.16, 4.2, 6).translate(f.x, fy + 2.1, f.z), 0x2a2a30), col(new THREE.BoxGeometry(0.6, 0.6, 0.6).translate(f.x, fy + 4.5, f.z), 0xffe8a0)); }
   }
-  const m = new THREE.Mesh(mergeGeometries(gs), new THREE.MeshLambertMaterial({ vertexColors: true })); m.name = 'plazas'; return m;
+  const m = new THREE.Mesh(mergeGeometries(gs), new THREE.MeshLambertMaterial({ vertexColors: true })); m.userData.solidos = ps.flatMap(p => p.farolas.map(f => [f.x, f.z, 0.3])); m.name = 'plazas'; return m;
 }

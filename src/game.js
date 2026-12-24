@@ -79,6 +79,7 @@ import { vmaxDe, estilo, darTurbo } from './race/flujo.js';
 import { piezasDe } from './race/piezas.js';
 import { buildSaltos } from './render/saltosBloque.js';
 import { buildPlazas } from './render/plazasBloque.js';
+import { registrarSolidos, solidosEventos } from './render/solidos.js';
 import { buildCharcas } from './render/charcasBloque.js';
 import { enRampa } from './race/rampas.js';
 import { store } from './storage.js';
@@ -427,7 +428,7 @@ function start() {
   if (hz) { scene.remove(hz); hz.traverse(c => { if (!c.geometry?.userData.compartida) c.geometry?.dispose(); if (c.material !== MATERIAL_MOVIL) c.material?.dispose(); }); }
   racha = rachaInicial(); player.mejorRacha = 0; abrevAvisado = 0;
   for (const x of rivals) { x.r.eliminado = false; x.r.estimado = false; x.delante = null; } // QA-88
-  race = new Race(track, [player, ...rivals.map(x => x.r)]); if (track.decorGrande?.length) { race.obstaculos.push(...track.decorGrande); race.rejilla = new Rejilla(race.obstaculos); } race.finAlJefe = modo === 'jefes'; race.ayudaJugador = modo === 'campeonato'; grab = crearGrabador(race.racers.length); finRepeticion(); track.clima = lluvia ? { lluvia: true } : null; race.reglas = semanal?.regla || null; track.reglas = race.reglas; if (race.reglas?.id === 'nocturna') { scene.fog.near = 12; scene.fog.far = 70; } race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; }); // N3a: el decorado grande de las etapas sin camino es sólido
+  race = new Race(track, [player, ...rivals.map(x => x.r)]); { const mas = modo === 'arena' ? track.decorGrande || [] : [...(track.decorGrande || []), ...(track.solidos || []), ...solidosEventos(race)]; if (mas.length) { race.obstaculos.push(...mas); race.rejilla = new Rejilla(race.obstaculos); } } // todo lo que se ve es sólido race.finAlJefe = modo === 'jefes'; race.ayudaJugador = modo === 'campeonato'; grab = crearGrabador(race.racers.length); finRepeticion(); track.clima = lluvia ? { lluvia: true } : null; race.reglas = semanal?.regla || null; track.reglas = race.reglas; if (race.reglas?.id === 'nocturna') { scene.fog.near = 12; scene.fog.far = 70; } race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; }); // N3a: el decorado grande de las etapas sin camino es sólido
   player.spin = modo === 'contrarreloj' ? 0 : Math.min(1, bonusAlbum(leerPerfil())); // W4 (QA-100: no en contrarreloj): Spin inicial por etapas completas del Álbum
   rampaMeshes.forEach(m => scene.remove(m)); rampaMeshes = race.rampas.map(q => { const m = new THREE.Mesh(rampaGeo(stage.decor), MAT_RAMPA); m.position.set(q.x, alt(q.x, q.z), q.z); m.rotation.y = q.heading; scene.add(m); return m; }); // W5
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
@@ -515,7 +516,7 @@ const paleta = paletaDe(player.def.stand || player.def.tecnica), cine = new Cine
 const COHETES = [[0xff5a4a, 0xffe08a], [0x4ac8ff, 0xffffff], [0xffc93c, 0xfff6d0], [0x7ddc5a, 0xe0ffd0], [0xff7ad0, 0xffe0f4], [0xb070ff, 0xf0e0ff]];
 const terminaVuelo = () => { vuelo = 0; cine.etapa(null); document.body.classList.remove('vuelo'); };
 
-if (relieve && modo !== 'arena') { gradas = new Gradas(scene, stage, track, alt, { ligero: esTactil }); gradas.despejar([decorG, carasG, obsG], track); (track.decorGrande ||= []).push(...gradas.solidos); }
+if (relieve && modo !== 'arena') { gradas = new Gradas(scene, stage, track, alt, { ligero: esTactil }); gradas.despejar([decorG, carasG, obsG], track); (track.decorGrande ||= []).push(...gradas.solidos); registrarSolidos(scene, track); }
 if (modo === 'arena') { gradas = new GradasArena(scene, stage, ARENA.radio, { ligero: esTactil }); trackG.visible = false; const fuera = new THREE.Matrix4().makeScale(0, 0, 0), mm = new THREE.Matrix4(), vv = new THREE.Vector3(); decorG.traverse(o => { if (!o.isInstancedMesh) return; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, mm); vv.setFromMatrixPosition(mm); if (Math.hypot(vv.x, vv.z) < ARENA.radio + 16) o.setMatrixAt(i, fuera); } o.instanceMatrix.needsUpdate = true; }); } // el coso: nada de arco de salida ni cactus en medio
 show = new Espectaculo({ scene, camera, renderer, stage, track, alt, lluvia, tactil: esTactil, sfx, reducir: () => !!opts.reducirDestellos }); if (esTactil) { const si = impostor(def), inv = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); si.traverse(m => { if (m.isMesh) { m.material = inv; m.castShadow = true; m.receiveShadow = false; } }); rider.add(si); } else show.jinete(rider); /* en móvil la sombra del jugador sale de una silueta de 2 mallas, no de sus ~30 piezas */ for (const x of rivals) x.imp.traverse?.(m => { if (m.isMesh) m.castShadow = true; });
 post = new Acabado(renderer, stage.decor, show.atm.dir, show.atm.A.sol); post.calidad(nivelAcabado());
@@ -614,7 +615,7 @@ function frame() {
   { // BB5: el salto del barranco se siente: «¡SALTO!» y viento al despegar, FOV +8 en el aire, «+N m» al cruzar o «¡Al barranco!» si caes
     const v = player._vuelo, cae = player.cayoBarranco || 0;
     if (v && !vueloPrev) { if (!opts.reducirDestellos) fovVuelo = 8; sfx.beep(220, 0.5, 0.12, 'sawtooth'); sfx.beep(330, 0.4, 0.08, 'triangle'); }
-    if (!v && vueloPrev) { fovVuelo = 0; if (cae > caePrev) { aviso('¡Al barranco!', 2); sfx.beep(70, 0.3, 0.4, 'sawtooth'); } else { player.spinPend = (player.spinPend || 0) + estilo(player, 'barranco'); darTurbo(player, 2, 'barranco'); } }
+    if (!v && vueloPrev) { fovVuelo = 0; if (vueloPrev.limpio) { player.spinPend = (player.spinPend || 0) + estilo(player, 'barranco'); darTurbo(player, 2, 'barranco'); } }
     vueloPrev = v || null; caePrev = cae;
   }
   const bubs = [];
@@ -641,9 +642,10 @@ function frame() {
     if (bub.visible) bubs.push({ bub, dist: dCam }); // T10/QA-34: tope de 3 más cercanos tras el bucle
     const lejos = !completos.has(rv) || Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > (esBaja() ? 40 : 60); // G1b: LOD (impostor de 2 mallas)
     const pegado = dCam < 5.2 && race.state !== 'cuenta'; /* un rival entre la cámara y el jugador no tapa la vista */ m.visible = !lejos && !r.fx.fantasma && !pegado; imp.visible = lejos && !r.fx.fantasma && !pegado; // J7b: el fantasma se ve solo como dobles de StandFx
-     { const vo = lejos ? voltereta(r, dt) : null; imp.position.set(r.x, r.y + r.suelo + yRampa(r) + (vo?.sube || 0), r.z); imp.rotation.y = r.heading + (vo?.giro || 0); }
+     { const vo = lejos ? voltereta(r, dt) : null; imp.position.set(r.x, r.y + r.suelo + yRampa(r) + (vo?.sube || 0), r.z); imp.rotation.y = r.heading + (vo?.giro || 0) + (r.derVis || 0); imp.rotation.z = -(r.derVis || 0) * 0.35; }
     if (lejos) continue;
-    const rt = retroceso(r, dt), vo = voltereta(r, dt); m.position.set(r.x + (rt?.dx || 0), r.y + r.suelo + yRampa(r) + (vo?.sube || 0), r.z + (rt?.dz || 0)); m.rotation.set(0, r.heading + (rt?.giro || 0) + (vo?.giro || 0), vo?.lado || 0);
+    const rt = retroceso(r, dt), vo = voltereta(r, dt); m.position.set(r.x + (rt?.dx || 0), r.y + r.suelo + yRampa(r) + (vo?.sube || 0), r.z + (rt?.dz || 0)); m.rotation.set(0, r.heading + (rt?.giro || 0) + (vo?.giro || 0) + (r.derVis || 0), (vo?.lado || 0) - (r.derVis || 0) * 0.35 - (r.der ? 0 : (r.ai?.giro || 0) * 0.07)); // derrapan y se tumban en las curvas como el jugador
+   
     m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed, dt, 0, vmaxDe(r.def), estadoAnim(r));
     m.children[m.children.length - 1].visible = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 14 && (m.children[m.children.length - 1].userData.nem || Math.hypot(r.x - player.x, r.z - player.z) < 60);
   }

@@ -83,7 +83,7 @@ export function lineaBanderas(tipo, ancho, paso = 16, hueco = 0, alt = null, z0 
   const xs = []; for (let x = -ancho / 2 + 2; x <= ancho / 2 - 2; x += paso) if (Math.abs(x) >= hueco && !(alt && alt(x, z0) < -1)) xs.push(x); // ni dentro de un tajo o lecho
   const im = new THREE.InstancedMesh(mastilGeo(tipo), MAT, xs.length), m = new THREE.Matrix4();
   xs.forEach((x, i) => { m.makeRotationY(i % 2 ? 0.25 : -0.25); m.setPosition(x, alt ? alt(x, z0) : 0, z0); im.setMatrixAt(i, m); });
-  im.frustumCulled = false; im.name = 'banderas-' + tipo; return im;
+  im.frustumCulled = false; im.userData.solido = 0.3; im.name = 'banderas-' + tipo; return im;
 }
 
 // N3g: calles de la Nueva York sin camino: calzada oscura de adoquín, aceras con bordillo, farolas, bocas de riego y algún
@@ -91,7 +91,7 @@ export function lineaBanderas(tipo, ancho, paso = 16, hueco = 0, alt = null, z0 
 const ACERA = 0xb8b2a6, BORDILLO = 0xdcd6cc, ADOQUIN = [0x4a4540, 0x3e3a36], HIERRO = 0x26262c;
 export function buildCalles(stage, track, alt = () => 0) {
   const tramos = tramosCalles(stage, track);
-  const p = [];
+  const p = [], sol = [];
   for (const t of tramos) {
     const rot = Math.atan2(t.ax, t.az), cx = t.az, cz = -t.ax, W = t.W, ac = W >= 18 ? 3 : 2; // a = a lo largo, s = a lo ancho (x local)
     const at = (a, s) => [t.x + t.ax * a + cx * s, t.z + t.az * a + cz * s];
@@ -107,10 +107,10 @@ export function buildCalles(stage, track, alt = () => 0) {
     for (let a = -t.len / 2 + 4; a <= t.len / 2 - 2; a += 14, k++) for (const sg of [-1, 1]) {
       const s = sg * (W / 2 - 0.7), lado = (k + (sg > 0 ? 1 : 0)) % 2;
       if (lado) { // farola de hierro con brazo hacia la calzada
-        P(0.6, 0.5, 0.6, HIERRO, a, s, 0.55); P(0.24, 5.4, 0.24, HIERRO, a, s, 3.2); P(1.1, 0.14, 0.14, HIERRO, a, s - sg * 0.5, 5.8);
+        sol.push([...at(a, s), 0.35]); P(0.6, 0.5, 0.6, HIERRO, a, s, 0.55); P(0.24, 5.4, 0.24, HIERRO, a, s, 3.2); P(1.1, 0.14, 0.14, HIERRO, a, s - sg * 0.5, 5.8);
         P(0.7, 0.8, 0.7, 0xffe3a0, a, s - sg * 1.0, 5.3); P(0.95, 0.16, 0.95, HIERRO, a, s - sg * 1.0, 5.78);
       } else if (k % 3 === 0) { // boca de riego roja junto al bordillo
-        const sb = sg * (W / 2 - ac + 0.8); P(0.45, 0.8, 0.45, 0xc0302a, a + 3, sb, 0.7); P(0.58, 0.16, 0.58, 0x8a1e18, a + 3, sb, 1.15); P(0.85, 0.18, 0.18, 0xc0302a, a + 3, sb, 0.8);
+        const sb = sg * (W / 2 - ac + 0.8); sol.push([...at(a + 3, sb), 0.35]); P(0.45, 0.8, 0.45, 0xc0302a, a + 3, sb, 0.7); P(0.58, 0.16, 0.58, 0x8a1e18, a + 3, sb, 1.15); P(0.85, 0.18, 0.18, 0xc0302a, a + 3, sb, 0.8);
       }
     }
     if (t.carro) { // carro aparcado junto a la acera (sin caballo)
@@ -121,7 +121,7 @@ export function buildCalles(stage, track, alt = () => 0) {
     }
   }
   if (!p.length) return null;
-  const m = new THREE.Mesh(hornear(p), MAT); m.receiveShadow = true; m.name = 'calles'; return m;
+  const m = new THREE.Mesh(hornear(p), MAT); m.receiveShadow = true; m.userData.solidos = sol; m.name = 'calles'; return m;
 }
 
 // N3h: balizas altas con banderín a cada lado de cada puente, paso y vado (orilla de llegada y de salida), visibles a 150 u
@@ -143,5 +143,5 @@ export function buildBalizas(stage, track, alt = () => 0) {
   pz.push([0.5, 0.4, 0.5, 0xffd800, 0, 14.6, 0], [4.4, 2.6, 0.1, col, 2.4, 13.0, 0], [4.4, 0.4, 0.12, 0xffffff, 2.4, 12.0, 0]);
   const im = new THREE.InstancedMesh(hornear(pz), MAT, pos.length), m = new THREE.Matrix4();
   pos.forEach((q, i) => { m.makeRotationY(q.g); m.setPosition(q.x, alt(q.x, q.z), q.z); im.setMatrixAt(i, m); });
-  im.computeBoundingSphere(); im.name = 'balizas'; return im;
+  im.computeBoundingSphere(); im.userData.solido = 0.4; im.name = 'balizas'; return im;
 }

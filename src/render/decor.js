@@ -12,18 +12,18 @@ const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, s = 6) 
 // Cada tipo: lista de {geo, color, n, y (centro), sc:[min,max], dist:[min,max] extra, sxz?}
 const TIPOS = {
   // O19: árboles, rocas, montañas y granjas de bloques horneados (color por vértice, 1 draw call por tipo)
-  playa: [{ geo: () => palmeraGeo(), vc: true, n: 90, y: 0, sc: [0.8, 1.3] }, { geo: () => rocaGeo(0x8a8070), vc: true, n: 70, y: 0, sc: [0.5, 1.4], falda: 80 }],
-  desierto: [{ geo: () => cactusGeo(), vc: true, n: 70, y: 0, sc: [0.7, 1.2] }, { geo: () => mesaGeo(), vc: true, n: 40, y: 0, sc: [0.8, 2], dist: [20, 80] }, { geo: () => rocaGeo(0xa06a40), vc: true, n: 60, y: 0, sc: [0.5, 1.4], falda: 80 }],
-  montana: [{ geo: () => pinoGeo(), vc: true, n: 100, y: 0, sc: [0.8, 1.3] }, { geo: () => montanaGeo(0x8a8f98, true), vc: true, n: 14, y: 0, sc: [0.8, 1.6], dist: [60, 160], falda: 45 }, { geo: () => rocaGeo(0x777777), vc: true, n: 60, y: 0, sc: [0.5, 1.6], falda: 80 }],
-  llanura: [{ geo: () => hierbaGeo(), vc: true, n: 120, y: 0, sc: [0.8, 1.6] }, { geo: () => graneroGeo(), vc: true, n: 10, y: 0, sc: [0.9, 1.1], dist: [25, 70] }, { geo: () => molinoGeo(), vc: true, n: 8, y: 0, sc: [0.9, 1.1], dist: [30, 90] }],
-  pantano: [{ geo: () => cipresGeo(), vc: true, n: 90, y: 0, sc: [0.8, 1.3] }, { geo: () => juncoGeo(), vc: true, n: 140, y: 0, sc: [0.7, 1.4] }, { geo: box(10, 0.6, 3), color: 0x6a4a2a, n: 8, y: 0.4, dist: [8, 20] }],
-  invierno: [{ geo: () => pinoGeo(0x1f5a3a, 0x4a3220, true), vc: true, n: 100, y: 0, sc: [0.8, 1.3] }, { geo: () => rocaGeo(0x9aa4ae, true), vc: true, n: 60, y: 0, sc: [0.6, 1.6], falda: 80 }, { geo: () => montanaGeo(0xcfd8e0, true), vc: true, n: 10, y: 0, sc: [0.5, 0.8], dist: [60, 140], falda: 45 }],
+  playa: [{ geo: () => palmeraGeo(), sol: 0.7, vc: true, n: 90, y: 0, sc: [0.8, 1.3] }, { geo: () => rocaGeo(0x8a8070), sol: 1.2, vc: true, n: 70, y: 0, sc: [0.5, 1.4], falda: 80 }],
+  desierto: [{ geo: () => cactusGeo(), sol: 0.8, vc: true, n: 70, y: 0, sc: [0.7, 1.2] }, { geo: () => mesaGeo(), vc: true, n: 40, y: 0, sc: [0.8, 2], dist: [20, 80] }, { geo: () => rocaGeo(0xa06a40), sol: 1.2, vc: true, n: 60, y: 0, sc: [0.5, 1.4], falda: 80 }],
+  montana: [{ geo: () => pinoGeo(), sol: 0.9, vc: true, n: 100, y: 0, sc: [0.8, 1.3] }, { geo: () => montanaGeo(0x8a8f98, true), vc: true, n: 14, y: 0, sc: [0.8, 1.6], dist: [60, 160], falda: 45 }, { geo: () => rocaGeo(0x777777), sol: 1.2, vc: true, n: 60, y: 0, sc: [0.5, 1.6], falda: 80 }],
+  llanura: [{ geo: () => hierbaGeo(), vc: true, n: 120, y: 0, sc: [0.8, 1.6] }, { geo: () => graneroGeo(), sol: 4.6, vc: true, n: 10, y: 0, sc: [0.9, 1.1], dist: [25, 70] }, { geo: () => molinoGeo(), sol: 1.8, vc: true, n: 8, y: 0, sc: [0.9, 1.1], dist: [30, 90] }],
+  pantano: [{ geo: () => cipresGeo(), sol: 1, vc: true, n: 90, y: 0, sc: [0.8, 1.3] }, { geo: () => juncoGeo(), vc: true, n: 140, y: 0, sc: [0.7, 1.4] }, { geo: box(10, 0.6, 3), color: 0x6a4a2a, n: 8, y: 0.4, dist: [8, 20] }],
+  invierno: [{ geo: () => pinoGeo(0x1f5a3a, 0x4a3220, true), sol: 0.9, vc: true, n: 100, y: 0, sc: [0.8, 1.3] }, { geo: () => rocaGeo(0x9aa4ae, true), sol: 1.2, vc: true, n: 60, y: 0, sc: [0.6, 1.6], falda: 80 }, { geo: () => montanaGeo(0xcfd8e0, true), vc: true, n: 10, y: 0, sc: [0.5, 0.8], dist: [60, 140], falda: 45 }],
   // O12: rascacielos grises al fondo + brownstones de ladrillo, farolas de gas y barriles junto al camino (color por vértice)
   // O24: rascacielos con fachada (3 alturas/colores) en vez de cajas grises lisas
   ciudad: [{ geo: () => rascacieloGeo(18, 0x8a8a96), vc: true, n: 22, y: 0, sc: [0.9, 1.1], dist: [30, 76], edif: true }, { geo: () => rascacieloGeo(27, 0x9a8a78), vc: true, n: 20, y: 0, sc: [0.9, 1.1], dist: [30, 76], edif: true },
     { geo: () => rascacieloGeo(37, 0x7a8492), vc: true, n: 18, y: 0, sc: [0.9, 1.15], dist: [34, 80], edif: true },
     { geo: () => edificioGeo(0x9a4a32), vc: true, n: 40, y: 0, sc: [0.8, 1.1], dist: [6, 16], edif: true }, { geo: () => edificioGeo(0x7a5a4a), vc: true, n: 30, y: 0, sc: [0.8, 1.2], dist: [7, 20], edif: true },
-    { geo: () => farolaGeo(), vc: true, n: 70, y: 0, sc: [1, 1], dist: [-2.5, -1.5] }, { geo: () => barrilGeo(), vc: true, n: 40, y: 0, sc: [0.9, 1.2], dist: [-1, 3] }],
+    { geo: () => farolaGeo(), sol: 0.35, vc: true, n: 70, y: 0, sc: [1, 1], dist: [-2.5, -1.5] }, { geo: () => barrilGeo(), sol: 0.5, vc: true, n: 40, y: 0, sc: [0.9, 1.2], dist: [-1, 3] }],
 };
 // N3a: el decorado grande (mesas, graneros, molinos, montañas) de las etapas sin camino es sólido: se registra en track.decorGrande (obstáculos no saltables, sin dibujo propio).
 function grandeSolido(track, geo, sc, x, z, m) {
@@ -40,7 +40,7 @@ export function buildDecor(stage, track) {
     // M1f: en mapa abierto, 60 % más de instancias repartidas por todo el campo
     const extra = stage.abierto && track.relieve && !d.alt && !d.edif && !d.falda && d.dist && d.dist[0] >= 0 ? repartoAbierto(stage, track, track.relieve, Math.round(d.n * 0.6), stage.id * 31 + defs.indexOf(d)) : [], N = d.n + extra.length;
     const im = new THREE.InstancedMesh(typeof d.geo === 'function' ? d.geo() : d.geo, d.vc ? (lamVC ||= new THREE.MeshLambertMaterial({ vertexColors: true })) : lam(d.color), N);
-    for (let i = d.n; i < N; i++) { const sc = d.sc ? d.sc[0] + rnd() * (d.sc[1] - d.sc[0]) : 0.8 + rnd() * 0.6; m.makeScale(sc, sc, sc); m.setPosition(extra[i - d.n].x, d.y * sc, extra[i - d.n].z); im.setMatrixAt(i, m); }
+    for (let i = d.n; i < N; i++) { const sc = d.sc ? d.sc[0] + rnd() * (d.sc[1] - d.sc[0]) : 0.8 + rnd() * 0.6; m.makeScale(sc, sc, sc); m.setPosition(extra[i - d.n].x, d.y * sc, extra[i - d.n].z); const g = im.geometry.boundingBox || (im.geometry.computeBoundingBox(), im.geometry.boundingBox), rr = Math.max(g.max.x, -g.min.x, g.max.z, -g.min.z) * sc; if (stage.sinCamino && track.piezas && rr > 3 && enRuta(track, extra[i - d.n].x, extra[i - d.n].z, rr + 5)) m.makeScale(0, 0, 0); im.setMatrixAt(i, m); if (stage.sinCamino) grandeSolido(track, im.geometry, sc, extra[i - d.n].x, extra[i - d.n].z, m); }
     const puntosSin = puntosSin0 ||= []; if (stage.sinCamino && track.relieve && !d.alt) puntosSin[defs.indexOf(d)] = d.falda // MC6: montañas sueltas (≤ 45 u) y rocas (≤ 80 u, MC-E) solo junto a una sierra, un barranco o el borde
       ? repartoAbierto(stage, track, track.relieve, d.n * 8, stage.id * 53 + defs.indexOf(d)).filter(q => Math.abs(q.x) > stage.anchoMapa / 2 - d.falda || (track.bandas || []).some(b => (b.tipo === 'sierra' || b.tipo === 'barranco') && Math.abs(coordBanda(b, q.x, q.z).v) < (b.fondo || b.ancho || 20) / 2 + d.falda)).slice(0, d.n)
       : repartoAbierto(stage, track, track.relieve, d.n, stage.id * 53 + defs.indexOf(d)); // N1b
@@ -69,7 +69,7 @@ export function buildDecor(stage, track) {
       im.setMatrixAt(i, m);
       if (stage.sinCamino && !d.alt && !d.edif) grandeSolido(track, im.geometry, c.sc, x, z, m); // N3a
     }
-    im.userData.n = N; grupo.add(im);
+    im.userData.n = N; if (d.sol && stage.sinCamino) im.userData.solido = d.sol; grupo.add(im);
   }
   // T2: manchas de barro/hielo (discos planos, un InstancedMesh por tipo; no se recortan con escalarDecor)
   track.superficies ||= construirSuperficies(stage, track);

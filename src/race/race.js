@@ -15,6 +15,7 @@ import { construirPartes } from './terrain.js';
 import { TECNICAS } from '../data/stands.js';
 import { reiniciarFlujo, salir, pasoRebufo, estilo, darTurbo, perderHerraduras, romperCombo } from './flujo.js';
 import { Piezas, piezasDe } from './piezas.js';
+import { pasoRampas } from './bordes.js';
 // Tiempo estimado de llegada de un corredor que no ha terminado (spec: Resultados justos).
 export function estimarTiempo(tiempoActual, r, longitud) {
   return tiempoActual + (1 - r.t) * longitud / Math.max(r.speed, 0.6 * r.maxSpeed(false));
@@ -45,7 +46,7 @@ export class Race {
   procesarRampa(r, input, dt) {
     if (!this.rampas?.length || this.state !== 'carrera') return;
     if (r.y <= 0 && r.rampa) { const res = aterrizaje(r.truco); r.rampa = false; r.giroVis = 0; r.truco = null; if (res === 'bueno') { ganarSpin(r, 0.10 + estilo(r, 'truco')); darTurbo(r, 3, 'truco'); this.stands.events.push({ tipo: 'giro', racer: r }); } else if (!res) { darTurbo(r, 1, 'rampa'); ganarSpin(r, estilo(r, 'rampa')); } // caer recto ya premia; con giro completo, turbo máximo
-      else if (res === 'torcido') r.tropiezo = Math.max(r.tropiezo || 0, 0.8); return; }
+      else if (res === 'torcido') { r.tropiezo = Math.max(r.tropiezo || 0, 0.28); r.speed *= 0.75; } return; }
     if (!r.rampa) { if (despega(this.rampas, r)) { r.vy = (r.mods?.salto ?? 7) * IMPULSO; r.y = 0.001; r.rampa = true; r.truco = { acum: 0, hecho: false }; r.giroVis = 0; this.stands.events.push({ tipo: 'rampa', racer: r }); } return; }
     r.truco = giroAire(r.truco, input?.giro || 0, dt); r.giroVis = r.truco.acum;
   }
@@ -85,7 +86,7 @@ export class Race {
     this.racers.forEach((r, i) => {
       if (r.eliminado) { r.speed = 0; return; } // U4
       if (r.finished) { r.speed *= Math.max(0, 1 - 0.7 * dt); r.update(dt, { acel: 0, giro: 0, sprint: false }, this.track); return; } // tras la línea se frena delante de las gradas
-      r.update(dt, inputs[i], this.track); this.procesarRampa(r, inputs[i], dt);
+      const ox = r.x, oz = r.z; r.update(dt, inputs[i], this.track); if (!this.arena) pasoRampas(r, this, ox, oz, dt); this.procesarRampa(r, inputs[i], dt);
       if (!this.arena && (this.track.campo ? cruzaMeta(this.track, r.x, r.z) : (r.t >= 0.995 || Math.hypot(r.x - this.track.meta.x, r.z - this.track.meta.z) < this.track.radioMeta))) { r.finished = true; r.estimado = false; r.time = this.state === 'carrera' ? this.time : this.time + (this.clock - this.clockFin); }
     });
     if (this.state === 'carrera') this.piezas.update(dt);
@@ -103,21 +104,21 @@ export class Race {
       for (const r of this.racers) if (Math.hypot(r.x - p.x, r.z - p.z) < p.r) { p.dueño = r; r.partes++; r.stamina = Math.min(1, r.stamina + 0.3); ganarSpin(r, 0.25); this.stands.events.push({ tipo: 'parte', racer: r }); break; }
     }
   }
-  // Obstáculos: empuja fuera; a velocidad (>8) provoca tropiezo (aturdimiento corto y pérdida de velocidad).
+  // Obstáculos: empuja fuera, frena según lo de frente que vayas y te hace rodearlos. Sin caídas ni aturdimientos (orden del jefe, 2026-12-24).
   colisionObstaculos(dt) {
     for (const r of this.racers) {
-      r.tropiezo = Math.max(0, (r.tropiezo || 0) - dt); r.roce = Math.max(0, (r.roce || 0) - dt);
+      r.tropiezo = Math.max(0, (r.tropiezo || 0) - dt); r.roce = Math.max(0, (r.roce || 0) - dt); r.choque = Math.max(0, (r.choque || 0) - dt);
       if (r.finished || r.fx?.fantasma) continue; // J6: fantasma atraviesa obstáculos
       for (const o of this.rejilla.cerca(r.x, r.z, 2.4)) {
-        if (o.bajo && (r.y || 0) > 0.25) continue; // salto bien temporizado
+        if (o.bajo && (r.y || 0) > 0.25 || o.im && o.i >= o.im.count) continue; // salto bien temporizado
         const dx = r.x - o.x, dz = r.z - o.z, d = Math.hypot(dx, dz) || 0.01, min = o.r + 0.9;
         if (d >= min) { if (d < min + 1.5 && r.speed > 8 && !(r.roce > 0)) { r.roce = 1; r.stamina = Math.min(1, r.stamina + 0.05); ganarSpin(r, 0.05); if (r.speed > 15 && d < min + 1) ganarSpin(r, estilo(r, 'roce')); } continue; } // roce sin chocar
         r.x += dx / d * (min - d); r.z += dz / d * (min - d);
         const frontal = -(dx * Math.sin(r.dirMov) + dz * Math.cos(r.dirMov)) / d; // 1 = de frente, 0 = de refilón
-        if (r.speed > 8 && frontal < 0.5) { r.speed *= Math.max(0, 1 - 1.2 * dt); continue; } // de refilón se resbala: solo tropieza quien se estampa
-        if (r.speed > 8 && !r.tropiezo) { perderHerraduras(r, 3); romperCombo(r); r.der = null; r.turbo = null;
-          this.stands.add(r, { tipo: 'stun', restante: 0.6 * (r.mods?.tropiezo ?? 1) * (r.fx?.revelar ? 0.5 : 1) }); // J2: revelar reduce el tropiezo a la mitad
-         r.speed *= 0.4; r.tropiezo = 0.6; }
+        { const lado = Math.sign(dx * Math.cos(r.dirMov) - dz * Math.sin(r.dirMov)) || 1, g = lado * (1.2 + 2.6 * Math.max(0, frontal)) * dt; r.heading += g; r.dirMov += g; } // lo rodea solo: nadie se queda empujando una roca
+        if (r.speed > 8 && frontal < 0.5) { r.speed *= Math.max(0, 1 - 1.2 * dt); continue; } // de refilón se resbala
+        if (r.speed > 8 && !(r.choque > 0)) { // de cara frena en seco, pero ni te caes ni te quedas aturdido
+          const k = 0.62 * frontal * (r.mods?.tropiezo ?? 1) * (r.fx?.revelar ? 0.5 : 1); r.speed *= 1 - k; r.choque = 0.5; r.tropiezo = 0.28; perderHerraduras(r, 2); romperCombo(r); r.der = null; if (r.turbo) r.turbo.t = Math.min(r.turbo.t, 0.2); (r.flujo ||= []).push({ que: 'choca', k }); }
       }
     }
   }

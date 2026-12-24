@@ -1,7 +1,7 @@
 // Obstáculos deterministas (B2). Puro, sin Three. Devuelve [{ tipo, x, z, r, bajo }] y una rejilla de consulta.
 import { asentamientos } from './asentamientos.js';
 import { plazas } from './plazas.js';
-import { hitos } from './hitos.js';
+import { hitos, solidosHito } from './hitos.js';
 import { repartoAbierto } from './reparto.js';
 import { piezasDe, enRuta, ANCHO_RUTA, MEDIO_ARCO } from './piezas.js';
 import { carrosCalles, construirBandas, coordBanda, radioBosque } from './bandas.js';
@@ -86,7 +86,7 @@ export function generarObstaculos(stage, track, seed = stage.id) {
     track.asentamientos ||= asentamientos(stage, track);
     for (const a of track.asentamientos) { for (let i = out.length - 1; i >= 0; i--) if (Math.hypot(out[i].x - a.x, out[i].z - a.z) < 22) out.splice(i, 1); for (const q of a.piezas) out.push({ tipo: 'roca_grande', x: q.x, z: q.z, r: q.r, bajo: false, oculto: true, pieza: q.tipo }); }
     track.hitos ||= hitos(stage, track); // MC8: hitos de orientación sólidos
-    for (const h of track.hitos) { for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && Math.hypot(out[i].x - h.x, out[i].z - h.z) < h.r + out[i].r + 4) out.splice(i, 1); out.push({ tipo: 'roca_grande', x: h.x, z: h.z, r: h.r, bajo: false, oculto: true, pieza: h.tipo }); }
+    for (const h of track.hitos) { for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && Math.hypot(out[i].x - h.x, out[i].z - h.z) < h.r + out[i].r + 4) out.splice(i, 1); for (const q of solidosHito(h)) out.push({ tipo: 'roca_grande', x: q.x, z: q.z, r: q.r, bajo: false, oculto: true, pieza: h.tipo }); }
   }
   if (stage.sinCamino && track.relieve) { piezasDe(stage, track); for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && !out[i].fijo && enRuta(track, out[i].x, out[i].z, ANCHO_RUTA - 0.6 + out[i].r)) out.splice(i, 1); } // el pasillo de las rutas queda limpio (los bosques se cruzan por senderos)
   if (stage.sinCamino && track.relieve) for (const a of track.piezas.arcos) for (const e of [-1, 1]) { const x = a.x + Math.cos(a.h) * MEDIO_ARCO * e, z = a.z - Math.sin(a.h) * MEDIO_ARCO * e; for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && Math.hypot(out[i].x - x, out[i].z - z) < out[i].r + 4) out.splice(i, 1); out.push({ tipo: 'roca_grande', x, z, r: 1.8, bajo: false, oculto: true, pieza: 'arco' }); } // patas de los arcos: sólidas

@@ -5,6 +5,7 @@ import { zonaSalto, caerBarranco, VY_SALTO } from './bandas.js';
 import { terrenoEn, construirRios, construirPozos, construirSuperficies } from './terrain.js';
 // Giro efectivo: a más velocidad, peor giro (B1).
 import { crearCb } from './combate.js';
+import { pasoBordes } from './bordes.js';
 import { vmaxDe, multTurbo, multHerraduras, pasoDerrape, pasoFlujo, reiniciarFlujo } from './flujo.js';
 export function giroEfectivo(manejo, speed, vmaxBase) {
   const f = Math.min(1.4, Math.max(0, speed / vmaxBase));
@@ -37,7 +38,7 @@ export class Racer {
     const fx = this.fx;
     if (this.parado > 0) { this.parado -= dt; input = { acel: 0, giro: 0, sprint: false }; this.speed *= Math.max(0, 1 - 8 * dt); } // N4a: parón tras caer al barranco
     if (this._vuelo && this.y <= 0) { const f = this._vuelo; this._vuelo = null; if (track.relieve?.muro(this.x, this.z)) caerBarranco(this, f); } // N4a: aterriza dentro del tajo = cae
-    else if (!this._vuelo && !this.finished) { const z = zonaSalto(track, this); if (z && this.y <= 0) { this._vuelo = z; this.saltosBarranco = (this.saltosBarranco || 0) + 1; this.y = 0.001; this.vy = Math.min(1, this.speed / (0.8 * this.maxSpeed(false))) * VY_SALTO; } } // N4a: rampa a ≥ 50 % de la velocidad máxima: salta; a ≥ 80 % cruza
+    else if (!this._vuelo && !this.finished) { const z = zonaSalto(track, this); if (z && this.y <= 0) { this._vuelo = z; this.saltosBarranco = (this.saltosBarranco || 0) + 1; this.y = 0.001; this.vy = VY_SALTO; const vm = vmaxDe(this.def); z.limpio = this.speed >= 0.8 * vm; this.speed = Math.max(this.speed, 0.92 * vm); } } // la rampa siempre te lleva al otro lado; llegar lanzado da el turbo // N4a: rampa a ≥ 50 % de la velocidad máxima: salta; a ≥ 80 % cruza
     if (fx?.stun) { input = { acel: 0, giro: 0, sprint: false }; this.speed *= Math.max(0, 1 - 8 * dt); }
     // Salto (B3): por flanco, en suelo y con resistencia; en el aire casi no hay control.
     const aire = this.y > 0;
@@ -70,10 +71,7 @@ export class Racer {
     this.z += Math.cos(this.dirMov) * this.speed * dt;
     const R = track.relieve; // M1b: relieve del mapa abierto (solo si la etapa lo tiene)
     if (R) {
-      if (!this._vuelo && R.muro(this.x, this.z) && !R.muro(ox, oz)) { // pared: se desliza a lo largo de ella o se frena (si ya está dentro de una, puede salir)
-        if (!R.muro(this.x, oz)) this.z = oz; else if (!R.muro(ox, this.z)) this.x = ox; else { this.x = ox; this.z = oz; }
-        this.speed *= 0.5;
-      }
+      pasoBordes(this, track, ox, oz, dt); // barandillas y paredes: frenan y te deslizan, no se atraviesan
       this.pend = this._vuelo ? 0 : R.pendiente(this.x, this.z, this.dirMov); if (!this._vuelo) this.suelo += (R.altura(this.x, this.z) - this.suelo) * Math.min(1, dt / 0.15);
     } else { this.pend = 0; this.suelo = 0; }
     if (this.cb.dashT > 0) { // dash lateral (H7)

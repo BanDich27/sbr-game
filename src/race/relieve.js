@@ -13,7 +13,7 @@ function ruido(x, z, celda, s) { // ruido de valor 2D bilineal suavizado, 0..1
 }
 export function crearRelieve(stage, track) {
   const L = track.limites, W = Math.ceil((L.xMax - L.xMin) / CELDA) + 1, H = Math.ceil((L.zMax - L.zMin) / CELDA) + 1;
-  const alt = new Float32Array(W * H), mur = new Uint8Array(W * H), cfg = stage.relieve || {}, amp = AMP[stage.decor] ?? 3, s = stage.id || 1;
+  const alt = new Float32Array(W * H), mur = new Uint8Array(W * H), edif = new Uint8Array(W * H), cfg = stage.relieve || {}, amp = AMP[stage.decor] ?? 3, s = stage.id || 1;
   const pts = track.pts, N = pts.length - 1, ancho = track.ancho, tmp = { x: 0, z: 0 }, tan = { x: 0, z: 0 };
   // Marco del camino: (t, lado, off) → mundo.
   const marco = (t, lado, off) => { const p = track.pointAt(Math.min(1, Math.max(0, t))), q = track.pointAt(Math.min(1, t + 0.002)), l = Math.hypot(q.x - p.x, q.z - p.z) || 1; return { x: p.x - (q.z - p.z) / l * lado * off, z: p.z + (q.x - p.x) / l * lado * off }; };
@@ -57,7 +57,7 @@ export function crearRelieve(stage, track) {
       const p = av < hw - Lr ? 1 : av < hw ? 1 - suave((av - (hw - Lr)) / Lr) : 0; h += local * p;
       if (av < hw && !(g && Math.abs(u - g.u) <= g.ancho / 2)) muro = true; // toda la sierra es pared salvo el corredor de cada paso (nadie puede subirse a la cima y quedar encerrado)
     }
-    for (const b of bandas) if (b.tipo === 'manzanas') { const { u, v } = coordBanda(b, x, z); if (Math.abs(v) < b.fondo / 2 && !hueco(b, u)) muro = true; } // N2: fila de manzanas (muro) con calles
+    for (const b of bandas) if (b.tipo === 'manzanas') { const { u, v } = coordBanda(b, x, z); if (Math.abs(v) < b.fondo / 2 && !hueco(b, u)) { muro = true; edif[j * W + i] = 1; } } // N2: fila de manzanas (muro) con calles
     for (const b of bandas) if (b.tipo === 'barranco') { // N1d: barranco = tajo de `hondo` u; paredes de 2 u (pendiente > 1 ⇒ muro); terreno aplanado a 20 u de los bordes
       const { v } = coordBanda(b, x, z), av = Math.abs(v), hw = b.ancho / 2;
       if (av < hw + 2) muro = true; // el tajo y 2 u de borde son pared (no transitables ni saltables); los puentes lo anulan después
@@ -103,9 +103,14 @@ export function crearRelieve(stage, track) {
   for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i, g = Math.max(Math.abs(alt[k + 1] - alt[k - 1]), Math.abs(alt[k + W] - alt[k - W])) / (2 * CELDA), g2 = Math.max(Math.abs(alt[k + 1] - alt[k]), Math.abs(alt[k - 1] - alt[k]), Math.abs(alt[k + W] - alt[k]), Math.abs(alt[k - W] - alt[k])) / CELDA; if (g > 1 || g2 > 1.5) mur[k] = 1; } // N1d: también las celdas junto a un escalón brusco (el tajo de 2 u se «colaba» entre dos celdas)
   if (rios.puentes?.length) for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (enPuente(rios.puentes, L.xMin + i * CELDA, L.zMin + j * CELDA, 2.5)) mur[j * W + i] = 0; // N1d: el tablero del puente no es muro aunque el borde del tajo lo marque
   const celda = (x, z) => { const fx = (x - L.xMin) / CELDA, fz = (z - L.zMin) / CELDA; return { i: Math.floor(fx), j: Math.floor(fz), u: fx - Math.floor(fx), v: fz - Math.floor(fz) }; };
-  const altura = (x, z) => { const c = celda(x, z); if (c.i < 0 || c.j < 0 || c.i >= W - 1 || c.j >= H - 1) return 0; const k = c.j * W + c.i; return (alt[k] * (1 - c.u) + alt[k + 1] * c.u) * (1 - c.v) + (alt[k + W] * (1 - c.u) + alt[k + W + 1] * c.u) * c.v; };
+  const malla = (x, z) => { const c = celda(x, z); if (c.i < 0 || c.j < 0 || c.i >= W - 1 || c.j >= H - 1) return 0; const k = c.j * W + c.i; return (alt[k] * (1 - c.u) + alt[k + 1] * c.u) * (1 - c.v) + (alt[k + W] * (1 - c.u) + alt[k + W + 1] * c.u) * c.v; };
+  // Sobre un puente manda el tablero, no la rejilla de 4 u (que en el borde ya bajaba hacia el tajo y parecía que te caías)
+  const altura = (x, z) => { const p = rios.puentes?.length ? enPuente(rios.puentes, x, z, 0.4) : null; if (!p) return malla(x, z); const orilla = p.largo / 2 + 0.4 - Math.abs((x - p.x) * p.tx + (z - p.z) * p.tz); if (orilla >= 3) return PUENTE_ALTO; const g = malla(x, z); return g + (PUENTE_ALTO - g) * orilla / 3; };
   const muroEn = (x, z) => { const c = celda(x, z); if (c.i < 0 || c.j < 0 || c.i >= W || c.j >= H) return false; return mur[c.j * W + c.i] === 1; };
   // pendiente en la dirección de marcha `ang` (0 = +Z): Δh/Δd (+ = cuesta arriba).
   const pendiente = (x, z, ang) => { const sx = Math.sin(ang) * 2, sz = Math.cos(ang) * 2; return (altura(x + sx, z + sz) - altura(x - sx, z - sz)) / 4; };
-  return { altura, pendiente, muro: muroEn, W, H, ancho: W * CELDA, manzanas };
+  // Lo que para al caballo: los muros de la rejilla (de 4 u) y, en la ciudad, la fachada exacta de cada edificio (ni te metes en la pared ni chocas con el aire)
+  const rejB = new Map(); for (const m of manzanas) for (let a = Math.floor(m.x0 / 40); a <= Math.floor(m.x1 / 40); a++) for (let c = Math.floor(m.z0 / 40); c <= Math.floor(m.z1 / 40); c++) { const k = a + ',' + c; (rejB.get(k) || rejB.set(k, []).get(k)).push(m); }
+  const solido = !manzanas.length ? muroEn : (x, z) => { const c = celda(x, z); if (c.i < 0 || c.j < 0 || c.i >= W || c.j >= H) return false; const k = c.j * W + c.i; if (mur[k] === 1 && !edif[k]) return true; const l = rejB.get(Math.floor(x / 40) + ',' + Math.floor(z / 40)); return !!l && l.some(m => x > m.x0 && x < m.x1 && z > m.z0 && z < m.z1); };
+  return { altura, pendiente, solido, muro: muroEn, W, H, ancho: W * CELDA, manzanas };
 }

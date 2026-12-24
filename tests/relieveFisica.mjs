@@ -9,7 +9,7 @@ if (!(sube < plano && baja > plano) || sube < plano * 0.55 - 1e-6 || baja > plan
 // pared del embudo: empujando contra ella no se entra
 const e = tr.pointAt(0.95), e2 = tr.pointAt(0.952), l = Math.hypot(e2.x - e.x, e2.z - e.z), nx = -(e2.z - e.z) / l, nz = (e2.x - e.x) / l;
 const w = new Racer(getRacer('gyro')); w.x = e.x + nx * 20; w.z = e.z + nz * 20; w.heading = w.dirMov = Math.atan2(nx, nz); w.speed = 15; go(w, null, 240);
-if (tr.relieve.muro(w.x, w.z)) fail('el corredor atravesó la pared'); if (Math.hypot(w.x - e.x, w.z - e.z) > 60) fail('pasó de la pared a ' + Math.hypot(w.x - e.x, w.z - e.z));
+if (tr.relieve.muro(w.x, w.z)) fail('el corredor atravesó la pared'); { const lat = (w.x - e.x) * nx + (w.z - e.z) * nz; if (lat > 60) fail('pasó de la pared a ' + lat); } // ahora resbala a lo largo: solo cuenta lo que se mete de lado
 // sin relieve todo igual: suelo 0
 const tr2 = new Track(st), q = new Racer(getRacer('gyro')); q.update(1 / 60, { acel: 1, giro: 0, sprint: false }, tr2); if (q.suelo !== 0 || q.pend !== 0) fail('sin relieve: suelo/pend');
 // subir una colina eleva `suelo`

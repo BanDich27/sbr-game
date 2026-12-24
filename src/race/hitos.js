@@ -10,6 +10,9 @@ export const TIPOS_HITO = {
   ciudad: ['torreAgua', 'campanario', 'gasometro'],
 };
 export const RADIO_HITO = 6; // huella de los hitos (escala 1.35 en el render)
+// Lo que ocupa de verdad cada hito (el render lo dibuja a escala 1,35 y girado 180°): círculos [dx, dz, r].
+const HUELLA = { gasometro: [[0, 0, 14.2]], faro: [[0, 0, 6.6]], campanario: [[0, 10, 5.4], [0, 4, 5.4], [0, -5.4, 3.6]], bombaViento: [[0, 0, 3.6], [-6.8, -2.7, 5]], torreAgua: [[0, 0, 5]], torreVigia: [[0, 0, 4.6]], pinoGigante: [[0, 0, 2.8]], arbolGigante: [[0, 0, 4.4]] };
+export const solidosHito = h => (HUELLA[h.tipo] || [[0, 0, h.r]]).map(([x, z, r]) => ({ x: h.x + x, z: h.z + z, r }));
 export function hitos(stage, track) {
   const R = track.relieve, out = []; if (!R || !stage.sinCamino) return out;
   const largo = stage.largo, tipos = TIPOS_HITO[stage.decor] || TIPOS_HITO.llanura, p0 = track.pts[0], pm = track.meta;

@@ -209,7 +209,7 @@ export function arcoSalida(stage, ancho, { meta = false, linea = true, gente = t
   const g = new THREE.Group(), arco = new THREE.Mesh(hornear(p), MAT_VC); arco.castShadow = true; g.add(arco);
   if (gente) { const pub = []; for (const s of [-1, 1]) publico(pub, 16, s * (hw + 4), -7, rnd, s); g.add(new THREE.Mesh(hornear(pub), MAT_VC)); } // sin camino, el público va en las tribunas (render/gradas.js)
   pancarta(g, meta ? '¡META!' : 'STEEL BALL RUN', hw * 2 - 1, 1.9, meta ? 0xc0182a : 0x1e3a8a, H - 1.25, 0.46);
-  return g;
+  g.userData.solidos = [[-hw, 0, 1], [hw, 0, 1]]; return g;
 }
 // M1e2: meta de lado a lado del embudo (mapa abierto). Dos torres de ~26 u en los bordes (con la base metida en las paredes),
 // travesaño con franja a cuadros, pancarta «¡META!» grande y franja a cuadros en el suelo de borde a borde. Todo horneado.
@@ -233,7 +233,7 @@ export function arcoMetaGigante(stage, ancho) {
   for (let i = 0; i < m; i++) for (let f = 0; f < 2; f++) p.push([ancho / m, 0.06, 1.5, (i + f) % 2 ? 0xf4f4f4 : 0x141414, -ancho / 2 + (i + 0.5) * ancho / m, 0.1, (f - 0.5) * 1.5]);
   const g = new THREE.Group(), arco = new THREE.Mesh(hornear(p), MAT_VC); arco.castShadow = true; g.add(arco);
   pancarta(g, '¡META!', Math.min(40, L * 0.55), 4.2, 0xc0182a, H - 2.6, 1.35);
-  return g;
+  g.userData.solidos = [[-hw, 0, 3.2], [hw, 0, 3.2]]; return g;
 }
 // Puerta de sprint: más pequeña, postes de rayas amarillas y rojas, pancarta «SPRINT» y banderas a cuadros.
 export function puertaSprint(ancho) {
@@ -246,7 +246,7 @@ export function puertaSprint(ancho) {
   }
   p.push([hw * 2 + 0.8, 0.4, 0.6, 0xffd800, 0, H + 0.2, 0], [hw * 2 + 0.8, 0.2, 0.62, 0xe02030, 0, H - 0.1, 0]);
   const g = new THREE.Group(), m = new THREE.Mesh(hornear(p), MAT_VC); m.castShadow = true; g.add(m);
-  pancarta(g, 'SPRINT', Math.min(10, hw * 2 - 2), 1.3, 0xe02030, H - 1.0, 0.36);
+  m.userData.solidos = [[-hw, 0, 0.6], [hw, 0, 0.6]]; pancarta(g, 'SPRINT', Math.min(10, hw * 2 - 2), 1.3, 0xe02030, H - 1.0, 0.36);
   return g;
 }
 

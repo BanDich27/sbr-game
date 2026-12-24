@@ -57,8 +57,8 @@ export function radioBosque(b, ang) {
 }
 export const dentroBosque = (b, x, z) => Math.hypot(x - b.cx, z - b.cz) <= radioBosque(b, Math.atan2(z - b.cz, x - b.cx));
 
-// N4a: salto del barranco. Rampa de 12 u en cada orilla, 10 u de ancho, lejos de los puentes. A ≥ 80 % de la velocidad máxima el corredor vuela al otro lado;
-// con menos aterriza en el tajo: vuelve a la orilla de partida (−15 de resistencia y 1.5 s de parón). El campo de flujo NO lo usa (la IA va a los puentes).
+// N4a: salto del barranco. Rampa de 12 u en cada orilla, 10 u de ancho, lejos de los puentes. La rampa siempre lleva al otro lado;
+// llegar a ≥ 80 % de la velocidad base (salto limpio) da además el turbo. El campo de flujo NO lo usa (la IA va a los puentes).
 export const VY_SALTO = 19, RAMPA_SALTO = 18;
 export function zonaSalto(track, r) {
   for (const b of track.bandas || []) {
@@ -74,10 +74,9 @@ export function zonaSalto(track, r) {
   }
   return null;
 }
-// Vuelve a la orilla de partida (frente a la rampa), parado.
+// Red de seguridad: si un vuelo acabara dentro del tajo, se deja al corredor en la orilla de llegada y sigue corriendo (nadie se cae ni pierde tiempo parado).
 export function caerBarranco(r, f) {
-  const b = f.b, esp = b.ancho / 2, v = -f.lado * (esp + RAMPA_SALTO + 3); // fuera de la zona de rampa: no vuelve a saltar solo (QA-192)
-  r.x = b.cx + b.dx * f.u + b.nx * v; r.z = b.cz + b.dz * f.u + b.nz * v; r.speed = 0; r.y = 0; r.vy = 0; r.stamina = Math.max(0, r.stamina - 0.15); r.parado = 1.5; r.cayoBarranco = (r.cayoBarranco || 0) + 1;
+  const b = f.b, v = f.lado * (b.ancho / 2 + 5); r.x = b.cx + b.dx * f.u + b.nx * v; r.z = b.cz + b.dz * f.u + b.nz * v; r.speed *= 0.7; r.y = 0; r.vy = 0;
 }
 
 // BB5: ¿hay una rampa de salto delante a ≤ dMax u y se va hacia ella? (consejo de una sola vez). Puro.

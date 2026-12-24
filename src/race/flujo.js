@@ -57,9 +57,11 @@ export function pasoDerrape(r, input, dt, manejo) {
 
 // Salida: pulsar justo antes del «¡YA!» (count = segundos que faltan). Sin castigo por pulsar antes: solo cuenta la última pulsación.
 export const nivelSalida = c => (c === null || c === undefined ? 0 : c <= 0.35 ? 2 : c <= 0.85 ? 1 : 0); // 2 = perfecta
+export const SALIDA = { 1: { v: 0.05, t: 0.5, rueda: 0.22 }, 2: { v: 0.1, t: 0.8, rueda: 0.38 } };
 export function salir(r) {
   const n = nivelSalida(r.salida); r.salida = null; if (!n) return 0;
-  darTurbo(r, n, 'salida'); if (n === 2) r.spinPend = (r.spinPend || 0) + estilo(r, 'salida'); return n;
+  // Empujoncito, no cohete: arrancas ya rodando y con un turbo corto y flojo (antes salías a tope de golpe y dejabas atrás a todos)
+  const S = SALIDA[n]; r.turbo = { v: S.v, t: S.t, dur: S.t, nivel: 1 }; r.speed = Math.max(r.speed, vmaxDe(r.def) * S.rueda); avisar(r, 'turbo', { nivel: n, origen: 'salida' }); if (n === 2) r.spinPend = (r.spinPend || 0) + estilo(r, 'salida'); return n;
 }
 
 // Rebufo con impulso: 1,3 s pegado detrás de un rival = turbo.

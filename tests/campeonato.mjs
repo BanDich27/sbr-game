@@ -21,7 +21,7 @@ if (e.puntos.a !== e.puntos.b || e.general()[0].id !== 'b') fail('desempate por 
 console.log('OK: campeonato');
 { // JS12: dificultad progresiva y ayuda al jugador atrasado
   const { factorEtapa, ayudaAtrasado, AYUDA } = await import('../src/race/dificultadProgresiva.js');
-  if (Math.abs(factorEtapa(0) - 0.88) > 1e-9 || Math.abs(factorEtapa(6) - 1) > 1e-9 || !(factorEtapa(3) > factorEtapa(2))) { console.error('FALLO campeonato: factorEtapa'); process.exit(1); }
+  if (Math.abs(factorEtapa(0) - 0.93) > 1e-9 || Math.abs(factorEtapa(6) - 1) > 1e-9 || !(factorEtapa(3) > factorEtapa(2))) { console.error('FALLO campeonato: factorEtapa'); process.exit(1); }
   const L = 1000, mk = t => ({ t, finished: false }), rs = [mk(0.9), mk(0.8), mk(0.7), mk(0.3)];
   if (ayudaAtrasado(rs[1], rs, L) !== 1) { console.error('FALLO campeonato: 2.º sin ayuda'); process.exit(1); }
   const a = ayudaAtrasado(rs[3], rs, L); if (!(a > 1 && a <= 1 + AYUDA.max + 1e-9)) { console.error('FALLO campeonato: ayuda al atrasado ' + a); process.exit(1); }

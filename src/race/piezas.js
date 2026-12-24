@@ -5,7 +5,7 @@ import { construirBandas, coordBanda } from './bandas.js';
 import { terrenoEn } from './terrain.js';
 import { asentamientos } from './asentamientos.js';
 import { plazas } from './plazas.js';
-import { hitos } from './hitos.js';
+import { hitos, solidosHito } from './hitos.js';
 import { darTurbo, estilo, sumarHerradura, perderHerraduras, romperCombo } from './flujo.js';
 function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 export const TIRA = { largo: 9, ancho: 6 }, VALLA_ANCHO = 11, MEDIO_ARCO = 9.5, ANCHO_RUTA = 5, R_HERRADURA = 2.6;
@@ -22,7 +22,7 @@ export function generarPiezas(stage, track) {
   if (!track.sinCamino || !track.relieve || stage.arena) return P;
   const R = track.relieve, rnd = mulberry32((stage.id || 1) * 7717 + Math.round(stage.largo)), car = CARACTER[stage.decor] || CARACTER.llanura;
   const bandas = (track.bandas ||= construirBandas(stage, track)).filter(b => b.tipo !== 'bosque' && (b.huecos.length || b.saltos?.length)).sort((a, b) => a.cz - b.cz);
-  const asent = (track.asentamientos ||= asentamientos(stage, track)), solidos = [...(track.plazas ||= plazas(stage, track)).flatMap(p => p.arboles.map(t => ({ ...t, r: 1.4 }))), ...(track.hitos ||= hitos(stage, track)), ...asent.flatMap(a => a.piezas)], W = stage.anchoMapa / 2 - 14;
+  const asent = (track.asentamientos ||= asentamientos(stage, track)), solidos = [...(track.plazas ||= plazas(stage, track)).flatMap(p => p.arboles.map(t => ({ ...t, r: 1.4 }))), ...(track.hitos ||= hitos(stage, track)).flatMap(solidosHito), ...asent.flatMap(a => a.piezas)], W = stage.anchoMapa / 2 - 14;
   const agua = (x, z) => terrenoEn(stage, track.rios || [], x, z, 999).tipo === 'agua';
   const cerca = (l, x, z, d) => l.some(q => Math.hypot(q.x - x, q.z - z) < d);
   const pisable = (x, z, r = 2) => Math.abs(x) < W && !R.muro(x, z) && !R.muro(x + r, z) && !R.muro(x - r, z) && !R.muro(x, z + r) && !R.muro(x, z - r) && !agua(x, z);
@@ -49,6 +49,7 @@ export function generarPiezas(stage, track) {
       pts.push({ x: Math.max(-W, Math.min(W, x)), z });
     }
     for (let v = 0; v < 6; v++) for (let i = 1; i < pts.length - 1; i++) pts[i].x = (pts[i - 1].x + pts[i].x * 2 + pts[i + 1].x) / 4; // alisa los esquivos
+    for (let v = 0; v < 6; v++) { for (const p of pts) for (const q of solidos) { const m = q.r + 3.6, d = Math.hypot(p.x - q.x, p.z - q.z); if (d < m) p.x += (p.x >= q.x ? 1 : -1) * (m - d); } if (v < 5) for (let i = 1; i < pts.length - 1; i++) pts[i].x = (pts[i - 1].x + pts[i].x * 2 + pts[i + 1].x) / 4; } // …sin volver a meterse en una casa al alisar
     return pts;
   };
   const rumbo = (pts, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)]; return Math.atan2(b.x - a.x, b.z - a.z); };

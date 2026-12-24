@@ -27,6 +27,8 @@ export class Espectaculo {
       else if (e.que === 'chispa') { s.beep([0, 520, 700, 940][e.nivel], 0.12, 0.13, 'square'); this.rafaga(jug, COLOR_NIVEL[e.nivel], 10); }
       else if (e.que === 'turbo') { s.turbo?.(e.nivel); this.sacudir(0.12 + 0.1 * e.nivel); this.fov = Math.max(this.fov, 5 + 4 * e.nivel); this.rafaga(jug, e.origen === 'derrape' ? COLOR_NIVEL[e.nivel] : 0xffb43a, 14); }
       else if (e.que === 'rompe') { s.golpeMelee(); s.beep(160, 0.18, 0.25, 'sawtooth'); this.sacudir(0.5); }
+      else if (e.que === 'roza') { if (!(this.tRoza > this.t)) { this.tRoza = this.t + 0.25; s.beep(e.fuerte ? 120 : 190, e.fuerte ? 0.16 : 0.1, e.fuerte ? 0.22 : 0.12, 'sawtooth'); this.sacudir(e.fuerte ? 0.3 : 0.1); this.rafaga(jug, 0xe8c890, e.fuerte ? 12 : 6); } }
+      else if (e.que === 'choca') { s.golpeMelee(); this.sacudir(0.2 + 0.35 * e.k); this.rafaga(jug, 0xd8c8a0, 12); }
       else if (e.que === 'empuja') { s.golpeMelee(); this.sacudir(0.25); }
       else if (e.que === 'pierde') s.beep(240, 0.16, 0.14, 'triangle');
       if (e.que === 'estilo') s.beep(660 + 60 * e.n, 0.08, 0.1, 'triangle');

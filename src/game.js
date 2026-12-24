@@ -128,7 +128,7 @@ const chev = buildChevrones(track); if (chev) scene.add(chev);
 // M1d: mapa abierto con relieve: terreno 3D por trozos en vez del plano; todo lo construido a y = 0 se asienta en el suelo
 const alt = (x, z) => relieve ? relieve.altura(x, z) : 0;
 const NIEBLA = relieve ? [150, 640, 80, 360] : [60, 260, 40, 180]; // near, far, near baja, far baja (M1d: 520 u en mapa abierto)
-if (relieve) { track.campo = crearCampoMeta(stage, track, relieve); ground.material = new THREE.MeshLambertMaterial({ color: stage.suelo }); ground.position.y = -8; scene.add(buildTerreno(stage, track, relieve)); { const caras = buildCaras(stage, track, relieve); if (caras) scene.add(caras); } if (relieve.manzanas?.length) scene.add(buildManzanas(relieve.manzanas, stage.id, stage.largo)); asentar(trackG, relieve); asentar(obsG, relieve); asentar(decorG, relieve, 0.1, true); if (track.rios?.puentes?.length) scene.add(buildPuentes(track.rios.puentes)); if (track.sinCamino) for (const o of [buildCalles(stage, track, alt), buildBalizas(stage, track, alt), buildAbrevaderos(stage, track, alt), buildAsentamientos(stage, track, alt), buildHitos(stage, track, alt), buildCharcas(track, alt), buildPlazas(stage, track, alt), buildSaltos(track, alt)]) if (o) scene.add(o); } // N3g/N3h: calles de NY y balizas de huecos
+if (relieve) { track.campo = crearCampoMeta(stage, track, relieve); ground.material = new THREE.MeshLambertMaterial({ color: stage.suelo }); ground.position.y = -40; /* a −8 tapaba el fondo de los valles y barrancos: el caballo parecía hundirse en el suelo */ scene.add(buildTerreno(stage, track, relieve)); { const caras = buildCaras(stage, track, relieve); if (caras) scene.add(caras); } if (relieve.manzanas?.length) scene.add(buildManzanas(relieve.manzanas, stage.id, stage.largo)); asentar(trackG, relieve); asentar(obsG, relieve); asentar(decorG, relieve, 0.1, true); if (track.rios?.puentes?.length) scene.add(buildPuentes(track.rios.puentes)); if (track.sinCamino) for (const o of [buildCalles(stage, track, alt), buildBalizas(stage, track, alt), buildAbrevaderos(stage, track, alt), buildAsentamientos(stage, track, alt), buildHitos(stage, track, alt), buildCharcas(track, alt), buildPlazas(stage, track, alt), buildSaltos(track, alt)]) if (o) scene.add(o); } // N3g/N3h: calles de NY y balizas de huecos
 
 marca('terreno+obstáculos'); // BB8
 // Corredor jugador
@@ -168,13 +168,13 @@ const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || i
 // F2: avisos grandes y temblor de cámara
 let arena = null, arenaPausa = 0, zonasG = null;
 // Z5: objetivo de etapa del campeonato (una línea bajo la posición, tachada al cumplirlo)
-const objEl = document.createElement('div'); objEl.style.cssText = 'position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:2;max-width:60vw;text-align:center;font:bold 14px sans-serif;color:#ffe070;text-shadow:0 0 4px #000;pointer-events:none;display:none;background:#000a;border:1px solid #fff6;border-radius:12px;padding:1px 8px'; document.body.appendChild(objEl);
+const objEl = document.createElement('div'); objEl.style.cssText = 'position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:2;max-width:60vw;text-align:center;font:800 15px Barlow,sans-serif;color:#ffe9b0;pointer-events:none;display:none;background:#1d1526b0;border:1px solid #fff3;border-radius:10px;padding:2px 10px'; document.body.appendChild(objEl);
 const objetivoEtapa = modo === 'campeonato' ? objetivoDe(camp.semilla, camp.etapaActual) : null;
 let objHecho = false, finalAvisado = false;
 function pintaObjetivo() {
   if (modo === 'campeonato' && camp.etapaActual === ULTIMA_ETAPA_CAMPEONATO && !finalAvisado && race.state === 'carrera' && race.time > 1.6) { finalAvisado = true; aviso('¡GRAN FINAL! PUNTOS ×1,5', 3); } // AA4
   if (!objetivoEtapa) return; if (race.state === 'resultados') { objEl.style.display = 'none'; return; } objEl.style.display = 'block'; /* CC3: píldora fija toda la carrera */
-  if (innerWidth >= 600) Object.assign(objEl.style, { left: '50%', right: 'auto', top: '54px', transform: 'translateX(-50%)', maxWidth: '60vw', textAlign: 'center', fontSize: '14px' }); // QA-177: al girar a horizontal se restaura
+  if (innerWidth >= 600) Object.assign(objEl.style, { left: '50%', right: 'auto', top: '80px', transform: 'translateX(-50%)', maxWidth: '60vw', textAlign: 'center', fontSize: '14px' }); // QA-177: al girar a horizontal se restaura
   else Object.assign(objEl.style, { left: 'auto', right: '12px', top: (Math.max(...['h-pos', 'h-tabla'].map(i => { const e = document.getElementById(i); return e && e.offsetHeight ? e.getBoundingClientRect().bottom : 0; }), 50) + 6) + 'px', transform: 'none', maxWidth: '46vw', textAlign: 'right', fontSize: '12px' }); // AA5: en vertical bajo la clasificación
   const nem = nemId ? race.racers.find(x => x.def.id === nemId) : null, ok = cumple(objetivoEtapa, { sprintPts: player.sprintPts, sprintsOro: player.sprintsOro, stamina: player.stamina, partes: player.partes, aciertos: player.aciertos, zonaGolpes: player.zonaGolpes, delanteNemesis: !!nem && player.t > nem.t, finished: true }) && objetivoEtapa.id !== 'resistencia' && objetivoEtapa.id !== 'nemesis' && objetivoEtapa.id !== 'zonas';
   if (ok && !objHecho) { objHecho = true; aviso('¡OBJETIVO CUMPLIDO!', 2); }
@@ -359,6 +359,7 @@ pb.style.cssText = 'position:fixed;top:178px;right:12px;z-index:6;width:40px;hei
 pb.id = 'b-pausa'; pb.title = 'Pausa (P)'; pb.dataset.touch = '1'; pb.onclick = () => pausar(true); document.body.appendChild(pb); // Z7: se oculta en resultados (body.fin-carrera [data-touch]). (Esta línea estaba dentro del comentario: el botón de pausa no salía nunca)
 const stHud = document.createElement('style'); stHud.textContent = '#hud{zoom:var(--hud-escala,1)}body.daltonico #h-mira{border-color:#ff0 !important;box-shadow:0 0 0 2px #000}body.daltonico #h-mira.on{border-color:#fff !important;box-shadow:0 0 0 3px #000,0 0 0 5px #ff0}'; document.head.appendChild(stHud);
 aplicarPaletaRoles(ROLES, !!opts.daltonico); // DD9
+window.__tris = () => { const o = {}; scene.traverseVisible(m => { if (!m.isMesh || !m.geometry) return; const g = m.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1), k = (m.name || m.parent?.name || m.geometry.type) + (m.isInstancedMesh ? '×' + m.count : ''); o[k] = (o[k] || 0) + Math.round(n); }); return Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 14); };
 const DEBUG = location.search.includes('debug'), DEBUG_SIN_TOPE = location.search.includes('sintope');
 const dbg = document.createElement('div'); dbg.style.cssText = 'position:fixed;bottom:4px;left:50%;transform:translateX(-50%);color:#0f0;font:12px monospace;z-index:9;background:#0008;padding:2px 6px';
 if (DEBUG) { document.body.appendChild(dbg); renderer.info.autoReset = false; }
@@ -366,7 +367,7 @@ let fpsN = 0, fpsT = 0, sprintK = 0, bajaAuto = (() => { try { return sessionSto
 const esBaja = () => opts.calidad === 'baja' || (opts.calidad === 'auto' && bajaAuto); // P8: 'auto' baja sola si los FPS caen
 const rec = new Recovery();
 const msg = Object.assign(document.createElement('div'), {});
-msg.style.cssText = 'position:fixed;top:30%;left:0;right:0;text-align:center;font:bold 34px sans-serif;color:#fff;text-shadow:0 0 6px #000;z-index:2;pointer-events:none';
+msg.style.cssText = 'position:fixed;top:24%;left:0;right:0;text-align:center;font:italic 800 36px Barlow,sans-serif;color:#ff9a8a;text-shadow:0 3px 0 #000b;z-index:2;pointer-events:none';
 document.body.appendChild(msg);
 let celeb = null, lastCnt = 4, lastStam = 1, metaHecho = false, yaHecho = false;
 let racha = rachaInicial(); // W3
@@ -375,14 +376,14 @@ const flash = Object.assign(document.createElement('div'), {});
 flash.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:#b08a50;opacity:0;mix-blend-mode:multiply;z-index:0';
 document.body.appendChild(flash);
 // P10: consejos contextuales (solo Campeonato/Exploración en la etapa 1; cada uno una vez, guardados en localStorage)
-const consejoEl = document.createElement('div'); consejoEl.style.cssText = 'position:fixed;' + (innerHeight > innerWidth ? 'top:56%;' : 'bottom:14%;') + 'left:50%;transform:translateX(-50%);max-width:min(92vw,420px);padding:8px 16px;background:#000b;color:#fff;font:bold 16px sans-serif;border:2px solid #ffd34a;border-radius:8px;z-index:6;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center'; document.body.appendChild(consejoEl);
+const consejoEl = document.createElement('div'); consejoEl.style.cssText = 'position:fixed;' + (innerHeight > innerWidth ? 'top:56%;' : 'top:92px;') + 'left:50%;transform:translateX(-50%);max-width:min(92vw,420px);padding:9px 18px;background:#1d1526e0;color:#fff6e2;font:800 18px Barlow,sans-serif;border-radius:12px;box-shadow:0 4px 0 #0006;z-index:6;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center'; document.body.appendChild(consejoEl);
 let consejoT = 0; const consejosVistos = (() => { try { const v = JSON.parse(localStorage.getItem('sbrConsejos')); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch { return []; } })();
 function consejos(dt) {
   if (tutEst && race.state === 'carrera') { // CC5: pasos del tutorial en la caja de consejos
     if (race.time > 0.3) {
       tutEst = pasoTutorial(tutEst, { acel: input.acel, sprint: input.sprint, stand: input.stand, derrape: !!player.der }, dt);
       if (tutEst.fin) { for (const x of rivals) x.r.ai.dif /= 0.7; consejoEl.style.opacity = 0; try { guardarPerfil({ ...leerPerfil(), tutorialHecho: true }); } catch {} tutEst = null; return; }
-      consejoEl.textContent = textoTutorial(tutEst); consejoEl.style.opacity = 1; consejoT = 0.5; if (innerHeight > innerWidth) { consejoEl.style.top = 'auto'; consejoEl.style.bottom = '240px'; } /* DD6: en vertical, encima de la barra de resistencia (no tapa el caballo) */
+      consejoEl.textContent = textoTutorial(tutEst); consejoEl.style.opacity = 1; consejoT = 0.5; if (innerHeight > innerWidth) { consejoEl.style.top = 'auto'; consejoEl.style.bottom = 'calc(var(--pie, 150px) + 62px)'; } /* DD6: en vertical, encima de la barra de resistencia (no tapa el caballo) */
     }
     return;
   }
@@ -509,7 +510,7 @@ const estadoAnim = r => ({ pose: r.st?.poseT > 0 ? (r.def.look.pose || 'generica
 const back = new THREE.Vector3(), target = new THREE.Vector3();
 // V1: repetición del final (últimos 8 s, 3 cámaras, cámara lenta al cruzar). Esc / clic / botón «Saltar» la terminan.
 const _m = {};
-const repBtn = Object.assign(document.createElement('button'), { textContent: '▶ Repetición' }); repBtn.style.cssText = 'position:fixed;left:12px;top:56px;z-index:30;display:none;font:bold 16px sans-serif;padding:8px 16px;cursor:pointer'; document.body.appendChild(repBtn);
+const repBtn = Object.assign(document.createElement('button'), { textContent: '▶ Repetición', id: 'b-rep', className: 'btn' }); repBtn.style.display = 'none'; document.body.appendChild(repBtn);
 const repBanner = document.createElement('div'); repBanner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:30;display:none;background:#000a;color:#fff;font:bold 22px sans-serif;text-align:center;padding:6px;cursor:pointer'; repBanner.textContent = '● REPETICIÓN · clic o Esc para saltar'; document.body.appendChild(repBanner);
 function finRepeticion() { if (!replay) return; replay = null; repBanner.style.display = 'none'; hud.el.style.display = ''; pb.style.display = 'flex'; document.body.style.cursor = ''; }
 const duracionOk = g => { const [a, b] = rango(g); return g.len >= 2 && b - a >= 1; }; // AA10: ≥ 1 s grabado (no depende de los FPS)
@@ -625,7 +626,8 @@ function frame() {
   camera.fov += (pc.fov + 9 * estrecha + fovVuelo + (opts.reducirDestellos ? 0 : (player.turbo ? 7 : 0) + show.fov) - (fovPunch > 0 && !opts.reducirDestellos ? 6 : 0) - camera.fov) * 0.08; camera.updateProjectionMatrix();
   if ((player.tropiezo || 0) > 0.5 && tropPrev <= 0.5) { racha = actualizarRacha(racha, "golpe", race.time).estado; if (!opts.reducirDestellos) shake = 0.4; } tropPrev = player.tropiezo || 0; // W3: tropiezo rompe la racha
   shake = opts.reducirDestellos ? 0 : Math.max(0, shake - dt); const sj = shake * 1.6 + show.trauma * show.trauma * 1.5;
-  if (relieve) camera.position.y = Math.max(camera.position.y, alt(camera.position.x, camera.position.z) + 1.5); // M1b2: la cámara no se mete en las colinas
+  if (relieve) { let y = Math.max(camera.position.y, alt(camera.position.x, camera.position.z) + 1.5); const py = player.suelo + player.y + 1; for (const k of [0.2, 0.4, 0.6, 0.78, 0.9]) y = Math.max(y, (alt(camera.position.x + (player.x - camera.position.x) * k, camera.position.z + (player.z - camera.position.z) * k) + 0.35 - py * k) / (1 - k)); camera.position.y = Math.min(y, py + 14); }
+  for (const o of track.decorGrande || []) { const dx = camera.position.x - o.x, dz = camera.position.z - o.z, d = Math.hypot(dx, dz), m = o.r * 1.2 + 1; if (d < m && d > 0.01) { const vx = player.x - camera.position.x, vz = player.z - camera.position.z, l = Math.hypot(vx, vz) || 1, f = Math.min(l - 3.5, m - d + 1); camera.position.x += vx / l * f; camera.position.z += vz / l * f; } } // ni la cámara dentro de una mesa o un granero // la loma que queda detrás no tapa al jinete // M1b2: la cámara no se mete en las colinas
   const ade = duelK ? 0 : 7, ax = Math.sin(player.heading) * ade, az = Math.cos(player.heading) * ade; // mira algo por delante del caballo: más horizonte y menos grupa
   camera.lookAt(player.x + ax + duelX * duelK + (Math.random() - 0.5) * sj, 2.9 + player.suelo + (player.y || 0) * 0.35 + (Math.random() - 0.5) * sj, player.z + az + duelZ * duelK + (Math.random() - 0.5) * sj);
   if (pres > 0) { // S2: 4 tarjetas de 0.8 s (3 rivales + jugador), cámara con lerp; cualquier tecla salta
@@ -659,7 +661,7 @@ function frame() {
   if (race.state !== 'carrera' && !player.finished && sfx.musica.intenso) { sfx.musica.intenso = false; duelo = { ...duelo, activo: false }; }
   if (player.finished && duelo.activo) { const rd = resolverDuelo(duelo, player.time, race.racers.filter(r => r !== player && !r.eliminado)); duelo = rd.estado; sfx.musica.intenso = false; if (rd.gana) { player.spin = Math.min(1, (player.spin || 0) + 0.2); aviso('¡DUELO GANADO! +Spin', 2); } }
   if (race.state === 'carrera' && !player.finished) {
-    msg.textContent = rec.update(dt, player, track, input.acel) || '';
+    { const mm = rec.update(dt, player, track, input.acel) || ''; msg.textContent = esTactil ? mm.replace(/[.!]? ?Pulsa R$/, '!') : mm; }
     const atasco = debeRecolocar(player, input.acel, dt); if (atasco) feedback('recolocar', { beep: (...a) => sfx.beep(...a), aviso: t => aviso(t, 2) }); // JS10: recolocación automática
     if (resetPulse || atasco) { recolocar(player, track); racha = actualizarRacha(racha, "golpe", race.time).estado; // QA-98: respawn rompe la racha
       { const sp0 = player.spin; race.stands.add(player, { tipo: 'stun', restante: 1.5 }); player.spin = sp0; } rec.reset(); }

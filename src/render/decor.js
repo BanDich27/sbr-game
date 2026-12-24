@@ -1,5 +1,6 @@
 import { repartoAbierto } from '../race/reparto.js';
 import { coordBanda } from '../race/bandas.js';
+import { enRuta } from '../race/piezas.js';
 import * as THREE from 'three';
 import { construirSuperficies } from '../race/terrain.js';
 import { edificioGeo, farolaGeo, barrilGeo, rascacieloGeo } from './ciudadBloque.js';
@@ -64,6 +65,7 @@ export function buildDecor(stage, track) {
       if (d.alt) { m.makeScale(1, c.alt, 1); m.setPosition(x, c.alt / 2 * (d.ventana ? 0.999 : 1), z); }
       else { m.makeScale(c.sc, c.sc, c.sc); m.setPosition(x, d.y * c.sc, z); }
       if ((stage.relieve?.manzanas && track.relieve?.muro(x, z)) || (stage.arena && Math.hypot(x, z) < 48)) m.makeScale(0, 0, 0); // sin decorado dentro de manzanas ni en la arena // M1j: nada dentro de una manzana
+      if (stage.sinCamino && track.piezas) { if (!im.geometry.boundingSphere) im.geometry.computeBoundingSphere(); const rg = (im.geometry.boundingBox || (im.geometry.computeBoundingBox(), im.geometry.boundingBox)), rr = Math.max(rg.max.x, -rg.min.x, rg.max.z, -rg.min.z) * c.sc; if (rr > 3 && enRuta(track, x, z, rr + 5)) m.makeScale(0, 0, 0); } // lo grande no invade las rutas
       im.setMatrixAt(i, m);
       if (stage.sinCamino && !d.alt && !d.edif) grandeSolido(track, im.geometry, c.sc, x, z, m); // N3a
     }

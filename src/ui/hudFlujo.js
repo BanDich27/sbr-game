@@ -16,7 +16,7 @@ export class HudFlujo {
       if (e.que === 'herradura') this.clase(this.he, 'pop'), clearTimeout(this.tp), this.tp = setTimeout(() => this.he.classList.remove('pop'), 90);
       else if (e.que === 'pierde') this.clase(this.he, 'menos');
       else if (e.que === 'estilo') { this.coN.innerHTML = e.n > 1 ? '<small>×</small>' + e.n : ''; this.coX.textContent = e.texto; this.co.classList.add('on'); this.clase(this.co, 'golpe'); this.tCo = e.n > 1 ? COMBO_T : 1.6; if (e.id === 'salida') this.salida('<b>¡SALIDA PERFECTA!</b>', 1.2); }
-      else if (e.que === 'turbo' && e.origen === 'salida' && e.nivel < 3) this.salida(e.nivel === 2 ? '¡Buena salida!' : 'Pronto…', 0.9);
+      else if (e.que === 'turbo' && e.origen === 'salida' && e.nivel === 1) this.salida('¡Buena salida!', 0.9);
     }
     if (this.tCo > 0) { this.tCo -= dt; if (this.tCo <= 0 || !p.combo2?.n) { this.tCo = 0; this.co.classList.remove('on'); } else this.coT.style.width = Math.round(100 * (p.combo2.t / COMBO_T)) + '%'; }
     const d = p.der; this.set('der', !!d, v => this.de.classList.toggle('on', v)); if (d) for (let i = 0; i < 3; i++) { const a = i ? UMBRAL_DERRAPE[i - 1] : 0, f = Math.max(0, Math.min(1, (d.t - a) / (UMBRAL_DERRAPE[i] - a))); this.seg[i].style.width = f * 100 + '%'; }

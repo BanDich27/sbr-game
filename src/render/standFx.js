@@ -241,7 +241,7 @@ export class StandFx {
     if (typeof document !== 'undefined' && (this.tapT > 0 || this.tapEl)) {
       if (!this.tapEl) { const e = this.tapEl = document.createElement('div'); e.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:5;transition:none;background:radial-gradient(circle at 18% 30%,#c85068 0 1.5%,#f2a0aa 3% 12%,#c86070 13.5%,transparent 14%),radial-gradient(circle at 38% 62%,#c85068 0 1.5%,#e88894 3% 15%,#c86070 16.5%,transparent 17%),radial-gradient(circle at 12% 80%,#c85068 0 1.5%,#f6b8b8 3% 11%,#c86070 12.5%,transparent 13%),radial-gradient(circle at 46% 18%,#c85068 0 1.5%,#e07888 3% 8%,#c86070 9.5%,transparent 10%),radial-gradient(circle at 30% 45%,#c85068 0 1.5%,#f0a0a8 3% 18%,#c86070 19.5%,transparent 20%),radial-gradient(circle at 58% 85%,#c85068 0 1.5%,#ea8c98 3% 7%,#c86070 8.5%,transparent 9%)'; document.body.appendChild(e); this.extraDom = e; }
       this.tapT = Math.max(0, (this.tapT || 0) - dt); const k = this.tapD ? this.tapT / this.tapD : 0;
-      this.tapEl.style.opacity = this.reducirDestellos ? Math.min(0.6, k * 2) : Math.min(1, k * 2); this.tapEl.style.transform = `translateX(${-(1 - Math.min(1, k * 1.5)) * 60}%)`;
+      this.tapEl.style.opacity = this.reducirDestellos ? Math.min(0.6, k * 2) : Math.min(0.72, k * 2); this.tapEl.style.transform = `translateX(${-(1 - Math.min(1, k * 1.5)) * 60}%)`;
       if (this.tapT <= 0) this.tapEl.style.opacity = 0;
     }
   }

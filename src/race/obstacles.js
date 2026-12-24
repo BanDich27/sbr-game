@@ -3,7 +3,7 @@ import { asentamientos } from './asentamientos.js';
 import { plazas } from './plazas.js';
 import { hitos } from './hitos.js';
 import { repartoAbierto } from './reparto.js';
-import { piezasDe, enRuta, ANCHO_RUTA } from './piezas.js';
+import { piezasDe, enRuta, ANCHO_RUTA, MEDIO_ARCO } from './piezas.js';
 import { carrosCalles, construirBandas, coordBanda, radioBosque } from './bandas.js';
 import { terrenoEn } from './terrain.js';
 import { crearRelieve } from './relieve.js';
@@ -89,6 +89,7 @@ export function generarObstaculos(stage, track, seed = stage.id) {
     for (const h of track.hitos) { for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && Math.hypot(out[i].x - h.x, out[i].z - h.z) < h.r + out[i].r + 4) out.splice(i, 1); out.push({ tipo: 'roca_grande', x: h.x, z: h.z, r: h.r, bajo: false, oculto: true, pieza: h.tipo }); }
   }
   if (stage.sinCamino && track.relieve) { piezasDe(stage, track); for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && !out[i].fijo && enRuta(track, out[i].x, out[i].z, ANCHO_RUTA - 0.6 + out[i].r)) out.splice(i, 1); } // el pasillo de las rutas queda limpio (los bosques se cruzan por senderos)
+  if (stage.sinCamino && track.relieve) for (const a of track.piezas.arcos) for (const e of [-1, 1]) { const x = a.x + Math.cos(a.h) * MEDIO_ARCO * e, z = a.z - Math.sin(a.h) * MEDIO_ARCO * e; for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && Math.hypot(out[i].x - x, out[i].z - z) < out[i].r + 4) out.splice(i, 1); out.push({ tipo: 'roca_grande', x, z, r: 1.8, bajo: false, oculto: true, pieza: 'arco' }); } // patas de los arcos: sólidas
   out.decor = stage.decor; // solo visual: tono de las rocas por etapa (obstaclesFx)
   return out;
 }

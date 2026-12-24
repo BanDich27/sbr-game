@@ -23,33 +23,34 @@ const CAPAS = {
 };
 export class Pradera {
   constructor(scene, stage, track, { lado = 46, paso = 2.7 } = {}) {
-    this.R = track.relieve; this.stage = stage; this.track = track; this.lado = lado; this.paso = paso; this.uT = { value: 0 }; this.uP = { value: new THREE.Vector3() }; this.grupo = new THREE.Group(); scene.add(this.grupo);
-    this.capas = (CAPAS[stage.decor] || CAPAS.llanura)().map((c, k) => {
+    this.R = track.relieve; this.stage = stage; this.track = track; this.lado = lado; this.paso = paso; this.uT = { value: 0 }; this.uP = { value: new THREE.Vector3() }; this.uC = { value: new THREE.Vector3() }; this.grupo = new THREE.Group(); scene.add(this.grupo);
+    this.capas = (CAPAS[stage.decor] || CAPAS.llanura)().map((c, k) => { // las capas ralas y con muchos triángulos (flores, piedras) usan una rejilla más ancha: mismo aspecto con la sexta parte de instancias
+      const f = c.d < 0.35 ? 2.4 : 1; c.lado = Math.round(lado / f); c.paso = paso * f; c.d = Math.min(0.95, c.d * f * f * 0.8); c.i0 = null;
       const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-      mat.onBeforeCompile = s => { s.uniforms.uT = this.uT; s.uniforms.uP = this.uP; // viento + las matas se apartan al pasar el caballo + crecen al acercarse (sin aparecer de golpe)
-        s.vertexShader = 'uniform float uT; uniform vec3 uP;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      mat.onBeforeCompile = s => { s.uniforms.uT = this.uT; s.uniforms.uP = this.uP; s.uniforms.uC = this.uC; // viento + las matas se apartan al pasar el caballo + crecen al acercarse (sin aparecer de golpe)
+        s.vertexShader = 'uniform float uT; uniform vec3 uP, uC;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
           vec3 iw = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; float alt = transformed.y; float dd = distance(iw.xz, uP.xz);
-          transformed *= 1.0 - smoothstep(${(lado * paso * 0.36).toFixed(1)}, ${(lado * paso * 0.49).toFixed(1)}, dd);
+          transformed *= 1.0 - smoothstep(${(lado * paso * 0.36).toFixed(1)}, ${(lado * paso * 0.48).toFixed(1)}, distance(iw.xz, uC.xz));
           transformed *= smoothstep(3.0, 9.0, distance(iw.xz, cameraPosition.xz)); // nada de matas gigantes pegadas a la cámara
           transformed.x += sin(uT * 2.1 + iw.x * 0.35 + iw.z * 0.22) * 0.16 * alt * ${c.v.toFixed(2)}; vec2 ap = iw.xz - uP.xz; float em = (1.0 - smoothstep(0.6, 2.6, dd)) * 0.7 * ${c.v > 0 ? '1.0' : '0.0'}; transformed.xz += normalize(ap + 0.001) * em * alt; transformed.y *= 1.0 - em * 0.6;`); };
-      const im = new THREE.InstancedMesh(c.g, mat, lado * lado); im.frustumCulled = false; im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.grupo.add(im); return { ...c, im, k };
+      const im = new THREE.InstancedMesh(c.g, mat, c.lado * c.lado); im.frustumCulled = false; im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.grupo.add(im); return { ...c, im, k };
     });
-    this.i0 = null; this.o = new THREE.Object3D();
+    this.o = new THREE.Object3D();
   }
-  celda(i, j) {
-    const n = this.lado, idx = (((i % n) + n) % n) * n + (((j % n) + n) % n), o = this.o, R = this.R, L = this.track.limites, p = this.paso;
-    for (const c of this.capas) {
-      const h1 = hash(i, j, 11 + c.k * 7), h2 = hash(i, j, 3 + c.k * 5), h3 = hash(i, j, 23 + c.k), x = (i + 0.15 + h2 * 0.7) * p, z = (j + 0.15 + h3 * 0.7) * p, manchas = 0.55 + 0.9 * hash(Math.floor(i / 5), Math.floor(j / 5), 5 + c.k); // manchas: ni uniforme ni ruido puro
-      let ok = h1 < c.d * manchas && (c.zMax === undefined || z < c.zMax * this.stage.largo) && x > L.xMin && x < L.xMax && z > L.zMin && z < L.zMax; let y = 0;
-      if (ok && R) { y = R.altura(x, z); if (R.muro(x, z) || y < -0.55) ok = false; else for (const b of this.track.bandas || []) if (b.tipo === 'rio' || b.tipo === 'barranco') { const v = (x - b.cx) * b.nx + (z - b.cz) * b.nz; if (Math.abs(v) < (b.ancho || 20) / 2 + 2.5) { ok = false; break; } } }
-      const e = ok ? c.s[0] + h3 * (c.s[1] - c.s[0]) : 0; o.position.set(x, y - 0.03, z); o.rotation.set(0, h2 * 6.28, 0); o.scale.setScalar(e); o.updateMatrix(); c.im.setMatrixAt(idx, o.matrix);
-    }
+  celda(c, i, j) {
+    const n = c.lado, p = c.paso, idx = (((i % n) + n) % n) * n + (((j % n) + n) % n), o = this.o, R = this.R, L = this.track.limites;
+    const h1 = hash(i, j, 11 + c.k * 7), h2 = hash(i, j, 3 + c.k * 5), h3 = hash(i, j, 23 + c.k), x = (i + 0.15 + h2 * 0.7) * p, z = (j + 0.15 + h3 * 0.7) * p, manchas = 0.55 + 0.9 * hash(Math.floor(x / 13), Math.floor(z / 13), 5 + c.k); // manchas: ni uniforme ni ruido puro
+    let ok = h1 < c.d * manchas && (c.zMax === undefined || z < c.zMax * this.stage.largo) && x > L.xMin && x < L.xMax && z > L.zMin && z < L.zMax; let y = 0;
+    if (ok && R) { y = R.altura(x, z); if (R.muro(x, z) || y < -0.55) ok = false; else for (const b of this.track.bandas || []) if (b.tipo === 'rio' || b.tipo === 'barranco') { const v = (x - b.cx) * b.nx + (z - b.cz) * b.nz; if (Math.abs(v) < (b.ancho || 20) / 2 + 2.5) { ok = false; break; } } }
+    const e = ok ? c.s[0] + h3 * (c.s[1] - c.s[0]) : 0; o.position.set(x, y - 0.03, z); o.rotation.set(0, h2 * 6.28, 0); o.scale.setScalar(e); o.updateMatrix(); c.im.setMatrixAt(idx, o.matrix);
   }
   update(t, x, y, z, foco) {
-    this.uT.value = t; this.uP.value.set(foco?.x ?? x, y, foco?.z ?? z); if (!this.grupo.visible) return;
-    const n = this.lado, i0 = Math.floor(x / this.paso) - (n >> 1), j0 = Math.floor(z / this.paso) - (n >> 1); if (i0 === this.i0 && j0 === this.j0) return;
-    const todo = this.i0 === null || Math.abs(i0 - this.i0) >= n || Math.abs(j0 - this.j0) >= n;
-    for (let i = i0; i < i0 + n; i++) { const nuevaI = todo || i < this.i0 || i >= this.i0 + n; for (let j = j0; j < j0 + n; j++) if (nuevaI || j < this.j0 || j >= this.j0 + n) this.celda(i, j); }
-    this.i0 = i0; this.j0 = j0; for (const c of this.capas) c.im.instanceMatrix.needsUpdate = true;
+    this.uT.value = t; this.uC.value.set(x, y, z); this.uP.value.set(foco?.x ?? x, y, foco?.z ?? z); if (!this.grupo.visible) return;
+    for (const c of this.capas) {
+      const n = c.lado, i0 = Math.floor(x / c.paso) - (n >> 1), j0 = Math.floor(z / c.paso) - (n >> 1); if (i0 === c.i0 && j0 === c.j0) continue;
+      const todo = c.i0 === null || Math.abs(i0 - c.i0) >= n || Math.abs(j0 - c.j0) >= n;
+      for (let i = i0; i < i0 + n; i++) { const nuevaI = todo || i < c.i0 || i >= c.i0 + n; for (let j = j0; j < j0 + n; j++) if (nuevaI || j < c.j0 || j >= c.j0 + n) this.celda(c, i, j); }
+      c.i0 = i0; c.j0 = j0; c.im.instanceMatrix.needsUpdate = true;
+    }
   }
 }

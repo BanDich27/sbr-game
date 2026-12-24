@@ -2,10 +2,10 @@
 import { opts, nombreTecla } from '../options.js';
 const T = k => nombreTecla(opts.teclas?.[k] || { stand: 'KeyE', mov2: 'KeyQ', ult: 'KeyF', salto: 'Space', sprint: 'ShiftLeft' }[k]);
 const filas = (modo = 'menu') => [
-  ['W / ↑', 'Acelerar'], ['A D / ← →', 'Girar'], [T('sprint'), 'Esprintar (mantén; gasta resistencia)'], [T('salto'), 'Saltar'],
+  ['W / ↑', 'Acelerar'], ['A D / ← →', 'Girar'], [T('sprint'), 'Esprintar (gasta resistencia; galopar normal la recupera)'], [T('salto'), 'Saltar (recto)'], ['Girar + ' + T('salto'), 'Derrapar: mantén y suelta = TURBO (azul, naranja, morado)'], ['Salida', 'Pulsa ' + T('salto') + ' justo antes del «¡YA!»'],
   [T('stand'), 'Stand / habilidad 1 (apunta sola al rival más cercano)'], [T('mov2'), 'Habilidad 2'], [T('ult'), 'Definitivo (barra de Spin llena)'],
   ...(modo === 'arena' ? [['V / clic', 'Golpear'], ['C (mantener)', 'Bloquear'], ['X', 'Dash lateral (A/D) o adelante']] : modo === 'menu' ? [['Arena', 'V golpear · C bloquear · X dash (solo en la Arena)']] : []), ['Clic derecho + ratón', 'Orbitar la cámara'],
-  ['Poder Santo', 'Se activa solo al juntar las 3 partes distintas'], ['Roles', '◎ Distancia: apunta de lejos · ✖ Cuerpo a cuerpo: pégate al rival · ⬢ Defensivo: bloquea y devuelve · ✚ Apoyo: cura y ayuda · ↻ Control: cambia el orden'], ['P / Esc', 'Pausa'], ['M', 'Silencio'],
+  ['Herraduras', 'Cada una sube tu velocidad (máximo 10); chocar te quita algunas'], ['Rebufo', 'Pégate detrás de un rival y sal disparado'], ['Puertas', 'Roja: estrecha, con turbo · Ámbar: intermedia · Verde: ancha y tranquila'], ['Poder Santo', 'Se activa solo al juntar las 3 partes distintas'], ['Roles', '◎ Distancia: apunta de lejos · ✖ Cuerpo a cuerpo: pégate al rival · ⬢ Defensivo: bloquea y devuelve · ✚ Apoyo: cura y ayuda · ↻ Control: cambia el orden'], ['P / Esc', 'Pausa'], ['M', 'Silencio'],
 ];
 export function openControles(parent, modo = 'menu') {
   const d = document.createElement('div');

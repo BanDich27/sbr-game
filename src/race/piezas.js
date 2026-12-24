@@ -8,7 +8,7 @@ import { plazas } from './plazas.js';
 import { hitos } from './hitos.js';
 import { darTurbo, estilo, sumarHerradura, perderHerraduras, romperCombo } from './flujo.js';
 function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-export const TIRA = { largo: 9, ancho: 6 }, VALLA_ANCHO = 11, ANCHO_RUTA = 5, R_HERRADURA = 2.6;
+export const TIRA = { largo: 9, ancho: 6 }, VALLA_ANCHO = 11, MEDIO_ARCO = 9.5, ANCHO_RUTA = 5, R_HERRADURA = 2.6;
 export const riesgoDe = h => (h.tipo === 'salto' || h.ancho <= 12 ? 'rojo' : h.alto > 0 || h.ancho < 26 ? 'ambar' : 'verde');
 // Carácter de cada bioma: cuántas vallas, rampas y curvas llevan sus rutas (peso de cada módulo).
 const CARACTER = {
@@ -18,7 +18,7 @@ const CARACTER = {
 const herm = (a, ta, b, tb, s) => { const s2 = s * s, s3 = s2 * s; return (2 * s3 - 3 * s2 + 1) * a + (s3 - 2 * s2 + s) * ta + (-2 * s3 + 3 * s2) * b + (s3 - s2) * tb; };
 
 export function generarPiezas(stage, track) {
-  const P = { rutas: [], herraduras: [], tiras: [], vallas: [], rampas: [], puertas: [], celdas: new Map() };
+  const P = { rutas: [], herraduras: [], tiras: [], vallas: [], rampas: [], puertas: [], arcos: [], celdas: new Map() };
   if (!track.sinCamino || !track.relieve || stage.arena) return P;
   const R = track.relieve, rnd = mulberry32((stage.id || 1) * 7717 + Math.round(stage.largo)), car = CARACTER[stage.decor] || CARACTER.llanura;
   const bandas = (track.bandas ||= construirBandas(stage, track)).filter(b => b.tipo !== 'bosque' && (b.huecos.length || b.saltos?.length)).sort((a, b) => a.cz - b.cz);
@@ -45,7 +45,7 @@ export function generarPiezas(stage, track) {
     for (let i = 0; i <= n; i++) {
       const s = i / n, x0 = herm(a.sal.x, a.nx * k, b.ent.x, b.nx * k, s), z0 = herm(a.sal.z, a.nz * k, b.ent.z, b.nz * k, s), env = Math.sin(Math.PI * s) ** 1.2;
       let x = x0 + amp * env * Math.sin(2 * Math.PI * ondas * s), z = z0;
-      if (!pisable(x, z, 4) || !libreCasas(x, z, 5)) for (const o of [6, -6, 12, -12, 20, -20, 30, -30]) if (pisable(x + o, z, 4) && libreCasas(x + o, z, 5)) { x += o; break; }
+      const hol = stage.decor === 'ciudad' ? 10 : 5; if (!pisable(x, z, 4) || !libreCasas(x, z, hol)) for (const o of [6, -6, 12, -12, 20, -20, 30, -30]) if (pisable(x + o, z, 4) && libreCasas(x + o, z, hol)) { x += o; break; }
       pts.push({ x: Math.max(-W, Math.min(W, x)), z });
     }
     for (let v = 0; v < 6; v++) for (let i = 1; i < pts.length - 1; i++) pts[i].x = (pts[i - 1].x + pts[i].x * 2 + pts[i + 1].x) / 4; // alisa los esquivos
@@ -77,6 +77,11 @@ export function generarPiezas(stage, track) {
       }
     }
   }
+  // Arcos del bioma sobre las rutas largas: se pasa por debajo (dan escala y velocidad, y sirven para orientarse)
+  for (const r of [...P.rutas].sort((a, b) => b.pts.length - a.pts.length)) { if (P.arcos.length >= 6) break;
+    for (const s of [0.5, 0.42, 0.6, 0.34, 0.68]) { const i = Math.floor(r.pts.length * s), q = r.pts[i], h = rumbo(r.pts, i), c = Math.cos(h), sn = Math.sin(h); if (cerca(P.arcos, q.x, q.z, 150) || cerca(P.rampas, q.x, q.z, 34) || cerca(P.vallas, q.x, q.z, 14) || Math.abs(q.x) > W - 20) continue;
+      if (![-1, 1].every(e => { const x = q.x + c * MEDIO_ARCO * e, z = q.z - sn * MEDIO_ARCO * e; return pisable(x, z, 3) && libreCasas(x, z, 3) && Math.abs(R.altura(x, z) - R.altura(q.x, q.z)) < 2.2 && !P.rutas.some(o => o !== r && o.pts.some(p => Math.hypot(p.x - x, p.z - z) < 7)); })) continue;
+      P.arcos.push({ x: q.x, z: q.z, h }); break; } }
   // Los huecos arriesgados llevan su premio dentro: tira de turbo a la entrada y herraduras al cruzar
   for (const capa of capas) for (const n of capa) if (n.h) {
     P.puertas.push({ x: n.ent.x - n.nx * 6, z: n.ent.z - n.nz * 6, h: Math.atan2(n.nx, n.nz), ancho: Math.max(9, Math.min(30, n.h.ancho)), riesgo: n.riesgo, tipo: n.h.tipo });

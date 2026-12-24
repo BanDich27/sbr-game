@@ -50,7 +50,7 @@ export class Racer {
     this.speed += input.acel * 22 * (this.mods.acel ?? 1) * dt;
     if (!this._vuelo) this.speed *= 1 - 0.6 * dt; // N4a: el vuelo del barranco no pierde velocidad
     const max = this.maxSpeed(sprint);
-    if (this.turbo && input.acel > 0 && !enAire) this.speed += 26 * dt; // el turbo empuja
+    if (this.turbo && !this.turbo.suave && input.acel > 0 && !enAire) this.speed += 26 * dt; // el turbo empuja
     if (this.speed > max) this.speed += (max - this.speed) * Math.min(1, (enAire ? 0.6 : 4) * dt); // en el aire se conserva el impulso
     this.speed = Math.max(-5, this.speed);
     const manejo = (1.4 + 0.8 * this.def.stats.manejo) * (fx ? fx.turnMult : 1) * this.mods.manejo;

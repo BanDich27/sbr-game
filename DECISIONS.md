@@ -269,3 +269,9 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - 2026-12-24 (gradas): El público se anima en el shader (0 coste de CPU) y no proyecta sombra.
 - 2026-12-24 (llegada): Los resultados salen 3,4 s después de cruzar (o al tocar). Las pruebas e2e esperan a que se vea `#h-res`.
 - 2026-12-24 (orden del jefe): Diego y Valentine dejan de estar bloqueados. `BLOQUEO` vacío: ningún corredor cuesta dinero ni pide rango. No volver a bloquear.
+
+- 2026-12-24 (orden del jefe, bordes): Chocar con algo sólido solo frena (según lo de frente que vayas) y te desliza. Nada de tropiezos, aturdimientos ni caídas por el escenario; el aturdimiento queda para poderes y eventos. Todo lo que se ve a la altura del jinete es sólido, menos hierba, juncos y banderines del suelo.
+- 2026-12-24 (bordes): Un poste o árbol que caiga en mitad de una ruta se quita del dibujo en vez de estorbar. En la ciudad la física usa la fachada exacta, no la rejilla de 4 u.
+- 2026-12-24 (IA): Los rivales siguen líneas trazadas sobre las rutas de `piezas.js`, no el campo de distancias. El ritmo se regula con `frena`/`caza` por dificultad: cada uno busca un hueco respecto al jugador y los huecos se cierran al final. Pegados por detrás no pasan del +8 % para que no adelanten como misiles.
+- 2026-12-24 (IA): Se quitó el seguimiento del campo en las etapas sin camino; queda una conducción simple para la Arena y las pistas con camino de los tests.
+- 2026-12-24 (salida): La salida perfecta da un empujón (27 % de la velocidad y +10 % durante 1 s), no un turbo de nivel 2.

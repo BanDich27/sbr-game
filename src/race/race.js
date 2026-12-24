@@ -16,6 +16,7 @@ import { TECNICAS } from '../data/stands.js';
 import { reiniciarFlujo, salir, pasoRebufo, estilo, darTurbo, perderHerraduras, romperCombo } from './flujo.js';
 import { Piezas, piezasDe } from './piezas.js';
 import { pasoRampas } from './bordes.js';
+import { olvidar } from './conductor.js';
 // Tiempo estimado de llegada de un corredor que no ha terminado (spec: Resultados justos).
 export function estimarTiempo(tiempoActual, r, longitud) {
   return tiempoActual + (1 - r.t) * longitud / Math.max(r.speed, 0.6 * r.maxSpeed(false));
@@ -31,16 +32,16 @@ export class Race {
       r.heading = 0;
       r.speed = 0; r.hint = 0; r.sprintPts = 0; r.sprintsOro = 0; r.estimado = false; r.t = 0; r.finished = false; r.stamina = 1; r.exhausted = false; r.fatiga = 0; r.y = 0; r.vy = 0; r.velMax = 0; r.aciertos = 0; r.mejorCombo = 0;
     });
-    racers.forEach(r => { r.rampa = false; r.truco = null; r.giroVis = 0; r.partes = 0; r.usosE = 0; r.usosUtiles = 0; r.derribos = 0; r.racha = 0; r.tDerribo = -9; r.mejorDerribo = 0; r.iman = 0; r.zonaGolpes = 0; r.spin = 0; r.spinGanado = 0; r.spinPend = 0; r.gracia = 0; reiniciarFlujo(r); });
+    racers.forEach(r => { r.rampa = false; r.truco = null; r.giroVis = 0; r.partes = 0; r.usosE = 0; r.usosUtiles = 0; r.derribos = 0; r.racha = 0; r.tDerribo = -9; r.mejorDerribo = 0; r.iman = 0; r.zonaGolpes = 0; r.spin = 0; r.spinGanado = 0; r.spinPend = 0; r.gracia = 0; reiniciarFlujo(r); olvidar(r); });
     this.stands = new StandSystem(this); this.jefe = track.stage.jefe ? new Jefe(this, track.stage.jefe) : null; racers.forEach(r => { r.jefes = 0; });
     this.hazards = new Hazards(this);
     if (track.stage.abierto && track.stage.relieveFisico && !track.relieve) { track.relieve = crearRelieve(track.stage, track); track.campo = crearCampoMeta(track.stage, track, track.relieve); } // M1b/M1c (se activa con `relieveFisico` cuando el terreno 3D lo dibuje: M1d)
     this.zonas = new Zonas(this); // Y3/Z2: tras crear relieve y campo
     this.partes = construirPartes(track.stage, track); // X8 (tras el relieve y el campo)
     this.piezas = new Piezas(this); // rutas con herraduras, vallas, rampas y turbos
-    this.rampas = track.stage.rampas === false ? [] : [...generarRampas(track.stage, track), ...this.piezas.P.rampas]; // W5 + las de las rutas
     this.obstaculos = generarObstaculos(track.stage, track);
-    this.obstaculos = this.obstaculos.filter(o => !this.rampas.some(q => Math.hypot(o.x - q.x, o.z - q.z) < 9 + o.r)); this.obstaculos.decor = track.stage.decor; this.rejilla = new Rejilla(this.obstaculos); // QA-106: nada sobre las rampas
+    this.rampas = track.stage.rampas === false ? [] : track.sinCamino && track.rampas ? track.rampas : [...generarRampas(track.stage, track), ...this.piezas.P.rampas]; // W5 + las de las rutas
+    if (!track.sinCamino) this.obstaculos = this.obstaculos.filter(o => !this.rampas.some(q => Math.hypot(o.x - q.x, o.z - q.z) < 9 + o.r)); this.obstaculos.decor = track.stage.decor; this.rejilla = new Rejilla(this.obstaculos); // QA-106: nada sobre las rampas
   }
   // W5: rampas de salto con truco. Despega a ≥ 50 km/h; en el aire el giro pulsado hace un 360° («¡GIRO DE ACERO!»): recto = +10 % Spin, a medias = tropiezo corto.
   procesarRampa(r, input, dt) {

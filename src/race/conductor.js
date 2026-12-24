@@ -5,6 +5,7 @@
 // 4) SALIR DEL LÍO: si algo lo saca de la ruta vuelve a la más cercana rodeando muros y rocas; recolocarlo es el último recurso.
 import { terrenoEn } from './terrain.js';
 import { vmaxDe } from './flujo.js';
+import { iaDe } from '../data/ia.js';
 const PASO = 3, HOLGURA = 7, clamp = (v, a, b) => (v < a ? a : v > b ? b : v), norma = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const usaConductor = race => !!(race.track.sinCamino && race.track.piezas?.rutas?.length && !race.arena);
 const esAgua = (tr, x, z) => terrenoEn(tr.stage, tr.rios || [], x, z, 999).tipo === 'agua';
@@ -44,6 +45,12 @@ function planear(r, race, P, desde = null, previa = null) {
   for (const n of a.nodos || []) G.usos.set(n, (G.usos.get(n) || 1) - 1); a.nodos = cad.map(e => e.b); for (const n of a.nodos) G.usos.set(n, (G.usos.get(n) || 0) + 1);
   a.linea = trazar(race, G, cad); a.i = 0; return a.linea;
 }
+
+// Al empezar otra carrera el rival olvida la anterior (línea, gustos, esperas con hora…); su nivel y su nombre se quedan.
+const EFIMERO = ['linea', 'nodos', 'i', 'fuera', 'lat', 'latObj', 'latReal', 'tCar', 'ref', 'escapa', 'sinDer', 'sinDesvio', 'tDesvio', 'perdido', 'tPlan', 'gustos', 'carrilP', 'listo', 'puesto', 'arranque', 'espera', 'movEspera', 'standOk', 'saltoOk', 'spr', 'tomar', 'sinAtajoHasta', 'tRef', 'tSin', 'nRecol'];
+export function olvidar(r) { if (!r.ai) return; for (const k of EFIMERO) delete r.ai[k]; r.ai.giro = 0; r.ayuda = 0; r._valla = null; }
+// Deja trazadas las líneas durante la carga: en el «¡YA!» no hay tirón.
+export function preparar(race) { if (usaConductor(race)) for (const r of race.racers) if (r.ai && !r.ai.linea) planear(r, race, iaDe(r.def.id)); }
 
 // --- Dónde estoy en mi línea ---
 const visible = (race, x0, z0, x1, z1) => { const R = race.track.relieve; if (!R) return true; const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 4); for (let i = 1; i <= n; i++) if (R.solido(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n)) return false; return true; };

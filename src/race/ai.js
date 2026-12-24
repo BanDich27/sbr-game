@@ -53,7 +53,7 @@ function porCamino(r, race, dt, D0) {
   a.atasco = r.speed < 1.5 && race.state === 'carrera' ? a.atasco + dt : 0;
   if (a.atasco > 2) { if (track.relieve) recolocar(r, track); a.ruta = 'camino'; a.atasco = 0; a.sinAtajoHasta = r.t + 0.1; } // QA-82: atascada → abandona también el atajo de riesgo
   // QA-68: sin progreso real (rebotes contra obstáculos) durante 3 s => vuelve al camino aunque la velocidad no sea nula
-  if (race.state === 'carrera') { if (a.tRef === undefined || r.t - a.tRef > 0.003) { a.tRef = r.t; a.tSin = 0; } else if ((a.tSin += dt) > 3) { a.ruta = 'camino'; a.sinAtajoHasta = r.t + 0.1; a.carrilObj = 0; a.tSin = 0; a.tRef = r.t; } }
+  if (race.state === 'carrera') { if (a.tRef === undefined || r.t - a.tRef > 0.003) { a.tRef = r.t; a.tSin = 0; } else if ((a.tSin += dt) > 3) { if (track.campo && a.ruta === 'camino') recolocar(r, track); a.ruta = 'camino'; a.sinAtajoHasta = r.t + 0.1; a.carrilObj = 0; a.tSin = 0; a.tRef = r.t; } }
   a.giro += (Math.max(-1, Math.min(1, d * 3)) - a.giro) * 0.3;
   if (race.state === 'carrera' && !r.finished) { // derrape de la IA: tras una curva sostenida suelta un turbo según su nivel
     if (Math.abs(a.giro) > 0.45 && r.speed > 14) a.tCurva = (a.tCurva || 0) + dt; else { if (a.tCurva > 0.75 && Math.random() < (D0.standIA ?? 0.6)) darTurbo(r, a.tCurva > 1.5 ? 2 : 1, 'derrape'); a.tCurva = 0; }

@@ -6,6 +6,7 @@ import { repartoAbierto } from './reparto.js';
 import { piezasDe, enRuta, ANCHO_RUTA, MEDIO_ARCO } from './piezas.js';
 import { carrosCalles, construirBandas, coordBanda, radioBosque } from './bandas.js';
 import { terrenoEn } from './terrain.js';
+import { generarRampas } from './rampas.js';
 import { crearRelieve } from './relieve.js';
 import { crearCampoMeta } from './campoMeta.js';
 const TIPOS = {
@@ -90,16 +91,20 @@ export function generarObstaculos(stage, track, seed = stage.id) {
   }
   if (stage.sinCamino && track.relieve) { piezasDe(stage, track); for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && !out[i].fijo && enRuta(track, out[i].x, out[i].z, ANCHO_RUTA - 0.6 + out[i].r)) out.splice(i, 1); } // el pasillo de las rutas queda limpio (los bosques se cruzan por senderos)
   if (stage.sinCamino && track.relieve) for (const a of track.piezas.arcos) for (const e of [-1, 1]) { const x = a.x + Math.cos(a.h) * MEDIO_ARCO * e, z = a.z - Math.sin(a.h) * MEDIO_ARCO * e; for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && Math.hypot(out[i].x - x, out[i].z - z) < out[i].r + 4) out.splice(i, 1); out.push({ tipo: 'roca_grande', x, z, r: 1.8, bajo: false, oculto: true, pieza: 'arco' }); } // patas de los arcos: sólidas
+  if (stage.sinCamino && track.relieve) { // rampas: lo suelto que pille cerca se quita (también del dibujo, que no quede una roca fantasma) y la rampa que caiga junto a una casa no se pone
+    const R = track.rampas = [...(stage.rampas === false ? [] : generarRampas(stage, track).filter(q => !out.some(o => o.oculto && Math.hypot(o.x - q.x, o.z - q.z) < 8 + o.r))), ...track.piezas.rampas];
+    for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && R.some(q => Math.hypot(out[i].x - q.x, out[i].z - q.z) < 9 + out[i].r)) out.splice(i, 1);
+  }
   out.decor = stage.decor; // solo visual: tono de las rocas por etapa (obstaclesFx)
   return out;
 }
 const CELDA = 20;
 export class Rejilla {
-  constructor(obs) { this.m = new Map(); for (const o of obs) { const k = this.k(o.x, o.z); (this.m.get(k) || this.m.set(k, []).get(k)).push(o); } }
+  constructor(obs) { this.m = new Map(); for (const o of obs) { const g = o.r > 8 ? o.r : 0; /* lo grande (mesas, montañas) se apunta en todas las celdas que toca */ for (let i = Math.floor((o.x - g) / CELDA); i <= Math.floor((o.x + g) / CELDA); i++) for (let j = Math.floor((o.z - g) / CELDA); j <= Math.floor((o.z + g) / CELDA); j++) { const k = i + ',' + j; (this.m.get(k) || this.m.set(k, []).get(k)).push(o); } } }
   k(x, z) { return Math.floor(x / CELDA) + ',' + Math.floor(z / CELDA); }
   cerca(x, z, radio) {
     const out = [], c = Math.ceil((radio + 3) / CELDA), cx = Math.floor(x / CELDA), cz = Math.floor(z / CELDA);
-    for (let i = -c; i <= c; i++) for (let j = -c; j <= c; j++) for (const o of this.m.get((cx + i) + ',' + (cz + j)) || []) if (Math.hypot(o.x - x, o.z - z) <= radio + o.r) out.push(o);
+    for (let i = -c; i <= c; i++) for (let j = -c; j <= c; j++) for (const o of this.m.get((cx + i) + ',' + (cz + j)) || []) if (Math.hypot(o.x - x, o.z - z) <= radio + o.r && !(o.r > 8 && out.includes(o))) out.push(o);
     return out;
   }
 }

@@ -29,7 +29,7 @@ const TIPOS = {
 function grandeSolido(track, geo, sc, x, z, m) {
   if (m.elements[0] === 0) return; // escala 0 (oculto)
   if (!geo.boundingBox) geo.computeBoundingBox(); const bb = geo.boundingBox, r = Math.max(bb.max.x, -bb.min.x, bb.max.z, -bb.min.z) * sc;
-  if (r > 4) (track.decorGrande ||= []).push({ tipo: 'roca_grande', x, z, r: r * 0.85, bajo: false, oculto: true });
+  if (r > 4) (track.decorGrande ||= []).push({ tipo: 'roca_grande', x, z, r: r * 1.08, bajo: false, oculto: true });
 }
 export function buildDecor(stage, track) {
   const grupo = new THREE.Group(), defs = (TIPOS[stage.decor] || []).filter(d => !(d.edif && (stage.relieve?.manzanas || stage.sinCamino))); // M3c: en la ciudad abierta los edificios son las manzanas

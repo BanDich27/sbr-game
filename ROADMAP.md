@@ -3,6 +3,13 @@ Cada tarea lleva etiqueta de rol: `[dev]` Sonnet, `[opus]` Director, `[qa]` Haik
 Las tareas hechas de las fases 1-7 están archivadas en `docs/historial-roadmap.md`. Specs en `docs/specs/` (lee `arquitectura.md` primero).
 Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fidelidad visual y modelos CC0 (los assets 3D son siempre `[opus]`).
 
+## Fase 26 — Nada se atraviesa, rivales que corren de verdad y salida más suave (orden del jefe, 2026-12-24)
+- [x] [dev] Barandillas, paredes, fachadas, rampas (por los lados), troncos, rocas, postes, farolas, casas e hitos sólidos: chocar frena y desliza, sin caída ni aturdimiento (`race/bordes.js`, `render/solidos.js`). Auditoría: `node scripts/atravesables.mjs`.
+- [x] [dev] La rampa del barranco siempre lleva al otro lado; llegar lanzado da el turbo.
+- [x] [dev] IA nueva (`race/conductor.js`): plan de ruta, carril para adelantar y esquivar, derrapes de verdad, sprint con cabeza y pelotón pegado al jugador. Medición: `scripts/ia-diagnostico.mjs` y `scripts/equilibrio.mjs`.
+- [x] [dev] Salida perfecta: de +18 u a +6,6 u a los 2 s; los rivales no disparan poderes en los primeros 6-14 s.
+- [ ] [qa] Probar en móviles reales la dificultad Normal con un jugador nuevo.
+
 ## Fase 25: PODERES, GRADAS Y ACABADO (encargo directo del jefe, 2026-12-24) — HECHA, NO DESHACER
 Spec: `docs/specs/poderes.md`. Poderes con mecánica propia y derribos encadenados, efectos por GPU, presentación del definitivo, fichas con dibujo, gradas con público animado, torre, banderas y globos, coso de la Arena, vuelo inicial, llegada con fuegos, sonido de poderes y público, acabado de imagen, menú con muestra de los poderes, dificultad reajustada.
 - [ ] [qa] Probar en móviles reales: FPS con «Efectos de cine» puesto y quitado, y que el definitivo no maree

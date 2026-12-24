@@ -120,7 +120,7 @@ export class Piezas {
   update(dt) {
     const R = this.race.racers, jug = R[0];
     if (!jug.finished && (!jug.ai || jug.piedad)) for (let k = -1; k <= 1; k++) for (const q of this.rej.get(Math.floor(jug.z / 20) + k) || []) { // herraduras: solo las recoge el jugador (los rivales no le vacían el camino)
-      if (this.tomadas[q.i] || Math.hypot(q.x - jug.x, q.z - jug.z) > R_HERRADURA || Math.abs((jug.y || 0) - q.y) > 2.4) continue;
+      if (this.tomadas[q.i] || Math.hypot(q.x - jug.x, q.z - jug.z) > Math.max(R_HERRADURA, jug.iman || 0) || (!jug.iman && Math.abs((jug.y || 0) - q.y) > 2.4)) continue; // el imán de algunos poderes las atrae de lejos
       this.tomadas[q.i] = 1; sumarHerradura(jug); if (--this.lotes[q.lote] === 0 && this.P.lotes[q.lote] >= 4) jug.spinPend = (jug.spinPend || 0) + estilo(jug, 'reguero');
     }
     for (const r of R) {

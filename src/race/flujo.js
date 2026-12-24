@@ -11,7 +11,7 @@ export const COMBO_T = 5, COMBO_MAX = 9; // el combo se corta tras 5 s sin hacer
 // Puntos de Spin que da cada acción de estilo (se multiplican por el combo: 1 + 0,12 por eslabón)
 export const ESTILO = {
   salida: ['¡Salida perfecta!', 0.03], derrape: ['Derrape', 0.022], valla: ['Salto limpio', 0.02], truco: ['¡Giro de acero!', 0.035], rampa: ['Vuelo', 0.015],
-  roce: ['¡Por los pelos!', 0.018], rebufo: ['Rebufo', 0.018], adelanto: ['Adelantamiento', 0.012], reguero: ['Reguero completo', 0.02], barranco: ['¡Salto del barranco!', 0.05], golpe: ['Empujón', 0.015],
+  roce: ['¡Por los pelos!', 0.018], rebufo: ['Rebufo', 0.018], adelanto: ['Adelantamiento', 0.012], reguero: ['Reguero completo', 0.02], barranco: ['¡Salto del barranco!', 0.05], golpe: ['Empujón', 0.015], derribo: ['¡Derribo!', 0.03],
 };
 
 export function reiniciarFlujo(r) {

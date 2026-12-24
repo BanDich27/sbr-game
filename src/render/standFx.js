@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { toonMesh } from './toon.js';
+import { movimientosDe } from '../stands/standSystem.js';
 import { FIGURAS, fantasma, setOpacidad, conchaVeinte } from './standFiguras.js';
 import { impostor } from './characters.js';
+import { PoderesFx, materialBola } from './poderesFx.js';
 export { FIGURAS };
 // Efectos visuales de Stands con identidad propia (spec stand-fx-v2.md). Pools fijos: sin mallas nuevas por frame.
 const P = new THREE.Vector3();
@@ -11,13 +13,14 @@ const add = (g, geo, col, x = 0, y = 0, z = 0, out = true) => { const m = toonMe
 // Proyectil: grupo con variantes; `kind` elige cuáles se ven.
 function proyectil() {
   const g = new THREE.Group(), k = {};
-  k.disco = add(g, cyl(0.7, 0.7, 0.12, 8), 0xf08ac0); k.bola = add(g, ico(0.55, 1), 0xc8ccd8); k.bola.material = k.bola.material.clone(); k.bola.material.userData.propio = true; // material propio: el color depende del Stand
+  k.disco = add(g, cyl(0.62, 0.62, 0.1, 10), 0xff8ad8); for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2, f = add(k.disco, cone(0.2, 0.62, 4), 0xfff0fa, Math.cos(a) * 0.72, 0, Math.sin(a) * 0.72, false); f.rotation.set(Math.PI / 2, 0, -a - 0.5); f.scale.z = 0.35; } // uña: disco con tres filos
+  k.acero = new THREE.Mesh(new THREE.SphereGeometry(0.62, 18, 14), materialBola(0xc8ccd8, 0xffffff, 0x5f6678)); g.add(k.acero); k.bola = add(g, ico(0.55, 1), 0xc8ccd8); k.bola.material = k.bola.material.clone(); k.bola.material.userData.propio = true; // material propio: el color depende del Stand
   k.anillos = new THREE.Group(); for (let i = 0; i < 2; i++) { const t = toonMesh(new THREE.TorusGeometry(0.8, 0.07, 4, 12), 0xd4af37, false); t.rotation.x = i ? 1.2 : 0.4; k.anillos.add(t); } g.add(k.anillos);
   k.sats = new THREE.Group(); for (let i = 0; i < 3; i++) { const s = toonMesh(ico(0.18), 0x9a9aa8, false); s.position.set(Math.cos(i * 2.1) * 1.0, 0, Math.sin(i * 2.1) * 1.0); k.sats.add(s); } g.add(k.sats);
   g.userData.k = k; return g;
 }
-const KIND_DEF = ['bola'], CLAVES = ['disco', 'bola', 'anillos', 'sats'];
-const KIND = { tusk: ['disco'], ball_breaker: ['bola', 'anillos'], wrecking_ball: ['bola', 'sats'] };
+const KIND_DEF = ['bola'], CLAVES = ['disco', 'bola', 'acero', 'anillos', 'sats'];
+const KIND = { tusk: ['disco'], ball_breaker: ['acero', 'anillos'], wrecking_ball: ['acero', 'sats'] };
 function texto(txt, color, w = 256) {
   const c = document.createElement('canvas'); c.width = w; c.height = 64; const g = c.getContext('2d');
   g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.fillStyle = color; g.strokeStyle = '#000'; g.lineWidth = 6; g.strokeText(txt, w / 2, 44); g.fillText(txt, w / 2, 44);
@@ -64,13 +67,14 @@ export class StandFx {
     for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); this.aura.push(m); }
     this.extra = []; // objetos creados bajo demanda (cuerdas, conchas, textos)
   }
+  usar(vfx) { this.pod = new PoderesFx(this.scene, this.race, vfx); this.cintas.forEach(c => { c.visible = false; }); return this; } // efectos nuevos (sin esto, los sencillos de siempre: tests y respaldo)
   fig(id, v, act = 1) { const key = id === 'tusk' ? id + act : id; if (!this.figs[key]) { const f = fantasma((FIGURAS[id] || FIGURAS.d4c)(v, act), v.aura); f.visible = false; f.userData.t = 0; this.scene.add(f); this.figs[key] = f; } return this.figs[key]; }
   dispose() {
-    this.tapEl?.remove(); this.tapEl = null;
+    this.tapEl?.remove(); this.tapEl = null; this.pod?.dispose();
     const all = [...this.proj, ...this.cintas, ...(this.estela || []).map(x => x.m), ...this.aura, ...Object.values(this.figs), ...this.extra];
     all.forEach(o => { this.scene.remove(o); o.traverse(c => { if (c.geometry && !c.geometry.userData.compartida) c.geometry.dispose(); if (c.material) { if (!c.material.map?.userData.cacheada) c.material.map?.dispose(); if ((!c.material.isMeshToonMaterial || c.material.userData.propio) && c.material !== undefined && c.material.dispose) c.material.dispose(); } }); });
   }
-  _anillo() { if (!this.aura.length) return null; return this.aura.find(x => !x.visible) || this.aura.reduce((m, x) => ((x.userData.t || 0) > (m.userData.t || 0) ? x : m), this.aura[0]); } // libre o, si no, el más antiguo
+  _anillo() { if (!this.aura.length || this.pod) return null; return this.aura.find(x => !x.visible) || this.aura.reduce((m, x) => ((x.userData.t || 0) > (m.userData.t || 0) ? x : m), this.aura[0]); } // libre o, si no, el más antiguo
   // G11: técnicas sin Stand. Sandman: estela de arena; Norisuke: estela de viento y aura; Wekapipo: ondas verdes. Pool fijo.
   tecnica(r) {
     const id = r.st.id, col = { carrera_a_pie: 0xd8b870, veterano: 0xcfe8ff, wrecking_ball: 0x60e090 }[id] || 0xffffff;
@@ -92,16 +96,19 @@ export class StandFx {
     for (const p of this.estela) { if (p.t <= 0) { p.m.visible = false; continue; } p.t -= dt; p.m.material.opacity = Math.max(0, p.t / 0.7) * 0.7; p.m.position.y += dt * 0.8; if (this.race) p.m.scale.multiplyScalar(1 + dt); }
   }
   update(dt) {
-    this._estela(dt);
+    this._estela(dt); const pod = this.pod;
     const S = this.race.stands, ev = S.events.splice(0), now = performance.now() / 1000;
     for (const e of ev) {
-      if (['golpe', 'bloqueado', 'parry', 'eliminado', 'santo', 'sprint', 'robo', 'esquiva', 'golpeFallo', 'jefe', 'jefeGolpe', 'destello', 'jefeAviso', 'fallo', 'combo', 'activar', 'giro', 'rampa', 'zona'].includes(e.tipo) && this.onEvento) this.onEvento(e.tipo === 'golpeFallo' ? 'dash' : e.tipo, e.racer, e);
+      if (['golpe', 'bloqueado', 'parry', 'eliminado', 'santo', 'sprint', 'robo', 'esquiva', 'golpeFallo', 'jefe', 'jefeGolpe', 'destello', 'jefeAviso', 'fallo', 'combo', 'activar', 'giro', 'rampa', 'zona', 'derribo', 'onda', 'ruleta', 'atrapa', 'rebote', 'cambio', 'sinObjetivo', 'valla'].includes(e.tipo) && this.onEvento) this.onEvento(e.tipo === 'golpeFallo' ? 'dash' : e.tipo, e.racer, e);
       if (e.tipo === 'impacto' || e.tipo === 'bloqueo') { // onda de choque (anillo del pool de aura) en el objetivo
         const a = this._anillo(); if (a) { a.visible = true; a.userData.t = 0; a.userData.racer = e.racer; a.material.color.setHex(e.tipo === 'bloqueo' ? 0x20d0d0 : 0xffffff); }
+        if (pod) { if (e.tipo === 'impacto') pod.impacto(e.racer, e); else pod.bloqueo(e.racer); }
         if (this.onEvento) this.onEvento(e.tipo, e.racer, e);
       }
+      if (pod && ['onda', 'ruleta', 'atrapa', 'rebote', 'cambio'].includes(e.tipo)) pod[e.tipo](e.tipo === 'atrapa' ? e.racer : e);
       if (e.tipo === 'activar' && e.definitivo && this.onEvento) this.onEvento('definitivo', e.racer, e);
       if (e.tipo !== 'activar') continue;
+      if (pod) pod.activar(e.racer, e.slot, e.definitivo, e.racer.st.id, movimientosDe(e.racer.st.def)[e.slot]?.efecto);
       const r = e.racer, v = r.st.def.visual; if (!v) { this.tecnica(r); continue; }
       if (r.st.id === 'scary_monsters') { // N00: sin Stand fantasma aparte: el propio Diego se transforma en raptor (estadoAnim.dino)
         r._dinoHasta = Math.max(r._dinoHasta || 0, now + Math.max(1.2, e.dur || 1.2));
@@ -110,7 +117,7 @@ export class StandFx {
       if (r.st.id === 'twentieth_century_boy') { // R8: es una armadura que lleva Magent (la concha de abajo); sin figura fantasma gigante que tape la cámara
         const a = this._anillo(); if (a) { a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(v.aura); } continue;
       }
-      const f = this.fig(r.st.id, v, r.st.act || 1); if (!(f.userData.t > 0.3)) { f.userData.t0 = 0; f.userData.opa = 1; } f.userData.t = Math.max(1.2, e.dur || 1.2); f.userData.racer = r;
+      const f = this.fig(r.st.id, v, r.st.act || 1); if (!(f.userData.t > 0.3)) { f.userData.t0 = 0; f.userData.opa = 1; } f.userData.t = Math.max(e.definitivo ? 2 : 1.2, e.dur || 1.2); f.userData.racer = r; f.userData.def = !!e.definitivo; f.userData.ataca = 0.45;
       if (this.maestro?.has(r) && !f.userData.dorada) { f.userData.dorada = true; for (const [m] of f.userData.mats || []) if (m.emissive) { m.emissive.setHex(0xffc830); m.emissiveIntensity = 0.45; } } // Y8b/R5: maestría 3 = figura con brillo dorado
       const a = this._anillo(); if (a) { a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(v.aura); }
       if (r.st.id === 'hey_ya' && e.valor) {
@@ -135,10 +142,11 @@ export class StandFx {
         f.userData.opa = (f.userData.opa ?? 1) + ((tapa ? 0.35 : 1) - (f.userData.opa ?? 1)) * Math.min(1, dt * 8); vis = Math.min(fixed, f.userData.opa);
       }
       if (r.ai && this.camara) { const C = this.camara.position, dc = Math.hypot(f.position.x - C.x, f.position.z - C.z), obj = dc < 6 ? 0.35 : 1; f.userData.opa = (f.userData.opa ?? 1) + (obj - (f.userData.opa ?? 1)) * Math.min(1, dt * 8); vis = Math.min(fixed, f.userData.opa); } // Y6: la figura de un rival pegada a la cámara se vuelve translúcida
-      setOpacidad(f, vis); f.position.set(r.x + cs * ox - sn * oz, (r.suelo || 0) + (of[2] || 0) + Math.sin(now * 3) * 0.15 + (1 - k) * 0.5, r.z - sn * ox - cs * oz);
+      const dk = f.userData.def ? 1.4 : 1, sal = Math.min(1, tt / 0.22), reb = 1 + 0.35 * Math.sin(sal * Math.PI), av = Math.sin(Math.min(1, tt / 0.5) * Math.PI) * 2.6; // sale del jinete, se pasa un poco, embiste hacia delante y vuelve
+      setOpacidad(f, vis); f.position.set(r.x + cs * ox * sal * reb * dk - sn * (oz - av), (r.suelo || 0) + (r.y || 0) + (of[2] || 0) + Math.sin(now * 3) * 0.15 + (1 - k) * 0.5 + (dk - 1) * 1.2, r.z - sn * ox * sal * reb * dk - cs * (oz - av));
       f.rotation.y = r.heading + (id === 'ball_breaker' ? Math.sin(now * 3) * 0.4 : 0);
       const u = f.userData.uña; if (u) u.rotation.y = now * 25;
-      f.scale.setScalar((0.3 + 0.7 * k) * (f.userData.base || (f.userData.base = f.scale.x)));
+      f.scale.setScalar((0.3 + 0.7 * k) * dk * (f.userData.base || (f.userData.base = f.scale.x)));
     }
     if (this.maestro?.size) { // Y8b/R5/AA7: aura dorada de maestría (solo visual): doble aro dorado que gira a los pies mientras su Stand está fuera; un grupo por maestro
       this.oros ||= new Map();
@@ -162,18 +170,20 @@ export class StandFx {
       const cl = this.cintas[i];
       if (!p) { m.visible = false; cl.visible = false; cl.userData.n = 0; cl.userData.c = 0; return; }
       m.visible = true;
-      { const h = cl.userData.h, u = cl.userData, pa = cl.geometry.attributes.position.array, c = u.c; h[c * 2] = p.x ?? 0; h[c * 2 + 1] = p.z ?? 0; u.c = (c + 1) % 6; u.n = Math.min(6, u.n + 1);
+      if (!pod) { const h = cl.userData.h, u = cl.userData, pa = cl.geometry.attributes.position.array, c = u.c; h[c * 2] = p.x ?? 0; h[c * 2 + 1] = p.z ?? 0; u.c = (c + 1) % 6; u.n = Math.min(6, u.n + 1);
         for (let j = 0; j < 6; j++) { const q = (u.c + j) % 6, src = u.n === 6 ? q : Math.min(j, u.n - 1); pa[j * 3] = h[src * 2]; pa[j * 3 + 1] = 1.8; pa[j * 3 + 2] = h[src * 2 + 1]; }
         cl.geometry.attributes.position.needsUpdate = true; cl.visible = u.n > 1 && !this.reducirDestellos; const col = p.owner.st.def?.visual?.color; if (col !== undefined) cl.material.color.setHex(col); }
       m.position.set(p.x ?? 0, this.alt(p.x ?? 0, p.z ?? 0) + 1.8 + Math.sin(now * 10) * 0.2, p.z ?? 0);
       const id = p.owner.st.id, show = KIND[id] || KIND_DEF, k = m.userData.k;
       const col = p.owner.st.def?.visual?.color; if (col !== undefined && id !== 'ball_breaker' && id !== 'wrecking_ball' && k.bola.material.color.getHex() !== col) k.bola.material.color.setHex(col); else if ((id === 'ball_breaker' || id === 'wrecking_ball') && k.bola.material.color.getHex() !== 0xc8ccd8) k.bola.material.color.setHex(0xc8ccd8);
       for (let q = 0; q < CLAVES.length; q++) k[CLAVES[q]].visible = show.includes(CLAVES[q]);
-      k.disco.rotation.y = now * 20; k.anillos.rotation.y = now * 8; k.sats.rotation.y = now * 6; m.rotation.y = 0;
+      k.disco.rotation.set(0.35, now * 24, 0); k.acero.rotation.set(now * 17, now * 11, 0); if (p.def) m.scale.setScalar(1.9); else m.scale.setScalar(1);
+      if (pod) pod.proyectil(p, i, m.position.x, m.position.y, m.position.z, dt);
+      k.anillos.rotation.y = now * 8; k.sats.rotation.y = now * 6; m.rotation.y = 0;
     });
     // Cuerda discontinua (Oh! Lonesome Me) y concha metálica (20th Century Boy)
     for (const r of this.race.racers) {
-      const pull = r.st.efectos.find(e => e.tipo === 'pull');
+      const pull = !pod && r.st.efectos.find(e => e.tipo === 'pull');
       if (pull) {
         let l = this.cuerdas[r.def.id];
         if (!l) { l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: 0xc08a40, dashSize: 0.8, gapSize: 0.5 })); this.scene.add(l); this.extra.push(l); this.cuerdas[r.def.id] = l; }
@@ -190,7 +200,7 @@ export class StandFx {
         if (c) { c.visible = on; c.position.set(r.x, 1.7 + (r.suelo || 0), r.z); c.rotation.y = r.heading; }
       }
     }
-    this._rol(dt, now);
+    this._rol(dt, now); pod?.update(dt);
   }
   // J7: efectos de rol (trampas, señuelos, fantasma, revelar, pantalla tapada). Pools perezosos y fijos.
   _rol(dt, now) {

@@ -177,18 +177,19 @@ function publico(p, n, x0, z0, rnd, s) {
 // Pancarta (plano con textura de canvas; en Node, caja lisa).
 function pancarta(g, texto, ancho, alto, fondo, y, z = 0.32) {
   const usaTex = typeof document !== 'undefined';
-  const W = Math.min(2048, Math.max(256, Math.round(48 * ancho / alto / 64) * 64)), n = Math.max(1, Math.round(W / 420)); // R10: textura con el aspecto de la pancarta (sin estirar) y el texto repetido si es muy ancha
-  const mat = usaTex ? new THREE.MeshBasicMaterial({ map: tex('pancarta' + texto + fondo + W, W, 48, (c, w, h) => {
-    c.fillStyle = '#' + new THREE.Color(fondo).getHexString(); c.fillRect(0, 0, w, h); c.fillStyle = '#f2d43a'; c.fillRect(0, 0, w, 4); c.fillRect(0, h - 4, w, 4);
-    c.fillStyle = '#fff'; c.font = 'bold 30px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; for (let i = 0; i < n; i++) c.fillText(texto, (i + 0.5) * w / n, h / 2 + 1);
-  }) }) : new THREE.MeshBasicMaterial({ color: fondo });
+  const HT = 128, W = Math.min(4096, Math.max(512, Math.round(HT * ancho / alto / 64) * 64)), n = Math.max(1, Math.round(W / HT / 9)); // textura con el aspecto de la pancarta; texto repetido si es muy ancha
+  const dibuja = (c, w, h) => { const q = new THREE.Color(fondo), f = '#' + q.getHexString(), os = '#' + q.clone().multiplyScalar(0.55).getHexString(); const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, f); g.addColorStop(1, os); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#ffc93c'; c.fillRect(0, 0, w, 9); c.fillRect(0, h - 9, w, 9); c.fillStyle = '#fff6e2'; c.fillRect(0, 15, w, 3); c.fillRect(0, h - 18, w, 3); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '400 72px Rye,Georgia,serif'; const est = (x, y, r) => { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? r * 0.42 : r; c.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k); } c.fill(); };
+    for (let i = 0; i < n; i++) { const x = (i + 0.5) * w / n; c.fillStyle = '#1d1526'; c.fillText(texto, x, h / 2 + 7, w / n * 0.8); c.fillStyle = '#fff6e2'; c.fillText(texto, x, h / 2 + 2, w / n * 0.8); c.fillStyle = '#ffc93c'; if (n > 1) est((i + 1) * w / n, h / 2, 26); } };
+  const mapa = usaTex ? tex('pancarta' + texto + fondo + W, W, HT, dibuja) : null; if (mapa) { mapa.magFilter = THREE.LinearFilter; mapa.minFilter = THREE.LinearMipmapLinearFilter; mapa.anisotropy = 8; if (!mapa.userData.letra) { mapa.userData.letra = true; document.fonts?.load?.('72px Rye').then(() => { const cv = mapa.image, c = cv.getContext('2d'); dibuja(c, cv.width, cv.height); mapa.needsUpdate = true; }).catch(() => {}); } }
+  const mat = usaTex ? new THREE.MeshLambertMaterial({ map: mapa, emissive: 0xffffff, emissiveMap: mapa, emissiveIntensity: 0.35 }) : new THREE.MeshBasicMaterial({ color: fondo });
   for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(ancho, alto), mat); m.position.set(0, y, z * s); if (s < 0) m.rotation.y = Math.PI; g.add(m); }
 }
 // Arco de salida (o de meta con `meta`): dos torres de madera/hierro sobre zócalo, travesaño con pancarta, banderas y
 // público a los lados. `ancho` = ancho de la pista. Devuelve un Group (2 mallas horneadas + 2 planos de pancarta).
 // QA-146: la línea de salida a cuadros se hornea aparte para poder dejarla en la parrilla aunque el arco se adelante
 export function lineaSalida(ancho) { return new THREE.Mesh(hornear([...Array(Math.ceil(ancho / 1.2))].map((_, i) => [1.2, 0.04, 0.6, i % 2 ? 0xf0f0f0 : 0x1a1a1a, -ancho / 2 + 0.6 + i * 1.2, 0.08, 0])), MAT_VC); }
-export function arcoSalida(stage, ancho, { meta = false, linea = true } = {}) {
+export function arcoSalida(stage, ancho, { meta = false, linea = true, gente = true } = {}) {
   const E = ESTILO[stage.decor] || ESTILO.llanura, hw = ancho / 2 + 3.5, H = 8, p = [];
   let seed = 11 + (stage.id || 0) + (meta ? 50 : 0); const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (const s of [-1, 1]) {
@@ -206,8 +207,7 @@ export function arcoSalida(stage, ancho, { meta = false, linea = true } = {}) {
   for (let i = 0; i < Math.floor(hw * 2 / 1.1); i++) p.push({ g: new THREE.ConeGeometry(0.3, 0.6, 3), c: i % 2 ? E.bandera[0] : E.bandera[1], p: [-hw + 0.8 + i * 1.1, H - 2.85, 0], r: [Math.PI, 0, 0] });
   if (!meta && linea) p.push(...[...Array(Math.ceil(ancho / 1.2))].map((_, i) => [1.2, 0.04, 0.6, i % 2 ? 0xf0f0f0 : 0x1a1a1a, -ancho / 2 + 0.6 + i * 1.2, 0.08, 0])); // línea de salida
   const g = new THREE.Group(), arco = new THREE.Mesh(hornear(p), MAT_VC); arco.castShadow = true; g.add(arco);
-  const pub = []; for (const s of [-1, 1]) publico(pub, 16, s * (hw + 4), -7, rnd, s);
-  const pm = new THREE.Mesh(hornear(pub), MAT_VC); g.add(pm);
+  if (gente) { const pub = []; for (const s of [-1, 1]) publico(pub, 16, s * (hw + 4), -7, rnd, s); g.add(new THREE.Mesh(hornear(pub), MAT_VC)); } // sin camino, el público va en las tribunas (render/gradas.js)
   pancarta(g, meta ? '¡META!' : 'STEEL BALL RUN', hw * 2 - 1, 1.9, meta ? 0xc0182a : 0x1e3a8a, H - 1.25, 0.46);
   return g;
 }

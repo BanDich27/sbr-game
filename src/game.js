@@ -30,7 +30,7 @@ import { DIFICULTADES } from './data/dificultad.js';
 import { buildObstacles } from './render/obstaclesFx.js';
 import { generarObstaculos, Rejilla } from './race/obstacles.js';
 import { Recovery, recolocar, debeRecolocar } from './race/recovery.js';
-import { ganarSpin, qDe, objetivoAuto } from './stands/standSystem.js';
+import { ganarSpin, qDe, objetivoAuto, movimientosDe } from './stands/standSystem.js';
 import { openControles } from './ui/ayuda.js';
 import { feedback } from './ui/feedback.js';
 import { desafioDe, desafioSemanal, fechaHoy, retoDelDia } from './desafio.js';
@@ -67,6 +67,12 @@ import { buildAsentamientos } from './render/asentamientosBloque.js';
 import { buildHitos } from './render/hitosBloque.js';
 import { Ambiente } from './audio/ambiente.js';
 import { Espectaculo } from './render/espectaculo.js';
+import { Vfx, paletaDe } from './render/vfx.js';
+import { Acabado } from './render/post.js';
+import { Gradas } from './render/gradas.js';
+import { Cine, retrato } from './ui/cine.js';
+import { HudPoderes, slotE } from './ui/hudPoderes.js';
+import { nombreDerribo, PREMIOS_RULETA } from './stands/arsenal.js';
 import { materialAgua } from './render/agua.js';
 import { HudFlujo } from './ui/hudFlujo.js';
 import { vmaxDe, estilo, darTurbo } from './race/flujo.js';
@@ -126,9 +132,9 @@ sea.rotation.x = -Math.PI / 2; if (track.sinCamino) sea.position.set(track.limit
 const decorG = buildDecor(stage, track); scene.add(decorG); marca('decorado');
 const chev = buildChevrones(track); if (chev) scene.add(chev);
 // M1d: mapa abierto con relieve: terreno 3D por trozos en vez del plano; todo lo construido a y = 0 se asienta en el suelo
-const alt = (x, z) => relieve ? relieve.altura(x, z) : 0;
+const alt = (x, z) => relieve ? relieve.altura(x, z) : 0; let carasG = null;
 const NIEBLA = relieve ? [150, 640, 80, 360] : [60, 260, 40, 180]; // near, far, near baja, far baja (M1d: 520 u en mapa abierto)
-if (relieve) { track.campo = crearCampoMeta(stage, track, relieve); ground.material = new THREE.MeshLambertMaterial({ color: stage.suelo }); ground.position.y = -40; /* a −8 tapaba el fondo de los valles y barrancos: el caballo parecía hundirse en el suelo */ scene.add(buildTerreno(stage, track, relieve)); { const caras = buildCaras(stage, track, relieve); if (caras) scene.add(caras); } if (relieve.manzanas?.length) scene.add(buildManzanas(relieve.manzanas, stage.id, stage.largo)); asentar(trackG, relieve); asentar(obsG, relieve); asentar(decorG, relieve, 0.1, true); if (track.rios?.puentes?.length) scene.add(buildPuentes(track.rios.puentes)); if (track.sinCamino) for (const o of [buildCalles(stage, track, alt), buildBalizas(stage, track, alt), buildAbrevaderos(stage, track, alt), buildAsentamientos(stage, track, alt), buildHitos(stage, track, alt), buildCharcas(track, alt), buildPlazas(stage, track, alt), buildSaltos(track, alt)]) if (o) scene.add(o); } // N3g/N3h: calles de NY y balizas de huecos
+if (relieve) { track.campo = crearCampoMeta(stage, track, relieve); ground.material = new THREE.MeshLambertMaterial({ color: stage.suelo }); ground.position.y = -40; /* a −8 tapaba el fondo de los valles y barrancos: el caballo parecía hundirse en el suelo */ scene.add(buildTerreno(stage, track, relieve)); { const caras = carasG = buildCaras(stage, track, relieve); if (caras) scene.add(caras); } if (relieve.manzanas?.length) scene.add(buildManzanas(relieve.manzanas, stage.id, stage.largo)); asentar(trackG, relieve); asentar(obsG, relieve); asentar(decorG, relieve, 0.1, true); if (track.rios?.puentes?.length) scene.add(buildPuentes(track.rios.puentes)); if (track.sinCamino) for (const o of [buildCalles(stage, track, alt), buildBalizas(stage, track, alt), buildAbrevaderos(stage, track, alt), buildAsentamientos(stage, track, alt), buildHitos(stage, track, alt), buildCharcas(track, alt), buildPlazas(stage, track, alt), buildSaltos(track, alt)]) if (o) scene.add(o); } // N3g/N3h: calles de NY y balizas de huecos
 
 marca('terreno+obstáculos'); // BB8
 // Corredor jugador
@@ -219,8 +225,8 @@ function pintaAvisos(dt) {
 // F7: bocadillos de rivalidad al adelantar / ser adelantado (frases cortas, canvas redibujado solo al activarse)
 const FRASES = { diego: ['¡Quítate de mi camino!', '¡Yo soy el mejor!'], gyro: ['¡Nyo ho ho!', '¡GO! GO!'], johnny: ['No me rendiré...', '¡Voy a ganar!'], valentine: ['Por mi nación.', 'Nada personal.'], default: ['¡Te alcanzaré!', '¡Adiós!', '¡Cuidado!'] };
 function bocadillo() {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 56; const tex = new THREE.CanvasTexture(c);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true })); s.scale.set(6, 1.3, 1); s.position.y = 6.4; s.renderOrder = 11; s.visible = false; s.userData = { c, tex, t: 0 }; return s;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, fog: false })); s.scale.set(6.4, 1.6, 1); s.position.y = 6.5; s.renderOrder = 11; s.visible = false; s.userData = { c, tex, t: 0 }; return s;
 }
 // P12: frases de Stand al activar (definitivo o movimiento 1), máx. 1 cada 8 s por corredor y solo a < 40 u de la cámara
 const FRASES_NEM = ['¡Esta vez no te escapas!', 'Te estaba esperando…', '¡Tú otra vez!', 'Voy a ganarte, Joestar.']; // T4/V8: frases del némesis
@@ -230,16 +236,15 @@ function fraseStand(r, slot) {
   rv.cdFrase = race.time + 8; const f = FRASES_STAND[r.def.id] || FRASES_STAND.default; if (charla.pedir(r.def.id, 2, race.time)) decir(rv, null, f);
 }
 function decir(rv, id, frases) {
-  const b = rv.bub, f = frases || FRASES[id] || FRASES.default, u = b.userData, g = u.c.getContext('2d'); g.clearRect(0, 0, 256, 56);
-  g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 4; g.beginPath(); if (g.roundRect) g.roundRect(4, 4, 248, 40, 14); else g.rect(4, 4, 248, 40); g.fill(); g.stroke();
-  g.fillStyle = '#111'; g.font = 'bold 22px sans-serif'; g.textAlign = 'center'; g.fillText(f[Math.floor(Math.random() * f.length)], 128, 32, 236);
+  const b = rv.bub, f = frases || FRASES[id] || FRASES.default, u = b.userData, g = u.c.getContext('2d'), t = f[Math.floor(Math.random() * f.length)]; g.clearRect(0, 0, 512, 128); // globo con pico, a la medida del texto
+  g.font = 'italic 800 42px Barlow,sans-serif'; const w = Math.min(490, g.measureText(t).width + 56), x = 256 - w / 2; g.beginPath(); if (g.roundRect) g.roundRect(x, 10, w, 76, 24); else g.rect(x, 10, w, 76); g.moveTo(236, 84); g.lineTo(262, 118); g.lineTo(280, 84);
+  g.lineJoin = 'round'; g.strokeStyle = '#1d1526'; g.lineWidth = 12; g.stroke(); g.fillStyle = '#fff6e2'; g.fill(); g.fillStyle = '#1d1526'; g.textAlign = 'center'; g.fillText(t, 256, 63, 450);
   u.tex.needsUpdate = true; u.t = 2; b.visible = true;
 }
 function nameTag(txt, col = '#fff', nem = false) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 48; const g = c.getContext('2d');
-  g.font = 'bold 28px sans-serif'; g.textAlign = 'center'; g.fillStyle = col; g.strokeStyle = '#000'; g.lineWidth = 5; if (nem) txt = '☠ ' + txt;
-  g.strokeText(txt, 128, 34); g.fillText(txt, 128, 34);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+  const c = document.createElement('canvas'), g = c.getContext('2d'), tex = new THREE.CanvasTexture(c); c.width = 384; c.height = 72; tex.colorSpace = THREE.SRGBColorSpace; if (nem) txt = '☠ ' + txt;
+  const pinta = () => { g.clearRect(0, 0, 384, 72); g.font = 'italic 800 44px Barlow,sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.strokeStyle = '#1d1526'; g.lineWidth = 9; g.strokeText(txt, 192, 50); g.fillStyle = col; g.fillText(txt, 192, 50); tex.needsUpdate = true; }; pinta(); document.fonts?.load?.('italic 800 44px Barlow').then(pinta).catch(() => {});
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, fog: false }));
   s.scale.set(5, 0.94, 1); s.position.y = 5; s.renderOrder = 10; s.userData.nem = nem; return s;
 }
 
@@ -279,6 +284,7 @@ const chispas = new Dust(scene, 0xffd060, 48, 2.2); // X4: chispas del golpe cue
 const polvo = (r) => { if ((opts.reducirDestellos || esBaja()) && Math.random() < 0.5) return; const t = r.terreno?.tipo; if (t === 'agua') { if (r.speed > 4) { splash.emit(r.x, r.z, r.heading, 0.2 + r.suelo, 0.8); splash.emit(r.x, r.z, r.heading, 0.2 + r.suelo, -0.8); } } else (t === 'campo' ? dustCampo : dust).emit(r.x, r.z, r.heading, 0.3 + r.suelo); };
 // W5b: altura visual de la cuña bajo un corredor en suelo (el jinete sube por la rampa en vez de atravesarla)
 // X4b: retroceso visual (solo dibujo) del que recibe un golpe melee: 1,5 u en 0,2 s alejándose del atacante y giro de ~15°
+function voltereta(r, dt) { const q = r.volt; if (!q) return null; q.t += dt; const k = q.t / q.d; if (k >= 1 || r.fx?.fantasma) { r.volt = null; return null; } const e = 1 - Math.pow(1 - k, 2); return { giro: e * Math.PI * 2 * q.g, sube: Math.sin(k * Math.PI) * 1.5, lado: Math.sin(k * Math.PI) * 0.35 * q.g }; } // el que recibe un poder da una vuelta de campana (solo dibujo)
 function retroceso(r, dt) { const q = r.retro; if (!q || q.t <= 0) return null; q.t -= dt; const k = Math.sin(Math.PI * Math.min(1, Math.max(0, 1 - q.t / 0.2))); return { dx: q.dx * 1.5 * k, dz: q.dz * 1.5 * k, giro: 0.26 * k * q.lado }; }
 const yRampa = r => { if (r.y > 0 || !race?.rampas?.length) return 0; for (const q of race.rampas) { const k = enRampa(q, r.x, r.z); if (k >= 0) return k * RAMPA.alto; } return 0; };
 const MAT_RAMPA = new THREE.MeshLambertMaterial({ vertexColors: true }); let rampaMeshes = []; // W5
@@ -320,7 +326,7 @@ let paused = false, pausaEl = null;
 const aplicarOpciones = () => {
   if ('ontouchstart' in window || navigator.maxTouchPoints > 0) keys.KeyW = opts.autoGalope !== false; // QA-165: el galope automático se aplica al momento
   escalarDecor(decorG, esBaja()); show?.calidad(esBaja(), esTactil, mediaAuto);
-  renderer.setPixelRatio(esBaja() ? 1 : Math.min(devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(esBaja() ? 1 : Math.min(devicePixelRatio || 1, 2)); post?.calidad(opts.cine === false || esBaja() || mediaAuto ? 0 : esTactil ? 1 : 2);
   renderer.setSize(innerWidth, innerHeight); if (!(stage.id === 2 && player && player.t > 0.12 && player.t < 0.3) && semanal?.regla.id !== 'nocturna') { scene.fog.near = esBaja() ? NIEBLA[2] : NIEBLA[0]; scene.fog.far = esBaja() ? NIEBLA[3] : NIEBLA[1]; } // en plena tormenta lo gestiona frame
   document.body.classList.toggle('hud-grande', opts.hudGrande); document.body.classList.toggle('daltonico', !!opts.daltonico); aplicarPaletaRoles(ROLES, !!opts.daltonico); document.body.style.setProperty('--hud-escala', (opts.hudEscala ?? 1) * (opts.hudGrande ? 1.3 : 1)); sfx.aplicar();
 };
@@ -369,7 +375,7 @@ const rec = new Recovery();
 const msg = Object.assign(document.createElement('div'), {});
 msg.style.cssText = 'position:fixed;top:24%;left:0;right:0;text-align:center;font:italic 800 36px Barlow,sans-serif;color:#ff9a8a;text-shadow:0 3px 0 #000b;z-index:2;pointer-events:none';
 document.body.appendChild(msg);
-let celeb = null, lastCnt = 4, lastStam = 1, metaHecho = false, yaHecho = false;
+let post = null, gradas = null, celeb = null, lastCnt = 4, lastStam = 1, metaHecho = false, yaHecho = false;
 let racha = rachaInicial(); // W3
 let abrevAvisado = 0, race, hud, fx, hz, duelo = estadoDuelo(), grab = null, replay = null; // V1: grabación y repetición
 const flash = Object.assign(document.createElement('div'), {});
@@ -429,14 +435,22 @@ function start() {
   if (jefeMesh) { scene.remove(jefeMesh); jefeMesh.userData.liberar(); jefeMesh = null; }
   hz = buildHazards(race.hazards, alt); if (hz) scene.add(hz);
   if (zonasG) { scene.remove(zonasG); zonasG = null; } zonasG = buildZonas(race.zonas.lista, alt); if (zonasG) scene.add(zonasG); // Y3
-  fx = new StandFx(scene, race); fx.alt = alt; fx.maestro = new Set(); if (player.maestriaStand >= 3) fx.maestro.add(player); if (modo === 'campeonato') for (const x of rivals) if (camp.maestros.includes(x.r.def.id)) { fx.maestro.add(x.r); x.r.maestroRacha = true; } /* AA7 */ /* Y8b: aura dorada */ fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
-    if (t === 'activar') { fraseStand(r, e.slot); if (r !== player && r.st?.def) { // DD5: etiqueta con el Stand del rival que lo usa cerca (máx. 2, 1.5 s)
+  cine.cortar(); ultT = 0; camCine = 0; fx = new StandFx(scene, race).usar(vfx); fx.alt = alt; fx.maestro = new Set(); if (player.maestriaStand >= 3) fx.maestro.add(player); if (modo === 'campeonato') for (const x of rivals) if (camp.maestros.includes(x.r.def.id)) { fx.maestro.add(x.r); x.r.maestroRacha = true; } /* AA7 */ /* Y8b: aura dorada */ fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
+    if (t === 'activar') { fraseStand(r, e.slot); if (r === player) { hp?.uso(e.slot); if (e.slot !== 3) { sfx.poder?.(movimientosDe(r.st.def)[e.slot]?.efecto.tipo); if (!opts.reducirDestellos) { show.sacudir(0.2); show.fov = Math.max(show.fov, 5); } } } if (r !== player && r.st?.def) { // DD5: etiqueta con el Stand del rival que lo usa cerca (máx. 2, 1.5 s)
         const rol = ROLES[r.st.def.rol], ev = { id: r.def.id + ':' + e.slot, x: r.x, z: r.z, t: race.time, texto: textoStand(r.st.def.nombre, rol?.icono || ''), color: rol?.color || '#fff' }; etqEventos.push(ev); if (etqEventos.length > 8) etqEventos.shift();
         if (e.definitivo && etiquetasStand(etqEventos, player, race.time).some(x => x.id === ev.id)) flotar(ev.texto, r, ev.color); /* solo las definitivas: con 10 rivales la pantalla se llenaba de letras */ }
       return; }
     if (t === 'impacto' && r === player && e?.por && e.por !== player && e.por.st?.def) { chico(textoGolpe(e.por.def.nombre, e.por.st.def.nombre)); } // DD5: ¿quién me ha dado?
     if (t === 'jefeAviso') { aviso(e.texto, 2); return; }
-    if (t === 'definitivo') { if (r === player) { aviso('¡DEFINITIVO! ' + e.nombre, 2); sfx.musica.evento('definitivo'); } return; }
+    if (t === 'definitivo') { if (r === player) { ultT = Math.max(2.5, e.dur || 4); sfx.musica.evento('definitivo'); sfx.poder?.('definitivo'); if (!opts.reducirDestellos) { cine.lanzar(e.nombre); } } else if (Math.hypot(r.x - player.x, r.z - player.z) < 90) { chico(nombreCorto(r.def) + ': ' + e.nombre); sfx.poder?.('definitivo', 0.5); } return; }
+    if (t === 'derribo') { const n = nombreDerribo(e.n); if (n) cine.letrero(n, e.n === 1 ? nombreCorto(r.def) : ''); sfx.poder?.('derribo', 1, e.n); if (!opts.reducirDestellos) { show.sacudir(0.35 + 0.1 * e.n); if (e.n >= 3) post.impacto(paleta[0], 1); } return; }
+    if (t === 'onda') { if (Math.hypot(e.x - player.x, e.z - player.z) < 60) { sfx.poder?.('onda', r === player ? 1 : 0.5); if (!opts.reducirDestellos) { post.onda(e.x, alt(e.x, e.z) + 1, e.z, camera, 0.75); show.sacudir(r === player ? 0.45 : 0.25); } } return; }
+    if (t === 'ruleta') { if (r === player) { cine.letrero(PREMIOS_RULETA[e.premio][0]); sfx.poder?.('ruleta'); } return; }
+    if (t === 'atrapa') { if (r === player) { chico('¡Atrapada!'); sfx.poder?.('atrapa'); } return; }
+    if (t === 'rebote') { sfx.poder?.('rebote', 0.7); return; }
+    if (t === 'cambio') { if (r === player || e.otro === player) { sfx.poder?.('cambio'); if (!opts.reducirDestellos) { post.onda(player.x, player.suelo + 1.5, player.z, camera, 1); camera.position.x += player.x - (r === player ? e.x0 : e.x1); camera.position.z += player.z - (r === player ? e.z0 : e.z1); } } return; }
+    if (t === 'sinObjetivo') { if (race.time - fbNoListo > 0.6) { fbNoListo = race.time; chico('Nadie a tiro'); sfx.beep(140, 0.1, 0.14, 'triangle'); } return; }
+    if (t === 'valla') { sfx.beep(170, 0.12, 0.18, 'sawtooth'); return; }
     if (t === 'jefe') {
       if (e.fase === 'inicio') { aviso('¡ENCUENTRO DE STAND! ' + JEFES[e.id].nombre + ' · ' + JEFES[e.id].stand); jefeMesh ||= crearJefeMesh(race.jefe); }
       else { aviso('¡JEFE DERROTADO! +$300'); const pm = race.partes[race.partes.length - 1]; const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(pm.x, 2.2, pm.z); scene.add(m); partesMesh.push(m); }
@@ -463,16 +477,17 @@ function start() {
       if (t === 'robo' && (r === player || e?.victima === player)) aviso(r === player ? '¡PARTE ROBADA!' : '¡TE HAN ROBADO UNA PARTE!');
     }
     if (t === 'impacto' || t === 'bloqueo') { // H9: onomatopeya flotante; pausa de 80 ms y zoom si el jugador acierta
-      if (r === player || e?.por === player) flotar(t === 'bloqueo' ? '¡BLOQUEO!' : ['¡ZAS!', '¡PAM!', '¡BAM!'][Math.floor(Math.random() * 3)], r, t === 'bloqueo' ? '#20d0d0' : '#ffd800');
+      if (r === player || t === 'bloqueo' && e?.por === player) flotar(t === 'bloqueo' ? '¡BLOQUEO!' : ['¡ZAS!', '¡PAM!', '¡BAM!'][Math.floor(Math.random() * 3)], r, t === 'bloqueo' ? '#20d0d0' : '#ffd800');
       if (t === 'impacto' && e?.melee) { // X4: chispas de cubos con el color del aura del Stand y golpe grave
         const au = e.por?.st?.def?.visual?.aura; if (au !== undefined) chispas.pts.material.color.setHex(au);
         if (!opts.reducirDestellos) for (let q = 0; q < 12; q++) chispas.emit(r.x, r.z, r.heading + Math.PI, 1 + Math.random() * 1.2, (Math.random() - 0.5) * 1.5);
         if (Math.hypot(r.x - player.x, r.z - player.z) < 80) sfx.golpeMelee();
         if (e.por && !opts.reducirDestellos) { const dx = r.x - e.por.x, dz = r.z - e.por.z, l = Math.hypot(dx, dz) || 1; r.retro = { t: 0.2, dx: dx / l, dz: dz / l, lado: Math.random() < 0.5 ? -1 : 1 }; }
       }
-      if (t === 'impacto' && e?.por === player && !opts.reducirDestellos) { const n2 = performance.now(); if (n2 - ultHit > 600) { ultHit = n2; hitStop = e.melee ? 0.06 : 0.08; fovPunch = 0.2; if (e.melee) shake = Math.max(shake, 0.15); } } // J1: melee con sensación (parón 60 ms + sacudida)
+      if (t === 'impacto') { r.volt = { t: 0, d: e.def ? 0.9 : 0.6, g: Math.random() < 0.5 ? -1 : 1 }; if (r === player && !opts.reducirDestellos) { show.sacudir(0.6); post.onda(r.x, r.suelo + 1.8, r.z, camera, 0.5); } }
+      if (t === 'impacto' && e?.por === player && !opts.reducirDestellos) { const n2 = performance.now(); if (n2 - ultHit > 350) { ultHit = n2; hitStop = e.melee ? 0.075 : 0.085; fovPunch = 0.2; post.onda(r.x, r.suelo + 1.8, r.z, camera, 0.35); if (e.melee) shake = Math.max(shake, 0.15); } } // J1: melee con sensación (parón 60 ms + sacudida)
     } const n = performance.now(); if (n - ultSfx > 120 && Math.hypot(r.x - player.x, r.z - player.z) < 80) { ultSfx = n; sfx.evento(t); } };
-  celeb?.dispose(); { const tn = new THREE.Vector3(); track.tangentAt(0.997, tn); celeb = new Celebracion(scene, track.meta, tn, () => opts.reducirDestellos); }
+  celeb?.dispose(); { const tn = new THREE.Vector3(); track.tangentAt(0.997, tn); celeb = new Celebracion(scene, track.meta, tn, () => opts.reducirDestellos); if (gradas) celeb.publico.visible = false; }
   if (!hud) hud = new Hud(`${stage.nombre} · ${DIFICULTADES[camp.dificultad]?.nombre || 'Normal'}`, start, camp, track);
   hud.fanfare = () => sfx.evento('meta'); hud.onFin = () => { renderer.setAnimationLoop(null); sfx.suspender(true); };
   hud.shown = false; hud.premiado = false; hud.res.style.display = 'none'; { const pi = hud.res.querySelector('#h-podio'); if (pi) { pi.style.display = 'none'; pi.removeAttribute('src'); } } hud.el.classList.remove('fin'); document.body.classList.remove('fin-carrera');
@@ -487,8 +502,14 @@ function precalentarStands() {
     renderer.render(scene, camera); fs.forEach(f => { f.visible = false; });
   } catch { /* la precarga es opcional */ }
 }
-player.piedad = true; piezasDe(stage, track); show = new Espectaculo({ scene, camera, renderer, stage, track, alt, lluvia, tactil: esTactil, sfx, reducir: () => !!opts.reducirDestellos }); if (esTactil) { const si = impostor(def), inv = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); si.traverse(m => { if (m.isMesh) { m.material = inv; m.castShadow = true; m.receiveShadow = false; } }); rider.add(si); } else show.jinete(rider); /* en móvil la sombra del jugador sale de una silueta de 2 mallas, no de sus ~30 piezas */ for (const x of rivals) x.imp.traverse?.(m => { if (m.isMesh) m.castShadow = true; });
-start();
+player.piedad = true; piezasDe(stage, track);
+const nTerr = new THREE.Vector3(), vfx = new Vfx(scene, { ligero: esTactil, reducir: () => !!opts.reducirDestellos, alt, normal: relieve ? (x, z) => { const e = 1.6; return nTerr.set(-(alt(x + e, z) - alt(x - e, z)) / (2 * e), 1, -(alt(x, z + e) - alt(x, z - e)) / (2 * e)).normalize().clone(); } : null });
+const paleta = paletaDe(player.def.stand || player.def.tecnica), cine = new Cine(retrato({ ...def, ...(traje ? { variante: traje } : {}) }, paleta[0]), paleta); let hp = null, camCine = 0, ultT = 0;
+if (relieve && modo !== 'arena') { gradas = new Gradas(scene, stage, track, alt, { ligero: esTactil }); gradas.despejar([decorG, carasG, obsG], track); (track.decorGrande ||= []).push(...gradas.solidos); }
+show = new Espectaculo({ scene, camera, renderer, stage, track, alt, lluvia, tactil: esTactil, sfx, reducir: () => !!opts.reducirDestellos }); if (esTactil) { const si = impostor(def), inv = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); si.traverse(m => { if (m.isMesh) { m.material = inv; m.castShadow = true; m.receiveShadow = false; } }); rider.add(si); } else show.jinete(rider); /* en móvil la sombra del jugador sale de una silueta de 2 mallas, no de sus ~30 piezas */ for (const x of rivals) x.imp.traverse?.(m => { if (m.isMesh) m.castShadow = true; });
+post = new Acabado(renderer, stage.decor, show.atm.dir, show.atm.A.sol);
+start(); hud.sinLetrero = true; hp = new HudPoderes(player.def, player.st, esTactil);
+const pintar = () => post.render(scene, camera);
 
 const clock = new THREE.Clock();
 addEventListener('keydown', () => { sfx.start(); pres = 0; });
@@ -508,6 +529,13 @@ addEventListener('mousemove', e => {
 const guia = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff4444, transparent: true, opacity: 0.5, depthWrite: false })); guia.visible = false; scene.add(guia);
 const estadoAnim = r => ({ pose: r.st?.poseT > 0 ? (r.def.look.pose || 'generica') : null, aire: r.y > 0, stun: r.fx?.stun || r.tropiezo > 0.3, agotado: r.exhausted, freno: r.speed > 6 && r._vPrev - r.speed > 0.4, dino: r.st?.id === 'scary_monsters' && (r.st.efectos.some(e => e.tipo === 'speedMult') || r._dinoHasta > performance.now() / 1000), arranque: race.state === 'carrera' && race.time < 1 && r.speed < 8, _: (r._vPrev = r.speed) });
 const back = new THREE.Vector3(), target = new THREE.Vector3();
+// Marca en el suelo del rival al que darías ahora mismo con la E (o la Q si la E está recargando): así se sabe cuándo pulsar.
+let blancoV = null, blancoR = null;
+function blancoSuelo() {
+  const st = player.st, S = race.stands, ab = st?.def; let o = null;
+  if (ab && race.state === 'carrera' && !player.finished && !player.fx.stun) for (const s of [slotE(ab), qDe(ab)]) { const mv = movimientosDe(ab)[s]; if (!mv || !S.ready(player, s)) continue; const t = mv.efecto.tipo; if (t === 'projectile') { const a = objetivoAuto(player, race.racers); if (a !== null) o = race.racers.filter(q => q !== player && !q.eliminado && !q.finished && Math.abs(Math.atan2(Math.sin(Math.atan2(q.x - player.x, q.z - player.z) - a), Math.cos(Math.atan2(q.x - player.x, q.z - player.z) - a))) < 0.01)[0]; } else if (['melee', 'swap', 'pull'].includes(t)) { const b = S.blanco(player, mv.efecto); o = b && b !== true ? b : null; } if (o) break; }
+  if (o !== blancoR || !blancoV || blancoV.fin - vfx.t < 0.4) { if (blancoV) { blancoV.fin = 0; blancoV.esc = 0.001; blancoV.sigue ||= player; const i = vfx.fijas.v.indexOf(blancoV); if (i >= 0) vfx.fijas.mat(i); } blancoR = o; blancoV = o ? vfx.marca('blanco', o.x, o.z, 2.7, 4, 0xffffff, { sigue: o, alfa: 0.95 }) : null; }
+}
 // V1: repetición del final (últimos 8 s, 3 cámaras, cámara lenta al cruzar). Esc / clic / botón «Saltar» la terminan.
 const _m = {};
 const repBtn = Object.assign(document.createElement('button'), { textContent: '▶ Repetición', id: 'b-rep', className: 'btn' }); repBtn.style.display = 'none'; document.body.appendChild(repBtn);
@@ -516,7 +544,7 @@ function finRepeticion() { if (!replay) return; replay = null; repBanner.style.d
 const duracionOk = g => { const [a, b] = rango(g); return g.len >= 2 && b - a >= 1; }; // AA10: ≥ 1 s grabado (no depende de los FPS)
 function iniciarRepeticion() { if (!grab || !duracionOk(grab) || replay) return; const [t0, t1] = rango(grab); replay = { t: Math.max(t0, t1 - 8), t0, t1, e: 0 }; hud.el.style.display = 'none'; repBanner.style.display = 'block'; repBtn.style.display = 'none'; consejoEl.style.opacity = 0; pb.style.display = 'none'; }
 marca('jinetes+HUD'); if (DEBUG) { window.__carga = _M.slice(1).map((m, i) => [m[0], Math.round(m[1] - _M[i][1])]); window.__carga.total = Math.round(_M.at(-1)[1] - _M[0][1]); console.log('carga: total ' + window.__carga.total + ' ms (' + window.__carga.map(([n, t]) => n + ' ' + t).join(', ') + ')'); }
-if (DEBUG) window.__sbr = { race: () => race, player, track, iniciarRepeticion, start: () => start(), replay: () => replay, scene, camera, renderer, clock, frame, keys, piloto: v => { piloto = v; if (v && !player.ai) initAi(player, { dificultad: 'dificil', etapa: 0 }); } }; // solo con ?debug (pruebas e2e)
+if (DEBUG) window.__sbr = { vista: (x, y, z, a, b, c, fov = 60) => { camera.position.set(x, y, z); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(a, b, c); show.atm.update(show.t, camera, a, alt(a, c), c, 0); pintar(); }, vfx, post, cine, gradas: () => gradas, alt, race: () => race, player, track, iniciarRepeticion, start: () => start(), replay: () => replay, scene, camera, renderer, clock, frame, keys, piloto: v => { piloto = v; if (v && !player.ai) initAi(player, { dificultad: 'dificil', etapa: 0 }); } }; // solo con ?debug (pruebas e2e)
 repBtn.onclick = iniciarRepeticion; repBanner.onclick = finRepeticion;
 addEventListener('keydown', e => { if (replay && e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); finRepeticion(); } }, true);
 function frameReplay(dt0) {
@@ -530,15 +558,15 @@ function frameReplay(dt0) {
   if (c === 0) camera.position.set(px + cz * 9, 1.6, pz - sx * 9); // lateral baja
   else if (c === 1) camera.position.set(px - sx * 10, 4.5, pz - cz * 10); // persecución
   else camera.position.set(track.meta.x + 14 * Math.cos(ph), 3, track.meta.z - 14 * Math.sin(ph)); // frente al arco de meta
-  camera.position.y += alt(px, pz); camera.lookAt(px, 1.8 + alt(px, pz), pz); renderer.render(scene, camera);
+  camera.position.y += alt(px, pz); camera.lookAt(px, 1.8 + alt(px, pz), pz); vfx.subir(dt0 * lento); post.update(dt0, 0); pintar();
 }
 let ultimoDibujo = 0, eraPrimero = false, ultPrimero = -99;
 function frame() {
   if (esTactil && opts.ahorro !== false && !DEBUG_SIN_TOPE) { const ahora = performance.now(), tope = race?.state === 'carrera' && !paused ? TOPE_FPS.carrera : TOPE_FPS.menu; if (!debeDibujar(ultimoDibujo, ahora, tope)) return; ultimoDibujo = ahora; } // DD7: ahorro de batería en táctil (30 FPS en carrera, 20 en resultados/pausa)
-  const dt0 = Math.min(clock.getDelta(), 0.05), dt = dt0 * (slowT > 0 ? 0.3 : 1); if (slowT > 0) slowT -= dt0; // P6: cámara lenta en finales ajustados
+  const dt0 = Math.min(clock.getDelta(), 0.05), dt = dt0 * (slowT > 0 ? 0.3 : 1) * (paused ? 1 : cine.paso(dt0)); if (slowT > 0) slowT -= dt0; // P6: cámara lenta en finales ajustados
   if (replay) { frameReplay(dt0); return; }
   repBtn.style.display = race.state === 'resultados' && grab && duracionOk(grab) && !paused ? 'block' : 'none';
-  if (paused) { standPulse = resetPulse = saltoPulse = golpePulse = false; movPulse = 0; dashPulse = null; renderer.render(scene, camera); return; } // QA-31: sin pulsos en cola durante la pausa
+  if (paused) { standPulse = resetPulse = saltoPulse = golpePulse = false; movPulse = 0; dashPulse = null; pintar(); return; } // QA-31: sin pulsos en cola durante la pausa
   input.acel = keys.KeyW || keys.ArrowUp ? 1 : keys.KeyS || keys.ArrowDown ? -1 : 0;
   input.giro = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
   { // Espacio (o el botón de salto): recto o con un obstáculo delante = SALTO; girando = DERRAPE mientras se mantenga
@@ -549,6 +577,7 @@ function frame() {
     input.derrape = derrapando;
   }
   if ((standPulse || movPulse) && apuntable()) { const oa = objetivoAuto(player, race.racers); if (oa !== null) player.aim = oa; } // JS3: el proyectil sale hacia el rival más cercano delante (si no, recto)
+  if (standPulse && slotE(player.st?.def) === 1) { standPulse = false; movPulse = 1; } // técnicas sin poder en la E: usa su primer extra
   input.stand = standPulse; standPulse = false; input.mov = movPulse; movPulse = 0; input.golpe = golpePulse; golpePulse = false; input.dash = dashPulse; dashPulse = null; input.bloqueo = modo === 'arena' && !!keys.KeyC; /* JS6: golpe/bloqueo/dash solo en la Arena */
   if (race.state === 'carrera' && !player.finished) { // JS11: feedback de acciones
     const fb = { beep: (...a) => sfx.beep(...a), aviso: t => aviso(t), particula: () => polvo(player) };
@@ -599,9 +628,9 @@ function frame() {
     if (bub.visible) bubs.push({ bub, dist: dCam }); // T10/QA-34: tope de 3 más cercanos tras el bucle
     const lejos = !completos.has(rv) || Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > (esBaja() ? 40 : 60); // G1b: LOD (impostor de 2 mallas)
     const pegado = dCam < 5.2 && race.state !== 'cuenta'; /* un rival entre la cámara y el jugador no tapa la vista */ m.visible = !lejos && !r.fx.fantasma && !pegado; imp.visible = lejos && !r.fx.fantasma && !pegado; // J7b: el fantasma se ve solo como dobles de StandFx
-     imp.position.set(r.x, r.y + r.suelo + yRampa(r), r.z); imp.rotation.y = r.heading;
+     { const vo = lejos ? voltereta(r, dt) : null; imp.position.set(r.x, r.y + r.suelo + yRampa(r) + (vo?.sube || 0), r.z); imp.rotation.y = r.heading + (vo?.giro || 0); }
     if (lejos) continue;
-    const rt = retroceso(r, dt); m.position.set(r.x + (rt?.dx || 0), r.y + r.suelo + yRampa(r), r.z + (rt?.dz || 0)); m.rotation.y = r.heading + (rt?.giro || 0);
+    const rt = retroceso(r, dt), vo = voltereta(r, dt); m.position.set(r.x + (rt?.dx || 0), r.y + r.suelo + yRampa(r) + (vo?.sube || 0), r.z + (rt?.dz || 0)); m.rotation.set(0, r.heading + (rt?.giro || 0) + (vo?.giro || 0), vo?.lado || 0);
     m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed, dt, 0, vmaxDe(r.def), estadoAnim(r));
     m.children[m.children.length - 1].visible = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 14 && (m.children[m.children.length - 1].userData.nem || Math.hypot(r.x - player.x, r.z - player.z) < 60);
   }
@@ -613,7 +642,7 @@ function frame() {
     const salida = race.state === 'cuenta' || race.time < 2, orden3 = it.map((_, i) => i).sort((a, b) => it[a].dist - it[b].dist).slice(0, salida || esBaja() ? 3 : 5); // T10/V13: tope de etiquetas (3 en baja o en la salida)
     pos.forEach((p, i) => { if (salida && !tg[i].userData.nem) p.oculta = true; else if (!orden3.includes(i) && !tg[i].userData.nem) p.oculta = true; tg[i].visible = !p.oculta; tg[i].position.y = 5 + p.dy * wpp * it[i].dist; });
   }
-  rider.visible = !player.fx.fantasma; const rtp = retroceso(player, dt); rider.position.set(player.x + (rtp?.dx || 0), player.y + (player.suelo || 0) + yRampa(player), player.z + (rtp?.dz || 0)); rider.rotation.y = player.heading + (player.giroVis || 0) + (player.derVis || 0) + (rtp?.giro || 0); rider.rotation.z = -(player.derVis || 0) * 0.35 - (player.der ? 0 : giroSuave * 0.07);
+  rider.visible = !player.fx.fantasma; const rtp = retroceso(player, dt), vop = voltereta(player, dt); rider.position.set(player.x + (rtp?.dx || 0), player.y + (player.suelo || 0) + yRampa(player) + (vop?.sube || 0), player.z + (rtp?.dz || 0)); rider.rotation.y = player.heading + (vop?.giro || 0) + (player.giroVis || 0) + (player.derVis || 0) + (rtp?.giro || 0); rider.rotation.z = -(player.derVis || 0) * 0.35 - (player.der ? 0 : giroSuave * 0.07);
   sprintK += ((player.sprinting ? 1 : 0) - sprintK) * 0.08;
   if (!orbita) { camYaw *= Math.max(0, 1 - dt * 6); camPitch *= Math.max(0, 1 - dt * 6); }
   const vk = Math.min(1, Math.max(0, player.speed) / player.maxSpeed(true)), pc = paramsCamara(opts.camara, vk, sprintK), estrecha = Math.max(0, Math.min(1, (1.15 - camera.aspect) / 0.7)), dist = pc.dist * (1 + 0.32 * estrecha), /* móvil en vertical: cámara más lejos y abierta */ ya = player.heading + camYaw + Math.PI, hzd = Math.cos(camPitch) * dist;
@@ -630,6 +659,9 @@ function frame() {
   for (const o of track.decorGrande || []) { const dx = camera.position.x - o.x, dz = camera.position.z - o.z, d = Math.hypot(dx, dz), m = o.r * 1.2 + 1; if (d < m && d > 0.01) { const vx = player.x - camera.position.x, vz = player.z - camera.position.z, l = Math.hypot(vx, vz) || 1, f = Math.min(l - 3.5, m - d + 1); camera.position.x += vx / l * f; camera.position.z += vz / l * f; } } // ni la cámara dentro de una mesa o un granero // la loma que queda detrás no tapa al jinete // M1b2: la cámara no se mete en las colinas
   const ade = duelK ? 0 : 7, ax = Math.sin(player.heading) * ade, az = Math.cos(player.heading) * ade; // mira algo por delante del caballo: más horizonte y menos grupa
   camera.lookAt(player.x + ax + duelX * duelK + (Math.random() - 0.5) * sj, 2.9 + player.suelo + (player.y || 0) * 0.35 + (Math.random() - 0.5) * sj, player.z + az + duelZ * duelK + (Math.random() - 0.5) * sj);
+  if (cine.t > 0.27) { // definitivo: la cámara se planta delante, baja y de tres cuartos, mientras el tiempo casi se para
+    const h = player.heading + 2.45, y0 = player.suelo + (player.y || 0), cx = player.x + Math.sin(h) * 6.2, cz = player.z + Math.cos(h) * 6.2; camera.position.set(cx, Math.max(y0 + 1.7, alt(cx, cz) + 0.9), cz); camera.lookAt(player.x, y0 + 2.7, player.z); camCine = 1;
+  } else if (camCine) { camCine = 0; camera.position.copy(rider.position).add(back); camera.lookAt(player.x + ax, 2.9 + player.suelo, player.z + az); } // corte seco detrás del jinete mientras la franja aún tapa
   if (pres > 0) { // S2: 4 tarjetas de 0.8 s (3 rivales + jugador), cámara con lerp; cualquier tecla salta
     pres -= dt0; const k = Math.min(presLista.length - 1, Math.floor((1 - Math.max(0, pres) / 3.2) * presLista.length)), o = presLista[k] || player;
     if (k !== presK) { presK = k; const st = o.def.stand ? STANDS[o.def.stand] : null, col = st?.visual ? '#' + st.visual.color.toString(16).padStart(6, '0') : '#ffd34a'; const esNem = o.def.id === nemId; presCard.style.borderColor = esNem ? '#ff4040' : col; presCard.style.display = 'block'; presCard.innerHTML = (esNem ? '<small style="font-size:14px;color:#ff6060">☠ TU NÉMESIS</small><br>' : '') + o.def.nombre + '<br><small style="font-size:14px">' + (o.def.dorsal || '') + ' · ' + (st ? st.nombre : String(o.def.tecnica || '').replace(/_/g, ' ')) + '</small>'; }
@@ -707,7 +739,10 @@ function frame() {
   hf.update(dt, race, player, show.eventos(player), { fin: race.state === 'resultados', tactil: esTactil }); show.update(dt, race, player, rivals.map(x => x.r), player.heading + camYaw);
   hz?.userData.update?.(race.clock || 0); zonasG?.userData.update?.(race.clock || 0); pintaObjetivo(); fx.camara = camera; fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
   hud.update(race, player, dt, camera); if (pres > 0) hud.cnt.textContent = ''; pintaAvisos(dt); // Q1: sin «4» de cuenta durante la presentación
-  renderer.render(scene, camera);
+  { const pu = gradas ? gradas.update(dt0, player.x, player.z, { cuenta: race.state === 'cuenta', fin: player.finished }) : 0; sfx.publico?.(pu); }
+  hp?.update(player, race.state === 'resultados'); blancoSuelo(dt); vfx.subir(dt);
+  ultT = race.state === 'carrera' ? Math.max(0, ultT - dt) : 0; post.tinte(paleta[0], ultT > 0 && !opts.reducirDestellos ? 0.34 : 0); post.update(dt0, opts.reducirDestellos || race.state !== 'carrera' ? 0 : (player.turbo ? 0.55 : 0) + (ultT > 0 ? 0.3 : 0) + (cine.activo ? 0.8 : 0));
+  pintar();
 }
 aplicarOpciones();
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });

@@ -3,9 +3,10 @@ import { asentamientos } from './asentamientos.js';
 import { plazas } from './plazas.js';
 import { hitos, solidosHito } from './hitos.js';
 import { repartoAbierto } from './reparto.js';
-import { piezasDe, enRuta, ANCHO_RUTA, MEDIO_ARCO } from './piezas.js';
+import { piezasDe, enRuta, ANCHO_RUTA, MEDIO_ARCO, solidosTunel } from './piezas.js';
 import { carrosCalles, construirBandas, coordBanda, radioBosque } from './bandas.js';
 import { terrenoEn } from './terrain.js';
+import { generarMundo } from './mundo.js';
 import { generarRampas } from './rampas.js';
 import { crearRelieve } from './relieve.js';
 import { crearCampoMeta } from './campoMeta.js';
@@ -91,9 +92,14 @@ export function generarObstaculos(stage, track, seed = stage.id) {
   }
   if (stage.sinCamino && track.relieve) { piezasDe(stage, track); for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && !out[i].fijo && enRuta(track, out[i].x, out[i].z, ANCHO_RUTA - 0.6 + out[i].r)) out.splice(i, 1); } // el pasillo de las rutas queda limpio (los bosques se cruzan por senderos)
   if (stage.sinCamino && track.relieve) for (const a of track.piezas.arcos) for (const e of [-1, 1]) { const x = a.x + Math.cos(a.h) * MEDIO_ARCO * e, z = a.z - Math.sin(a.h) * MEDIO_ARCO * e; for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && Math.hypot(out[i].x - x, out[i].z - z) < out[i].r + 4) out.splice(i, 1); out.push({ tipo: 'roca_grande', x, z, r: 1.8, bajo: false, oculto: true, pieza: 'arco' }); } // patas de los arcos: sólidas
+  if (stage.sinCamino && track.relieve) for (const q of [...solidosTunel(track.piezas), ...track.piezas.lanzadores.map(l => ({ ...l, r: 0, m: 7 }))]) { for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && Math.hypot(out[i].x - q.x, out[i].z - q.z) < out[i].r + (q.m || 4)) out.splice(i, 1); if (q.r) out.push({ tipo: 'roca_grande', x: q.x, z: q.z, r: q.r, bajo: false, oculto: true, pieza: 'tunel' }); }
   if (stage.sinCamino && track.relieve) { // rampas: lo suelto que pille cerca se quita (también del dibujo, que no quede una roca fantasma) y la rampa que caiga junto a una casa no se pone
     const R = track.rampas = [...(stage.rampas === false ? [] : generarRampas(stage, track).filter(q => !out.some(o => o.oculto && Math.hypot(o.x - q.x, o.z - q.z) < 8 + o.r))), ...track.piezas.rampas];
     for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && R.some(q => Math.hypot(out[i].x - q.x, out[i].z - q.z) < 9 + out[i].r)) out.splice(i, 1);
+  }
+  if (stage.sinCamino && track.relieve) { // MUNDO: escenas, detalles y público a los lados de las rutas (sólidos). Se calcula una vez por pista.
+    track.mundo ||= generarMundo(stage, track, out.filter(o => o.oculto || o.fijo)); const D = track.mundo.escenas; for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && !out[i].fijo && D.some(q => Math.hypot(q.x - out[i].x, q.z - out[i].z) < 6 + out[i].r)) out.splice(i, 1);
+    for (const q of track.mundo.solidos) out.push({ tipo: 'roca_grande', x: q.x, z: q.z, r: q.r, bajo: false, oculto: true, pieza: 'mundo' });
   }
   out.decor = stage.decor; // solo visual: tono de las rocas por etapa (obstaclesFx)
   return out;

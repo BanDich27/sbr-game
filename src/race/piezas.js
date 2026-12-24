@@ -10,6 +10,8 @@ import { darTurbo, estilo, sumarHerradura, perderHerraduras, romperCombo } from 
 function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 export const TIRA = { largo: 9, ancho: 6 }, VALLA_ANCHO = 11, MEDIO_ARCO = 9.5, ANCHO_RUTA = 5, R_HERRADURA = 2.6;
 export const riesgoDe = h => (h.tipo === 'salto' || h.ancho <= 12 ? 'rojo' : h.alto > 0 || h.ancho < 26 ? 'ambar' : 'verde');
+// TÚNELES: un tramo de ruta que se cruza por dentro (casco de barco, mina, cueva, granero…). LANZADORES: géiseres y remolinos que te mandan por los aires.
+export const TUNEL = { medio: 7.4, pared: 1.9, puntos: 13 }, LANZADOR = { r: 3.6, vy: 17.5, cd: 2.6 };
 // Carácter de cada bioma: cuántas vallas, rampas y curvas llevan sus rutas (peso de cada módulo).
 const CARACTER = {
   playa: { valla: 1.2, rampa: 1.4, eses: 1.2, tira: 0.8 }, desierto: { valla: 0.7, rampa: 1.5, eses: 1.4, tira: 1 }, montana: { valla: 1.2, rampa: 1.1, eses: 1.3, tira: 0.8 },
@@ -18,7 +20,7 @@ const CARACTER = {
 const herm = (a, ta, b, tb, s) => { const s2 = s * s, s3 = s2 * s; return (2 * s3 - 3 * s2 + 1) * a + (s3 - 2 * s2 + s) * ta + (-2 * s3 + 3 * s2) * b + (s3 - s2) * tb; };
 
 export function generarPiezas(stage, track) {
-  const P = { rutas: [], herraduras: [], tiras: [], vallas: [], rampas: [], puertas: [], arcos: [], celdas: new Map() };
+  const P = { rutas: [], herraduras: [], tiras: [], vallas: [], rampas: [], puertas: [], arcos: [], tuneles: [], lanzadores: [], celdas: new Map() };
   if (!track.sinCamino || !track.relieve || stage.arena) return P;
   const R = track.relieve, rnd = mulberry32((stage.id || 1) * 7717 + Math.round(stage.largo)), car = CARACTER[stage.decor] || CARACTER.llanura;
   const bandas = (track.bandas ||= construirBandas(stage, track)).filter(b => b.tipo !== 'bosque' && (b.huecos.length || b.saltos?.length)).sort((a, b) => a.cz - b.cz);
@@ -62,25 +64,44 @@ export function generarPiezas(stage, track) {
     tira(pts, i) { const q = pts[i], h = q && rumbo(pts, i); if (!q || !llano(q.x, q.z, h, 4) || cerca(P.tiras, q.x, q.z, 45) || cerca(P.vallas, q.x, q.z, 12)) return 0; P.tiras.push({ x: q.x, z: q.z, h }); return 5; },
   };
 
+  // 1) Todas las rutas
   for (let c = 0; c < capas.length - 1; c++) {
     const A = capas[c], B = capas[c + 1], pares = new Set(), par = (a, b) => pares.add(a + ',' + b);
     B.forEach((b, j) => { let m = 0; A.forEach((a, i) => { if (Math.abs(a.sal.x - b.ent.x) < Math.abs(A[m].sal.x - b.ent.x)) m = i; }); par(m, j); }); // a cada hueco se llega desde el más cercano
     A.forEach((a, i) => { if ([...pares].some(p => +p.split(',')[0] === i)) return; let m = 0; B.forEach((b, j) => { if (Math.abs(a.sal.x - b.ent.x) < Math.abs(a.sal.x - B[m].ent.x)) m = j; }); par(i, m); }); // y de cada hueco se sale hacia alguno
-    for (const p of pares) {
-      const [i, j] = p.split(',').map(Number), a = A[i], b = B[j], pts = curva(a, b); if (!pts) continue;
-      P.rutas.push({ pts, riesgo: b.riesgo || 'ambar', desde: a, hasta: b });
-      // Módulos en orden aleatorio ponderado, separados ≥ 24 u: siempre hay algo a la vista, nunca todo a la vez
-      let k = c === 0 ? 12 : 3; const fin = pts.length - 8, cola = []; let ult = '';
-      while (k < fin) {
-        if (!cola.length) { const pool = ['valla', 'rampa', 'tira'].map(n => [n, (car[n] || 1) * (n === 'tira' ? (b.riesgo === 'rojo' ? 1.2 : 0.35) : 1) * (0.4 + rnd())]).sort((x, y) => y[1] - x[1]).map(x => x[0]).filter(x => x !== ult); cola.push('reguero', pool[0], 'reguero', pool[1] || 'valla'); }
-        const m = cola.shift(); ult = m === 'reguero' ? ult : m;
-        const usado = poner[m](pts, k, m === 'reguero' ? 5 + Math.floor(rnd() * 4) : undefined); k += usado ? usado + 6 + Math.floor(rnd() * 4) : 2;
-      }
+    for (const p of pares) { const [i, j] = p.split(',').map(Number), a = A[i], b = B[j], pts = curva(a, b); if (pts) P.rutas.push({ pts, riesgo: b.riesgo || 'ambar', desde: a, hasta: b, capa: c }); }
+  }
+  // 2) Túneles: los tramos más limpios de las rutas, repartidos a lo largo de la etapa
+  const SPRINTS = [1 / 3, 2 / 3].map(t => t * stage.largo), lejosSprint = z => SPRINTS.every(q => Math.abs(z - q) > 26), cand = [];
+  for (const r of P.rutas) { const n = TUNEL.puntos; let mejor = null;
+    for (let i = 7; i + n < r.pts.length - 7; i++) { let giro = 0, ok = true, y0 = R.altura(r.pts[i].x, r.pts[i].z);
+      for (let k = 0; ok && k < n; k++) { const q = r.pts[i + k], h = rumbo(r.pts, i + k), cx = Math.cos(h), sz = Math.sin(h); if (k) giro += Math.abs(Math.atan2(Math.sin(h - rumbo(r.pts, i + k - 1)), Math.cos(h - rumbo(r.pts, i + k - 1))));
+        const y = R.altura(q.x, q.z); ok = q.z > 130 && q.z < stage.largo * 0.85 && Math.abs(q.x) < W - 22 && lejosSprint(q.z) && Math.abs(y - y0) < 0.55 && [-10.5, -5, 5, 10.5].every(o => { const x = q.x + cx * o, z = q.z - sz * o; return !R.muro(x, z) && !agua(x, z) && Math.abs(R.altura(x, z) - y) < 1.7; }) && libreCasas(q.x, q.z, 14) && (k % 3 || !P.rutas.some(o => o !== r && o.pts.some(p => Math.hypot(p.x - q.x, p.z - q.z) < 19))); y0 = y; }
+      if (!ok) continue; const v = giro + Math.abs(i + n / 2 - r.pts.length / 2) / r.pts.length; if (!mejor || v < mejor.v) mejor = { v, i }; }
+    if (mejor) cand.push({ r, ...mejor, z: r.pts[mejor.i].z, x: r.pts[mejor.i].x }); }
+  cand.sort((a, b) => a.v - b.v); for (const q of cand) { if (P.tuneles.length >= 4) break; if (P.tuneles.some(t => Math.abs(t.pts[0].z - q.z) < 170)) continue; P.tuneles.push({ pts: q.r.pts.slice(q.i, q.i + TUNEL.puntos).map((p, k) => ({ x: p.x, z: p.z, h: rumbo(q.r.pts, q.i + k) })), ruta: q.r, i: q.i }); }
+  const enTunel = (x, z, d) => P.tuneles.some(t => t.pts.some(p => Math.hypot(p.x - x, p.z - z) < d));
+  for (const t of P.tuneles) { const lote = (P.herraduras.at(-1)?.lote || 0) + 1; for (let k = 1; k < t.pts.length; k += 2) P.herraduras.push({ x: t.pts[k].x, z: t.pts[k].z, y: 0, lote }); const m = t.pts[2]; P.tiras.push({ x: m.x, z: m.z, h: m.h, fija: true }); }
+  // 3) Lanzadores: a un lado de la ruta, con todo despejado donde se cae
+  const porCapa = {}; for (const r of P.rutas.map(r => [rnd(), r]).sort((a, b) => a[0] - b[0]).map(q => q[1])) { if (P.lanzadores.length >= 9) break; if ((porCapa[r.capa] || 0) >= 2) continue;
+    for (const s of [0.28, 0.62, 0.45]) { const i = Math.floor(r.pts.length * s), q = r.pts[i]; if (!q || r.pts.length < 26) continue; const h = rumbo(r.pts, i), l = rnd() < 0.5 ? 1 : -1, x = q.x + Math.cos(h) * 5 * l, z = q.z - Math.sin(h) * 5 * l, sx = Math.sin(h), sz = Math.cos(h);
+      if (z < 120 || z > stage.largo * 0.86 || !lejosSprint(z) || cerca(P.lanzadores, x, z, 130) || enTunel(x, z, 30) || !llano(x, z, h, 5) || !libreCasas(x, z, 7)) continue;
+      let ok = true; for (let d = 6; ok && d <= 60; d += 6) { const px = x + sx * d, pz = z + sz * d; ok = pisable(px, pz, 3) && !enTunel(px, pz, 14) && libreCasas(px, pz, 3); } if (!ok) continue;
+      P.lanzadores.push({ x, z, h }); porCapa[r.capa] = (porCapa[r.capa] || 0) + 1; const lote = (P.herraduras.at(-1)?.lote || 0) + 1; for (const t of [0.3, 0.6, 0.9, 1.2, 1.5]) P.herraduras.push({ x: x + sx * 25 * t, z: z + sz * 25 * t, y: LANZADOR.vy * t - 10 * t * t, lote }); break; } }
+  const libre = (x, z, d) => !enTunel(x, z, 12 + d) && !cerca(P.lanzadores, x, z, 10 + d);
+  { const { valla, rampa, tira } = poner; poner.valla = (p, i) => (p[i] && libre(p[i].x, p[i].z, 4) ? valla(p, i) : 0); poner.rampa = (p, i) => (p[i] && libre(p[i].x, p[i].z, 6) && libre(p[i].x + Math.sin(rumbo(p, i)) * 22, p[i].z + Math.cos(rumbo(p, i)) * 22, 8) ? rampa(p, i) : 0); poner.tira = (p, i) => (p[i] && libre(p[i].x, p[i].z, 2) ? tira(p, i) : 0); }
+  // 4) Módulos en orden aleatorio ponderado, separados ≥ 24 u: siempre hay algo a la vista, nunca todo a la vez
+  for (const ru of P.rutas) {
+    const pts = ru.pts; let k = ru.capa === 0 ? 12 : 3; const fin = pts.length - 8, cola = []; let ult = '';
+    while (k < fin) {
+      if (!cola.length) { const pool = ['valla', 'rampa', 'tira'].map(n => [n, (car[n] || 1) * (n === 'tira' ? (ru.riesgo === 'rojo' ? 1.2 : 0.35) : 1) * (0.4 + rnd())]).sort((x, y) => y[1] - x[1]).map(x => x[0]).filter(x => x !== ult); cola.push('reguero', pool[0], 'reguero', pool[1] || 'valla'); }
+      const m = cola.shift(); ult = m === 'reguero' ? ult : m;
+      const usado = poner[m](pts, k, m === 'reguero' ? 5 + Math.floor(rnd() * 4) : undefined); k += usado ? usado + 6 + Math.floor(rnd() * 4) : 2;
     }
   }
   // Arcos del bioma sobre las rutas largas: se pasa por debajo (dan escala y velocidad, y sirven para orientarse)
   for (const r of [...P.rutas].sort((a, b) => b.pts.length - a.pts.length)) { if (P.arcos.length >= 6) break;
-    for (const s of [0.5, 0.42, 0.6, 0.34, 0.68]) { const i = Math.floor(r.pts.length * s), q = r.pts[i], h = rumbo(r.pts, i), c = Math.cos(h), sn = Math.sin(h); if (cerca(P.arcos, q.x, q.z, 150) || cerca(P.rampas, q.x, q.z, 34) || cerca(P.vallas, q.x, q.z, 14) || Math.abs(q.x) > W - 20) continue;
+    for (const s of [0.5, 0.42, 0.6, 0.34, 0.68]) { const i = Math.floor(r.pts.length * s), q = r.pts[i], h = rumbo(r.pts, i), c = Math.cos(h), sn = Math.sin(h); if (cerca(P.arcos, q.x, q.z, 150) || !libre(q.x, q.z, 12) || cerca(P.rampas, q.x, q.z, 34) || cerca(P.vallas, q.x, q.z, 14) || Math.abs(q.x) > W - 20) continue;
       if (![-1, 1].every(e => { const x = q.x + c * MEDIO_ARCO * e, z = q.z - sn * MEDIO_ARCO * e; return pisable(x, z, 3) && libreCasas(x, z, 3) && Math.abs(R.altura(x, z) - R.altura(q.x, q.z)) < 2.2 && !P.rutas.some(o => o !== r && o.pts.some(p => Math.hypot(p.x - x, p.z - z) < 7)); })) continue;
       P.arcos.push({ x: q.x, z: q.z, h }); break; } }
   // Los huecos arriesgados llevan su premio dentro: tira de turbo a la entrada y herraduras al cruzar
@@ -101,6 +122,10 @@ export function generarPiezas(stage, track) {
   for (const l of [P.rampas, P.vallas]) for (const q of l) { const h = q.heading ?? q.h; for (let d = -6; d <= 24; d += 3) { const o = { x: q.x + Math.sin(h) * d, z: q.z + Math.cos(h) * d }, k = Math.floor(o.x / 12) + ',' + Math.floor(o.z / 12); (P.celdas.get(k) || P.celdas.set(k, []).get(k)).push(o); } }
   return P;
 }
+// Paredes de los túneles: círculos seguidos a cada lado (chocar desliza). El hueco libre mide 2·medio.
+export function solidosTunel(P) { const out = [], D = TUNEL.medio + TUNEL.pared; for (const t of P?.tuneles || []) for (let i = 0; i < t.pts.length - 1; i++) { const a = t.pts[i], b = t.pts[i + 1]; for (const k of [0, 0.5]) { const h = a.h + Math.atan2(Math.sin(b.h - a.h), Math.cos(b.h - a.h)) * k, x = a.x + (b.x - a.x) * k, z = a.z + (b.z - a.z) * k; for (const s of [-1, 1]) out.push({ x: x + Math.cos(h) * D * s, z: z - Math.sin(h) * D * s, r: TUNEL.pared }); } } return out; }
+// ¿Dentro de un túnel? 0..1 según lo metido que esté (para cámara, luz y sonido).
+export function dentroTunel(P, x, z) { let m = 0; for (const t of P?.tuneles || []) { if (Math.abs(t.pts[6].z - z) > 40) continue; for (let i = 0; i < t.pts.length; i++) { const p = t.pts[i]; if (Math.hypot(p.x - x, p.z - z) < 6.5) m = Math.max(m, Math.min(1, (Math.min(i, t.pts.length - 1 - i) + 1) / 3)); } } return m; }
 export const piezasDe = (stage, track) => (track.piezas ||= generarPiezas(stage, track));
 // ¿Está (x, z) a menos de `d` u de una ruta? Lo usan obstáculos y decorado para dejar el pasillo limpio (en los bosques abre un sendero).
 export function enRuta(track, x, z, d = ANCHO_RUTA) {
@@ -117,7 +142,7 @@ export function seguirRuta(track, r, hueco, dv = 7, dMax = 45) {
 
 // --- En carrera ---
 export class Piezas {
-  constructor(race) { this.race = race; this.P = piezasDe(race.track.stage, race.track); this.tomadas = new Uint8Array(this.P.herraduras.length); this.lotes = { ...this.P.lotes }; for (const v of this.P.vallas) v.rota = 0; this.cdTira = new Map(); this.rej = new Map(); this.P.herraduras.forEach(q => { const k = Math.floor(q.z / 20); (this.rej.get(k) || this.rej.set(k, []).get(k)).push(q); }); this.prev = new Map(); }
+  constructor(race) { this.race = race; this.P = piezasDe(race.track.stage, race.track); this.tomadas = new Uint8Array(this.P.herraduras.length); this.lotes = { ...this.P.lotes }; for (const v of this.P.vallas) v.rota = 0; for (const l of this.P.lanzadores) { l.cd = null; l.t = -9; } this.cdTira = new Map(); this.rej = new Map(); this.P.herraduras.forEach(q => { const k = Math.floor(q.z / 20); (this.rej.get(k) || this.rej.set(k, []).get(k)).push(q); }); this.prev = new Map(); }
   update(dt) {
     const R = this.race.racers, jug = R[0];
     if (!jug.finished && (!jug.ai || jug.piedad)) for (let k = -1; k <= 1; k++) for (const q of this.rej.get(Math.floor(jug.z / 20) + k) || []) { // herraduras: solo las recoge el jugador (los rivales no le vacían el camino)
@@ -129,6 +154,7 @@ export class Piezas {
       if (r !== jug || (r.ai && !r.piedad)) r.herr = Math.min(8, Math.floor(r.t * 11)); // los rivales llevan las suyas según avanzan
       const pr = this.prev.get(r) || { x: r.x, z: r.z }; if (!r.finished && !r.fx?.fantasma) this.vallas(r, pr);
       if (!(r.y > 0.6) && !r.finished) for (const t of this.P.tiras) { const dx = r.x - t.x, dz = r.z - t.z; if (Math.abs(dz) > 9 || Math.abs(dx) > 9) continue; const s = Math.sin(t.h), c = Math.cos(t.h); if (Math.abs(dx * s + dz * c) < TIRA.largo / 2 + 0.8 && Math.abs(dx * c - dz * s) < TIRA.ancho / 2 + 0.6 && r.speed > 4) { if (!r.turbo || r.turbo.nivel < 2 || r.turbo.t < 0.9) { darTurbo(r, 2, 'tira'); if (r.der) r.der.t += 0.3; } } }
+      if (!r.finished && !(r.y > 0.4)) for (const l of this.P.lanzadores) if (!(l.cd?.get(r) > this.race.time) && Math.abs(l.z - r.z) < LANZADOR.r && Math.hypot(l.x - r.x, l.z - r.z) < LANZADOR.r && r.speed > 5) { (l.cd ||= new Map()).set(r, this.race.time + LANZADOR.cd); l.t = this.race.time; r.vy = LANZADOR.vy; r.y = 0.001; r.der = null; r.rampa = true; r.truco = { acum: 0, hecho: false }; r.giroVis = 0; (r.flujo ||= []).push({ que: 'lanza' }); }
       this.prev.set(r, { x: r.x, z: r.z });
     }
   }

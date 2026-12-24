@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { Atmosfera, SombrasRedondas } from './atmosfera.js';
 import { moverAgua } from './agua.js';
 import { Pradera } from './pradera.js';
+import { Mundo } from './mundoBloque.js';
+import { dentroTunel } from '../race/piezas.js';
 import { PiezasFx } from './piezasBloque.js';
 import { Chispas, Estela, Lineas, COLOR_NIVEL } from './velocidadFx.js';
 const POLVO = { playa: 0xf0dcb0, desierto: 0xe09a60, montana: 0xb8a888, llanura: 0xc8b480, pantano: 0x8a7a58, invierno: 0xffffff, ciudad: 0xb8b0a8 };
@@ -12,12 +14,13 @@ export class Espectaculo {
     Object.assign(this, { scene, camera, renderer, stage, track, alt, sfx, tactil, reducir }); this.t = 0; this.trauma = 0; this.fov = 0; this.pitido = 0;
     this.atm = new Atmosfera(scene, stage, { lluvia }); this.piezas = track.piezas?.herraduras.length ? new PiezasFx(scene, stage, track, alt) : null;
     this.pradera = track.relieve && !stage.arena ? new Pradera(scene, stage, track, tactil ? { lado: 34, paso: 2.9 } : { lado: 50, paso: 2.7 }) : null;
+    this.mundo = track.mundo && !stage.arena ? new Mundo(scene, stage, track, alt, { ligero: tactil }) : null; this.dentro = 0;
     this.chispas = new Chispas(scene, 140); this.estela = new Estela(scene); this.lineas = new Lineas(camera, scene); this.redondas = new SombrasRedondas(scene, 12); this.polvo = POLVO[stage.decor] || 0xd8c8a0; this.nv = new THREE.Vector3();
     for (const o of scene.children) o.traverse(m => { if (m.isInstancedMesh && !m.userData.superficie && m !== this.piezas?.her) m.castShadow = true; if (m.isMesh && m.material?.isMeshLambertMaterial) m.receiveShadow = true; });
   }
   jinete(g) { g.traverse(m => { if (m.isMesh && m.material?.type !== 'MeshBasicMaterial') m.castShadow = true; }); }
   calidad(baja, ligera, media) { this.atm.sombras(this.renderer, baja || media ? 0 : ligera ? 1 : 2); this.scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); if (this.pradera) this.pradera.grupo.visible = !baja; }
-  iniciar() { this.piezas?.reiniciar(); this.trauma = 0; this.nHerr = 0; this.tHerr = 0; }
+  iniciar() { this.piezas?.reiniciar(); this.mundo?.reiniciar(); this.trauma = 0; this.nHerr = 0; this.tHerr = 0; }
   sacudir(v) { if (!this.reducir()) this.trauma = Math.min(1, this.trauma + v); }
   // Eventos del jugador (race/flujo.js): sonido, chispas y sacudida. Devuelve los que tiene que pintar el HUD.
   eventos(jug) {
@@ -26,6 +29,7 @@ export class Espectaculo {
       if (e.que === 'herradura') { this.nHerr = this.t - this.tHerr < 1.1 ? this.nHerr + 1 : 0; this.tHerr = this.t; const f = 784 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, this.nHerr)] / 12); s.beep(f, 0.09, 0.1, 'triangle'); s.retardo(() => s.beep(f * 1.5, 0.12, 0.08, 'triangle'), 45); }
       else if (e.que === 'chispa') { s.beep([0, 520, 700, 940][e.nivel], 0.12, 0.13, 'square'); this.rafaga(jug, COLOR_NIVEL[e.nivel], 10); }
       else if (e.que === 'turbo') { s.turbo?.(e.nivel); this.sacudir(0.12 + 0.1 * e.nivel); this.fov = Math.max(this.fov, 5 + 4 * e.nivel); this.rafaga(jug, e.origen === 'derrape' ? COLOR_NIVEL[e.nivel] : 0xffb43a, 14); }
+      else if (e.que === 'lanza') { s.lanzador?.(); this.sacudir(0.55); this.fov = Math.max(this.fov, 14); this.rafaga(jug, 0xbff0ff, 26); }
       else if (e.que === 'rompe') { s.golpeMelee(); s.beep(160, 0.18, 0.25, 'sawtooth'); this.sacudir(0.5); }
       else if (e.que === 'roza') { if (!(this.tRoza > this.t)) { this.tRoza = this.t + 0.25; s.beep(e.fuerte ? 120 : 190, e.fuerte ? 0.16 : 0.1, e.fuerte ? 0.22 : 0.12, 'sawtooth'); this.sacudir(e.fuerte ? 0.3 : 0.1); this.rafaga(jug, 0xe8c890, e.fuerte ? 12 : 6); } }
       else if (e.que === 'choca') { s.golpeMelee(); this.sacudir(0.2 + 0.35 * e.k); this.rafaga(jug, 0xd8c8a0, 12); }
@@ -37,8 +41,8 @@ export class Espectaculo {
     return out;
   }
   rafaga(r, col, n) { if (this.reducir()) n >>= 1; const y = (r.suelo || 0) + (r.y || 0) + 0.4; for (let i = 0; i < n; i++) { const a = r.heading + Math.PI + (Math.random() - 0.5) * 1.8, v = 5 + Math.random() * 9; this.chispas.emitir(r.x + (Math.random() - 0.5), y, r.z + (Math.random() - 0.5), Math.sin(a) * v, 3 + Math.random() * 6, Math.cos(a) * v, col, 0.26, 0.5); } }
-  update(dt, race, jug, rivales, rumboCam) {
-    this.t += dt; const suelo = jug.suelo || 0; moverAgua(this.t); this.atm.update(this.t, this.camera, jug.x, suelo, jug.z, rumboCam);
+  update(dt, race, jug, rivales, rumboCam, vfx) {
+    this.t += dt; { const q = dentroTunel(this.track.piezas, jug.x, jug.z); this.dentro += (q - this.dentro) * Math.min(1, dt * 7); this.mundo?.update(dt, race, jug, rivales, this.camera, { vfx, sfx: this.sfx, sacudir: v => this.sacudir(v), dentro: this.dentro, alto: this.renderer.domElement.height * 0.72 }); } const suelo = jug.suelo || 0; moverAgua(this.t); this.atm.update(this.t, this.camera, jug.x, suelo, jug.z, rumboCam);
     this.pradera?.update(this.t, jug.x + Math.sin(rumboCam) * 34, suelo, jug.z + Math.cos(rumboCam) * 34, jug); if (race.piezas) this.piezas?.update(dt, this.t, race.piezas, jug);
     // chispas continuas: derrape del jugador y turbo de cualquiera que esté cerca
     this.pitido -= dt; const der = jug.der, y0 = suelo + 0.35;

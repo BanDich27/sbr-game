@@ -45,10 +45,10 @@ export class Racer {
     if (input.salto && !aire && this.stamina > 0.08) { this.vy = this.mods.salto; this.y = 0.001; this.stamina -= 0.04 * (this.mods.costeSalto ?? 1); }
     if (this.y > 0) { this.vy -= (this._vuelo ? 12 : 20) * dt; this.y += this.vy * dt; if (this.y <= 0) { this.y = 0; this.vy = 0; } }
     const enAire = this.y > 0;
-    if (enAire) input = { ...input, acel: 0, giro: input.giro * 0.3 };
+    if (enAire) input = { ...input, acel: 0, giro: input.giro * (this.vy > 6 || this.y > 3 ? 0.5 : 0.3) };
     const sprint = input.sprint && !this.cb.bloqueo && this.stamina > 0.02 && !this.exhausted && input.acel > 0;
     this.speed += input.acel * 22 * (this.mods.acel ?? 1) * dt;
-    if (!this._vuelo) this.speed *= 1 - 0.6 * dt; // N4a: el vuelo del barranco no pierde velocidad
+    if (!this._vuelo) this.speed *= 1 - (enAire ? 0.08 : 0.6) * dt; // en el aire se conserva la velocidad: saltar nunca frena
     const max = this.maxSpeed(sprint);
     if (this.turbo && !this.turbo.suave && input.acel > 0 && !enAire) this.speed += 26 * dt; // el turbo empuja
     if (this.speed > max) this.speed += (max - this.speed) * Math.min(1, (enAire ? 0.6 : 4) * dt); // en el aire se conserva el impulso

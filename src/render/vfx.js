@@ -124,6 +124,7 @@ export class Vfx {
     this.rafaga(x, s + 0.6, z, 8 * f, 7 * f, { forma: 'humo', color: 0xffffff, tam: 1.1, tam2: 2.6 * f, vida: 0.55, freno: 4, suma: false, alfa: 0.92 }, { plano: true, arriba: 0.12, colores: [0xfffaf0, 0xe8dcc8, pal[1]] });
     this.marca('onda', x, z, 6 * f, 0.5, pal[1]); if (f >= 1) this.marca('grietas', x, z, 4.4 * f, 1.4, pal[0]);
   }
+  humo(x, y, z, tam = 1, vida = 1, color = 0xffffff, sube = 3) { this.soltar(x, y, z, (Math.random() - 0.5) * 1.5, sube, (Math.random() - 0.5) * 1.5, { forma: 'humo', color, tam, tam2: tam * 3.2, vida, freno: 1, suma: false, alfa: 0.8 }); }
   // Cohete de fuegos artificiales: bola de chispas con cola y corona de estrellas
   fuego(x, y, z, c1, c2, k = 1) { const red = this.reducir(); this.soltar(x, y, z, 0, 0, 0, { forma: 'brillo', color: c1, tam: 26 * k, tam2: 10, vida: 0.35, alfa: red ? 0.25 : 0.7 }); for (let i = this.n(54 * k); i > 0; i--) { const u = Math.random() * 2 - 1, a = Math.random() * 6.283, s = Math.sqrt(1 - u * u), v = 26 * k * (0.75 + Math.random() * 0.3); this.soltar(x, y, z, Math.cos(a) * s * v, u * v, Math.sin(a) * s * v, { forma: 'chispa', color: i % 3 ? c1 : c2, tam: 1.9, tam2: 0.6, vida: 1.2 + Math.random() * 0.6, freno: 1.7, g: 6 }); } for (let i = this.n(16 * k); i > 0; i--) { const a = i / 16 * 6.283; this.soltar(x, y, z, Math.cos(a) * 15, Math.sin(a) * 15, 0, { forma: 'estrella', color: c2, tam: 3, tam2: 0.6, vida: 1.3, freno: 1.5, g: 4, giro: 2 }); } }
   // Cañón de confeti

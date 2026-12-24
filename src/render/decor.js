@@ -7,7 +7,7 @@ import { edificioGeo, farolaGeo, barrilGeo, rascacieloGeo } from './ciudadBloque
 import { pinoGeo, palmeraGeo, cactusGeo, rocaGeo, mesaGeo, montanaGeo, hierbaGeo, graneroGeo, molinoGeo, cipresGeo, juncoGeo } from './escenarioBloque.js';
 // Decoración procedural por etapa: InstancedMesh, semilla fija, a > ancho/2 + 4 u de la pista (<= ~300 instancias).
 const lam = c => new THREE.MeshLambertMaterial({ color: c });
-let lamVC;
+let lamVC; const matCerca = () => { const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed *= smoothstep(3.0, 6.5, distance(instanceMatrix[3].xz, cameraPosition.xz));'); }; return m; }; // un árbol pegado a la cámara encoge: no tapa al jinete
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, s = 6) => new THREE.CylinderGeometry(a, b, h, s), cone = (r, h, s = 6) => new THREE.ConeGeometry(r, h, s);
 // Cada tipo: lista de {geo, color, n, y (centro), sc:[min,max], dist:[min,max] extra, sxz?}
 const TIPOS = {
@@ -31,6 +31,7 @@ function grandeSolido(track, geo, sc, x, z, m) {
   if (!geo.boundingBox) geo.computeBoundingBox(); const bb = geo.boundingBox, r = Math.max(bb.max.x, -bb.min.x, bb.max.z, -bb.min.z) * sc;
   if (r > 4) (track.decorGrande ||= []).push({ tipo: 'roca_grande', x, z, r: r * 1.08, bajo: false, oculto: true });
 }
+const enEscena = (track, x, z, r) => !!track.mundo && (track.mundo.escenas.some(q => Math.hypot(q.x - x, q.z - z) < 6.5 + r) || (r > 2.5 && track.mundo.solidos.some(q => Math.hypot(q.x - x, q.z - z) < q.r + r))) || (track.piezas?.tuneles || []).some(t => t.pts.some(p => Math.hypot(p.x - x, p.z - z) < 10.5 + r)); // nada del reparto encima de una escena o un túnel
 export function buildDecor(stage, track) {
   const grupo = new THREE.Group(), defs = (TIPOS[stage.decor] || []).filter(d => !(d.edif && (stage.relieve?.manzanas || stage.sinCamino))); // M3c: en la ciudad abierta los edificios son las manzanas
   const m = new THREE.Matrix4(), p = new THREE.Vector3(), tan = new THREE.Vector3();
@@ -39,8 +40,8 @@ export function buildDecor(stage, track) {
   for (const d of defs) {
     // M1f: en mapa abierto, 60 % más de instancias repartidas por todo el campo
     const extra = stage.abierto && track.relieve && !d.alt && !d.edif && !d.falda && d.dist && d.dist[0] >= 0 ? repartoAbierto(stage, track, track.relieve, Math.round(d.n * 0.6), stage.id * 31 + defs.indexOf(d)) : [], N = d.n + extra.length;
-    const im = new THREE.InstancedMesh(typeof d.geo === 'function' ? d.geo() : d.geo, d.vc ? (lamVC ||= new THREE.MeshLambertMaterial({ vertexColors: true })) : lam(d.color), N);
-    for (let i = d.n; i < N; i++) { const sc = d.sc ? d.sc[0] + rnd() * (d.sc[1] - d.sc[0]) : 0.8 + rnd() * 0.6; m.makeScale(sc, sc, sc); m.setPosition(extra[i - d.n].x, d.y * sc, extra[i - d.n].z); const g = im.geometry.boundingBox || (im.geometry.computeBoundingBox(), im.geometry.boundingBox), rr = Math.max(g.max.x, -g.min.x, g.max.z, -g.min.z) * sc; if (stage.sinCamino && track.piezas && rr > 3 && enRuta(track, extra[i - d.n].x, extra[i - d.n].z, rr + 5)) m.makeScale(0, 0, 0); im.setMatrixAt(i, m); if (stage.sinCamino) grandeSolido(track, im.geometry, sc, extra[i - d.n].x, extra[i - d.n].z, m); }
+    const im = new THREE.InstancedMesh(typeof d.geo === 'function' ? d.geo() : d.geo, d.vc ? (lamVC ||= matCerca()) : lam(d.color), N);
+    for (let i = d.n; i < N; i++) { const sc = d.sc ? d.sc[0] + rnd() * (d.sc[1] - d.sc[0]) : 0.8 + rnd() * 0.6; m.makeScale(sc, sc, sc); m.setPosition(extra[i - d.n].x, d.y * sc, extra[i - d.n].z); const g = im.geometry.boundingBox || (im.geometry.computeBoundingBox(), im.geometry.boundingBox), rr = Math.max(g.max.x, -g.min.x, g.max.z, -g.min.z) * sc; if (stage.sinCamino && track.piezas && (rr > 3 && enRuta(track, extra[i - d.n].x, extra[i - d.n].z, rr + 5) || enEscena(track, extra[i - d.n].x, extra[i - d.n].z, rr))) m.makeScale(0, 0, 0); im.setMatrixAt(i, m); if (stage.sinCamino) grandeSolido(track, im.geometry, sc, extra[i - d.n].x, extra[i - d.n].z, m); }
     const puntosSin = puntosSin0 ||= []; if (stage.sinCamino && track.relieve && !d.alt) puntosSin[defs.indexOf(d)] = d.falda // MC6: montañas sueltas (≤ 45 u) y rocas (≤ 80 u, MC-E) solo junto a una sierra, un barranco o el borde
       ? repartoAbierto(stage, track, track.relieve, d.n * 8, stage.id * 53 + defs.indexOf(d)).filter(q => Math.abs(q.x) > stage.anchoMapa / 2 - d.falda || (track.bandas || []).some(b => (b.tipo === 'sierra' || b.tipo === 'barranco') && Math.abs(coordBanda(b, q.x, q.z).v) < (b.fondo || b.ancho || 20) / 2 + d.falda)).slice(0, d.n)
       : repartoAbierto(stage, track, track.relieve, d.n, stage.id * 53 + defs.indexOf(d)); // N1b
@@ -65,7 +66,7 @@ export function buildDecor(stage, track) {
       if (d.alt) { m.makeScale(1, c.alt, 1); m.setPosition(x, c.alt / 2 * (d.ventana ? 0.999 : 1), z); }
       else { m.makeScale(c.sc, c.sc, c.sc); m.setPosition(x, d.y * c.sc, z); }
       if ((stage.relieve?.manzanas && track.relieve?.muro(x, z)) || (stage.arena && Math.hypot(x, z) < 48)) m.makeScale(0, 0, 0); // sin decorado dentro de manzanas ni en la arena // M1j: nada dentro de una manzana
-      if (stage.sinCamino && track.piezas) { if (!im.geometry.boundingSphere) im.geometry.computeBoundingSphere(); const rg = (im.geometry.boundingBox || (im.geometry.computeBoundingBox(), im.geometry.boundingBox)), rr = Math.max(rg.max.x, -rg.min.x, rg.max.z, -rg.min.z) * c.sc; if (rr > 3 && enRuta(track, x, z, rr + 5)) m.makeScale(0, 0, 0); } // lo grande no invade las rutas
+      if (stage.sinCamino && track.piezas) { if (!im.geometry.boundingSphere) im.geometry.computeBoundingSphere(); const rg = (im.geometry.boundingBox || (im.geometry.computeBoundingBox(), im.geometry.boundingBox)), rr = Math.max(rg.max.x, -rg.min.x, rg.max.z, -rg.min.z) * c.sc; if (rr > 3 && enRuta(track, x, z, rr + 5) || enEscena(track, x, z, rr)) m.makeScale(0, 0, 0); } // lo grande no invade las rutas
       im.setMatrixAt(i, m);
       if (stage.sinCamino && !d.alt && !d.edif) grandeSolido(track, im.geometry, c.sc, x, z, m); // N3a
     }

@@ -3,6 +3,21 @@ Cada tarea lleva etiqueta de rol: `[dev]` Sonnet, `[opus]` Director, `[qa]` Haik
 Las tareas hechas de las fases 1-7 están archivadas en `docs/historial-roadmap.md`. Specs en `docs/specs/` (lee `arquitectura.md` primero).
 Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fidelidad visual y modelos CC0 (los assets 3D son siempre `[opus]`).
 
+## Fase 27 — Noche del 25-12-2026: que sea la leche (orden directa del jefe) — EN CURSO
+Respaldo de la versión anterior: rama `respaldo-2026-12-25`. Herramienta nueva: `scripts/peli.mjs` (tira de fotogramas seguidos o foto con código propio).
+Fallos encontrados jugando las 7 etapas y comparando con los mejores arcade (Mario Kart World, Forza Horizon, Sonic Racing, Star Wars Episode I Racer), ordenados por cuánto los nota el jugador:
+1. [ ] **El mapa está vacío.** Entre cruce y cruce solo hay hierba: nada pasa cerca de la cara, y eso también mata la sensación de velocidad.
+2. [ ] **No hay sorpresas.** Las 7 etapas son la misma receta (río, barranco, sierra) con otro color. Falta un momento propio en cada una: túneles, géiseres, trenes, animales.
+3. [ ] **El galope no se siente.** Visto desde atrás el caballo casi no se mueve, la cámara va sobre raíles y el polvo no se ve.
+4. [ ] **Corres solo.** Si te pones primero, a los 15 s no hay nadie cerca y se acaba la tensión.
+5. [ ] **Resultados y menú de prototipo.** «Clasificación general» encima de la tabla, corredores sin cara (lista de texto), columnas descolocadas.
+6. [ ] **HUD que se pisa** en móvil vertical: el objetivo tapa el tiempo y las herraduras; textos de golpe repetidos uno encima de otro.
+7. [ ] **La llegada es una pared marrón.** El último tramo no tiene público ni ambiente hasta la misma línea.
+8. [ ] **Sin motivo claro para volver**: hay contratos, pase, racha…, pero nada que diga «te falta esto» de un vistazo.
+9. [ ] **Los primeros 2 minutos**: el consejo del derrape sale a la vez que otras 4 cosas.
+10. [ ] **Sonido**: cascos sin ritmo de galope de verdad, misma música en todas las etapas.
+11. [ ] **Carga y fluidez en móvil** por medir tras añadir lo nuevo.
+
 ## Fase 26 — Nada se atraviesa, rivales que corren de verdad y salida más suave (orden del jefe, 2026-12-24)
 - [x] [dev] Barandillas, paredes, fachadas, rampas (por los lados), troncos, rocas, postes, farolas, casas e hitos sólidos: chocar frena y desliza, sin caída ni aturdimiento (`race/bordes.js`, `render/solidos.js`). Auditoría: `node scripts/atravesables.mjs`.
 - [x] [dev] La rampa del barranco siempre lleva al otro lado; llegar lanzado da el turbo.

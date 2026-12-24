@@ -16,7 +16,7 @@ export class Espectaculo {
     for (const o of scene.children) o.traverse(m => { if (m.isInstancedMesh && !m.userData.superficie && m !== this.piezas?.her) m.castShadow = true; if (m.isMesh && m.material?.isMeshLambertMaterial) m.receiveShadow = true; });
   }
   jinete(g) { g.traverse(m => { if (m.isMesh && m.material?.type !== 'MeshBasicMaterial') m.castShadow = true; }); }
-  calidad(baja, ligera) { this.atm.sombras(this.renderer, baja ? 0 : ligera ? 1 : 2); this.scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); if (this.pradera) this.pradera.grupo.visible = !baja; }
+  calidad(baja, ligera, media) { this.atm.sombras(this.renderer, baja || media ? 0 : ligera ? 1 : 2); this.scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); if (this.pradera) this.pradera.grupo.visible = !baja; }
   iniciar() { this.piezas?.reiniciar(); this.trauma = 0; this.nHerr = 0; this.tHerr = 0; }
   sacudir(v) { if (!this.reducir()) this.trauma = Math.min(1, this.trauma + v); }
   // Eventos del jugador (race/flujo.js): sonido, chispas y sacudida. Devuelve los que tiene que pintar el HUD.

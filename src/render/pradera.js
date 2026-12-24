@@ -41,7 +41,7 @@ export class Pradera {
     const n = c.lado, p = c.paso, idx = (((i % n) + n) % n) * n + (((j % n) + n) % n), o = this.o, R = this.R, L = this.track.limites;
     const h1 = hash(i, j, 11 + c.k * 7), h2 = hash(i, j, 3 + c.k * 5), h3 = hash(i, j, 23 + c.k), x = (i + 0.15 + h2 * 0.7) * p, z = (j + 0.15 + h3 * 0.7) * p, manchas = 0.55 + 0.9 * hash(Math.floor(x / 13), Math.floor(z / 13), 5 + c.k); // manchas: ni uniforme ni ruido puro
     let ok = h1 < c.d * manchas && (c.zMax === undefined || z < c.zMax * this.stage.largo) && x > L.xMin && x < L.xMax && z > L.zMin && z < L.zMax; let y = 0;
-    if (ok && R) { y = R.altura(x, z); if (R.muro(x, z) || y < -0.55) ok = false; else for (const b of this.track.bandas || []) if (b.tipo === 'rio' || b.tipo === 'barranco') { const v = (x - b.cx) * b.nx + (z - b.cz) * b.nz; if (Math.abs(v) < (b.ancho || 20) / 2 + 2.5) { ok = false; break; } } }
+    if (ok && R) { y = R.altura(x, z); if (R.muro(x, z) || (y < -0.55 && this.stage.decor === 'pantano')) ok = false; else for (const b of this.track.bandas || []) if (b.tipo === 'rio' || b.tipo === 'barranco') { const v = (x - b.cx) * b.nx + (z - b.cz) * b.nz; if (Math.abs(v) < (b.ancho || 20) / 2 + 2.5) { ok = false; break; } } }
     const e = ok ? c.s[0] + h3 * (c.s[1] - c.s[0]) : 0; o.position.set(x, y - 0.03, z); o.rotation.set(0, h2 * 6.28, 0); o.scale.setScalar(e); o.updateMatrix(); c.im.setMatrixAt(idx, o.matrix);
   }
   update(t, x, y, z, foco) {

@@ -38,7 +38,7 @@ async function probarCarrera(modo) {
   console.log('e2e: probando', modo);
   let resumen = '';
   const final = modo === 'final', modoJuego = final ? 'campeonato' : modo === 'reto' ? 'rapida' : modo;
-  const init = { fn: ([j, m, f, r]) => { sessionStorage.setItem('sbrPlayer', j); sessionStorage.setItem('sbrModo', m); if (r) sessionStorage.setItem('sbrReto', '1'); if (f) sessionStorage.setItem('sbrCamp', JSON.stringify({ dificultad: 'normal', etapaActual: 4, puntos: {}, tiempo: {}, semilla: 1 })); }, arg: [RACERS[0].id, modoJuego, final, modo === 'reto'] };
+  const init = { fn: ([j, m, f, r]) => { sessionStorage.setItem('sbrPlayer', j); sessionStorage.setItem('sbrModo', m); if (r) sessionStorage.setItem('sbrReto', '1'); if (f) sessionStorage.setItem('sbrCamp', JSON.stringify({ dificultad: 'normal', etapaActual: 6, puntos: {}, tiempo: {}, semilla: 1 })); }, arg: [RACERS[0].id, modoJuego, final, modo === 'reto'] };
   const page = await nuevaPagina(modo, init);
   await page.goto(base + '?debug&sinpres');
   await page.waitForFunction(() => document.querySelector('#h-cnt')?.textContent.includes('YA'), null, { timeout: 90000 }); // carga + cuenta atrás (lenta con WebGL por software)
@@ -56,7 +56,7 @@ async function probarCarrera(modo) {
   await page.waitForFunction(() => window.__sbr.race().state === 'resultados', null, { timeout: 60000 });
   await page.waitForTimeout(1500);
   // En resultados se muestran las tablas, la recompensa y el perfil se guarda (dólares/XP, contratos, pase) en localStorage
-  const res = await page.evaluate(() => { let p = null; try { p = JSON.parse(localStorage.getItem('sbrPerfil')); } catch {} const h = document.querySelector('#h-res'), pr = document.querySelector('#h-prem'); return { visible: !!h && getComputedStyle(h).display === 'block', filas: document.querySelectorAll('#h-res table tr').length, prem: pr?.textContent || '', perfil: p && { dolares: p.dolares, xp: p.xp, contratos: p.contratos, pase: p.pase } }; });
+  const res = await page.evaluate(() => { let p = null; try { p = JSON.parse(localStorage.getItem('sbrPerfil')); } catch {} const h = document.querySelector('#h-res'), pr = document.querySelector('#h-prem'); return { visible: !!h && getComputedStyle(h).display !== 'none', filas: document.querySelectorAll('#h-res table tr').length, prem: pr?.textContent || '', perfil: p && { dolares: p.dolares, xp: p.xp, contratos: p.contratos, pase: p.pase } }; });
   if (!res.visible || !res.filas) errores.push(`[${modo}] los resultados no se muestran`);
   resumen = `recompensa «${res.prem.replace(/<[^>]*>/g, ' ').trim().slice(0, 60)}» perfil: ${res.perfil ? '$' + res.perfil.dolares + ' ' + res.perfil.xp + ' XP, contratos y pase guardados' : 'ninguno'}`;
   if (!res.prem.includes('+$')) errores.push(`[${modo}] sin recompensa en resultados: «${res.prem}»`);

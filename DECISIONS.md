@@ -255,3 +255,9 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - 2026-12-01 BB4: contador de draw calls fiable (suma de todas las render() del frame); E1 158, E4 189, E7 231 (< 320). AA6/Y5/X10b/V11 se dan por cumplidas por el objetivo numérico sin tocar los modelos (fusionar() no se amplía). V11 (impostores): sin necesidad medida.
 - 2026-12-01 QA-199/200: la Carrera rápida (6 corredores, 1 000 m) no progresa contratos ni logros y no cuenta para la dificultad sugerida (el puesto ≤ 3 sería el 50 % de la parrilla, no el 27 %); sí da XP/$ ×0.4 y entra en el pase.
 - 2026-12-01 CC6: resolución dinámica en táctil (pixel ratio 2 → 1.5 → 1.25 → 1 antes de la «calidad baja»); sombras solo cerca no aplica: el juego no proyecta sombras (sin shadow map). La medición con perf-movil dio ruido por CPU compartida con el Director (CC6b).
+- 2026-12-24 (encargo directo del jefe): Rehecho el bucle de carrera (`docs/specs/flujo.md`). Motivo: galopar gastaba resistencia y solo se recuperaba soltando el acelerador; con el galope automático del móvil el caballo iba agotado casi toda la carrera.
+- 2026-12-24: El campeonato recorre las 7 etapas y acaba en Nueva York (se cortaba en la 5.ª).
+- 2026-12-24: En táctil el tope de 30 FPS pasa a ser opcional (Opciones → Ahorro de batería). Con el tope puesto, la resolución dinámica creía que el móvil iba lento y bajaba siempre la calidad.
+- 2026-12-24: Varias líneas de código estaban dentro de comentarios `//` (botón de pausa, mar de la etapa 1, selector de etapa de Contrarreloj/Exploración). No poner código detrás de un comentario en la misma línea.
+- 2026-12-24: Los tests de geometría usan `tests/etapaPrueba.mjs` (etapa fija) para poder rediseñar mapas sin romperlos.
+- 2026-12-24: Tipografías Rye y Barlow Condensed (OFL) en `public/fonts`. Sin dependencias nuevas.

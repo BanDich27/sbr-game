@@ -20,3 +20,7 @@ https://github.com/trebeljahr/quaternius-showcase (`public/glb/`, licencias por 
 | ~~`public/models/obstaculos/valla.glb`~~ (retirado 2026-11-30, O19: obstáculo de bloques por código) | `medieval_village_pack/Fence.glb` | Medieval Village Pack | https://quaternius.com/packs/medievalvillage.html | CC0-1.0 |
 Ya no se usa ninguno: desde O19 todo el arte 3D (jinetes, caballos, Stands, jefes, arcos, decorado y obstáculos) es de bloques generados por código (`src/render/*Bloque.js`, `escenarioBloque.js`).
 Recoloreados en tiempo de ejecución con la paleta de cada personaje; accesorios (sombreros, piezas) generados por código.
+
+## Tipografías
+- **Rye**, Sorkin Type Co. SIL Open Font License 1.1 (`public/fonts/OFL-Rye.txt`).
+- **Barlow Condensed**, The Barlow Project Authors. SIL Open Font License 1.1 (`public/fonts/OFL-BarlowCondensed.txt`).

@@ -89,6 +89,9 @@ const ESCALAS = [
 ];
 // X9: cada etapa (0-6; 7 patrones) usa un patrón de grados distinto; las etapas 5-7 tienen el suyo propio
 const PATRONES = [[0, 0, 4, 0, 3, 0, 5, 4], [0, 2, 4, 0, 3, 1, 5, 4], [0, 0, 3, 0, 5, 0, 3, 2], [0, 4, 2, 4, 0, 4, 5, 3], [0, 0, 3, 0, 2, 0, 4, 3], [0, 2, 0, 3, 0, 4, 3, 0], [0, 4, 2, 4, 5, 4, 2, 4]];
+// Progresión de acordes (grados) y melodía silbada (4 compases × 4 tiempos; null = silencio) de cada etapa
+const PROGRESION = [[0, 5, 3, 4], [0, 1, 0, 6], [0, 5, 2, 6], [0, 3, 4, 0], [0, 3, 0, 4], [0, 1, 5, 4], [0, 3, 6, 4]];
+const _ = null, MELODIA = [[0, _, 2, 4, 5, 4, 2, _, 3, _, 5, 4, 4, _, 1, _], [0, 1, 4, _, 5, 4, 1, _, 0, 1, 3, 4, 1, _, 0, _], [4, _, 4, 2, 5, _, 4, _, 2, 4, 6, _, 4, _, 2, _], [0, 2, 4, 4, 5, 4, 3, _, 4, 4, 2, 1, 0, _, _, 2], [0, _, 3, 0, 4, 3, 2, _, 0, _, 3, 4, 5, 3, 0, _], [4, _, 6, _, 7, 6, 4, _, 5, _, 4, 2, 1, _, _, _], [0, 4, 4, 5, 3, _, 2, 3, 6, _, 5, 3, 4, _, 4, 4]];
 // Tensión del tramo final: 0 hasta el 85 % de la etapa y sube a 1 en la meta.
 export const intensidad = progreso => Math.max(0, Math.min(1, ((progreso || 0) - 0.85) / 0.15));
 // DD8: capas de la música según el estado (puro). estado: { progreso 0..1, rapida, aviso (aviso grande en pantalla) } → { arpegio, ducking (factor de volumen) }.
@@ -122,17 +125,22 @@ export class Musica {
     if (this.sig < c.currentTime) this.sig = c.currentTime; // tras un retraso largo (pestaña en segundo plano) no se programa una ráfaga
     while (this.sig < c.currentTime + 0.1) {
       this.bpm += (110 + 40 * Math.min(1, this.vel / 30) + (this.intenso ? 20 : 0) + 10 * intensidad(this.progreso) - this.bpm) * 0.05;
-      this.nota(this.paso, this.sig); this.sig += 60 / this.bpm / 2; this.paso = (this.paso + 1) % 8;
+      this.nota(this.paso, this.sig); this.sig += 60 / this.bpm / 2; this.paso = (this.paso + 1) % 8; if (this.paso === 0) this.compas = ((this.compas || 0) + 1) % 16;
     }
   }
   nota(p, t) {
     const c = this.sfx.ctx, E = ESCALAS[this.etapa], grado = n => E.raiz * Math.pow(2, (E.i[n % 7] + 12 * Math.floor(n / 7)) / 12);
     const osc = (tipo, f, v, d, filtro) => { const o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(this.bus); o.start(t); o.stop(t + d + 0.02); return o; };
-    if (p === 0 || p === 4) { const o = osc('sine', 60, 0.5, 0.15); o.frequency.exponentialRampToValueAtTime(40, t + 0.15); }
-    if (p === 2 || p === 6) { // caja: tono agudo corto (sin buffer de ruido)
-      const o = osc('square', 190, 0.12, 0.08); o.frequency.exponentialRampToValueAtTime(90, t + 0.08);
-    }
-    osc('triangle', grado(PATRONES[this.etapa][p % 8]), 0.3, 0.22);
+    // Banda del Oeste: bombo, caja y charles de ruido, bajo que sigue la progresión, guitarra punteada, palmas de rasgueo y silbido
+    const k = this.compas || 0, prog = PROGRESION[this.etapa % PROGRESION.length][k % 4], ruido = (v, d, frec, tipo = 'highpass', filtroQ = 0.7) => { if (!c.createBufferSource || !c.createBiquadFilter) return; const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); this._r ||= (() => { const q = c.createBuffer(1, c.sampleRate, c.sampleRate), x = q.getChannelData(0); for (let n = 0; n < x.length; n++) x[n] = Math.random() * 2 - 1; return q; })(); src.buffer = this._r; f.type = tipo; f.frequency.value = frec; f.Q.value = filtroQ; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); src.connect(f); f.connect(g); g.connect(this.bus); src.start(t, Math.random() * 0.5); src.stop(t + d + 0.02); };
+    const cuerda = (f, v, d = 0.5, desfase = 0) => { if (!c.createBiquadFilter) return; const tt = t + desfase, o = c.createOscillator(), o2 = c.createOscillator(), fl = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f * 2.003; fl.type = 'lowpass'; fl.frequency.setValueAtTime(f * 9, tt); fl.frequency.exponentialRampToValueAtTime(f * 1.6, tt + d * 0.7); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(v, tt + 0.006); g.gain.exponentialRampToValueAtTime(0.001, tt + d); o.connect(fl); o2.connect(fl); fl.connect(g); g.connect(this.bus); o.start(tt); o2.start(tt); o.stop(tt + d + 0.02); o2.stop(tt + d + 0.02); };
+    if (p === 0 || p === 4 || (p === 5 && k % 2)) { const o = osc('sine', 110, 0.55, 0.17); o.frequency.exponentialRampToValueAtTime(42, t + 0.12); }
+    if (p === 2 || p === 6) { ruido(0.2, 0.13, 1700, 'bandpass'); osc('triangle', 185, 0.16, 0.08); }
+    ruido(p % 2 ? 0.035 : 0.06, 0.035, 7500); if (p % 2 === 0) ruido(0.03, 0.02, 2600, 'bandpass', 6); // charles y cascos
+    osc('triangle', grado(prog + (p === 6 ? 4 : p === 3 ? 2 : 0)), p % 2 ? 0.16 : 0.32, 0.2);
+    if (p === 2 || p === 6 || (p === 7 && k % 4 === 3)) [0, 2, 4].forEach((n, q) => cuerda(grado(prog + n + 7), 0.05, 0.22, q * 0.012)); // rasgueo a contratiempo
+    cuerda(grado(prog + 14 + PATRONES[this.etapa][p % 8] % 7), p % 2 ? 0.035 : 0.055, 0.35); // punteo
+    if (k >= 4 && k % 8 >= 4) { const n = MELODIA[this.etapa % MELODIA.length][(k % 4) * 4 + (p >> 1)]; if (p % 2 === 0 && n !== null && n !== undefined) { const f = grado(n + 14) * 2, o = osc('sine', f * 0.97, 0.075, 0.5); o.frequency.exponentialRampToValueAtTime(f, t + 0.05); const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 5.5; lg.gain.value = f * 0.008; l.connect(lg); if (o.frequency.setValueAtTime) lg.connect(o.frequency); l.start(t); l.stop(t + 0.52); } } // silbido
     if (this.intenso) osc('sawtooth', grado(5 + (p % 3)) * 2, 0.06, 0.1); // T6: capa extra en el duelo final
     if (intensidad(this.progreso) > 0) { if (p % 2 === 0) { const o = osc('sine', 55, 0.35 * intensidad(this.progreso) + 0.1, 0.12); o.frequency.exponentialRampToValueAtTime(38, t + 0.12); } if (p === 0) osc('sawtooth', E.raiz, 0.08, 0.5); } // X9: tensión final: bombo en negras y nota pedal grave
     if (this.capas ? this.capas.arpegio : this.progreso > 0.8) osc('square', grado(7 + ((p * 2) % 5)) * 2, 0.05, 0.12);

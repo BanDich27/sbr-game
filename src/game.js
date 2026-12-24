@@ -319,7 +319,7 @@ const viento = new Dust(scene, 0xffffff, 30, 1.2, { raya: true }); let lluviaAcc
 let paused = false, pausaEl = null;
 const aplicarOpciones = () => {
   if ('ontouchstart' in window || navigator.maxTouchPoints > 0) keys.KeyW = opts.autoGalope !== false; // QA-165: el galope automático se aplica al momento
-  escalarDecor(decorG, esBaja()); show?.calidad(esBaja(), esTactil);
+  escalarDecor(decorG, esBaja()); show?.calidad(esBaja(), esTactil, mediaAuto);
   renderer.setPixelRatio(esBaja() ? 1 : Math.min(devicePixelRatio || 1, 2));
   renderer.setSize(innerWidth, innerHeight); if (!(stage.id === 2 && player && player.t > 0.12 && player.t < 0.3) && semanal?.regla.id !== 'nocturna') { scene.fog.near = esBaja() ? NIEBLA[2] : NIEBLA[0]; scene.fog.far = esBaja() ? NIEBLA[3] : NIEBLA[1]; } // en plena tormenta lo gestiona frame
   document.body.classList.toggle('hud-grande', opts.hudGrande); document.body.classList.toggle('daltonico', !!opts.daltonico); aplicarPaletaRoles(ROLES, !!opts.daltonico); document.body.style.setProperty('--hud-escala', (opts.hudEscala ?? 1) * (opts.hudGrande ? 1.3 : 1)); sfx.aplicar();
@@ -363,7 +363,7 @@ window.__tris = () => { const o = {}; scene.traverseVisible(m => { if (!m.isMesh
 const DEBUG = location.search.includes('debug'), DEBUG_SIN_TOPE = location.search.includes('sintope');
 const dbg = document.createElement('div'); dbg.style.cssText = 'position:fixed;bottom:4px;left:50%;transform:translateX(-50%);color:#0f0;font:12px monospace;z-index:9;background:#0008;padding:2px 6px';
 if (DEBUG) { document.body.appendChild(dbg); renderer.info.autoReset = false; }
-let fpsN = 0, fpsT = 0, sprintK = 0, bajaAuto = (() => { try { return sessionStorage.getItem('sbrBajaAuto') === '1'; } catch { return false; } })(), fpsMed = 60, calEst = { bajo: 0, hecho: false }, resEst = estadoResolucion(), esTactil = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+let fpsN = 0, fpsT = 0, sprintK = 0, bajaAuto = (() => { try { return sessionStorage.getItem('sbrBajaAuto') === '1'; } catch { return false; } })(), mediaAuto = false, fpsMed = 60, calEst = { bajo: 0, hecho: false }, resEst = estadoResolucion(), esTactil = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 const esBaja = () => opts.calidad === 'baja' || (opts.calidad === 'auto' && bajaAuto); // P8: 'auto' baja sola si los FPS caen
 const rec = new Recovery();
 const msg = Object.assign(document.createElement('div'), {});
@@ -376,14 +376,14 @@ const flash = Object.assign(document.createElement('div'), {});
 flash.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:#b08a50;opacity:0;mix-blend-mode:multiply;z-index:0';
 document.body.appendChild(flash);
 // P10: consejos contextuales (solo Campeonato/Exploración en la etapa 1; cada uno una vez, guardados en localStorage)
-const consejoEl = document.createElement('div'); consejoEl.style.cssText = 'position:fixed;' + (innerHeight > innerWidth ? 'top:56%;' : 'top:92px;') + 'left:50%;transform:translateX(-50%);max-width:min(92vw,420px);padding:9px 18px;background:#1d1526e0;color:#fff6e2;font:800 18px Barlow,sans-serif;border-radius:12px;box-shadow:0 4px 0 #0006;z-index:6;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center'; document.body.appendChild(consejoEl);
+const consejoEl = document.createElement('div'); consejoEl.style.cssText = 'position:fixed;' + (innerHeight > innerWidth ? 'top:56%;' : 'top:118px;') + 'left:50%;transform:translateX(-50%);max-width:min(92vw,420px);padding:9px 18px;background:#1d1526e0;color:#fff6e2;font:800 18px Barlow,sans-serif;border-radius:12px;box-shadow:0 4px 0 #0006;z-index:6;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center'; document.body.appendChild(consejoEl);
 let consejoT = 0; const consejosVistos = (() => { try { const v = JSON.parse(localStorage.getItem('sbrConsejos')); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch { return []; } })();
 function consejos(dt) {
   if (tutEst && race.state === 'carrera') { // CC5: pasos del tutorial en la caja de consejos
     if (race.time > 0.3) {
       tutEst = pasoTutorial(tutEst, { acel: input.acel, sprint: input.sprint, stand: input.stand, derrape: !!player.der }, dt);
       if (tutEst.fin) { for (const x of rivals) x.r.ai.dif /= 0.7; consejoEl.style.opacity = 0; try { guardarPerfil({ ...leerPerfil(), tutorialHecho: true }); } catch {} tutEst = null; return; }
-      consejoEl.textContent = textoTutorial(tutEst); consejoEl.style.opacity = 1; consejoT = 0.5; if (innerHeight > innerWidth) { consejoEl.style.top = 'auto'; consejoEl.style.bottom = 'calc(var(--pie, 150px) + 62px)'; } /* DD6: en vertical, encima de la barra de resistencia (no tapa el caballo) */
+      { const tt = textoTutorial(tutEst); consejoEl.textContent = esTactil ? tt.replace('Mantén W / ▶ para galopar', '¡Al galope! Gira con ◀ ▶').replace('Shift / »', 'Toca »').replace('Espacio / ', '') : tt.replace(/ \/ [▶»⤒]/g, ''); } consejoEl.style.opacity = 1; consejoT = 0.5; if (innerHeight > innerWidth) { consejoEl.style.top = 'auto'; consejoEl.style.bottom = 'calc(var(--pie, 150px) + 62px)'; } /* DD6: en vertical, encima de la barra de resistencia (no tapa el caballo) */
     }
     return;
   }
@@ -487,7 +487,7 @@ function precalentarStands() {
     renderer.render(scene, camera); fs.forEach(f => { f.visible = false; });
   } catch { /* la precarga es opcional */ }
 }
-player.piedad = true; piezasDe(stage, track); show = new Espectaculo({ scene, camera, renderer, stage, track, alt, lluvia, tactil: esTactil, sfx, reducir: () => !!opts.reducirDestellos }); show.jinete(rider); for (const x of rivals) x.imp.traverse?.(m => { if (m.isMesh) m.castShadow = true; });
+player.piedad = true; piezasDe(stage, track); show = new Espectaculo({ scene, camera, renderer, stage, track, alt, lluvia, tactil: esTactil, sfx, reducir: () => !!opts.reducirDestellos }); if (esTactil) { const si = impostor(def), inv = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); si.traverse(m => { if (m.isMesh) { m.material = inv; m.castShadow = true; m.receiveShadow = false; } }); rider.add(si); } else show.jinete(rider); /* en móvil la sombra del jugador sale de una silueta de 2 mallas, no de sus ~30 piezas */ for (const x of rivals) x.imp.traverse?.(m => { if (m.isMesh) m.castShadow = true; });
 start();
 
 const clock = new THREE.Clock();
@@ -576,7 +576,7 @@ function frame() {
     vueloPrev = v || null; caePrev = cae;
   }
   const bubs = [];
-  const MAX_COMPLETOS = esBaja() ? 2 : 3; // R1b: solo los más cercanos llevan el modelo completo (~30 mallas); el resto, impostor (mismo modelo horneado, 2 mallas)
+  const MAX_COMPLETOS = esBaja() || esTactil ? 2 : 3; // R1b: solo los más cercanos llevan el modelo completo (~30 mallas); el resto, impostor (mismo modelo horneado, 2 mallas)
   const completos = new Set(); // QA-13/149: histéresis: el que ya es completo la conserva hasta el 115 % de la distancia de corte; un impostor solo asciende por debajo del 85 %
   { const ds = rivals.map(x => ({ x, d: Math.hypot(x.r.x - camera.position.x, x.r.z - camera.position.z) })).sort((a, b) => a.d - b.d), corte = ds[Math.min(MAX_COMPLETOS, ds.length) - 1]?.d ?? 0;
     for (const o of ds) if (completos.size < MAX_COMPLETOS && o.x.imp && !o.x.imp.visible && o.d <= corte * 1.15) completos.add(o.x); // los que ya eran completos primero
@@ -595,7 +595,7 @@ function frame() {
     }
     if (bub.userData.t > 0 && (bub.userData.t -= dt) <= 0) bub.visible = false;
     const dCam = Math.hypot(r.x - camera.position.x, r.z - camera.position.z);
-    if (bub.visible && dCam < 6) bub.visible = false; // pegado a la cámara tapa el HUD
+    if (bub.visible && dCam < 13) bub.visible = false; // pegado a la cámara tapa el HUD
     if (bub.visible) bubs.push({ bub, dist: dCam }); // T10/QA-34: tope de 3 más cercanos tras el bucle
     const lejos = !completos.has(rv) || Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > (esBaja() ? 40 : 60); // G1b: LOD (impostor de 2 mallas)
     const pegado = dCam < 5.2 && race.state !== 'cuenta'; /* un rival entre la cámara y el jugador no tapa la vista */ m.visible = !lejos && !r.fx.fantasma && !pegado; imp.visible = lejos && !r.fx.fantasma && !pegado; // J7b: el fantasma se ve solo como dobles de StandFx
@@ -669,7 +669,7 @@ function frame() {
   resetPulse = false;
   fpsMed += (1 / Math.max(dt0, 1e-3) - fpsMed) * 0.05; // media móvil de FPS
   if (esTactil && opts.calidad === 'auto' && !bajaAuto && race.state === 'carrera' && pres <= 0) { const px = pasoResolucion(resEst, fpsMed * (opts.ahorro !== false && !DEBUG_SIN_TOPE ? 60 / TOPE_FPS.carrera : 1), dt0); if (px !== null) { renderer.setPixelRatio(Math.min(devicePixelRatio || 1, px)); renderer.setSize(innerWidth, innerHeight); } } // CC6: primero baja la resolución (2 → 1.5 → 1.25 → 1)
-  if (opts.calidad === 'auto' && race.state === 'carrera' && pres <= 0 && (!esTactil || resEst.nivel >= NIVELES_RESOLUCION.length - 1) && decidirCalidad(calEst, fpsMed * (esTactil && opts.ahorro !== false && !DEBUG_SIN_TOPE ? 60 / TOPE_FPS.carrera : 1), dt0)) { bajaAuto = true; try { sessionStorage.setItem('sbrBajaAuto', '1'); } catch {} aplicarOpciones(); aviso('Calidad reducida para ir más fluido'); }
+  if (opts.calidad === 'auto' && race.state === 'carrera' && pres <= 0 && (!esTactil || resEst.nivel >= NIVELES_RESOLUCION.length - 1) && decidirCalidad(calEst, fpsMed * (esTactil && opts.ahorro !== false && !DEBUG_SIN_TOPE ? 60 / TOPE_FPS.carrera : 1), dt0)) { if (!mediaAuto) { mediaAuto = true; calEst = { bajo: 0, hecho: false }; aplicarOpciones(); } /* primer escalón: solo se quitan las sombras; hierba y decorado siguen */ else { bajaAuto = true; try { sessionStorage.setItem('sbrBajaAuto', '1'); } catch {} aplicarOpciones(); aviso('Calidad reducida para ir más fluido'); } }
   if (DEBUG) { window.__perf = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; renderer.info.reset(); /* BB4: autoReset=false: se lee y se pone a cero una vez por frame (suma todas las render() del frame anterior) */ fpsN++; fpsT += dt; if (fpsT >= 0.5) { dbg.textContent = `${Math.round(fpsN / fpsT)} FPS · ${window.__perf.calls} draw calls · ${window.__perf.tris} tris`; fpsN = 0; fpsT = 0; } }
   sfx.update(player.speed, race.state === 'carrera' && !paused, race.stands.nPlayer, player.t, stage.id);
   ambiente.update(dt, player.speed, race.state === 'carrera' && !paused && !replay && !player.finished); // BB7

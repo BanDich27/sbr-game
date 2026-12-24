@@ -7,6 +7,7 @@ Se paga con tu **suscripción de Claude** (límites de uso de claude.ai), no con
 ## Enlaces
 - Repo: https://github.com/BanDich27/sbr-game
 - Juego jugable (público): https://bandich27.github.io/sbr-game/
+- Cómo se juega ahora: `docs/specs/flujo.md`
 - Panel de rutinas (pausar, ver logs, ejecutar): https://claude.ai/code/routines
 - Carpeta en tu PC: `C:\Users\joseg\Desktop\sbr-game`
 

@@ -3,6 +3,11 @@ Cada tarea lleva etiqueta de rol: `[dev]` Sonnet, `[opus]` Director, `[qa]` Haik
 Las tareas hechas de las fases 1-7 están archivadas en `docs/historial-roadmap.md`. Specs en `docs/specs/` (lee `arquitectura.md` primero).
 Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fidelidad visual y modelos CC0 (los assets 3D son siempre `[opus]`).
 
+## Fase 24: EL FLUJO DE LA CARRERA (encargo directo del jefe, 2026-12-24) — HECHA, NO DESHACER
+Spec: `docs/specs/flujo.md`. Resistencia justa, derrape con turbo, salida perfecta, herraduras, vallas, rampas, tiras de turbo, rutas con riesgo, 7 mapas más largos, arcos por bioma, avenidas en Nueva York, cielo/sombras/hierba/agua, menú, HUD, resultados y música nuevos.
+- [ ] [qa] Probar en móviles reales: FPS con calidad automática y tamaño de los botones
+- [ ] [dev] Medallas de Contrarreloj: ajustar con tiempos de jugadores (ahora salen de la IA)
+
 ## Fase 23: «Una más» todos los días (Director 2026-12-01, tras R10; ordenado por valor) — VA DESPUÉS DE CC6
 Spec: `docs/specs/fase23.md`. Ninguna tarea añade teclas.
 - [x] DD1 [dev] Reto del día = Carrera rápida con semilla del día (sustituye a «Desafío diario» en el menú), mejor marca y medalla en el botón, racha → §DD1

@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 const tamanos = (process.argv[2] || '390x844,360x640,844x390,1280x720').split(',').map(t => t.split('x').map(Number));
 const server = await createServer({ server: { port: 5186, strictPort: false, hmr: false }, logLevel: 'error' }); await server.listen(); const base = server.resolvedUrls.local[0];
 const browser = await chromium.launch({ executablePath: ['/usr/bin/google-chrome'].find(existsSync), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const SEL = { titulo: '#h-st', tiempo: '#h-t', pos: '#h-pos', meta: '#h-meta em', vel: '#h-vel', barra: '#h-bar', spin: '#h-spin', minimapa: '.h-mini' };
+const SEL = { titulo: '#h-st', tiempo: '#h-t', pos: '#h-pos', meta: '#h-meta em', vel: '#h-vel', barra: '#h-bar', spin: '#h-spin', minimapa: '.h-mini', poderes: '#hp', herraduras: '#hf-herr', pausa: '#b-pausa', bE: '#tq-e', bQ: '#tq-q', bF: '#tq-ult', bSalto: '#tq-salto', bSprint: '#tq-sprint' };
 let fallos = 0;
 try {
   for (const [w, h] of tamanos) {

@@ -18,6 +18,7 @@ const nuevaPagina = async (modo, init) => {
   page.on('console', m => { if (m.text().startsWith('carga:')) console.log('[' + modo + '] ' + m.text());  if (m.type() === 'error' && !m.text().includes('404')) errores.push(`[${modo}] ` + m.text()); });
   page.on('pageerror', e => errores.push(`[${modo}] pageerror: ` + e.message));
   if (init) await page.addInitScript(init.fn, init.arg);
+  await page.addInitScript(() => { if (!localStorage.getItem('sbrOpts')) localStorage.setItem('sbrOpts', JSON.stringify({ calidad: 'baja', cine: false })); }); // sin GPU, el acabado va a cámara lenta y las esperas no llegan
   await page.addInitScript(() => addEventListener('blur', e => e.stopImmediatePropagation(), true)); // en headless la ventana pierde el foco y el juego se pausaría
   return page;
 };
@@ -53,7 +54,7 @@ async function probarCarrera(modo) {
   await page.keyboard.up('KeyW');
   // Final de carrera: teletransporta al jugador a la meta, espera resultados (recompensas, némesis, contratos…) y prueba la repetición
   await page.evaluate(() => { const s = window.__sbr, m = s.track.meta, pl = s.player; if (s.race().arena) { pl.finished = true; pl.time = s.race().time; return; } /* arena: no hay meta, termina por asaltos */ pl.x = m.x; pl.z = m.z; pl.t = 0.999; });
-  await page.waitForFunction(() => window.__sbr.race().state === 'resultados', null, { timeout: 60000 });
+  await page.waitForFunction(() => window.__sbr.race().state === 'resultados' && getComputedStyle(document.querySelector('#h-res')).display !== 'none', null, { timeout: 90000 }); // tras la celebración de la llegada (unos 3 s)
   await page.waitForTimeout(1500);
   // En resultados se muestran las tablas, la recompensa y el perfil se guarda (dólares/XP, contratos, pase) en localStorage
   const res = await page.evaluate(() => { let p = null; try { p = JSON.parse(localStorage.getItem('sbrPerfil')); } catch {} const h = document.querySelector('#h-res'), pr = document.querySelector('#h-prem'); return { visible: !!h && getComputedStyle(h).display !== 'none', filas: document.querySelectorAll('#h-res table tr').length, prem: pr?.textContent || '', perfil: p && { dolares: p.dolares, xp: p.xp, contratos: p.contratos, pase: p.pase } }; });

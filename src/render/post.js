@@ -43,6 +43,7 @@ export class Acabado {
   soltar() { for (const k of ['ra', 'r4', 'r4b', 'r8', 'r8b', 'ro']) { this[k]?.depthTexture?.dispose(); this[k]?.dispose(); this[k] = null; } this.w = 0; }
   medir(w, h) {
     if (this.w === w && this.h === h) return; this.soltar(); this.w = w; this.h = h; const o = { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false }, R = (d, x = {}) => new THREE.WebGLRenderTarget(Math.max(2, Math.round(w / d)), Math.max(2, Math.round(h / d)), { ...o, ...x });
+    const ex = this.r.extensions; if (ex?.has && !ex.has('EXT_color_buffer_float') && !ex.has('EXT_color_buffer_half_float')) o.type = THREE.UnsignedByteType; this.probado = false;
     this.ra = R(1, { depthBuffer: true, samples: 4 }); if (this.nivel > 1) { this.ra.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); this.ro = R(2, { type: THREE.UnsignedByteType }); } this.r4 = R(4); this.r4b = R(4); this.r8 = R(8); this.r8b = R(8);
   }
   // Onda de choque en pantalla desde un punto del mundo
@@ -56,7 +57,8 @@ export class Acabado {
     const r = this.r; if (!this.nivel || this.roto) { r.render(scene, camara); return; }
     try {
       const s = r.getDrawingBufferSize(this.tam ||= new THREE.Vector2()); this.medir(s.x, s.y); const U = this.mf.uniforms, a = camara.aspect;
-      r.setRenderTarget(this.ra); r.render(scene, camara); const sm = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
+      r.setRenderTarget(this.ra); if (!this.probado) { this.probado = true; const gl = r.getContext(); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('este dispositivo no admite el acabado'); } // en móviles raros: mejor sin acabado que en negro
+      r.render(scene, camara); const sm = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
       if (this.ro) { const o = this.mo.uniforms; o.tZ.value = this.ra.depthTexture; o.uN.value = camara.near; o.uF.value = camara.far; o.uTan.value = Math.tan(camara.fov * Math.PI / 360); o.uAsp.value = a; this.pasa(this.mo, this.ro); U.tO.value = this.ro.texture; U.uPO.value.set(1 / this.ro.width, 1 / this.ro.height); }
       U.uAO.value = this.ro ? 0.62 : 0;
       this.mb.uniforms.tA.value = this.ra.texture; this.mb.uniforms.uP.value.set(1 / s.x, 1 / s.y); this.pasa(this.mb, this.r4); this.borron(this.r4, this.r4b); this.ml.uniforms.tA.value = this.r4.texture; this.ml.uniforms.uP.value.set(1 / this.r4.width, 0); this.pasa(this.ml, this.r8); this.borron(this.r8, this.r8b); this.borron(this.r8, this.r8b, 1.8);

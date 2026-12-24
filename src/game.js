@@ -323,10 +323,13 @@ let dustAcc = 0;
 const viento = new Dust(scene, 0xffffff, 30, 1.2, { raya: true }); let lluviaAcc = 0; const lluviaFx = lluvia ? new Dust(scene, 0xcfe0ff, 140, -40, { raya: true, vertical: true }) : null; // V6 // F3: líneas de rebufo
 // Pausa y opciones
 let paused = false, pausaEl = null;
+// Acabado de imagen: 2 = completo (PC), 1 = brillo y color (móvil), 0 = nada. En automático baja un escalón si va a menos de 45 FPS, antes de tocar resolución o sombras.
+let topeAcabado = (() => { try { const v = sessionStorage.getItem('sbrAcabado'); return v === null ? 2 : +v; } catch { return 2; } })(), calPost = { bajo: 0, hecho: false };
+const nivelAcabado = () => (opts.cine === false || esBaja() || mediaAuto ? 0 : Math.min(esTactil ? 1 : 2, opts.calidad === 'alta' ? 2 : topeAcabado));
 const aplicarOpciones = () => {
   if ('ontouchstart' in window || navigator.maxTouchPoints > 0) keys.KeyW = opts.autoGalope !== false; // QA-165: el galope automático se aplica al momento
   escalarDecor(decorG, esBaja()); show?.calidad(esBaja(), esTactil, mediaAuto);
-  renderer.setPixelRatio(esBaja() ? 1 : Math.min(devicePixelRatio || 1, 2)); post?.calidad(opts.cine === false || esBaja() || mediaAuto ? 0 : esTactil ? 1 : 2);
+  const niv = nivelAcabado(); post?.calidad(niv); renderer.setPixelRatio(esBaja() ? 1 : Math.min(devicePixelRatio || 1, 2, niv ? Math.max(1, Math.sqrt(3.4e6 / (innerWidth * innerHeight))) : 2)); // con el acabado puesto no pasa de ~3,4 Mpx
   renderer.setSize(innerWidth, innerHeight); if (!(stage.id === 2 && player && player.t > 0.12 && player.t < 0.3) && semanal?.regla.id !== 'nocturna') { scene.fog.near = esBaja() ? NIEBLA[2] : NIEBLA[0]; scene.fog.far = esBaja() ? NIEBLA[3] : NIEBLA[1]; } // en plena tormenta lo gestiona frame
   document.body.classList.toggle('hud-grande', opts.hudGrande); document.body.classList.toggle('daltonico', !!opts.daltonico); aplicarPaletaRoles(ROLES, !!opts.daltonico); document.body.style.setProperty('--hud-escala', (opts.hudEscala ?? 1) * (opts.hudGrande ? 1.3 : 1)); sfx.aplicar();
 };
@@ -415,7 +418,7 @@ function start() {
   charla.reset();
   rivals.forEach(x => { x.cdFrase = 0; });
   consejoT = 0; consejoEl.style.opacity = 0;
-  bajaAuto = false; fpsMed = 60; calEst = { bajo: 0, hecho: false };
+  bajaAuto = false; fpsMed = 60; calPost = { bajo: 0, hecho: false }; calEst = { bajo: 0, hecho: false };
   document.body.classList.remove('llegada'); tFin = 0; if (hud) { hud.espera = 0; hud.el.classList.remove('llegada'); }
   if (!voloYa && gradas && !opts.reducirDestellos && !new URLSearchParams(location.search).has('sinpres')) { voloYa = true; vuelo = 3.4; document.body.classList.add('vuelo'); cine.etapa(modo === 'rapida' ? 'CARRERA RÁPIDA' : 'ETAPA ' + (camp.etapaActual + 1) + ' DE ' + STAGES.length, stage.nombre.replace(/^Etapa \d+: /, ''), [(stage.largo / 1000).toFixed(1).replace('.', ',') + ' km', DIFICULTADES[camp.dificultad]?.nombre || 'Normal', lluvia ? 'Lluvia' : null].filter(Boolean).join(' · ')); }
   pres = modo === 'campeonato' && !opts.reducirDestellos && !new URLSearchParams(location.search).has('sinpres') ? 3.2 : 0; presK = -1; slowT = 0; slowHecho = false;
@@ -496,13 +499,14 @@ function start() {
   show.iniciar(); hf.reiniciar(); precalentarStands(); // W6
 }
 // W6: sube a GPU y compila las figuras de Stand del jugador y del némesis (un render con ellas visibles) para que la primera activación no dé tirón.
+const target0 = new THREE.Vector3();
 function precalentarStands() {
   try {
     const fs = [];
     for (const r of race.racers) { if (r !== player && r.def.id !== nemId) continue; const v = r.st?.def?.visual; if (!v) continue; const f = fx.fig(r.st.id, v, r.st.act || 1); fs.push(f); }
-    if (!fs.length) return; fs.forEach(f => { f.visible = true; f.position.copy(camera.position); });
-    renderer.render(scene, camera); fs.forEach(f => { f.visible = false; });
-  } catch { /* la precarga es opcional */ }
+    const quita = fx.pod?.precalentar(target0.copy(camera.position).add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(6))), pr = fx.proj[0]; pr.visible = true; pr.position.copy(target0); fs.forEach(f => { f.visible = true; f.position.copy(target0); });
+    if (post?.nivel) post.render(scene, camera); else renderer.render(scene, camera); fs.forEach(f => { f.visible = false; }); pr.visible = false; quita?.();
+  } catch (e) { if (DEBUG) console.error('precarga', e?.message); /* la precarga es opcional */ }
 }
 player.piedad = true; piezasDe(stage, track);
 const nTerr = new THREE.Vector3(), vfx = new Vfx(scene, { ligero: esTactil, reducir: () => !!opts.reducirDestellos, alt, normal: relieve ? (x, z) => { const e = 1.6; return nTerr.set(-(alt(x + e, z) - alt(x - e, z)) / (2 * e), 1, -(alt(x, z + e) - alt(x, z - e)) / (2 * e)).normalize().clone(); } : null });
@@ -512,7 +516,7 @@ const terminaVuelo = () => { vuelo = 0; cine.etapa(null); document.body.classLis
 
 if (relieve && modo !== 'arena') { gradas = new Gradas(scene, stage, track, alt, { ligero: esTactil }); gradas.despejar([decorG, carasG, obsG], track); (track.decorGrande ||= []).push(...gradas.solidos); }
 show = new Espectaculo({ scene, camera, renderer, stage, track, alt, lluvia, tactil: esTactil, sfx, reducir: () => !!opts.reducirDestellos }); if (esTactil) { const si = impostor(def), inv = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); si.traverse(m => { if (m.isMesh) { m.material = inv; m.castShadow = true; m.receiveShadow = false; } }); rider.add(si); } else show.jinete(rider); /* en móvil la sombra del jugador sale de una silueta de 2 mallas, no de sus ~30 piezas */ for (const x of rivals) x.imp.traverse?.(m => { if (m.isMesh) m.castShadow = true; });
-post = new Acabado(renderer, stage.decor, show.atm.dir, show.atm.A.sol);
+post = new Acabado(renderer, stage.decor, show.atm.dir, show.atm.A.sol); post.calidad(nivelAcabado());
 start(); hud.sinLetrero = true; hp = new HudPoderes(player.def, player.st, esTactil);
 const pintar = () => post.render(scene, camera);
 
@@ -717,7 +721,8 @@ function frame() {
   } else msg.textContent = '';
   resetPulse = false;
   fpsMed += (1 / Math.max(dt0, 1e-3) - fpsMed) * 0.05; // media móvil de FPS
-  if (esTactil && opts.calidad === 'auto' && !bajaAuto && race.state === 'carrera' && pres <= 0) { const px = pasoResolucion(resEst, fpsMed * (opts.ahorro !== false && !DEBUG_SIN_TOPE ? 60 / TOPE_FPS.carrera : 1), dt0); if (px !== null) { renderer.setPixelRatio(Math.min(devicePixelRatio || 1, px)); renderer.setSize(innerWidth, innerHeight); } } // CC6: primero baja la resolución (2 → 1.5 → 1.25 → 1)
+  if (opts.calidad === 'auto' && race.state === 'carrera' && race.time > 3 && !cine.activo && post.nivel && decidirCalidad(calPost, fpsMed * (esTactil && opts.ahorro !== false && !DEBUG_SIN_TOPE ? 60 / TOPE_FPS.carrera : 1), dt0, 45, 2.5)) { topeAcabado = post.nivel - 1; calPost = { bajo: 0, hecho: false }; fpsMed = 60; try { sessionStorage.setItem('sbrAcabado', String(topeAcabado)); } catch {} aplicarOpciones(); }
+  else if (esTactil && opts.calidad === 'auto' && !bajaAuto && race.state === 'carrera' && pres <= 0) { const px = pasoResolucion(resEst, fpsMed * (opts.ahorro !== false && !DEBUG_SIN_TOPE ? 60 / TOPE_FPS.carrera : 1), dt0); if (px !== null) { renderer.setPixelRatio(Math.min(devicePixelRatio || 1, px)); renderer.setSize(innerWidth, innerHeight); } } // CC6: primero baja la resolución (2 → 1.5 → 1.25 → 1)
   if (opts.calidad === 'auto' && race.state === 'carrera' && pres <= 0 && (!esTactil || resEst.nivel >= NIVELES_RESOLUCION.length - 1) && decidirCalidad(calEst, fpsMed * (esTactil && opts.ahorro !== false && !DEBUG_SIN_TOPE ? 60 / TOPE_FPS.carrera : 1), dt0)) { if (!mediaAuto) { mediaAuto = true; calEst = { bajo: 0, hecho: false }; aplicarOpciones(); } /* primer escalón: solo se quitan las sombras; hierba y decorado siguen */ else { bajaAuto = true; try { sessionStorage.setItem('sbrBajaAuto', '1'); } catch {} aplicarOpciones(); aviso('Calidad reducida para ir más fluido'); } }
   if (DEBUG) { window.__perf = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; renderer.info.reset(); /* BB4: autoReset=false: se lee y se pone a cero una vez por frame (suma todas las render() del frame anterior) */ fpsN++; fpsT += dt; if (fpsT >= 0.5) { dbg.textContent = `${Math.round(fpsN / fpsT)} FPS · ${window.__perf.calls} draw calls · ${window.__perf.tris} tris`; fpsN = 0; fpsT = 0; } }
   sfx.update(player.speed, race.state === 'carrera' && !paused, race.stands.nPlayer, player.t, stage.id);

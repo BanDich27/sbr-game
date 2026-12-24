@@ -2,16 +2,16 @@
 export const CONSEJOS = {
   sprint: 'Mantén Shift para esprintar (gasta resistencia).',
   salto: '¡Espacio para saltar!',
-  stand: 'E: tu Stand. Pulsa para disparar al rival más cercano.',
-  moves: 'Q es tu segunda habilidad. F con el Spin lleno: definitivo.',
+  stand: 'E: tu poder. Pulsa con un rival marcado en el suelo y le disparas.',
+  moves: 'Q es tu segundo poder. Cuando la F brille, ¡suelta el definitivo!',
   combate: 'Rival pegado: E o Q y tu Stand actúa solo.', // R8: V/C/X ya no existen en carrera (JS)
   rampa: 'Rampa: llega a tope (Shift) y vuela el barranco.',
   pozo: 'Pasa despacio por el pozo para recuperar resistencia.',
 };
 // R2: el consejo de E depende del rol del Stand (apoyo y defensa no disparan; el melee pide pegarse).
 const STAND_ROL = {
-  melee: 'E: tu Stand. Pégate al rival y pulsa para golpearle de cerca.',
-  defensivo: 'E: tu Stand. Úsalo cuando te ataquen: aguanta y devuelve el golpe.',
+  melee: 'E: tu Stand. Cuando un rival tenga la marca, pulsa y te lanzas a por él.',
+  defensivo: 'E: tu Stand. Úsalo cuando te ataquen: aguanta y suelta una onda.',
   apoyo: 'E: tu Stand. No ataca: te cura, te da suerte y te enseña atajos.',
   control: 'E: tu Stand. Engaña al rival: cambia de sitio, esquiva o córtale el paso.',
 };

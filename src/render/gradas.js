@@ -11,6 +11,7 @@ const E = { // madera, hierro/remate, telas (2), nieve
   pantano: { m: 0x7a6242, m2: 0x4e3a24, r: 0xe0d8b8, t: [0x1f8a86, 0xf6efd0], b: 0xe8a830 }, invierno: { m: 0x7e5c3e, m2: 0x4e3422, r: 0xf2f6fa, t: [0x2c62b8, 0xf6fafe], b: 0xd23a30, nieve: true },
   ciudad: { m: 0x6a4a34, m2: 0x3a2c2a, r: 0xd8b048, t: [0xb8202c, 0xf8efdc], b: 0x24408e },
 };
+export const ESTILOS = E;
 export const FILAS = 7, LARGO = 12, FONDO = 1.05, ALTO = 0.72, ALTO_META = 0.95;
 const mez = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex();
 // Tribuna: origen en el borde de la pista, mirando a −X (la gente mira hacia −X); crece hacia +X. `alto` = subida por fila.

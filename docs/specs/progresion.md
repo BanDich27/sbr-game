@@ -31,6 +31,7 @@ export function aplicarRecompensa(perfil, rec, spinGanado = 0) // pura → { per
 - Tests: `costeMejora` (tabla), `comprarMejora` (sin dinero falla, al máximo falla, descuenta), `modsDePerfil`, y en `tests/fisica.mjs` un Racer con `mods.vel = 1.1` tiene `maxSpeed` ×1.1.
 
 ## H6 · Desbloqueos de personajes
+- **ANULADO (2026-12-24, orden del jefe):** todos los corredores están libres desde el principio; `BLOQUEO` queda vacío.
 - `src/perfil.js`: `BLOQUEO = { diego: { rango: 1, precio: 1500 }, valentine: { rango: 3, precio: 4000 } }`; `desbloqueado(perfil, id)` = sin entrada en BLOQUEO, o `rangoDe(xp).nivel >= rango`, o `perfil.desbloqueados.includes(id)`; `comprarPersonaje(perfil, id)` pura.
 - `src/ui/menu.js`: botón de corredor bloqueado con «🔒» y texto «Rango Jinete o $1500»; al elegirlo se ve el modelo pero «¡A CORRER!» queda deshabilitado y aparece «Desbloquear $1500». `?todos` en la URL desbloquea todo (pruebas).
 - Partida guardada con un corredor ahora bloqueado: se respeta (no se bloquea al continuar).

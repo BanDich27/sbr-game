@@ -12,8 +12,8 @@ if (comprarMejora(PERFIL_VACIO, 'velocidad').ok) fail('compra sin dinero');
 const rico = { ...PERFIL_VACIO, dolares: 1000 }, c = comprarMejora(rico, 'velocidad'); if (!c.ok || c.perfil.dolares !== 700 || c.perfil.mejoras.velocidad !== 1 || rico.dolares !== 1000) fail('compra');
 if (comprarMejora({ ...rico, mejoras: { ...rico.mejoras, velocidad: 5 } }, 'velocidad').ok) fail('máximo');
 if (Math.abs(modsDePerfil(c.perfil).vel - 1.02) > 1e-9) fail('mods');
-if (desbloqueado(PERFIL_VACIO, 'diego') || !desbloqueado({ ...PERFIL_VACIO, xp: 300 }, 'diego') || !desbloqueado(PERFIL_VACIO, 'gyro')) fail('bloqueo');
-if (!comprarPersonaje({ ...PERFIL_VACIO, dolares: 1500 }, 'diego').ok || comprarPersonaje(PERFIL_VACIO, 'diego').ok) fail('comprar personaje');
+{ const { RACERS } = await import('../src/data/racers.js'); for (const r of RACERS) if (!desbloqueado(PERFIL_VACIO, r.id)) fail('corredor bloqueado con perfil nuevo: ' + r.id); } // orden del jefe: todos libres
+{ const rico = { ...PERFIL_VACIO, dolares: 9999 }, c = comprarPersonaje(rico, 'diego'); if (c.ok || c.perfil.dolares !== 9999) fail('no se cobra por un corredor que ya es libre'); }
 if (nivelMaestria(29) !== 0 || nivelMaestria(30) !== 1 || nivelMaestria(100) !== 2 || nivelMaestria(250) !== 3) fail('maestría');
 {
   const mapa = { sbrPerfil: JSON.stringify({ dolares: null, xp: 'x', mejoras: { velocidad: -1, salto: 9 }, desbloqueados: [1, 'diego'] }) };
@@ -121,9 +121,5 @@ console.log('OK: equipamiento P5');
   const p = sumarMaestria(sumarMaestria(PERFIL_VACIO, 'tusk', 20), 'tusk', 10), q = sumarMaestria(p, undefined, 5);
   if (p.maestria.tusk !== 30 || nivelStand(24) !== 0 || nivelStand(25) !== 1 || nivelStand(75) !== 2 || nivelStand(999) !== 3 || q !== p || PERFIL_VACIO.maestria) { console.error('FALLO perfil: maestría de Stand'); process.exit(1); }
 }
-// CC4: siguiente desbloqueo
-{ const { siguienteDesbloqueo, PERFIL_VACIO } = await import('../src/perfil.js'); const f = m => { console.error('FALLO perfil CC4:', m); process.exit(1); };
-  const p0 = { ...PERFIL_VACIO, xp: 100, dolares: 900, desbloqueados: [] }, s0 = siguienteDesbloqueo(p0, { diego: 'Diego Brando', valentine: 'Funny Valentine' });
-  if (!s0 || s0.id !== 'diego' || s0.falta.xp !== 200 || s0.falta.dolares !== 600) f('diego: ' + JSON.stringify(s0)); if (!/Diego Brando/.test(s0.texto) || !/Te faltan/.test(s0.texto)) f('texto ' + s0.texto);
-  const p1 = { ...p0, xp: 5000, dolares: 99999 }; if (siguienteDesbloqueo(p1) !== null) f('todo desbloqueado → null');
-  const p2 = { ...p0, xp: 400 }; if (siguienteDesbloqueo(p2).id !== 'valentine') f('tras Diego (rango 1) apunta a Valentine'); console.log('OK: siguiente desbloqueo'); }
+// CC4: sin corredores bloqueados no hay «Te faltan…»
+{ const { siguienteDesbloqueo, PERFIL_VACIO } = await import('../src/perfil.js'); if (siguienteDesbloqueo({ ...PERFIL_VACIO }) !== null) { console.error('FALLO perfil CC4: no debería quedar nadie por desbloquear'); process.exit(1); } console.log('OK: siguiente desbloqueo (nadie bloqueado)'); }

@@ -268,3 +268,4 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - 2026-12-24 (acabado): Post-proceso propio en un archivo, sin EffectComposer ni dependencias. Si el dispositivo no lo admite se dibuja directo.
 - 2026-12-24 (gradas): El público se anima en el shader (0 coste de CPU) y no proyecta sombra.
 - 2026-12-24 (llegada): Los resultados salen 3,4 s después de cruzar (o al tocar). Las pruebas e2e esperan a que se vea `#h-res`.
+- 2026-12-24 (orden del jefe): Diego y Valentine dejan de estar bloqueados. `BLOQUEO` vacío: ningún corredor cuesta dinero ni pide rango. No volver a bloquear.

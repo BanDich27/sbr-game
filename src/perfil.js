@@ -9,7 +9,7 @@ export const PERFIL_VACIO = { v: 1, dolares: 0, xp: 0, spinXp: 0, mejoras: { vel
 export const RANGOS = [[0, 'Novato'], [300, 'Jinete'], [800, 'Veterano'], [1600, 'As del galope'], [3000, 'Campeón'], [5000, 'Leyenda']];
 export const MEJORAS = { velocidad: 'Velocidad', resistencia: 'Resistencia', salto: 'Salto', manejo: 'Manejo' };
 export const MAX_MEJORA = 5;
-export const BLOQUEO = { diego: { rango: 1, precio: 1500 }, valentine: { rango: 3, precio: 4000 } };
+export const BLOQUEO = {}; // vacío por orden del jefe (2026-12-24): los 11 corredores están libres desde el principio. No volver a bloquear a nadie
 const copia = () => ({ ...PERFIL_VACIO, mejoras: { ...PERFIL_VACIO.mejoras }, desbloqueados: [], desafios: {}, logros: {}, cuadra: { comprados: ['propio'], puesto: 'propio' }, vestuario: { comprados: [], puesto: {} }, retos: {}, equipo: { comprados: [], puestos: [] } });
 const limpiaEquipo = e => { const ok = x => typeof x === 'string' && x in EQUIPO, c = Array.isArray(e?.comprados) ? [...new Set(e.comprados.filter(ok))] : [], p = Array.isArray(e?.puestos) ? [...new Set(e.puestos.filter(x => c.includes(x)))].slice(0, MAX_PUESTOS) : []; return { comprados: c, puestos: p }; };
 const claveTraje = k => { const [id, tr, ...r] = String(k).split(':'); return !r.length && Object.hasOwn(VESTUARIO, id) && (tr === 'alternativo' || tr === 'dorado'); };

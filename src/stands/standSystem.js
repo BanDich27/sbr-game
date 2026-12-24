@@ -69,7 +69,8 @@ export class StandSystem {
     }
     return best;
   }
-  add(r, e) { if (e.tipo === 'stun' && !r.fx.invuln) { const i = r.st.efectos.findIndex(x => x.tipo === 'suerte'); if (i >= 0) { r.st.efectos.splice(i, 1); this.events.push({ tipo: 'suerte', racer: r }); return false; } } // J2: el golpe de suerte anula el siguiente stun
+  add(r, e) { if (e.tipo === 'stun' && r.piedad) { if (r.gracia > 0) return false; e = { ...e, restante: Math.min(e.restante, 1.1) }; r.gracia = e.restante + 1.8; } // el jugador nunca queda clavado: aturdimientos cortos y un respiro entre golpes
+    if (e.tipo === 'stun' && !r.fx.invuln) { const i = r.st.efectos.findIndex(x => x.tipo === 'suerte'); if (i >= 0) { r.st.efectos.splice(i, 1); this.events.push({ tipo: 'suerte', racer: r }); return false; } } // J2: el golpe de suerte anula el siguiente stun
     if (e.tipo === 'stun' && (r.fx.invuln || r.st.efectos.some(x => x.tipo === 'invuln'))) return false; r.st.efectos.push(e); if (e.tipo === 'stun') { ganarSpin(r, -0.10); if (r.combo) r.combo.n = 0; } return true; }
   // P3: combos. Acertar con un slot distinto al anterior en <= 1.5 s sube n; mismo slot o tarde, n = 1.
   comboN(r) { const c = r.combo; return c && c.n > 0 && this.race.time - c.t <= 1.5 ? c.n : 0; }

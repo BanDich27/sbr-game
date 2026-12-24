@@ -37,6 +37,7 @@ export function siguienteConsejo(e, vistos = []) {
 }
 
 // JS8: banda de arranque con los 4 controles esenciales (teclas remapeadas). Puro.
-export function textoArranque(teclas = {}, nombre = c => String(c).replace(/^Key/, '').replace('ShiftLeft', 'Shift').replace('Space', 'Espacio')) {
-  return ['W galopa', nombre(teclas.sprint || 'ShiftLeft') + ' esprinta', nombre(teclas.salto || 'Space') + ' salta', nombre(teclas.stand || 'KeyE') + ' Stand'];
+export function textoArranque(teclas = {}, nombre = c => String(c).replace(/^Key/, '').replace('ShiftLeft', 'Shift').replace('Space', 'Espacio'), tactil = false) {
+  if (tactil) return ['◀ ▶ girar', '⤒ saltar', 'Girar + ⤒ derrapar', '» esprintar'];
+  const sal = nombre(teclas.salto || 'Space'); return ['W galopa', nombre(teclas.sprint || 'ShiftLeft') + ' esprinta', sal + ' salta', 'Girar + ' + sal + ' derrapa', nombre(teclas.stand || 'KeyE') + ' Stand'];
 }

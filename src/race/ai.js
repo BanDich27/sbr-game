@@ -7,6 +7,8 @@ import { construirSuperficies } from './terrain.js';
 import { iaDe } from '../data/ia.js';
 import { recolocar } from './recovery.js';
 import { coordBanda } from './bandas.js';
+import { seguirRuta } from './piezas.js';
+import { darTurbo } from './flujo.js';
 const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
 // IA de rivales: sigue la pista con carril propio, ritmo por stats y goma elástica suave.
 export function initAi(r, opts = { dificultad: 'normal', etapa: 0 }) {
@@ -14,6 +16,8 @@ export function initAi(r, opts = { dificultad: 'normal', etapa: 0 }) {
   r.maestria = D.maestria ?? 0; // H2b: maestría del Spin de la IA según dificultad
   r.ai = { carril: (Math.random() - 0.5) * 8, carrilObj: 0, dif: (lo + Math.random() * (hi - lo) + (opts.etapa || 0) * D.rampaEtapa) * (opts.progresivo ? factorEtapa(opts.etapa || 0) : 1), /* JS12 */ giro: 0, nombre: r.def.nombre, D, ruta: Math.random() < 0.4 ? 'atajo' : 'camino', atasco: 0 };
 }
+// Cada rival tiene sus manías: hasta 90 m de «me gusta más este paso», fijas por carrera. Así el pelotón se reparte por las rutas en vez de ir en fila.
+function gusto(r, b, h) { const g = (r.ai.gustos ||= new Map()); let v = g.get(h); if (v === undefined) { v = Math.random() * 90 + (h.ancho <= 12 ? 14 * (1 - r.def.stats.manejo) : 0); g.set(h, v); } return v; }
 // Y3b: coste extra de pisar una zona de evento (la IA la rodea, salvo los temerarios: salto siempre / agresividad > 1)
 function zonaCoste(race, x, z, P) { if (!race.zonas || P.salto || (P.agresividad || 1) > 1.2) return 0; for (const q of race.zonas.lista) if (Math.hypot(x - q.x, z - q.z) < q.r + 2) return 45; return 0; }
 export function aiInput(r, race, player, dt = 1 / 60) {
@@ -33,7 +37,7 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     track.atajos ||= (track.superficies ? [] : (construirSuperficies(track.stage, track), track.atajos)); const at = track.atajos.findIndex(q => r.t > q.desde - 0.01 && r.t < q.hasta);
     if (at >= 0) { a.tomar ||= {}; if (a.tomar[at] === undefined) a.tomar[at] = tomaAtajo(D0 === DIFICULTADES.dificil ? 'dificil' : D0 === DIFICULTADES.facil ? 'facil' : 'normal', r.stamina, Math.random()); if (a.tomar[at] && !(a.sinAtajoHasta > r.t)) { tx = track.atajos[at].b.x; tz = track.atajos[at].b.z; } }
   }
-  if (a.sinCampo > 0) a.sinCampo -= dt;
+  if (a.sinCampo > 0) a.sinCampo -= dt; a.frena = 0;
   const cercaMeta = track.campo && Math.hypot(track.meta.x - r.x, track.meta.z - r.z) < 45;
   if (cercaMeta) { const P = track.pts, N = P.length - 1, ex = P[N].x - P[N - 3].x, ez = P[N].z - P[N - 3].z, l = Math.hypot(ex, ez) || 1; tx = track.meta.x + ex / l * 15; tz = track.meta.z + ez / l * 15; } // M3: junto a la meta, directo a cruzar la línea (las sondas de muro chocaban con el fondo del embudo y daban media vuelta)
   else if (track.campo && (track.sinCamino || (a.ruta !== 'atajo' && !(a.sinCampo > 0)))) { // N1c: sin camino siempre campo de flujo (sin atajo ni objetivo en el eje) // M2: mapa abierto: sigue el campo de distancias (mejor de 9 direcciones a 30 u; las paredes cuentan como ∞)
@@ -57,19 +61,22 @@ export function aiInput(r, race, player, dt = 1 / 60) {
         for (const b of track.bandas || []) { if (!b.huecos.length) continue; const c = coordBanda(b, r.x, r.z), esp = (b.fondo || b.ancho || 20) / 2; if (c.v > esp + 4 || c.v < -140 || c.v < mejorV) continue; mejorB = { b, c, esp }; mejorV = c.v; }
         if (mejorB) {
           const { b, c, esp } = mejorB; let mh = null, mc = Infinity;
-          for (const h of b.huecos) { const px = b.cx + b.dx * h.u + b.nx * (esp + 14), pz = b.cz + b.dz * h.u + b.nz * (esp + 14), cost = Math.hypot(h.u - c.u, c.v) + C.restante(px, pz) - (a.huecoFijo === h ? 25 : 0) - (r.stamina < 0.5 && track.abrevaderos?.some(w => w.hueco === h && !w.usados.has(r)) ? 15 : 0); /* N4: compromiso con el hueco elegido (sin oscilar entre dos) */ if (cost < mc) { mc = cost; mh = h; } }
+          for (const h of b.huecos) { const px = b.cx + b.dx * h.u + b.nx * (esp + 14), pz = b.cz + b.dz * h.u + b.nz * (esp + 14), cost = Math.hypot(h.u - c.u, c.v) + C.restante(px, pz) + gusto(r, b, h) - (a.huecoFijo === h ? 25 : 0) - (r.stamina < 0.5 && track.abrevaderos?.some(w => w.hueco === h && !w.usados.has(r)) ? 15 : 0); /* N4: compromiso con el hueco elegido (sin oscilar entre dos) */ if (cost < mc) { mc = cost; mh = h; } }
           if (b.saltos?.length && (P.agresividad || 1) > 1.2 && r.speed >= 0.9 * r.maxSpeed(false) && r.stamina > 0.4) for (const sl of b.saltos) { // N4a2: la IA agresiva y rápida prefiere el salto si ahorra recorrido
             const px = b.cx + b.dx * sl.u + b.nx * (esp + 14), pz = b.cz + b.dz * sl.u + b.nz * (esp + 14), cost = Math.hypot(sl.u - c.u, c.v) + C.restante(px, pz) - 50; if (cost < mc) { mc = cost; mh = { tipo: 'salto', u: sl.u, ancho: sl.ancho }; } }
           if (mh) { a.huecoFijo = mh; a.bandaFija = b; }
           if (mh) {
-            const dentro = Math.abs(c.u - mh.u) <= mh.ancho / 2 + 2, vv = dentro ? esp + 14 : -esp - 16 - Math.min(26, Math.abs(c.u - mh.u) * 0.8); /* N4: más recorrido de alineación cuanto más torcido llega */ // alineado con el hueco: lo cruza; si no, va al punto de aproximación frente a él
-            tx = b.cx + b.dx * (dentro ? mh.u : mh.u) + b.nx * vv; tz = b.cz + b.dz * mh.u + b.nz * vv;
+            const err = Math.abs(c.u - mh.u), semi = mh.ancho / 2, cerca = c.v > -esp - 30 && c.v < -esp + 2; // N4b: cerca de la boca y torcido = frena y apunta al centro de la entrada (sin dar media vuelta)
+            if (err > Math.max(1.5, semi - 2) && cerca) a.frena = 1;
+            const vv = err <= Math.max(1.5, semi - 1.5) ? esp + 14 : cerca ? Math.min(-esp + 3, c.v + 8) : c.v >= -esp + 2 ? esp + 14 : -esp - 14 - Math.min(20, err * 0.6);
+            tx = b.cx + b.dx * mh.u + b.nx * vv; tz = b.cz + b.dz * mh.u + b.nz * vv;
+            if (c.v < -esp - 30) { const q = seguirRuta(track, r, mh); if (q) { tx = q.x; tz = q.z; } } // por el campo siguen las rutas (saltan vallas y pisan turbos como el jugador)
           }
-        }
+        } else { const q = seguirRuta(track, r, null); if (q) { tx = q.x; tz = q.z; } }
       }
     }
   }
-  if (P.desvioPartes && race.partes) { const pa = race.partes.find(q => !q.dueño && Math.hypot(q.x - r.x, q.z - r.z) < (track.campo ? Math.max(P.desvioPartes, 200) : P.desvioPartes)); if (pa && (!track.relieve || [0.25, 0.5, 0.75, 1].every(k => !track.relieve.muro(r.x + (pa.x - r.x) * k, r.z + (pa.z - r.z) * k)))) { tx = pa.x; tz = pa.z; } } // Pocoloco va a por las partes
+  if (P.desvioPartes && race.partes && !(a.sinCampo > 0) && !(a.sinDesvio > race.time)) { const pa = race.partes.find(q => !q.dueño && Math.hypot(q.x - r.x, q.z - r.z) < (track.campo ? Math.max(P.desvioPartes, 200) : P.desvioPartes)); if (pa && (!track.relieve || [0.25, 0.5, 0.75, 1].every(k => !track.relieve.muro(r.x + (pa.x - r.x) * k, r.z + (pa.z - r.z) * k)))) { tx = pa.x; tz = pa.z; } } // Pocoloco va a por las partes
   if (r.st?.def?.rol === 'melee' && race.state === 'carrera' && r.st.cd <= 0 && !r.fx.stun) { // J3b: el melee se pega al rival más cercano (< 30 u) cuando tiene el golpe listo
     let mo = null, md = 30; for (const o of race.racers) { if (o === r || o.eliminado || o.finished || (r.bando && o.bando === r.bando)) continue; const dd = Math.hypot(o.x - r.x, o.z - r.z); if (dd < md && (o.t - r.t) * track.length > -3) { md = dd; mo = o; } } // solo rivales por delante o a la par: así nunca se persiguen en círculo
     if (mo && md > 5) { const lim = track.ancho / 2 + 2; track.pointAt(Math.min(1, mo.t), tmp); track.tangentAt(Math.min(1, mo.t), tan); const off = (mo.x - tmp.x) * -tan.z + (mo.z - tmp.z) * tan.x, k = Math.max(-lim, Math.min(lim, off)) - off; tx = mo.x - tan.z * k; tz = mo.z + tan.x * k; } // QA-124: el objetivo se recorta al ancho de la pista
@@ -92,19 +99,23 @@ export function aiInput(r, race, player, dt = 1 / 60) {
   // QA-130: ni terminados, ni eliminados, ni aturdidos cuentan como parados
   a.parado = r.speed < 2 && race.state === 'carrera' && !r.finished && !r.eliminado && !r.fx.stun ? (a.parado || 0) + dt : 0;
   if (track.campo && race.state === 'carrera' && !r.finished && !r.eliminado) { // M3: rebotando contra rocas lejos del camino (se mueve pero no avanza: < 6 u en 4 s) → vuelve al camino
-    if (!a.pRef || Math.hypot(r.x - a.pRef.x, r.z - a.pRef.z) > 6) a.pRef = { x: r.x, z: r.z, t: 0 }; else if ((a.pRef.t += dt) > 4) { recolocar(r, track, a.seguro); a.pRef = null; a.sinCampo = 3; }
+    if (!a.pRef || Math.hypot(r.x - a.pRef.x, r.z - a.pRef.z) > 6) a.pRef = { x: r.x, z: r.z, t: 0 }; else if ((a.pRef.t += dt) > 4) { a.sinDesvio = race.time + 12; recolocar(r, track, a.seguro); a.pRef = null; a.sinCampo = 3; }
   }
   if (track.sinCamino && race.state === 'carrera') { a.tSeg = (a.tSeg || 0) + dt; if (a.tSeg > 0.5 && r.speed > 3 && !track.relieve?.muro(r.x, r.z) && ![[6, 0], [-6, 0], [0, 6], [0, -6]].some(([dx, dz]) => track.relieve?.muro(r.x + dx, r.z + dz)) /* N4: no a menos de 6 u de un muro (el borde del barranco atrapaba) */ && !(race.rejilla?.cerca(r.x, r.z, 5).length)) { a.seguro = { x: r.x, z: r.z }; a.tSeg = 0; } } // N1c: última posición segura
-  if (a.parado > 3 && track.campo) { recolocar(r, track, a.seguro); a.parado = 0; a.sinCampo = 3; } // M2: pegado a una pared > 3 s → vuelve al camino
+  if (a.parado > 3 && track.campo) { a.sinDesvio = race.time + 12; recolocar(r, track, a.seguro); a.parado = 0; a.sinCampo = 3; } // M2: pegado a una pared > 3 s → vuelve al camino
   if (a.atasco > 2) { a.ruta = 'camino'; a.atasco = 0; a.sinCampo = 4; /* M2: tras un atasco vuelve al camino unos segundos */ a.sinAtajoHasta = r.t + 0.1; } // QA-82: atascada → abandona también el atajo de riesgo
   // QA-68: sin progreso real (rebotes contra obstáculos) durante 3 s => vuelve al camino aunque la velocidad no sea nula
   if (race.state === 'carrera') { if (a.tRef === undefined || r.t - a.tRef > 0.003) { a.tRef = r.t; a.tSin = 0; } else if ((a.tSin += dt) > 3) { a.ruta = 'camino'; a.sinAtajoHasta = r.t + 0.1; a.carrilObj = 0; a.tSin = 0; a.tRef = r.t; } }
   a.giro += (Math.max(-1, Math.min(1, d * 3)) - a.giro) * 0.3;
+  if (race.state === 'carrera' && !r.finished) { // derrape de la IA: tras una curva sostenida suelta un turbo según su nivel
+    if (Math.abs(a.giro) > 0.45 && r.speed > 14) a.tCurva = (a.tCurva || 0) + dt; else { if (a.tCurva > 0.75 && Math.random() < (D0.standIA ?? 0.6)) darTurbo(r, a.tCurva > 1.5 ? 2 : 1, 'derrape'); a.tCurva = 0; }
+  }
   let dif = a.dif;
   const gap = (r.t - player.t) * track.length;
   const D = a.D || DIFICULTADES.normal;
-  if (gap < -150) dif *= 1 + D.goma; else if (gap > 150) dif *= 1 - D.goma;
-  const target = r.maxSpeed(false) * dif * (P.cauto && Math.abs(a.giro) > 0.5 ? 0.93 : 1); // Mountain Tim frena en curvas cerradas
+  dif *= 1 - D.goma * 2.2 * Math.max(-1, Math.min(1, gap / 220)); // goma elástica continua: mantiene el pelotón junto (antes solo actuaba a > 150 m y de golpe)
+  if (r.t > 0.88) dif *= 1 + D.goma * 0.6; // el último pique
+  const target = (a.frena ? Math.min(13, r.maxSpeed(false)) : r.maxSpeed(false)) * dif * (P.cauto && Math.abs(a.giro) > 0.5 ? 0.93 : 1); // Mountain Tim frena en curvas cerradas
   const ahead = race.racers.some(o => o !== r && o.t > r.t && (o.t - r.t) * track.length < 10);
   let sprint = r.stamina > 0.6 && (r.stamina >= 0.35 || r.t > 0.9) && (r.t > 0.75 || (ahead && (D !== DIFICULTADES.dificil || Math.abs(a.giro) < 0.2)));
   if (P.sprintInicio === false && r.t < 0.35) sprint = false; if (P.remate && r.t > 0.6 && r.stamina > 0.3) sprint = true; // Sandman: corredor de fondo
@@ -145,5 +156,6 @@ export function aiInput(r, race, player, dt = 1 / 60) {
     if (amenaza && Math.random() > D.error) bloqueo = true;
     else if (amenaza && Math.random() < 0.5 * (1 - D.error)) dash = Math.random() < 0.5 ? -1 : 1;
   }
-  return { salto, acel: r.speed < target ? 1 : 0, giro: a.giro * (r.terreno?.tipo === 'hielo' ? 0.7 : 1), sprint, stand: !!quiere, mov, golpe, bloqueo, dash };
+  if (a.frena) sprint = false;
+  return { salto, acel: a.frena && r.speed > target + 3 ? -1 : r.speed < target ? 1 : 0, giro: a.giro * (r.terreno?.tipo === 'hielo' ? 0.7 : 1), sprint, stand: !!quiere, mov, golpe, bloqueo, dash };
 }

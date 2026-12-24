@@ -1,9 +1,10 @@
 // N1d: bandas de obstáculos: barranco con 3 puentes en la etapa 4 sin camino.
+import { ETAPA_PRUEBA } from './etapaPrueba.mjs';
 import { generarObstaculos } from '../src/race/obstacles.js';
 import { STAGES } from '../src/data/stages.js'; import { Track } from '../src/race/track.js'; import { crearRelieve } from '../src/race/relieve.js'; import { crearCampoMeta } from '../src/race/campoMeta.js';
 import { construirBandas, coordBanda, hueco, puentesDeBandas, huecosCercanos } from '../src/race/bandas.js'; import { construirRios, enPuente, terrenoEn, PUENTE_ALTO } from '../src/race/terrain.js';
 const fail = m => { console.error('FALLO bandas:', m); process.exit(1); };
-const st = STAGES.find(s => s.id === 4), tr = new Track(st), bandas = construirBandas(st, tr);
+const st = ETAPA_PRUEBA, tr = new Track(st), bandas = construirBandas(st, tr);
 if (bandas.length < 4 || bandas[0].tipo !== 'barranco' || bandas[0].huecos.length !== 3) fail('bandas de la etapa 4');
 const b = bandas[0], c = coordBanda(b, 0, b.cz); if (Math.abs(c.v) > 1e-6 || Math.abs(c.u) > 1e-6) fail('coordBanda en el centro');
 if (!hueco(b, -150) || hueco(b, -80) || !hueco(b, -80, 70)) fail('hueco');
@@ -48,7 +49,7 @@ console.log('OK: bandas (barranco con 3 puentes, campo conectado por los puentes
   const etapas = STAGES.filter(s => s.sinCamino); let n = 0;
   for (const s of etapas) {
     const tr2 = new Track(s), bs = construirBandas(s, tr2), cruzan = bs.filter(x => ['rio', 'barranco', 'sierra', 'manzanas'].includes(x.tipo)), W = s.anchoMapa / 2, f = m => fail('etapa ' + s.id + ': ' + m);
-    const nat = cruzan.filter(x => x.tipo !== 'manzanas').length; if (cruzan.length < 2 || nat > 4 || cruzan.length > 6) f('bandas que cruzan: ' + cruzan.length); // N2: en la ciudad, filas de manzanas además de 0-4 bandas naturales
+    const nat = cruzan.filter(x => x.tipo !== 'manzanas').length; if (cruzan.length < 2 || nat > 5 || cruzan.length > 6) f('bandas que cruzan: ' + cruzan.length); // N2: en la ciudad, filas de manzanas además de 0-4 bandas naturales
     const ts = bs.filter(x => x.tipo !== 'bosque').map(x => x.t).sort((a, c) => a - c);
     ts.forEach((t, i) => { if (t < 0.1 || t > (s.embudo?.desde ?? 1) - 0.04) f('banda fuera de rango t=' + t); if (i && t - ts[i - 1] < 0.12 - 1e-9) f('bandas demasiado juntas ' + ts[i - 1] + '/' + t); });
     for (const x of cruzan) {

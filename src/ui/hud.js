@@ -5,6 +5,7 @@ import { actualizarReto } from '../desafio.js';
 const esRetoDia = () => { try { return sessionStorage.getItem('sbrReto') === '1'; } catch { return false; } };
 import { medallaDeTiempo, MEDALLAS_TIEMPO, ESTRELLAS } from '../data/medallasTiempo.js';
 import { STAGES } from '../data/stages.js';
+import { ULTIMA_ETAPA_CAMPEONATO } from '../race/stageRun.js';
 import { ROLES } from '../data/stands.js';
 import { puntosEquipo, BANDOS, bandoDe } from '../data/bandos.js';
 import { premioRacha, NOMBRES as NOMBRES_RACHA } from '../race/rachaAdelantos.js';
@@ -56,7 +57,7 @@ export class Hud {
     this.map = track ? new Minimap(track, this.el) : null;
     const q = id => this.el.querySelector(id);
     this.t = q('#h-t'); this.pos = q('#h-pos'); this.vel = q('#h-vel'); this.bar = q('#h-bar i');
-    this.metaF = q('#h-meta span'); this.metaT = q('#h-meta em'); this.mira = q('#h-mira'); this.fijo = q('#h-fijo'); this.cnt = q('#h-cnt'); this.ico = q('#h-st2'); this.spin = (() => { const d = document.createElement('div'); d.id = 'h-spin'; d.style.cssText = 'position:absolute;bottom:2px;left:12px;width:240px;height:10px;border:2px solid #fff;background:#0007;font:bold 9px sans-serif;color:#fff;line-height:10px;text-align:center;overflow:hidden'; d.innerHTML = '<i style="position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#b8860b,#ffd700,#fff6b0)"></i><span style="position:relative;text-shadow:0 0 2px #000">SPIN</span>'; this.el.appendChild(d); return d; })(); this.poderes = (() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;bottom:-26px;left:12px;font:bold 18px sans-serif;display:none'; d.innerHTML = '<span title="Ojos del Santo">◉</span> <span title="Brazo del Santo">✋</span> <span title="Corazón del Santo">♥</span>'; this.el.appendChild(d); return d; })(); this.movs = [1, 2, 3].map(i => { const d = document.createElement('div'); d.className = 'h-mov'; d.style.cssText = `position:absolute;bottom:49px;left:${12 + i * 66}px;width:56px;height:56px;border-radius:50%;border:3px solid #fff;overflow:hidden;text-align:center;line-height:50px;font-size:14px;background:#888;display:none;transition:transform .15s`; d.innerHTML = '<span></span><b style="position:absolute;left:0;right:0;bottom:0;background:#000a"></b><small style="position:absolute;left:0;right:0;bottom:-2px;font-size:9px;line-height:11px;text-shadow:0 0 3px #000"></small>'; this.el.appendChild(d); const l = document.createElement('div'); l.className = 'h-lab'; l.style.cssText = `position:absolute;bottom:37px;left:${12 + i * 66 - 4}px;width:64px /* revisión visual: etiqueta entre el círculo y la barra, sin pisarla */;text-align:center;font:bold 11px sans-serif;color:#fff;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;display:none;pointer-events:none`; this.el.appendChild(l); d.lab = l; return d; }); this.shout = q('#h-shout'); this.res = q('#h-res'); this.table = q('table'); this.shown = false; this.premiado = false;
+    this.metaF = q('#h-meta span'); this.metaT = q('#h-meta em'); this.mira = q('#h-mira'); this.fijo = q('#h-fijo'); this.cnt = q('#h-cnt'); this.ico = q('#h-st2'); this.spin = (() => { const d = document.createElement('div'); d.id = 'h-spin'; d.style.cssText = 'position:absolute;bottom:2px;left:12px;width:240px;height:10px;border:2px solid #fff;background:#0007;font:bold 9px sans-serif;color:#fff;line-height:10px;text-align:center;overflow:hidden'; d.innerHTML = '<i style="position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#b8860b,#ffd700,#fff6b0)"></i><span style="position:relative;text-shadow:0 0 2px #000">SPIN</span>'; this.el.appendChild(d); return d; })(); this.poderes = (() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;bottom:-26px;left:12px;font:bold 18px sans-serif;display:none'; d.innerHTML = '<span title="Ojos del Santo">◉</span> <span title="Brazo del Santo">✋</span> <span title="Corazón del Santo">♥</span>'; this.el.appendChild(d); return d; })(); this.movs = [1, 2, 3].map(i => { const d = document.createElement('div'); d.className = 'h-mov m' + i; d.style.cssText = `position:absolute;bottom:49px;left:${12 + i * 66}px;width:56px;height:56px;border-radius:50%;border:3px solid #fff;overflow:hidden;text-align:center;line-height:50px;font-size:14px;background:#888;display:none;transition:transform .15s`; d.innerHTML = '<span></span><b style="position:absolute;left:0;right:0;bottom:0;background:#000a"></b><small style="position:absolute;left:0;right:0;bottom:-2px;font-size:9px;line-height:11px;text-shadow:0 0 3px #000"></small>'; this.el.appendChild(d); const l = document.createElement('div'); l.className = 'h-lab'; l.style.cssText = `position:absolute;bottom:37px;left:${12 + i * 66 - 4}px;width:64px /* revisión visual: etiqueta entre el círculo y la barra, sin pisarla */;text-align:center;font:bold 11px sans-serif;color:#fff;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;display:none;pointer-events:none`; this.el.appendChild(l); d.lab = l; return d; }); this.shout = q('#h-shout'); this.res = q('#h-res'); this.table = q('table'); this.shown = false; this.premiado = false;
     this.gc = q('#h-gc'); this.next = q('#h-next'); q('#h-rep').onclick = onRepeat;
     if ('ontouchstart' in window || navigator.maxTouchPoints > 0) { // en táctil, los botones ocupan la esquina inferior: se sube el HUD de habilidades
       const st = document.createElement('style'); st.textContent = '#h-vel{bottom:auto !important;top:calc(170px / var(--hud-escala,1)) !important;left:12px !important;right:auto !important}#h-st2,.h-mov{bottom:calc(214px / var(--hud-escala,1)) !important;width:44px !important;height:44px !important;line-height:36px !important;font-size:12px !important}#h-st2{left:8px !important}#h-rol{bottom:calc(262px / var(--hud-escala,1)) !important;left:8px !important}#h-bar{bottom:calc(192px / var(--hud-escala,1)) !important;left:8px !important;width:200px !important}@media (orientation:portrait){#h-vel{top:auto !important;bottom:calc(192px / var(--hud-escala,1)) !important;left:216px !important;font-size:22px !important}}@media (max-height:500px){#h-vel{top:auto !important;bottom:calc(188px / var(--hud-escala,1)) !important;left:216px !important}}'; this.el.appendChild(st);
@@ -82,7 +83,7 @@ export class Hud {
         }
         store.remove('sbrPlayer'); store.remove('sbrCamp'); location.reload(); return;
       }
-      const ultima = camp.etapaActual >= 4, id = store.get('sbrPlayer'), tiempos = {}, mi = this.lastRes.find(r => r.id === id);
+      const ultima = camp.etapaActual >= ULTIMA_ETAPA_CAMPEONATO, id = store.get('sbrPlayer'), tiempos = {}, mi = this.lastRes.find(r => r.id === id);
       if (mi && mi.finished) { tiempos[camp.etapaActual + 1] = mi.time; guardarRecords(registrarTiempoModo(leerRecords(), 'campeonato', store.get('sbrDif'), camp.etapaActual + 1, mi.time, id).records); }
       const med = {}; if (mi && mi.finished) { const puesto = 1 + this.lastRes.filter(r => r.finished && r.time < mi.time).length; med[camp.etapaActual + 1] = medallaDePuesto(puesto); }
       if (ultima) {
@@ -119,23 +120,23 @@ export class Hud {
     if (this.map) { this.map.show(race.state !== 'resultados'); this.map.update(race, player, dt); }
     const mx = race.track.meta.x - player.x, mz = race.track.meta.z - player.z;
     this.metaF.style.transform = `rotate(${Math.atan2(Math.sin(player.heading) * mz - Math.cos(player.heading) * mx, Math.cos(player.heading) * mz + Math.sin(player.heading) * mx)}rad)`;
-    this.metaT.textContent = `Meta: ${Math.round(Math.hypot(mx, mz))} m`;
+    this.metaT.textContent = `${Math.round(Math.hypot(mx, mz)).toLocaleString('es')} m`;
     { // X8b: rombo dorado en la brújula con la distancia a la parte libre más cercana (< 150 u)
       let m = null, md = 150; for (const pa of race.partes || []) if (!pa.dueño) { const dd = Math.hypot(pa.x - player.x, pa.z - player.z); if (dd < md) { md = dd; m = pa; } }
       if (m) { const ang = Math.atan2(Math.sin(player.heading) * (m.z - player.z) - Math.cos(player.heading) * (m.x - player.x), Math.cos(player.heading) * (m.z - player.z) + Math.sin(player.heading) * (m.x - player.x)); this.metaT.textContent += ` · 🦴 ${['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'][Math.round(((ang % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / (Math.PI / 4)) % 8]} ${Math.round(md)} m`; this.metaT.style.color = ''; }
     }
     this.t.textContent = fmt(race.time);
-    this.pos.textContent = `${race.position(player)}º / ${race.racers.length}`;
+    { const po = race.position(player), n = race.racers.filter(r => !r.eliminado).length; if (po !== this._po || n !== this._n) { const a = this._po; this._po = po; this._n = n; this.pos.innerHTML = `${po}<sup>º</sup><small>/${n}</small>`; this.pos.classList.toggle('p1', po === 1); if (a && race.state === 'carrera') { this.pos.classList.remove('sube', 'baja'); void this.pos.offsetWidth; this.pos.classList.add(po < a ? 'sube' : 'baja'); } } }
     if (this.modo === 'relevos') { // W8b: clasificación por equipos en vivo (3 chips arriba al centro)
       if (!this.eqEl) { const d = document.createElement('div'); d.style.cssText = 'position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:8px;font:bold 14px sans-serif;text-shadow:0 0 3px #000'; this.el.appendChild(d); this.eqEl = d; }
       const orden = race.racers.slice().sort((x, y) => (y.finished - x.finished) || (x.finished ? x.time - y.time : y.t - x.t)), eq = puntosEquipo(orden.map(r => ({ id: r.def.id })));
       const mio = bandoDe(player.def.id), txt = eq.map(e => `<span style="padding:2px 8px;border-radius:10px;background:#0008;border:2px solid ${BANDOS[e.bando].color};${e.bando === mio ? 'color:#fff' : 'color:#ccc'}">${BANDOS[e.bando].nombre} ${e.puntos}</span>`).join('');
       if (this.eqTxt !== txt) { this.eqTxt = txt; this.eqEl.innerHTML = txt; }
     }
-    this.vel.textContent = `${Math.round(Math.max(0, player.speed) * 3.6)} km/h`;
+    { const v = Math.round(Math.max(0, player.speed) * 3.6); if (v !== this._v) { this._v = v; this.vel.innerHTML = v + '<small>km/h</small>'; } }
     this.bar.style.width = `${player.stamina * 100}%`;
     this.bar.style.background = opts.daltonico ? (player.exhausted ? 'repeating-linear-gradient(45deg,#8a2be2,#8a2be2 6px,#2b1450 6px,#2b1450 12px)' : player.sprinting ? '#ff9a00' : '#1e88e5') : player.exhausted ? '#c33' : player.sprinting ? '#fc3' : '#3c3'; // S9: azul / naranja / morado rayado
-    this.cnt.textContent = race.label;
+    if (this.cnt.textContent !== race.label) { this.cnt.textContent = race.label; this.cnt.classList.remove('n'); if (race.label) { void this.cnt.offsetWidth; this.cnt.classList.add('n'); } }
     const st = player.st, ab = st?.def;
     this.ico.style.display = ab && ab.tipo === 'activo' ? 'block' : 'none';
     if (!this.rolEl) { const d = document.createElement('div'); d.id = 'h-rol'; d.style.cssText = 'position:absolute;bottom:108px;left:12px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;text-align:center;font:bold 13px/18px sans-serif;color:#fff;text-shadow:0 0 2px #000'; this.el.appendChild(d); this.rolEl = d; } // J5: icono de rol
@@ -143,7 +144,7 @@ export class Hud {
     this.ico.style.borderColor = ab?.efecto?.opciones && race.stands.pulsoHeyYa(race.clock || 0).verde ? '#3f3' : '#fff'; // Hey Ya!: verde = momento óptimo
     if (ab) {
       const col = ab.visual ? '#' + ab.visual.color.toString(16).padStart(6, '0') : '#888';
-      this.ico.style.background = col; txt(this.ico.firstChild, nombreTecla(opts.teclas?.stand || 'KeyE') + '·' + abrev(ab.nombre, 5));
+      this.ico.style.background = col; txt(this.ico.firstChild, nombreTecla(opts.teclas?.stand || 'KeyE'));
       this.ico.lastChild.style.height = `${Math.min(100, st.cd / (ab.cooldown || 1) * 100)}%`; anilloTactil('tq-e', st.cd / (ab.cooldown || 1)); // BB2
     }
     { // H8: poderes de las partes del Cadáver que tiene el jugador
@@ -177,14 +178,14 @@ export class Hud {
       this.shown = true; this.res.style.display = 'block'; { const im = this.res.querySelector('#h-podio'), top = race.results().filter(r => !r.eliminado).slice(0, 3).map(r => r.def.id); if (im && top.length >= 3 && !opts.reducirDestellos) { const u = podioImagen(top); if (u) { im.src = u; im.style.display = 'block'; } } } this.el.classList.add('fin'); document.body.classList.add('fin-carrera'); // X5: resultados sin barra de habilidades ni controles táctiles
       const tituloJ = tituloDe(leerPerfil(), mesDe(fechaHoy()));
       this.table.innerHTML = race.results().map((r, i, arr) =>
-        `<tr><td>${r.finished ? 1 + arr.filter(o => o.finished && o.time < r.time).length : i + 1}º</td><td>${r.def.nombre}${r.maestroRacha ? " ★" : ""}${r.def.id === store.get('sbrPlayer') && tituloJ ? '<br><small style="color:#ffd34a">«' + tituloJ + '»</small>' : ''}${r.def.id === store.get('sbrPlayer') && r.finished ? ' ' + ({ oro: '🥇', plata: '🥈', bronce: '🥉' }[medallaDePuesto(1 + arr.filter(o => o.finished && o.time < r.time).length)] || '') : ''}</td><td>${r.eliminado ? 'ELIMINADO' : r.finished ? fmt(r.time) : r.estimado ? '≈' + fmt(r.time) : '—'}</td></tr>`).join('');
+        `<tr${r.def.id === store.get('sbrPlayer') ? ' class="yo"' : ''}><td>${r.finished ? 1 + arr.filter(o => o.finished && o.time < r.time).length : i + 1}º</td><td>${r.def.nombre}${r.maestroRacha ? " ★" : ""}${r.def.id === store.get('sbrPlayer') && tituloJ ? '<br><small style="color:#ffd34a">«' + tituloJ + '»</small>' : ''}${r.def.id === store.get('sbrPlayer') && r.finished ? ' ' + ({ oro: '🥇', plata: '🥈', bronce: '🥉' }[medallaDePuesto(1 + arr.filter(o => o.finished && o.time < r.time).length)] || '') : ''}</td><td>${r.eliminado ? 'ELIMINADO' : r.finished ? fmt(r.time) : r.estimado ? '≈' + fmt(r.time) : '—'}</td></tr>`).join('');
       const nom = id => race.racers.find(r => r.def.id === id).def.nombre + (race.racers.find(r => r.def.id === id).maestroRacha ? " ★" : "");
       { // Z5: objetivo de etapa del campeonato (solo el jugador)
         const rr = race.results(), pl0 = rr.find(r => !r.ai) || rr[0], nem = this.modo === 'campeonato' ? nemesisDe(this.camp.nemesis) : null, iP = rr.indexOf(pl0), iN = nem ? rr.findIndex(r => r.def.id === nem) : -1;
         this.objetivoOk = this.modo === 'campeonato' && cumpleObjetivo(objetivoDe(this.camp.semilla, this.camp.etapaActual), { sprintPts: pl0.sprintPts, sprintsOro: pl0.sprintsOro, stamina: pl0.stamina, partes: pl0.partes, aciertos: pl0.aciertos, zonaGolpes: pl0.zonaGolpes, delanteNemesis: iN >= 0 && iP < iN, finished: pl0.finished });
         this.lastRes = rr.map(r => ({ id: r.def.id, finished: (r.finished || !!r.estimado) && !r.eliminado, time: r.time, partes: r.partes || 0, sprintPts: r.sprintPts || 0, objetivo: r === pl0 && this.objetivoOk }));
       }
-      const ult = this.camp.etapaActual >= 4, camp0 = this.modo === 'campeonato', gc = camp0 ? this.camp.vistaPrevia(this.lastRes) : [], prev = camp0 ? this.camp.general() : [];
+      const ult = this.camp.etapaActual >= ULTIMA_ETAPA_CAMPEONATO, camp0 = this.modo === 'campeonato', gc = camp0 ? this.camp.vistaPrevia(this.lastRes) : [], prev = camp0 ? this.camp.general() : [];
       if (camp0) this.gc.innerHTML = `<h2>${ult ? 'Ganador del Steel Ball Run: ' + nom(gc[0].id) : 'Clasificación general'}</h2><table>` +
         gc.map((g, i) => { // Z5b/AA4: flecha de puestos ganados/perdidos respecto a la general previa, puntos de la etapa y némesis resaltado
           const antes = prev.findIndex(p => p.id === g.id), d = antes - i, ganado = g.puntos - (prev[antes]?.puntos || 0), nem = this.camp.nemesis && nemesisDe(this.camp.nemesis) === g.id;

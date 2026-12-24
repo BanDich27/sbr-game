@@ -1,7 +1,7 @@
 import { puntosPorPuesto, STAGES } from '../data/stages.js';
 import { PREMIO_OBJETIVO } from './objetivos.js';
 // Campeonato: puntos y tiempo total acumulados entre etapas (lógica pura, serializable).
-export const ULTIMA_ETAPA_CAMPEONATO = 4; // el campeonato dura 5 etapas (índices 0-4)
+export const ULTIMA_ETAPA_CAMPEONATO = STAGES.length - 1; // el campeonato recorre TODAS las etapas y acaba en Nueva York (antes se cortaba en la 5.ª)
 export const RACHA_MAESTRO = 3;
 export class Campeonato {
   constructor(ids, estado) {

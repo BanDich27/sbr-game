@@ -17,7 +17,7 @@ import { buildHazards, buildZonas } from './render/hazardsFx.js';
 import { derivaViento } from './race/hazards.js';
 import { MATERIAL_MOVIL } from './render/modelos.js';
 import { Sfx } from './audio.js';
-import { setupTouch, mostrarTactilArena } from './ui/touch.js';
+import { setupTouch, mostrarTactilArena, sincronizarSprint } from './ui/touch.js';
 import { Dust } from './render/dust.js';
 import { decidirCalidad, pasoResolucion, estadoResolucion, NIVELES_RESOLUCION, debeDibujar, TOPE_FPS } from './calidad.js';
 import { siguienteConsejo, textoConsejo, textoArranque } from './tutorial.js';
@@ -66,6 +66,11 @@ import { buildAbrevaderos } from './render/abrevaderosBloque.js';
 import { buildAsentamientos } from './render/asentamientosBloque.js';
 import { buildHitos } from './render/hitosBloque.js';
 import { Ambiente } from './audio/ambiente.js';
+import { Espectaculo } from './render/espectaculo.js';
+import { materialAgua } from './render/agua.js';
+import { HudFlujo } from './ui/hudFlujo.js';
+import { vmaxDe, estilo, darTurbo } from './race/flujo.js';
+import { piezasDe } from './race/piezas.js';
 import { buildSaltos } from './render/saltosBloque.js';
 import { buildPlazas } from './render/plazasBloque.js';
 import { buildCharcas } from './render/charcasBloque.js';
@@ -105,8 +110,6 @@ renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 renderer.domElement.addEventListener("webglcontextlost", e => e.preventDefault()); // DD10: permite que el contexto WebGL se restaure solo (si no, la pantalla se queda en negro)
 renderer.setSize(innerWidth, innerHeight);
 document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff, 0x886644, 1.1));
-const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(30, 50, 10); scene.add(sun);
 
 const _M = [['inicio', performance.now()]], marca = n => _M.push([n, performance.now()]); // BB8: desglose de la carga (visible con ?debug)
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), materialSuelo(stage)); // O21
@@ -117,14 +120,14 @@ const trackG = track.buildMesh(); scene.add(trackG); marca('pista');
 const obsG = buildObstacles(generarObstaculos(track.stage, track)); scene.add(obsG);
 
 // Mar al oeste (plano azul)
-const sea = new THREE.Mesh(new THREE.PlaneGeometry(600, 2200), new THREE.MeshLambertMaterial({ color: 0x2f8fd0 }));
-sea.rotation.x = -Math.PI / 2; if (track.sinCamino) sea.position.set(track.limites.xMin - 300, 0.02, stage.largo / 2); else sea.position.set(-340, 0.02, 700); // N2: sin camino, el mar queda fuera del mapa (al oeste) if (stage.id === 1) scene.add(sea);
+const sea = new THREE.Mesh(new THREE.PlaneGeometry(600, 2200), materialAgua(0x2a9ad8, { claro: 0x9be8f0, escala: 0.55 }));
+sea.rotation.x = -Math.PI / 2; if (track.sinCamino) sea.position.set(track.limites.xMin - 300, 0.02, stage.largo / 2); else sea.position.set(-340, 0.02, 700); if (stage.id === 1) scene.add(sea); // N2: sin camino, el mar queda fuera del mapa (al oeste)
 
 const decorG = buildDecor(stage, track); scene.add(decorG); marca('decorado');
 const chev = buildChevrones(track); if (chev) scene.add(chev);
 // M1d: mapa abierto con relieve: terreno 3D por trozos en vez del plano; todo lo construido a y = 0 se asienta en el suelo
 const alt = (x, z) => relieve ? relieve.altura(x, z) : 0;
-const NIEBLA = relieve ? [120, 520, 80, 360] : [60, 260, 40, 180]; // near, far, near baja, far baja (M1d: 520 u en mapa abierto)
+const NIEBLA = relieve ? [150, 640, 80, 360] : [60, 260, 40, 180]; // near, far, near baja, far baja (M1d: 520 u en mapa abierto)
 if (relieve) { track.campo = crearCampoMeta(stage, track, relieve); ground.material = new THREE.MeshLambertMaterial({ color: stage.suelo }); ground.position.y = -8; scene.add(buildTerreno(stage, track, relieve)); { const caras = buildCaras(stage, track, relieve); if (caras) scene.add(caras); } if (relieve.manzanas?.length) scene.add(buildManzanas(relieve.manzanas, stage.id, stage.largo)); asentar(trackG, relieve); asentar(obsG, relieve); asentar(decorG, relieve, 0.1, true); if (track.rios?.puentes?.length) scene.add(buildPuentes(track.rios.puentes)); if (track.sinCamino) for (const o of [buildCalles(stage, track, alt), buildBalizas(stage, track, alt), buildAbrevaderos(stage, track, alt), buildAsentamientos(stage, track, alt), buildHitos(stage, track, alt), buildCharcas(track, alt), buildPlazas(stage, track, alt), buildSaltos(track, alt)]) if (o) scene.add(o); } // N3g/N3h: calles de NY y balizas de huecos
 
 marca('terreno+obstáculos'); // BB8
@@ -199,10 +202,10 @@ function arenaFrame(dt) {
   } else { arenaPausa = 2.5; aviso(res.ganadorAsalto === player ? '¡ASALTO PARA TI!' : res.ganadorAsalto ? 'Asalto para el rival' : 'Empate', 3); }
 }
 const avisoEl = document.createElement('div'); document.body.appendChild(avisoEl);
-avisoEl.style.cssText = 'position:fixed;top:22%;left:0;right:0;text-align:center;font:900 40px sans-serif;color:#ffe070;-webkit-text-stroke:2px #000;text-shadow:0 0 10px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s';
+avisoEl.style.cssText = 'position:fixed;top:22%;left:0;right:0;text-align:center;font:italic 800 44px Barlow,sans-serif;color:#ffe9b0;text-shadow:0 3px 0 #000c,0 0 14px #000a;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s';
 const now2 = () => performance.now() / 1000; let recordT = 0, lastAviso = 0, shake = 0, tropPrev = 0;
-const vivosEl = document.createElement('div'); vivosEl.style.cssText = 'position:fixed;top:48px;left:50%;transform:translateX(-50%);z-index:6;font:bold 20px sans-serif;color:#fff;text-shadow:0 0 6px #000;display:none;pointer-events:none'; document.body.appendChild(vivosEl);
-const cruceEl = document.createElement('div'); cruceEl.style.cssText = 'position:fixed;top:30%;left:0;right:0;text-align:center;font:900 24px sans-serif;color:#ffe070;-webkit-text-stroke:1px #000;text-shadow:0 0 8px #000;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s'; document.body.appendChild(cruceEl); let cruceT = 0, cruceBanda = null, chicoT = 0, chicoTxt = ''; const chico = t => { if (cruceT <= 0) { chicoTxt = t; chicoT = 1.1; } }; // CC2/CC8: carril pequeño (24 px)
+const vivosEl = document.createElement('div'); vivosEl.style.cssText = 'position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:6;font:800 18px Barlow,sans-serif;color:#fff;text-shadow:0 0 6px #000;display:none;pointer-events:none'; document.body.appendChild(vivosEl);
+const cruceEl = document.createElement('div'); cruceEl.id = 'h-cruce'; cruceEl.style.cssText = 'position:fixed;top:' + (modo === 'eliminatoria' ? 74 : 46) + 'px;left:50%;transform:translateX(-50%);padding:2px 14px;border-radius:10px;background:#1d1526b0;text-align:center;font:800 20px Barlow,sans-serif;color:#ffe9b0;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s'; document.body.appendChild(cruceEl); let cruceT = 0, cruceBanda = null, chicoT = 0, chicoTxt = ''; const chico = t => { if (cruceT <= 0) { chicoTxt = t; chicoT = 1.1; } }; // CC2/CC8: carril pequeño (24 px)
 const etqEventos = []; // DD5
 const cola = colaLetreros(); // X1: los avisos pasan por una cola (sin pisarse) y se achican si hay un letrero principal (grito del Stand, cuenta atrás)
 function aviso(txt, prio = 1) { cola.pedir(txt, { prio, dur: 1.1, capa: 'secundario' }); }
@@ -245,7 +248,7 @@ let standPulse = false, resetPulse = false, movPulse = 0, golpePulse = false, da
 const apuntable = () => ['projectile', 'pull', 'swap'].includes(player.st?.def?.efecto?.tipo) && race?.state === 'carrera';
 let tApunta = 0;
 const cc = e => canonTecla(e.code, opts.teclas) ?? ''; // T9: tecla canónica según el remapeo
-addEventListener('keydown', e => { if (race?.state === 'carrera' && !paused && !e.repeat) { if (modo === 'arena' && cc(e) === 'KeyV') golpePulse = true; if (modo === 'arena' && cc(e) === 'KeyX') dashPulse = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0); } if (['KeyQ', 'KeyF'].includes(cc(e)) && !e.repeat && race?.state === 'carrera') movPulse = cc(e) === 'KeyQ' ? qDe(player.st?.def) : 3; /* JS1: Q = habilidad elegida, F = definitiva */ if (cc(e) === 'KeyE' && !e.repeat) standPulse = true; /* JS3: E dispara al instante, apuntado automático */ if (cc(e) === 'KeyR' && !e.repeat) resetPulse = true; if (cc(e) === 'Space' && !e.repeat && race?.state === 'carrera' && document.activeElement?.tagName !== 'BUTTON') { saltoPulse = true; e.preventDefault(); } keys[cc(e)] = true; });
+addEventListener('keydown', e => { if (race?.state === 'carrera' && !paused && !e.repeat) { if (modo === 'arena' && cc(e) === 'KeyV') golpePulse = true; if (modo === 'arena' && cc(e) === 'KeyX') dashPulse = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0); } if (['KeyQ', 'KeyF'].includes(cc(e)) && !e.repeat && race?.state === 'carrera') movPulse = cc(e) === 'KeyQ' ? qDe(player.st?.def) : 3; /* JS1: Q = habilidad elegida, F = definitiva */ if (race?.state === 'cuenta' && !e.repeat && ['KeyW', 'ArrowUp', 'ShiftLeft', 'ShiftRight'].includes(cc(e))) player.salida = race.count; /* salida perfecta: acelerar justo antes del «¡YA!» */ if (cc(e) === 'KeyE' && !e.repeat) standPulse = true; /* JS3: E dispara al instante, apuntado automático */ if (cc(e) === 'KeyR' && !e.repeat) resetPulse = true; if (cc(e) === 'Space' && !e.repeat && race && race.state !== 'resultados' && document.activeElement?.tagName !== 'BUTTON') { saltoPulse = true; e.preventDefault(); } keys[cc(e)] = true; });
 // C6: aviso de proyectil entrante (borde de pantalla en el lado de procedencia + sonido corto)
 const alertaEl = document.createElement('div'); document.body.appendChild(alertaEl);
 alertaEl.style.cssText = 'position:fixed;top:0;bottom:0;width:18%;pointer-events:none;z-index:1;opacity:0;transition:opacity .15s';
@@ -262,7 +265,7 @@ function avisoProyectil(dt) {
   if (alertaCd <= 0) { sfx.evento('alerta'); alertaCd = 0.8; }
 }
 addEventListener('keyup', e => { keys[cc(e)] = false; keys[e.code] = false; }); // QA-32: libera también la tecla física
-setupTouch(keys, () => { standPulse = true; }, () => { saltoPulse = true; }, n => { movPulse = n === 1 ? qDe(player.st?.def) : n === 3 ? 3 : 0; }, () => { golpePulse = true; }, () => { dashPulse = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); });
+setupTouch(keys, () => { standPulse = true; }, () => { saltoPulse = true; keys.Space = true; }, n => { movPulse = n === 1 ? qDe(player.st?.def) : n === 3 ? 3 : 0; }, () => { golpePulse = true; }, () => { dashPulse = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); }, () => { keys.Space = false; });
 mostrarTactilArena(modo === 'arena'); // JS4: 👊 🛡 ⇆ solo en la Arena
 const clearKeys = () => { for (const k in keys) keys[k] = false; if (opts.autoGalope !== false && ('ontouchstart' in window || navigator.maxTouchPoints > 0)) keys.KeyW = true; }; // QA-164: el galope automático sobrevive a blur/visibilitychange
 addEventListener('blur', clearKeys);
@@ -270,7 +273,7 @@ document.addEventListener('visibilitychange', clearKeys);
 let saltoPulse = false, fbNoListo = -9, fbSprint = false, fbSprintT = -9;
 const input = { acel: 0, giro: 0, sprint: false, stand: false };
 
-const sfx = new Sfx(); const ambiente = new Ambiente(sfx, stage); // BB7: ambiente sonoro por bioma
+const sfx = new Sfx(); const ambiente = new Ambiente(sfx, stage); let show = null, derrapando = false; const hf = new HudFlujo(); // BB7: ambiente sonoro por bioma
 const dust = new Dust(scene, stage.suelo), dustCampo = new Dust(scene, new THREE.Color(stage.suelo).multiplyScalar(0.85).getHex(), 60), splash = new Dust(scene, 0xcfe8ff, 60, 2.4); // P1: polvo por terreno y salpicaduras
 const chispas = new Dust(scene, 0xffd060, 48, 2.2); // X4: chispas del golpe cuerpo a cuerpo
 const polvo = (r) => { if ((opts.reducirDestellos || esBaja()) && Math.random() < 0.5) return; const t = r.terreno?.tipo; if (t === 'agua') { if (r.speed > 4) { splash.emit(r.x, r.z, r.heading, 0.2 + r.suelo, 0.8); splash.emit(r.x, r.z, r.heading, 0.2 + r.suelo, -0.8); } } else (t === 'campo' ? dustCampo : dust).emit(r.x, r.z, r.heading, 0.3 + r.suelo); };
@@ -316,7 +319,7 @@ const viento = new Dust(scene, 0xffffff, 30, 1.2, { raya: true }); let lluviaAcc
 let paused = false, pausaEl = null;
 const aplicarOpciones = () => {
   if ('ontouchstart' in window || navigator.maxTouchPoints > 0) keys.KeyW = opts.autoGalope !== false; // QA-165: el galope automático se aplica al momento
-  escalarDecor(decorG, esBaja());
+  escalarDecor(decorG, esBaja()); show?.calidad(esBaja(), esTactil);
   renderer.setPixelRatio(esBaja() ? 1 : Math.min(devicePixelRatio || 1, 2));
   renderer.setSize(innerWidth, innerHeight); if (!(stage.id === 2 && player && player.t > 0.12 && player.t < 0.3) && semanal?.regla.id !== 'nocturna') { scene.fog.near = esBaja() ? NIEBLA[2] : NIEBLA[0]; scene.fog.far = esBaja() ? NIEBLA[3] : NIEBLA[1]; } // en plena tormenta lo gestiona frame
   document.body.classList.toggle('hud-grande', opts.hudGrande); document.body.classList.toggle('daltonico', !!opts.daltonico); aplicarPaletaRoles(ROLES, !!opts.daltonico); document.body.style.setProperty('--hud-escala', (opts.hudEscala ?? 1) * (opts.hudGrande ? 1.3 : 1)); sfx.aplicar();
@@ -353,7 +356,7 @@ addEventListener('blur', () => { cerrarMapa(); pausar(true); }); // QA-37
 document.addEventListener('visibilitychange', () => { if (document.hidden) { cerrarMapa(); pausar(true); } });
 const pb = Object.assign(document.createElement('div'), { textContent: 'II' });
 pb.style.cssText = 'position:fixed;top:178px;right:12px;z-index:6;width:40px;height:40px;border-radius:50%;border:2px solid #fff;color:#fff;background:#0007;font:bold 16px sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none';
-pb.dataset.touch = '1'; pb.onclick = () => pausar(true); // Z7: el botón de pausa se oculta en resultados (body.fin-carrera [data-touch]) document.body.appendChild(pb);
+pb.id = 'b-pausa'; pb.title = 'Pausa (P)'; pb.dataset.touch = '1'; pb.onclick = () => pausar(true); document.body.appendChild(pb); // Z7: se oculta en resultados (body.fin-carrera [data-touch]). (Esta línea estaba dentro del comentario: el botón de pausa no salía nunca)
 const stHud = document.createElement('style'); stHud.textContent = '#hud{zoom:var(--hud-escala,1)}body.daltonico #h-mira{border-color:#ff0 !important;box-shadow:0 0 0 2px #000}body.daltonico #h-mira.on{border-color:#fff !important;box-shadow:0 0 0 3px #000,0 0 0 5px #ff0}'; document.head.appendChild(stHud);
 aplicarPaletaRoles(ROLES, !!opts.daltonico); // DD9
 const DEBUG = location.search.includes('debug'), DEBUG_SIN_TOPE = location.search.includes('sintope');
@@ -377,7 +380,7 @@ let consejoT = 0; const consejosVistos = (() => { try { const v = JSON.parse(loc
 function consejos(dt) {
   if (tutEst && race.state === 'carrera') { // CC5: pasos del tutorial en la caja de consejos
     if (race.time > 0.3) {
-      tutEst = pasoTutorial(tutEst, { acel: input.acel, sprint: input.sprint, stand: input.stand }, dt);
+      tutEst = pasoTutorial(tutEst, { acel: input.acel, sprint: input.sprint, stand: input.stand, derrape: !!player.der }, dt);
       if (tutEst.fin) { for (const x of rivals) x.r.ai.dif /= 0.7; consejoEl.style.opacity = 0; try { guardarPerfil({ ...leerPerfil(), tutorialHecho: true }); } catch {} tutEst = null; return; }
       consejoEl.textContent = textoTutorial(tutEst); consejoEl.style.opacity = 1; consejoT = 0.5; if (innerHeight > innerWidth) { consejoEl.style.top = 'auto'; consejoEl.style.bottom = '240px'; } /* DD6: en vertical, encima de la barra de resistencia (no tapa el caballo) */
     }
@@ -396,7 +399,7 @@ function consejos(dt) {
 }
 const presCard = document.createElement('div'); presCard.style.cssText = 'position:fixed;bottom:12%;left:50%;transform:translateX(-50%);min-width:240px;padding:10px 20px;background:#000c;color:#fff;font:bold 22px sans-serif;border:4px solid #ffd34a;border-radius:10px;z-index:7;text-align:center;display:none;pointer-events:none'; document.body.appendChild(presCard);
 const presLook = new THREE.Vector3(); let presLista = [];
-const arranqueEl = document.createElement('div'); document.body.appendChild(arranqueEl); arranqueEl.style.cssText = 'position:fixed;bottom:26%;left:0;right:0;display:flex;gap:10px;justify-content:center;z-index:3;pointer-events:none;opacity:0;transition:opacity .3s;font:bold 18px sans-serif;color:#fff;text-shadow:0 0 6px #000'; arranqueEl.innerHTML = textoArranque(opts.teclas).map(t => '<span style="background:#000a;border:2px solid #fff;border-radius:10px;padding:6px 12px">' + t + '</span>').join('');
+const arranqueEl = document.createElement('div'); document.body.appendChild(arranqueEl); arranqueEl.style.cssText = 'position:fixed;bottom:calc(var(--pie, 50px) + 62px);left:0;right:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;z-index:3;pointer-events:none;opacity:0;transition:opacity .3s;font:800 19px Barlow,sans-serif;color:#fff;text-shadow:0 0 6px #000'; arranqueEl.innerHTML = textoArranque(opts.teclas, undefined, 'ontouchstart' in window || navigator.maxTouchPoints > 0).map(t => '<span style="background:#1d1526c0;border-radius:10px;padding:5px 12px;box-shadow:0 3px 0 #0007">' + t + '</span>').join('');
 let pres = 0, presK = -1, slowT = 0, slowHecho = false;
 function start() {
   vueloPrev = null; fovVuelo = 0; caePrev = 0; // QA-B1
@@ -428,7 +431,7 @@ function start() {
   fx = new StandFx(scene, race); fx.alt = alt; fx.maestro = new Set(); if (player.maestriaStand >= 3) fx.maestro.add(player); if (modo === 'campeonato') for (const x of rivals) if (camp.maestros.includes(x.r.def.id)) { fx.maestro.add(x.r); x.r.maestroRacha = true; } /* AA7 */ /* Y8b: aura dorada */ fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
     if (t === 'activar') { fraseStand(r, e.slot); if (r !== player && r.st?.def) { // DD5: etiqueta con el Stand del rival que lo usa cerca (máx. 2, 1.5 s)
         const rol = ROLES[r.st.def.rol], ev = { id: r.def.id + ':' + e.slot, x: r.x, z: r.z, t: race.time, texto: textoStand(r.st.def.nombre, rol?.icono || ''), color: rol?.color || '#fff' }; etqEventos.push(ev); if (etqEventos.length > 8) etqEventos.shift();
-        if (etiquetasStand(etqEventos, player, race.time).some(x => x.id === ev.id)) flotar(ev.texto, r, ev.color); }
+        if (e.definitivo && etiquetasStand(etqEventos, player, race.time).some(x => x.id === ev.id)) flotar(ev.texto, r, ev.color); /* solo las definitivas: con 10 rivales la pantalla se llenaba de letras */ }
       return; }
     if (t === 'impacto' && r === player && e?.por && e.por !== player && e.por.st?.def) { chico(textoGolpe(e.por.def.nombre, e.por.st.def.nombre)); } // DD5: ¿quién me ha dado?
     if (t === 'jefeAviso') { aviso(e.texto, 2); return; }
@@ -449,17 +452,17 @@ function start() {
     if (t === 'zona') { const z = e.zona, d = Math.hypot(z.x - player.x, z.z - player.z); if (e.fase === 'aviso' && d < 70 && race.state === 'carrera' && race.time > 3) aviso({ desprendimiento: '¡ROCAS!', bandidos: '¡BANDIDOS!', rayos: '¡RAYOS!', estampida: '¡ESTAMPIDA!', tormentaArena: '¡TORMENTA DE ARENA!', ventisca: '¡VENTISCA!', carruaje: '¡CARRUAJE!' }[z.tipo], 2); if (e.fase === 'aviso' && d < 90) sfx.evento('zona_aviso'); if (e.fase === 'golpe' && d < 90) sfx.evento({ desprendimiento: 'zona_rocas', bandidos: 'zona_lazo', rayos: 'zona_rayo', estampida: 'zona_rocas', carruaje: 'zona_lazo' }[z.tipo] || 'zona_aviso'); return; } // Y3/Z4
     if (t === 'santo') { aviso(r === player ? '¡CADÁVER SANTO!' : '¡' + r.def.nombre + ': CADÁVER SANTO!', 2); if (r === player) { sfx.beep(660, 0.3, 0.25, 'sawtooth'); if (!opts.reducirDestellos) shake = 0.3; } return; }
     if (t === 'rampa' && r === player) { sfx.beep(330, 0.1, 0.15, 'triangle'); return; } // QA-108
-    if (t === 'giro') { if (r === player) { aviso('¡GIRO DE ACERO! +10% Spin', 2); sfx.beep(990, 0.12, 0.2, 'triangle'); } else flotar('¡GIRO!', r, '#40e0ff'); return; } // W5
-    if (t === 'sprint') { if (r === player) { aviso('¡SPRINT! ' + e.puesto + '.º', 2); sfx.beep(880, 0.12, 0.2, 'triangle'); } return; }
+    if (t === 'giro') { if (r === player) {  sfx.beep(990, 0.12, 0.2, 'triangle'); } else flotar('¡GIRO!', r, '#40e0ff'); return; } // W5
+    if (t === 'sprint') { if (r === player) { if (e.puesto <= 3) aviso('SPRINT ' + e.puesto + '.º', 2); sfx.beep(880, 0.12, 0.2, 'triangle'); } return; }
     if (t === 'eliminado') { aviso('¡ELIMINADO: ' + r.def.nombre + '!', 1); return; }
     if (t === 'parry') { flotar('¡PARRY!', r, '#40e0ff'); if (r === player) { aviso('¡PARRY!', 1); if (!opts.reducirDestellos) shake = 0.2; sfx.evento('bloqueado'); } return; }
     if ((t === 'golpe' || t === 'bloqueado' || t === 'robo') && !(t === 'golpe' && race.time < 1.5)) { // H7/H8: feedback de combate (V15: sin ¡PUM! sobre el ¡YA!)
-      flotar(t === 'robo' ? '¡PARTE ROBADA!' : t === 'golpe' ? '¡PUM!' : '¡BLOQUEADO!', r, t === 'robo' ? '#ffd34a' : '#fff');
+      if (r === player || e?.por === player || e?.victima === player) flotar(t === 'robo' ? '¡PARTE ROBADA!' : t === 'golpe' ? '¡PUM!' : '¡BLOQUEADO!', r, t === 'robo' ? '#ffd34a' : '#fff');
       if (t === 'golpe' && r === player && !opts.reducirDestellos) shake = 0.15;
       if (t === 'robo' && (r === player || e?.victima === player)) aviso(r === player ? '¡PARTE ROBADA!' : '¡TE HAN ROBADO UNA PARTE!');
     }
     if (t === 'impacto' || t === 'bloqueo') { // H9: onomatopeya flotante; pausa de 80 ms y zoom si el jugador acierta
-      flotar(t === 'bloqueo' ? '¡BLOQUEO!' : ['¡ZAS!', '¡PAM!', '¡BAM!'][Math.floor(Math.random() * 3)], r, t === 'bloqueo' ? '#20d0d0' : '#ffd800');
+      if (r === player || e?.por === player) flotar(t === 'bloqueo' ? '¡BLOQUEO!' : ['¡ZAS!', '¡PAM!', '¡BAM!'][Math.floor(Math.random() * 3)], r, t === 'bloqueo' ? '#20d0d0' : '#ffd800');
       if (t === 'impacto' && e?.melee) { // X4: chispas de cubos con el color del aura del Stand y golpe grave
         const au = e.por?.st?.def?.visual?.aura; if (au !== undefined) chispas.pts.material.color.setHex(au);
         if (!opts.reducirDestellos) for (let q = 0; q < 12; q++) chispas.emit(r.x, r.z, r.heading + Math.PI, 1 + Math.random() * 1.2, (Math.random() - 0.5) * 1.5);
@@ -472,7 +475,7 @@ function start() {
   if (!hud) hud = new Hud(`${stage.nombre} · ${DIFICULTADES[camp.dificultad]?.nombre || 'Normal'}`, start, camp, track);
   hud.fanfare = () => sfx.evento('meta'); hud.onFin = () => { renderer.setAnimationLoop(null); sfx.suspender(true); };
   hud.shown = false; hud.premiado = false; hud.res.style.display = 'none'; { const pi = hud.res.querySelector('#h-podio'); if (pi) { pi.style.display = 'none'; pi.removeAttribute('src'); } } hud.el.classList.remove('fin'); document.body.classList.remove('fin-carrera');
-  precalentarStands(); // W6
+  show.iniciar(); hf.reiniciar(); precalentarStands(); // W6
 }
 // W6: sube a GPU y compila las figuras de Stand del jugador y del némesis (un render con ellas visibles) para que la primera activación no dé tirón.
 function precalentarStands() {
@@ -483,14 +486,15 @@ function precalentarStands() {
     renderer.render(scene, camera); fs.forEach(f => { f.visible = false; });
   } catch { /* la precarga es opcional */ }
 }
+player.piedad = true; piezasDe(stage, track); show = new Espectaculo({ scene, camera, renderer, stage, track, alt, lluvia, tactil: esTactil, sfx, reducir: () => !!opts.reducirDestellos }); show.jinete(rider); for (const x of rivals) x.imp.traverse?.(m => { if (m.isMesh) m.castShadow = true; });
 start();
 
 const clock = new THREE.Clock();
 addEventListener('keydown', () => { sfx.start(); pres = 0; });
 addEventListener('pointerdown', () => { sfx.start(); pres = 0; });
-const NOIN = { acel: 0, giro: 0, sprint: false };
+const NOIN = { acel: 0, giro: 0, sprint: false }; let piloto = false; // piloto automático (solo pruebas con ?debug)
 // Cámara orbital (D2): clic derecho mantenido + ratón gira alrededor del jinete; al soltar vuelve detrás.
-let orbita = false, camYaw = 0, camPitch = 0;
+let giroSuave = 0, orbita = false, camYaw = 0, camPitch = 0;
 addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('mousedown', e => { if (e.button === 2) { orbita = true; try { renderer.domElement.requestPointerLock?.(); } catch (_) {} } });
 addEventListener('blur', () => { orbita = false; }); document.addEventListener('visibilitychange', () => { if (document.hidden) orbita = false; });
@@ -511,16 +515,16 @@ function finRepeticion() { if (!replay) return; replay = null; repBanner.style.d
 const duracionOk = g => { const [a, b] = rango(g); return g.len >= 2 && b - a >= 1; }; // AA10: ≥ 1 s grabado (no depende de los FPS)
 function iniciarRepeticion() { if (!grab || !duracionOk(grab) || replay) return; const [t0, t1] = rango(grab); replay = { t: Math.max(t0, t1 - 8), t0, t1, e: 0 }; hud.el.style.display = 'none'; repBanner.style.display = 'block'; repBtn.style.display = 'none'; consejoEl.style.opacity = 0; pb.style.display = 'none'; }
 marca('jinetes+HUD'); if (DEBUG) { window.__carga = _M.slice(1).map((m, i) => [m[0], Math.round(m[1] - _M[i][1])]); window.__carga.total = Math.round(_M.at(-1)[1] - _M[0][1]); console.log('carga: total ' + window.__carga.total + ' ms (' + window.__carga.map(([n, t]) => n + ' ' + t).join(', ') + ')'); }
-if (DEBUG) window.__sbr = { race: () => race, player, track, iniciarRepeticion, start: () => start(), replay: () => replay, scene, camera }; // solo con ?debug (pruebas e2e)
+if (DEBUG) window.__sbr = { race: () => race, player, track, iniciarRepeticion, start: () => start(), replay: () => replay, scene, camera, renderer, clock, frame, keys, piloto: v => { piloto = v; if (v && !player.ai) initAi(player, { dificultad: 'dificil', etapa: 0 }); } }; // solo con ?debug (pruebas e2e)
 repBtn.onclick = iniciarRepeticion; repBanner.onclick = finRepeticion;
 addEventListener('keydown', e => { if (replay && e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); finRepeticion(); } }, true);
 function frameReplay(dt0) {
   if (jefeMesh) jefeMesh.visible = false; partesMesh.forEach(m => { m.visible = false; }); cloneMeshes.forEach(m => { m.visible = false; }); // QA-80: sin jefe/partes en su posición final
   const lento = replay.t > replay.t1 - 1 ? 0.5 : 1; replay.t += dt0 * lento; replay.e += dt0;
   if (replay.t >= replay.t1) { finRepeticion(); return; }
-  const pj = muestra(grab, 0, replay.t, _m); rider.position.set(pj.x, pj.y + alt(pj.x, pj.z), pj.z); rider.rotation.y = pj.heading; phase += dt0 * (6 + pj.speed * 0.5); animateRacer(rider, phase, pj.speed, dt0, 0, 14 + 8 * player.def.stats.velocidad, estadoAnim(player));
+  const pj = muestra(grab, 0, replay.t, _m); rider.position.set(pj.x, pj.y + alt(pj.x, pj.z), pj.z); rider.rotation.y = pj.heading; phase += dt0 * (6 + pj.speed * 0.5); animateRacer(rider, phase, pj.speed, dt0, 0, vmaxDe(player.def), estadoAnim(player));
   const px = pj.x, pz = pj.z, ph = pj.heading;
-  rivals.forEach((rv, i) => { if (rv.r.eliminado) return; const o = muestra(grab, i + 1, replay.t, {}); rv.m.visible = true; rv.imp.visible = false; rv.m.position.set(o.x, o.y + alt(o.x, o.z), o.z); rv.m.rotation.y = o.heading; rv.m.userData.ph += dt0 * (6 + o.speed * 0.5); animateRacer(rv.m, rv.m.userData.ph, o.speed, dt0, 0, 14 + 8 * rv.r.def.stats.velocidad, estadoAnim(rv.r)); const tg = rv.m.children[rv.m.children.length - 1]; if (tg) tg.visible = false; });
+  rivals.forEach((rv, i) => { if (rv.r.eliminado) return; const o = muestra(grab, i + 1, replay.t, {}); rv.m.visible = true; rv.imp.visible = false; rv.m.position.set(o.x, o.y + alt(o.x, o.z), o.z); rv.m.rotation.y = o.heading; rv.m.userData.ph += dt0 * (6 + o.speed * 0.5); animateRacer(rv.m, rv.m.userData.ph, o.speed, dt0, 0, vmaxDe(rv.r.def), estadoAnim(rv.r)); const tg = rv.m.children[rv.m.children.length - 1]; if (tg) tg.visible = false; });
   const c = Math.floor(replay.e / 2.7) % 3, sx = Math.sin(ph), cz = Math.cos(ph);
   if (c === 0) camera.position.set(px + cz * 9, 1.6, pz - sx * 9); // lateral baja
   else if (c === 1) camera.position.set(px - sx * 10, 4.5, pz - cz * 10); // persecución
@@ -536,7 +540,13 @@ function frame() {
   if (paused) { standPulse = resetPulse = saltoPulse = golpePulse = false; movPulse = 0; dashPulse = null; renderer.render(scene, camera); return; } // QA-31: sin pulsos en cola durante la pausa
   input.acel = keys.KeyW || keys.ArrowUp ? 1 : keys.KeyS || keys.ArrowDown ? -1 : 0;
   input.giro = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
-  input.salto = saltoPulse; saltoPulse = false;
+  { // Espacio (o el botón de salto): recto o con un obstáculo delante = SALTO; girando = DERRAPE mientras se mantenga
+    const pide = saltoPulse, gira = Math.abs(input.giro) > 0.2; saltoPulse = false; input.salto = false;
+    if (pide && race.state === 'cuenta') player.salida = race.count;
+    else if (pide) { const vallaCerca = race.piezas?.P.vallas.some(v => !v.rota && Math.hypot(v.x - player.x, v.z - player.z) < 15 && Math.sin(player.heading) * (v.x - player.x) + Math.cos(player.heading) * (v.z - player.z) > 0), bajo = race.rejilla?.cerca(player.x + Math.sin(player.heading) * 7, player.z + Math.cos(player.heading) * 7, 3.5).some(o => o.bajo); if (gira && !vallaCerca && !bajo && !(player.y > 0)) derrapando = true; else input.salto = true; }
+    if (!keys.Space) derrapando = false; else if (gira && !player.der && !(player.y > 0) && race.state === 'carrera') derrapando = true; // mantenerlo al aterrizar encadena el derrape
+    input.derrape = derrapando;
+  }
   if ((standPulse || movPulse) && apuntable()) { const oa = objetivoAuto(player, race.racers); if (oa !== null) player.aim = oa; } // JS3: el proyectil sale hacia el rival más cercano delante (si no, recto)
   input.stand = standPulse; standPulse = false; input.mov = movPulse; movPulse = 0; input.golpe = golpePulse; golpePulse = false; input.dash = dashPulse; dashPulse = null; input.bloqueo = modo === 'arena' && !!keys.KeyC; /* JS6: golpe/bloqueo/dash solo en la Arena */
   if (race.state === 'carrera' && !player.finished) { // JS11: feedback de acciones
@@ -545,11 +555,12 @@ function frame() {
     const noListo = (input.stand && !race.stands.ready(player, 0)) || (input.mov && !race.stands.ready(player, input.mov)); if (noListo && race.time - fbNoListo > 0.6) { fbNoListo = race.time; feedback('noListo', { ...fb, aviso: () => chico(input.mov === 3 ? 'Falta Spin' : 'Recargando') }); } // CC8: texto pequeño
     const sp = !!((keys.ShiftLeft || keys.ShiftRight) && player.speed > 5 && !player.exhausted); if (sp && !fbSprint && race.time - fbSprintT > 2) { fbSprintT = race.time; feedback('esprint', { beep: fb.beep, particula: fb.particula }); } fbSprint = sp;
   }
+  if (esTactil) sincronizarSprint(keys, player.exhausted || race.state === 'resultados');
   input.sprint = !!(keys.ShiftLeft || keys.ShiftRight);
   guia.visible = false; // JS3: sin guía de apuntado (E apunta sola)
   const done = race.state === 'resultados';
   if (done && consejoT > 0) { consejoT = 0; consejoEl.style.opacity = 0; } // R3: sin consejos sobre la tabla de resultados
-  const ins = [done ? NOIN : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player, dt))];
+  const ins = [done ? NOIN : piloto && race.state === 'carrera' ? Object.assign(input, aiInput(player, race, player, dt)) : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player, dt))];
   if (hitStop > 0) hitStop -= dt; else if (pres <= 0) race.update(dt, ins); // H9: pausa breve al acertar
   arenaFrame(dt);
   if (race.state === 'carrera' && (!player.finished || race.time - player.time < 1) && grab) /* AA10: 1 s tras la meta */ grabar(grab, race.time, race.racers);
@@ -559,8 +570,8 @@ function frame() {
   fovPunch = Math.max(0, fovPunch - dt);
   { // BB5: el salto del barranco se siente: «¡SALTO!» y viento al despegar, FOV +8 en el aire, «+N m» al cruzar o «¡Al barranco!» si caes
     const v = player._vuelo, cae = player.cayoBarranco || 0;
-    if (v && !vueloPrev) { aviso('¡SALTO!', 2); if (!opts.reducirDestellos) fovVuelo = 8; sfx.beep(220, 0.5, 0.12, 'sawtooth'); sfx.beep(330, 0.4, 0.08, 'triangle'); }
-    if (!v && vueloPrev) { fovVuelo = 0; if (cae > caePrev) { aviso('¡Al barranco!', 2); sfx.beep(70, 0.3, 0.4, 'sawtooth'); } else aviso('+' + metrosAhorrados(vueloPrev.b, vueloPrev.u) + ' m', 2); }
+    if (v && !vueloPrev) { if (!opts.reducirDestellos) fovVuelo = 8; sfx.beep(220, 0.5, 0.12, 'sawtooth'); sfx.beep(330, 0.4, 0.08, 'triangle'); }
+    if (!v && vueloPrev) { fovVuelo = 0; if (cae > caePrev) { aviso('¡Al barranco!', 2); sfx.beep(70, 0.3, 0.4, 'sawtooth'); } else { player.spinPend = (player.spinPend || 0) + estilo(player, 'barranco'); darTurbo(player, 2, 'barranco'); } }
     vueloPrev = v || null; caePrev = cae;
   }
   const bubs = [];
@@ -576,9 +587,9 @@ function frame() {
       const d = r.t > player.t; rv.cd -= dt;
       if (rv.delante === true && !d) { player.adelantamientos = (player.adelantamientos || 0) + 1; // QA-55: cuenta siempre, sin cooldown ni distancia
         const ra = actualizarRacha(racha, 'adelanto', race.time); racha = ra.estado; player.mejorRacha = racha.mejor; // W3
-        player.spin = Math.min(1, (player.spin || 0) + SPIN_ADELANTO); /* JS2: cada adelantamiento da Spin (compensa el ritmo quitado) */
-        if (ra.subio) { aviso(NOMBRES_RACHA[racha.nivel] + ' +' + Math.round(SPIN_ADELANTO * 100) + '% Spin', 2); sfx.beep(520 + 140 * racha.nivel, 0.12, 0.2, 'triangle'); } }
-      if (rv.delante !== null && d !== rv.delante && rv.cd <= 0 && Math.hypot(r.x - player.x, r.z - player.z) < 25) { rv.cd = 8; if (race.time >= 5 && Math.hypot(r.x - camera.position.x, r.z - camera.position.z) >= 6 && charla.pedir(r.def.id, 1, race.time)) decir(rv, r.def.id, r.def.id === nemId ? FRASES_NEM : undefined); if (d && rv.delante === false && modo === 'campeonato') camp.nemesis = sumarNem(camp.nemesis, r.def.id, 1); if (!d && race.time >= 5 && now2() - lastAviso > 2) { aviso('¡ADELANTAMIENTO!', 0); lastAviso = now2(); } }
+        player.spin = Math.min(1, (player.spin || 0) + SPIN_ADELANTO); if (race.time > 4) player.spinPend = (player.spinPend || 0) + estilo(player, 'adelanto'); /* JS2: cada adelantamiento da Spin (compensa el ritmo quitado) */
+        if (ra.subio && race.time > 4) { sfx.beep(520 + 140 * racha.nivel, 0.12, 0.2, 'triangle'); } }
+      if (rv.delante !== null && d !== rv.delante && rv.cd <= 0 && Math.hypot(r.x - player.x, r.z - player.z) < 25) { rv.cd = 8; if (race.time >= 5 && Math.hypot(r.x - camera.position.x, r.z - camera.position.z) >= 6 && charla.pedir(r.def.id, 1, race.time)) decir(rv, r.def.id, r.def.id === nemId ? FRASES_NEM : undefined); if (d && rv.delante === false && modo === 'campeonato') camp.nemesis = sumarNem(camp.nemesis, r.def.id, 1); }
       rv.delante = d;
     }
     if (bub.userData.t > 0 && (bub.userData.t -= dt) <= 0) bub.visible = false;
@@ -586,11 +597,11 @@ function frame() {
     if (bub.visible && dCam < 6) bub.visible = false; // pegado a la cámara tapa el HUD
     if (bub.visible) bubs.push({ bub, dist: dCam }); // T10/QA-34: tope de 3 más cercanos tras el bucle
     const lejos = !completos.has(rv) || Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > (esBaja() ? 40 : 60); // G1b: LOD (impostor de 2 mallas)
-    m.visible = !lejos && !r.fx.fantasma; imp.visible = lejos && !r.fx.fantasma; // J7b: el fantasma se ve solo como dobles de StandFx
+    const pegado = dCam < 5.2 && race.state !== 'cuenta'; /* un rival entre la cámara y el jugador no tapa la vista */ m.visible = !lejos && !r.fx.fantasma && !pegado; imp.visible = lejos && !r.fx.fantasma && !pegado; // J7b: el fantasma se ve solo como dobles de StandFx
      imp.position.set(r.x, r.y + r.suelo + yRampa(r), r.z); imp.rotation.y = r.heading;
     if (lejos) continue;
     const rt = retroceso(r, dt); m.position.set(r.x + (rt?.dx || 0), r.y + r.suelo + yRampa(r), r.z + (rt?.dz || 0)); m.rotation.y = r.heading + (rt?.giro || 0);
-    m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed, dt, 0, 14 + 8 * r.def.stats.velocidad, estadoAnim(r));
+    m.userData.ph += dt * (6 + r.speed * 0.5); animateRacer(m, m.userData.ph, r.speed, dt, 0, vmaxDe(r.def), estadoAnim(r));
     m.children[m.children.length - 1].visible = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 14 && (m.children[m.children.length - 1].userData.nem || Math.hypot(r.x - player.x, r.z - player.z) < 60);
   }
   if (esBaja()) for (const b of topeVisibles(bubs, 3).ocultos) b.bub.visible = false;
@@ -601,21 +612,22 @@ function frame() {
     const salida = race.state === 'cuenta' || race.time < 2, orden3 = it.map((_, i) => i).sort((a, b) => it[a].dist - it[b].dist).slice(0, salida || esBaja() ? 3 : 5); // T10/V13: tope de etiquetas (3 en baja o en la salida)
     pos.forEach((p, i) => { if (salida && !tg[i].userData.nem) p.oculta = true; else if (!orden3.includes(i) && !tg[i].userData.nem) p.oculta = true; tg[i].visible = !p.oculta; tg[i].position.y = 5 + p.dy * wpp * it[i].dist; });
   }
-  rider.visible = !player.fx.fantasma; const rtp = retroceso(player, dt); rider.position.set(player.x + (rtp?.dx || 0), player.y + (player.suelo || 0) + yRampa(player), player.z + (rtp?.dz || 0)); rider.rotation.y = player.heading + (player.giroVis || 0) + (rtp?.giro || 0);
+  rider.visible = !player.fx.fantasma; const rtp = retroceso(player, dt); rider.position.set(player.x + (rtp?.dx || 0), player.y + (player.suelo || 0) + yRampa(player), player.z + (rtp?.dz || 0)); rider.rotation.y = player.heading + (player.giroVis || 0) + (player.derVis || 0) + (rtp?.giro || 0); rider.rotation.z = -(player.derVis || 0) * 0.35 - (player.der ? 0 : giroSuave * 0.07);
   sprintK += ((player.sprinting ? 1 : 0) - sprintK) * 0.08;
   if (!orbita) { camYaw *= Math.max(0, 1 - dt * 6); camPitch *= Math.max(0, 1 - dt * 6); }
-  const vk = Math.min(1, Math.max(0, player.speed) / player.maxSpeed(true)), pc = paramsCamara(opts.camara, vk, sprintK), dist = pc.dist, ya = player.heading + camYaw + Math.PI, hzd = Math.cos(camPitch) * dist;
-  back.set(Math.sin(ya) * hzd, pc.alto + Math.sin(camPitch) * dist * 1.2, Math.cos(ya) * hzd);
+  const vk = Math.min(1, Math.max(0, player.speed) / player.maxSpeed(true)), pc = paramsCamara(opts.camara, vk, sprintK), estrecha = Math.max(0, Math.min(1, (1.15 - camera.aspect) / 0.7)), dist = pc.dist * (1 + 0.32 * estrecha), /* móvil en vertical: cámara más lejos y abierta */ ya = player.heading + camYaw + Math.PI, hzd = Math.cos(camPitch) * dist;
+  back.set(Math.sin(ya) * hzd, pc.alto * (1 + 0.3 * estrecha) + Math.sin(camPitch) * dist * 1.2, Math.cos(ya) * hzd);
   let duelK = 0, duelX = 0, duelZ = 0; if (arena && rivals[0]) { const rv = rivals[0].r, dd = Math.hypot(rv.x - player.x, rv.z - player.z); if (dd < 40) { duelK = 0.3; duelX = rv.x - player.x; duelZ = rv.z - player.z; back.multiplyScalar(1.1); } } // X3: cámara de duelo: mira hacia el rival y se aleja un 10 %
   player.aim = orbita || Math.abs(camYaw) > 0.05 ? player.heading + camYaw : undefined; // al orbitar se apunta hacia la cámara
-  phase += dt * (6 + player.speed * 0.5); animateRacer(rider, phase, player.speed, dt, input.giro, 14 + 8 * player.def.stats.velocidad, estadoAnim(player));
+  phase += dt * (6 + player.speed * 0.5); animateRacer(rider, phase, player.speed, dt, input.giro, vmaxDe(player.def), estadoAnim(player));
+  giroSuave += (input.giro * Math.min(1, player.speed / 18) - giroSuave) * Math.min(1, dt * 6); { const lat = -giroSuave * 0.9 - (player.derVis || 0) * 3.4; back.x += Math.cos(player.heading) * lat; back.z -= Math.sin(player.heading) * lat; } // la cámara se abre hacia fuera en las curvas: se ve adónde vas
   camera.position.lerp(target.copy(rider.position).add(back), 1 - Math.pow(1 - pc.seguir, dt * 60)); // W1: sin lag a alta velocidad
-  camera.fov += (pc.fov + fovVuelo - (fovPunch > 0 && !opts.reducirDestellos ? 6 : 0) - camera.fov) * 0.08; camera.updateProjectionMatrix();
-  if (player.sprinting && !opts.reducirDestellos) camera.position.y += (Math.random() - 0.5) * 0.1;
+  camera.fov += (pc.fov + 9 * estrecha + fovVuelo + (opts.reducirDestellos ? 0 : (player.turbo ? 7 : 0) + show.fov) - (fovPunch > 0 && !opts.reducirDestellos ? 6 : 0) - camera.fov) * 0.08; camera.updateProjectionMatrix();
   if ((player.tropiezo || 0) > 0.5 && tropPrev <= 0.5) { racha = actualizarRacha(racha, "golpe", race.time).estado; if (!opts.reducirDestellos) shake = 0.4; } tropPrev = player.tropiezo || 0; // W3: tropiezo rompe la racha
-  shake = opts.reducirDestellos ? 0 : Math.max(0, shake - dt); const sj = shake * 2.5;
+  shake = opts.reducirDestellos ? 0 : Math.max(0, shake - dt); const sj = shake * 1.6 + show.trauma * show.trauma * 1.5;
   if (relieve) camera.position.y = Math.max(camera.position.y, alt(camera.position.x, camera.position.z) + 1.5); // M1b2: la cámara no se mete en las colinas
-  camera.lookAt(player.x + duelX * duelK + (Math.random() - 0.5) * sj, 2.5 + player.suelo + (Math.random() - 0.5) * sj, player.z + duelZ * duelK + (Math.random() - 0.5) * sj);
+  const ade = duelK ? 0 : 7, ax = Math.sin(player.heading) * ade, az = Math.cos(player.heading) * ade; // mira algo por delante del caballo: más horizonte y menos grupa
+  camera.lookAt(player.x + ax + duelX * duelK + (Math.random() - 0.5) * sj, 2.9 + player.suelo + (player.y || 0) * 0.35 + (Math.random() - 0.5) * sj, player.z + az + duelZ * duelK + (Math.random() - 0.5) * sj);
   if (pres > 0) { // S2: 4 tarjetas de 0.8 s (3 rivales + jugador), cámara con lerp; cualquier tecla salta
     pres -= dt0; const k = Math.min(presLista.length - 1, Math.floor((1 - Math.max(0, pres) / 3.2) * presLista.length)), o = presLista[k] || player;
     if (k !== presK) { presK = k; const st = o.def.stand ? STANDS[o.def.stand] : null, col = st?.visual ? '#' + st.visual.color.toString(16).padStart(6, '0') : '#ffd34a'; const esNem = o.def.id === nemId; presCard.style.borderColor = esNem ? '#ff4040' : col; presCard.style.display = 'block'; presCard.innerHTML = (esNem ? '<small style="font-size:14px;color:#ff6060">☠ TU NÉMESIS</small><br>' : '') + o.def.nombre + '<br><small style="font-size:14px">' + (o.def.dorsal || '') + ' · ' + (st ? st.nombre : String(o.def.tecnica || '').replace(/_/g, ' ')) + '</small>'; }
@@ -654,8 +666,8 @@ function frame() {
   } else msg.textContent = '';
   resetPulse = false;
   fpsMed += (1 / Math.max(dt0, 1e-3) - fpsMed) * 0.05; // media móvil de FPS
-  if (esTactil && opts.calidad === 'auto' && !bajaAuto && race.state === 'carrera' && pres <= 0) { const px = pasoResolucion(resEst, fpsMed, dt0); if (px !== null) { renderer.setPixelRatio(Math.min(devicePixelRatio || 1, px)); renderer.setSize(innerWidth, innerHeight); } } // CC6: primero baja la resolución (2 → 1.5 → 1.25 → 1)
-  if (opts.calidad === 'auto' && race.state === 'carrera' && pres <= 0 && (!esTactil || resEst.nivel >= NIVELES_RESOLUCION.length - 1) && decidirCalidad(calEst, fpsMed, dt0)) { bajaAuto = true; try { sessionStorage.setItem('sbrBajaAuto', '1'); } catch {} aplicarOpciones(); aviso('Calidad reducida para ir más fluido'); }
+  if (esTactil && opts.calidad === 'auto' && !bajaAuto && race.state === 'carrera' && pres <= 0) { const px = pasoResolucion(resEst, fpsMed * (opts.ahorro !== false && !DEBUG_SIN_TOPE ? 60 / TOPE_FPS.carrera : 1), dt0); if (px !== null) { renderer.setPixelRatio(Math.min(devicePixelRatio || 1, px)); renderer.setSize(innerWidth, innerHeight); } } // CC6: primero baja la resolución (2 → 1.5 → 1.25 → 1)
+  if (opts.calidad === 'auto' && race.state === 'carrera' && pres <= 0 && (!esTactil || resEst.nivel >= NIVELES_RESOLUCION.length - 1) && decidirCalidad(calEst, fpsMed * (esTactil && opts.ahorro !== false && !DEBUG_SIN_TOPE ? 60 / TOPE_FPS.carrera : 1), dt0)) { bajaAuto = true; try { sessionStorage.setItem('sbrBajaAuto', '1'); } catch {} aplicarOpciones(); aviso('Calidad reducida para ir más fluido'); }
   if (DEBUG) { window.__perf = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; renderer.info.reset(); /* BB4: autoReset=false: se lee y se pone a cero una vez por frame (suma todas las render() del frame anterior) */ fpsN++; fpsT += dt; if (fpsT >= 0.5) { dbg.textContent = `${Math.round(fpsN / fpsT)} FPS · ${window.__perf.calls} draw calls · ${window.__perf.tris} tris`; fpsN = 0; fpsT = 0; } }
   sfx.update(player.speed, race.state === 'carrera' && !paused, race.stands.nPlayer, player.t, stage.id);
   ambiente.update(dt, player.speed, race.state === 'carrera' && !paused && !replay && !player.finished); // BB7
@@ -690,6 +702,7 @@ function frame() {
   if (lluviaFx) { lluviaAcc += dt * (opts.reducirDestellos ? 60 : esBaja() ? 120 : 240); /* QA-79: tasa por segundo, no por frame */ for (; lluviaAcc >= 1; lluviaAcc--) lluviaFx.emit(camera.position.x + (Math.random() - 0.5) * 50, camera.position.z + (Math.random() - 0.5) * 50, 0, 16 + alt(camera.position.x, camera.position.z) + Math.random() * 6); lluviaFx.update(dt, camera.position); }
   viento.update(dt, camera.position); dust.update(dt, camera.position); chispas.update(dt, camera.position); dustCampo.update(dt, camera.position); splash.update(dt, camera.position);
   if (race.hazards.aviso && race.hazards.avisado !== race.hazards.nAvisos) { race.hazards.avisado = race.hazards.nAvisos; { aviso(race.hazards.aviso === 'estampida' ? '¡ESTAMPIDA!' : race.hazards.aviso === 'tren' ? '¡TREN!' : '¡CARRUAJES!'); if (race.hazards.aviso === 'tren') { sfx.beep(520, 0.5, 0.2, 'sawtooth'); sfx.retardo(() => sfx.beep(390, 0.7, 0.2, 'sawtooth'), 450); } } }
+  hf.update(dt, race, player, show.eventos(player), { fin: race.state === 'resultados', tactil: esTactil }); show.update(dt, race, player, rivals.map(x => x.r), player.heading + camYaw);
   hz?.userData.update?.(race.clock || 0); zonasG?.userData.update?.(race.clock || 0); pintaObjetivo(); fx.camara = camera; fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
   hud.update(race, player, dt, camera); if (pres > 0) hud.cnt.textContent = ''; pintaAvisos(dt); // Q1: sin «4» de cuenta durante la presentación
   renderer.render(scene, camera);

@@ -255,32 +255,35 @@ export function puertaSprint(ancho) {
 // mipmaps de lejos (sin parpadeo). Sin DOM (tests) devuelve el material liso de siempre.
 const hexCss = c => '#' + new THREE.Color(c).getHexString();
 function ruido(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+// Suelo: 192 px = 24 u (8 px/u). Manchas suaves de tono y detalles pequeños del bioma, dibujados dando la vuelta por los bordes (sin costuras).
 function dibujaSuelo(decor, base) {
   return (g, w, h) => {
-    const r = ruido(97 + decor.length), tono = t => hexCss(mezcla(base, t > 0 ? 0xffffff : 0x000000, Math.abs(t)));
+    const r = ruido(97 + decor.length * 31), tono = t => hexCss(mezcla(base, t > 0 ? 0xffffff : 0x000000, Math.abs(t))), rgba = (c, a) => { const q = new THREE.Color(c).convertLinearToSRGB(); return `rgba(${Math.round(q.r * 255)},${Math.round(q.g * 255)},${Math.round(q.b * 255)},${a})`; };
     g.fillStyle = hexCss(base); g.fillRect(0, 0, w, h);
-    for (let i = 0; i < w * h * 0.18; i++) { g.fillStyle = tono((r() - 0.5) * 0.12); g.fillRect(Math.floor(r() * w), Math.floor(r() * h), 1, 1); }
-    if (decor === 'playa' || decor === 'desierto') { // ondas de arena
-      for (let y = 3; y < h; y += 7) for (let x = 0; x < w; x++) { g.fillStyle = tono(-0.06); g.fillRect(x, (y + Math.round(Math.sin(x / w * Math.PI * 4) * 1.5) + h) % h, 1, 1); }
-      for (let i = 0; i < 4; i++) { g.fillStyle = tono(-0.25); g.fillRect(Math.floor(r() * w), Math.floor(r() * h), 1, 1); }
-    } else if (decor === 'invierno') { // nieve con brillos y sombras azuladas
-      for (let i = 0; i < 18; i++) { g.fillStyle = hexCss(mezcla(base, 0x8aa0c0, 0.25)); g.fillRect(Math.floor(r() * w), Math.floor(r() * h), 2, 1); }
-      for (let i = 0; i < 10; i++) { g.fillStyle = '#ffffff'; g.fillRect(Math.floor(r() * w), Math.floor(r() * h), 1, 1); }
-    } else if (decor === 'ciudad') { // O24: acera de losas claras de 8x8 (2 u) con junta, más clara que la calzada
-      for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 8) { g.fillStyle = tono((r() - 0.5) * 0.08); g.fillRect(x, y, 7, 7); }
-      g.fillStyle = tono(-0.16); for (let k = 7; k < w; k += 8) { g.fillRect(k, 0, 1, h); g.fillRect(0, k, w, 1); }
-    } else { // hierba / pantano: matas (pixel claro sobre pixel oscuro) y calvas
-      for (let i = 0; i < 26; i++) { const x = Math.floor(r() * w), y = Math.floor(r() * h); g.fillStyle = tono(-0.18); g.fillRect(x, y + 1, 1, 1); g.fillStyle = tono(0.14); g.fillRect(x, y, 1, 1); }
-      for (let i = 0; i < 3; i++) { g.fillStyle = hexCss(mezcla(base, decor === 'pantano' ? 0x3a2a1a : 0xb8a060, 0.3)); g.fillRect(Math.floor(r() * (w - 3)), Math.floor(r() * (h - 2)), 3, 2); }
+    const vueltas = (x, y, m, f) => { for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) if (x + dx > -m && x + dx < w + m && y + dy > -m && y + dy < h + m) f(x + dx, y + dy); };
+    const mancha = (x, y, rad, c, a) => vueltas(x, y, rad, (X, Y) => { const q = g.createRadialGradient(X, Y, 0, X, Y, rad); q.addColorStop(0, rgba(c, a)); q.addColorStop(1, rgba(c, 0)); g.fillStyle = q; g.fillRect(X - rad, Y - rad, rad * 2, rad * 2); });
+    const osc = mezcla(base, 0x000000, 0.35), cla = mezcla(base, 0xffffff, 0.45);
+    if (decor !== 'ciudad') for (let i = 0; i < 34; i++) mancha(r() * w, r() * h, 14 + r() * 34, i % 2 ? osc : cla, decor === 'invierno' ? 0.07 : 0.13);
+    if (decor === 'playa' || decor === 'desierto') { // rizos de arena
+      g.lineWidth = 2; for (let y = 6; y < h; y += 16) { g.strokeStyle = rgba(osc, 0.13); g.beginPath(); for (let x = 0; x <= w; x += 4) g.lineTo(x, y + Math.sin(x / w * Math.PI * 4 + y) * 4); g.stroke(); g.strokeStyle = rgba(cla, 0.16); g.beginPath(); for (let x = 0; x <= w; x += 4) g.lineTo(x, y + 2.5 + Math.sin(x / w * Math.PI * 4 + y) * 4); g.stroke(); }
+      for (let i = 0; i < 26; i++) { g.fillStyle = tono(i % 2 ? -0.2 : 0.2); g.fillRect(r() * w, r() * h, 2, 2); }
+    } else if (decor === 'invierno') { for (let i = 0; i < 22; i++) mancha(r() * w, r() * h, 8 + r() * 16, 0x9ab8dc, 0.16); for (let i = 0; i < 40; i++) { g.fillStyle = '#fff'; g.fillRect(r() * w, r() * h, 1.6, 1.6); }
+    } else if (decor === 'ciudad') { // losas de 2 u a tresbolillo, con junta
+      for (let y = 0; y < h; y += 16) for (let x = -16; x < w; x += 24) { const X = x + (y / 16 % 2 ? 12 : 0); g.fillStyle = tono((r() - 0.5) * 0.13); g.fillRect(X + 1, y + 1, 22, 14); if (X + 24 > w) { g.fillRect(X + 1 - w, y + 1, 22, 14); } }
+      g.fillStyle = rgba(0x000000, 0.14); for (let y = 0; y < h; y += 16) g.fillRect(0, y, w, 1.5);
+    } else { // hierba: briznas cortas en grupos y alguna calva suave
+      for (let i = 0; i < 6; i++) mancha(r() * w, r() * h, 10 + r() * 16, decor === 'pantano' ? 0x4a3a22 : 0xc0a860, 0.2);
+      for (let i = 0; i < 420; i++) { const x = r() * w, y = r() * h, l = 2 + r() * 4; g.strokeStyle = rgba(i % 3 ? cla : osc, 0.22); g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 3, y - l); g.stroke(); }
     }
   };
 }
 function texRepetida(clave, w, h, f, rx, ry) {
   const t = tex(clave, w, h, f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
+const suave = t => { t.magFilter = THREE.LinearFilter; t.anisotropy = 8; return t; };
 export function materialSuelo(stage, tam = 3000) {
   if (typeof document === 'undefined') return new THREE.MeshLambertMaterial({ color: stage.suelo });
-  return new THREE.MeshLambertMaterial({ map: texRepetida('suelo' + stage.id, 32, 32, dibujaSuelo(stage.decor, stage.suelo), tam / 8, tam / 8) });
+  return new THREE.MeshLambertMaterial({ map: suave(texRepetida('suelo' + stage.id, 192, 192, dibujaSuelo(stage.decor, stage.suelo), tam / 24, tam / 24)) });
 }
 // Camino: rodadas más oscuras a 1/4 y 3/4 del ancho, guijarros y bordes algo más claros. UV: u = 0..1 a lo ancho, v = metros/8.
 export function materialCamino(stage) {

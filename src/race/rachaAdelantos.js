@@ -1,6 +1,6 @@
 // W3: racha de adelantamientos (distinta de src/racha.js, la racha diaria). Función pura.
 // Ventana de 8 s: nivel = adelantamientos en la ventana − 1 (máx. 3): 2 → ¡DOBLE! (1), 3 → ¡TRIPLE! (2), 4+ → ¡IMPARABLE! (3).
-export const VENTANA = 8, NOMBRES = ['', '¡DOBLE!', '¡TRIPLE!', '¡IMPARABLE!'], PREMIO_NIVEL = 20, SPIN_ADELANTO = 0.05;
+export const VENTANA = 8, NOMBRES = ['', '¡DOBLE!', '¡TRIPLE!', '¡IMPARABLE!'], PREMIO_NIVEL = 20, SPIN_ADELANTO = 0.015;
 export const rachaInicial = () => ({ ts: [], nivel: 0, mejor: 0 });
 // ev: 'adelanto' | 'golpe' | 'tick'. → { estado, subio (nivel nuevo > anterior), roto }
 export function actualizarRacha(e, ev, t) {

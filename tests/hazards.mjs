@@ -1,6 +1,6 @@
 import { PISTA_DESIERTO } from './pistaCamino.mjs';
 import * as THREE from 'three';
-import { STAGES } from '../src/data/stages.js';
+import { STAGES } from '../src/data/stages.js'; import { ETAPA_PRUEBA } from './etapaPrueba.mjs';
 import { getRacer } from '../src/data/racers.js';
 import { Track } from '../src/race/track.js';
 import { Racer } from '../src/race/racer.js';
@@ -12,7 +12,7 @@ const d = race.hazards.drops[0]; if (!d) fail('sin gotas');
 r.x = d.x; r.z = d.z; race.update(1 / 60, [{ acel: 0, giro: 0, sprint: false }]); race.update(1 / 60, [{ acel: 0, giro: 0, sprint: false }]);
 if (r.fx.speedMult !== 0.5) fail('gota no frena');
 // Mandom: rebobina una vez
-track = new Track(STAGES[3]); const a = new Racer(getRacer('gyro')), b = new Racer(getRacer('johnny')); race = new Race(track, [a, b]); race.state = 'carrera';
+track = new Track(ETAPA_PRUEBA); const a = new Racer(getRacer('gyro')), b = new Racer(getRacer('johnny')); race = new Race(track, [a, b]); race.state = 'carrera';
 const NO = { acel: 0, giro: 0, sprint: false };
 for (let i = 0; i < 70; i++) race.update(1 / 60, [NO, NO]);
 a.t = 0.1; b.t = 0.1;

@@ -3,6 +3,7 @@ import { asentamientos } from './asentamientos.js';
 import { plazas } from './plazas.js';
 import { hitos } from './hitos.js';
 import { repartoAbierto } from './reparto.js';
+import { piezasDe, enRuta, ANCHO_RUTA } from './piezas.js';
 import { carrosCalles, construirBandas, coordBanda, radioBosque } from './bandas.js';
 import { terrenoEn } from './terrain.js';
 import { crearRelieve } from './relieve.js';
@@ -78,7 +79,7 @@ export function generarObstaculos(stage, track, seed = stage.id) {
   }
   if (stage.sinCamino && stage.decor === 'ciudad' && track.relieve) { // MC11: plazas: nada aleatorio dentro y 4 árboles en alcorque sólidos
     const ps = track.plazas ||= plazas(stage, track);
-    for (const p of ps) { for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && Math.hypot(out[i].x - p.x, out[i].z - p.z) < p.r + out[i].r + 3) out.splice(i, 1); for (const t of p.arboles) out.push({ tipo: 'arbol', x: t.x, z: t.z, r: 1.3, bajo: false }); }
+    for (const p of ps) { for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && Math.hypot(out[i].x - p.x, out[i].z - p.z) < p.r + out[i].r + 3) out.splice(i, 1); for (const t of p.arboles) out.push({ tipo: 'arbol', x: t.x, z: t.z, r: 1.3, bajo: false, fijo: true }); }
   }
   if (stage.sinCamino) for (let i = out.length - 1; i > 0; i--) for (let j = 0; j < i; j++) if (!out[i].oculto && !out[j].oculto && Math.hypot(out[i].x - out[j].x, out[i].z - out[j].z) < (out[i].r + out[j].r) * 0.8) { out.splice(i, 1); break; } // MC1/regla 2: sin objetos solapados
   if (stage.sinCamino && track.relieve) { // MC5: los asentamientos son sólidos (quitan lo aleatorio que haya dentro de su radio)
@@ -87,6 +88,7 @@ export function generarObstaculos(stage, track, seed = stage.id) {
     track.hitos ||= hitos(stage, track); // MC8: hitos de orientación sólidos
     for (const h of track.hitos) { for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && Math.hypot(out[i].x - h.x, out[i].z - h.z) < h.r + out[i].r + 4) out.splice(i, 1); out.push({ tipo: 'roca_grande', x: h.x, z: h.z, r: h.r, bajo: false, oculto: true, pieza: h.tipo }); }
   }
+  if (stage.sinCamino && track.relieve) { piezasDe(stage, track); for (let i = out.length - 1; i >= 0; i--) if (!out[i].oculto && !out[i].fijo && enRuta(track, out[i].x, out[i].z, ANCHO_RUTA - 0.6 + out[i].r)) out.splice(i, 1); } // el pasillo de las rutas queda limpio (los bosques se cruzan por senderos)
   out.decor = stage.decor; // solo visual: tono de las rocas por etapa (obstaclesFx)
   return out;
 }

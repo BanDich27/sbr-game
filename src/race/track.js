@@ -4,8 +4,10 @@ import { buildMeta } from '../render/meta.js';
 import { buildBordeMundo } from '../render/bordeBloque.js';
 import { buildVados, lineaBanderas } from '../render/sinCaminoBloque.js';
 import { construirRios, construirPozos } from './terrain.js';
+import { materialAgua } from '../render/agua.js';
 
 const N = 400;
+const AGUA_COLOR = d => (d === 'pantano' ? [0x3d7a68, { claro: 0x9ac8a0, flujo: 0.6 }] : d === 'ciudad' ? [0x2f6f98, { claro: 0x86bcd8 }] : [0x238fd8, { claro: 0x86defa }]);
 export class Track {
   constructor(stage) {
     this.stage = stage;
@@ -108,7 +110,7 @@ export class Track {
     // Oasis: disco de agua con borde
     this.pozos ||= construirPozos(this.stage, this);
     for (const w of this.pozos) {
-      const d = new THREE.Mesh(new THREE.CircleGeometry(w.r, 20), new THREE.MeshLambertMaterial({ color: 0x3aa0e8 })); d.rotation.x = -Math.PI / 2; d.position.set(w.x, 0.04, w.z); g.add(d);
+      const d = new THREE.Mesh(new THREE.CircleGeometry(w.r, 20), materialAgua(0x2f9ae0, { claro: 0x9fe8ff, escala: 1.6, flujo: 0.3 })); d.rotation.x = -Math.PI / 2; d.position.set(w.x, 0.04, w.z); g.add(d);
       const a = new THREE.Mesh(new THREE.RingGeometry(w.r, w.r + 1.6, 20), new THREE.MeshLambertMaterial({ color: 0x3f9a3a })); a.rotation.x = -Math.PI / 2; a.position.set(w.x, 0.045, w.z); g.add(a);
     }
     // Meta gigante: monumento temático + baliza (render/meta.js), visible desde todo el mapa.
@@ -121,11 +123,11 @@ export class Track {
       const ria = this.sinCamino && this.stage.decor === 'playa' && !!r.banda;
       if (ria) { const oeste = ax < bx ? 'a' : 'b', l0 = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / l0, uz = (bz - az) / l0, EXT = 70; if (oeste === 'a') { ax -= ux * EXT; az -= uz * EXT; } else { bx += ux * EXT; bz += uz * EXT; } }
       const len = Math.hypot(bx - ax, bz - az);
-      const w = new THREE.Mesh(new THREE.PlaneGeometry(r.ancho, len, 2, Math.ceil(len / 4)), new THREE.MeshLambertMaterial({ color: r.banda?.helado ? 0xcfe6f2 : 0x2a7fd4 }));
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(r.ancho, len, 2, Math.ceil(len / 4)), r.banda?.helado ? materialAgua(0xb8dcf0, { claro: 0xeefaff, escala: 0.7, hielo: true }) : materialAgua(...AGUA_COLOR(this.stage.decor)));
       w.rotation.x = -Math.PI / 2; w.rotation.z = Math.atan2(bx - ax, bz - az) + Math.PI; w.userData.rio = { ax, az, bx, bz, ancho: r.ancho }; // MC13: el agua se asienta al nivel de las orillas (no al fondo del cauce)
       w.position.set((ax + bx) / 2, r.banda?.helado ? 0.05 : 0.03, (az + bz) / 2); g.add(w);
-      if (ria) { const oeste = ax < bx ? [ax, az, (bx - ax) / len, (bz - az) / len] : [bx, bz, (ax - bx) / len, (az - bz) / len], L = 60, m = new THREE.Mesh(new THREE.PlaneGeometry(r.ancho * 1.5, L, 1, 4), new THREE.MeshLambertMaterial({ color: 0x2a7fd4 })); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.atan2(bx - ax, bz - az) + Math.PI; m.userData.rio = { ax: oeste[0], az: oeste[1], bx: oeste[0] + oeste[2] * L, bz: oeste[3] * L + oeste[1], ancho: r.ancho * 1.5 }; m.position.set(oeste[0] + oeste[2] * L / 2, 0.035, oeste[1] + oeste[3] * L / 2); g.add(m); }
-      for (const gr of r.banda?.grietas || []) { const m = new THREE.Mesh(new THREE.PlaneGeometry(r.ancho, gr.ancho), new THREE.MeshLambertMaterial({ color: 0x1c4f8a })); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.atan2(r.bx - r.ax, r.bz - r.az) + Math.PI; m.position.set(r.banda.cx + r.banda.dx * gr.u, 0.07, r.banda.cz + r.banda.dz * gr.u); g.add(m); }
+      if (ria) { const oeste = ax < bx ? [ax, az, (bx - ax) / len, (bz - az) / len] : [bx, bz, (ax - bx) / len, (az - bz) / len], L = 60, m = new THREE.Mesh(new THREE.PlaneGeometry(r.ancho * 1.5, L, 1, 4), materialAgua(...AGUA_COLOR(this.stage.decor))); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.atan2(bx - ax, bz - az) + Math.PI; m.userData.rio = { ax: oeste[0], az: oeste[1], bx: oeste[0] + oeste[2] * L, bz: oeste[3] * L + oeste[1], ancho: r.ancho * 1.5 }; m.position.set(oeste[0] + oeste[2] * L / 2, 0.035, oeste[1] + oeste[3] * L / 2); g.add(m); }
+      for (const gr of r.banda?.grietas || []) { const m = new THREE.Mesh(new THREE.PlaneGeometry(r.ancho, gr.ancho), materialAgua(0x1c5f9a, { claro: 0x5ab0e0 })); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.atan2(r.bx - r.ax, r.bz - r.az) + Math.PI; m.position.set(r.banda.cx + r.banda.dx * gr.u, 0.07, r.banda.cz + r.banda.dz * gr.u); g.add(m); }
     }
     if (this.sinCamino) { const v = buildVados(this); if (v) g.add(v); } // N1o: pisaderas y espuma en los vados
     return g;

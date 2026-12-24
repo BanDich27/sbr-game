@@ -44,8 +44,8 @@ if (!(q1.maxSpeed(true) > q1.maxSpeed(false))) { console.error('FALLO sprint no 
 const q2 = new Racer(getRacer('johnny')); q2.exhausted = true;
 if (!(q2.maxSpeed(false) < q1.maxSpeed(false))) { console.error('FALLO cansancio no reduce velocidad'); process.exit(1); }
 const q3 = new Racer(getRacer('johnny')); q3.stamina = 0.01;
-for (let i = 0; i < 600; i++) q3.update(1 / 60, { acel: 1, giro: 0, sprint: true }, track);
-if (q3.stamina < 0 || q3.stamina > 1 || !q3.exhausted) { console.error('FALLO resistencia al agotarse'); process.exit(1); }
+let agotado = false; for (let i = 0; i < 600; i++) { q3.update(1 / 60, { acel: 1, giro: 0, sprint: true }, track); agotado ||= q3.exhausted; }
+if (q3.stamina < 0 || q3.stamina > 1 || !agotado) { console.error('FALLO resistencia al agotarse'); process.exit(1); }
 const ca = new Racer(getRacer('johnny')), cb = new Racer(getRacer('johnny'));
 const colision = new Race(track, [ca, cb]);
 ca.x = 0; ca.z = 0; cb.x = 0.5; cb.z = 0;

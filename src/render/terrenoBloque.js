@@ -45,7 +45,7 @@ function geoTrozo(stage, base, R, x0, z0, paso, cx, cz) {
   }
   const quad = (i, j, ax, az, bx, bz, ha, hb, hc, hd) => { // a(x0,z0) b(x1,z0) c(x1,z1) d(x0,z1)
     const v = [[ax, ha, az, i, j], [ax, hd, bz, i, j + 1], [bx, hb, az, i + 1, j], [bx, hb, az, i + 1, j], [ax, hd, bz, i, j + 1], [bx, hc, bz, i + 1, j + 1]];
-    for (const [x, y, z, a, b] of v) { const q = (b * (n + 1) + a) * 3; pos.push(x - cx, y, z - cz); col.push(cols[q], cols[q + 1], cols[q + 2]); uv.push(x / 8, z / 8); }
+    for (const [x, y, z, a, b] of v) { const q = (b * (n + 1) + a) * 3; pos.push(x - cx, y, z - cz); col.push(cols[q], cols[q + 1], cols[q + 2]); uv.push(x / 24, z / 24); }
   };
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const ax = x0 + i * paso, az = z0 + j * paso, bx = ax + paso, bz = az + paso;
@@ -55,7 +55,7 @@ function geoTrozo(stage, base, R, x0, z0, paso, cx, cz) {
   c.setRGB(0.7, 0.7, 0.7);
   const faldon = (x1, z1, x2, z2) => { const h1 = H(x1, z1), h2 = H(x2, z2);
     const v = [[x1, h1, z1], [x2, h2, z2], [x1, h1 - 6, z1], [x2, h2, z2], [x2, h2 - 6, z2], [x1, h1 - 6, z1]];
-    for (const t of [v, [v[0], v[2], v[1], v[3], v[5], v[4]]]) for (const [x, y, z] of t) { pos.push(x - cx, y, z - cz); col.push(c.r, c.g, c.b); uv.push(x / 8, z / 8); } };
+    for (const t of [v, [v[0], v[2], v[1], v[3], v[5], v[4]]]) for (const [x, y, z] of t) { pos.push(x - cx, y, z - cz); col.push(c.r, c.g, c.b); uv.push(x / 24, z / 24); } };
   for (let i = 0; i < n; i++) { const a = x0 + i * paso, b = a + paso; faldon(a, z0, b, z0); faldon(a, z0 + TROZO, b, z0 + TROZO); }
   for (let j = 0; j < n; j++) { const a = z0 + j * paso, b = a + paso; faldon(x0, a, x0, b); faldon(x0 + TROZO, a, x0 + TROZO, b); }
   const g = new THREE.BufferGeometry();
@@ -65,7 +65,7 @@ function geoTrozo(stage, base, R, x0, z0, paso, cx, cz) {
 
 export function buildTerreno(stage, track, R) {
   const grupo = new THREE.Group(), L = track.limites, base = new THREE.Color(stage.suelo);
-  const matCiudad = materialSuelo(stage, 8); matCiudad.vertexColors = true; matCiudad.needsUpdate = true; // textura con repetición 1 por UV (uv = mundo / 8)
+  const matCiudad = materialSuelo(stage, 24); matCiudad.vertexColors = true; matCiudad.needsUpdate = true; // textura con repetición 1 por UV (uv = mundo / 24)
   const nx = Math.ceil((L.xMax - L.xMin) / TROZO), nz = Math.ceil((L.zMax - L.zMin) / TROZO);
   let matAfueras = null; if (stage.decor === 'ciudad' && stage.largo) { matAfueras = materialSuelo({ ...stage, id: stage.id + 'afueras', decor: 'llanura' }, 8); matAfueras.vertexColors = true; } // MC-E7: las afueras con textura de hierba, no losas teñidas
   for (let b = 0; b < nz; b++) for (let a = 0; a < nx; a++) {

@@ -15,7 +15,7 @@ if (/disparar/.test(textoConsejo('stand', 'control', true))) fail('consejo de E 
 console.log('OK: tutorial');
 { // JS8: textoArranque con teclas por defecto y remapeadas
   const { textoArranque } = await import('../src/tutorial.js'); const a = textoArranque({}), b = textoArranque({ sprint: 'KeyZ', salto: 'KeyX', stand: 'KeyC' });
-  if (a.length !== 4 || a[1] !== 'Shift esprinta' || a[2] !== 'Espacio salta' || a[3] !== 'E Stand') fail('textoArranque por defecto: ' + a.join('|'));
-  if (b[1] !== 'Z esprinta' || b[2] !== 'X salta' || b[3] !== 'C Stand') fail('textoArranque remapeado: ' + b.join('|'));
+  if (a.length !== 5 || a[1] !== 'Shift esprinta' || a[2] !== 'Espacio salta' || a[3] !== 'Girar + Espacio derrapa' || a[4] !== 'E Stand') fail('textoArranque por defecto: ' + a.join('|'));
+  if (b[1] !== 'Z esprinta' || b[2] !== 'X salta' || b[3] !== 'Girar + X derrapa' || b[4] !== 'C Stand') fail('textoArranque remapeado: ' + b.join('|'));
   console.log('OK: textoArranque');
 }

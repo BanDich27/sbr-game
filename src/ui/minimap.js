@@ -25,15 +25,16 @@ export function proyectar(pts, w, h, margen) { const f = proyector(pts, w, h, ma
 export class Minimap {
   constructor(track, parent) {
     this.track = track; const S = innerHeight < 500 ? 84 : innerWidth < 600 ? 120 : 160; this.S = S; this.frame = 0;
-    this.cv = Object.assign(document.createElement('canvas'), { width: S, height: S });
-    this.cv.className = 'h-mini'; this.cv.style.cssText = 'position:absolute;top:40px;left:12px;pointer-events:none;opacity:.9';
-    parent.appendChild(this.cv); this.ctx = this.cv.getContext('2d');
+    this.cv = Object.assign(document.createElement('canvas'), { width: S * 2, height: S * 2 }); this.cv.style.width = this.cv.style.height = S + 'px';
+    this.cv.className = 'h-mini'; this.cv.style.cssText = `width:${S}px;height:${S}px;` + 'position:absolute;top:40px;left:12px;pointer-events:none;opacity:.9';
+    parent.appendChild(this.cv); this.ctx = this.cv.getContext('2d'); this.ctx.scale?.(2, 2);
     const proj = proyector(puntosMapa(track), S, S, 10, track.sinCamino); this.proj = p => { const q = proj(p); return [Math.max(3, Math.min(S - 3, q[0])), Math.max(3, Math.min(S - 3, q[1]))]; }; const pr = track.pts.map(proj);
     const idx = Array.from({ length: 41 }, (_, i) => Math.round(i * (pr.length - 1) / 40));
-    this.pr = pr; this.bg = document.createElement('canvas'); this.bg.width = this.bg.height = S;
-    const g = this.bg.getContext('2d'); g.lineJoin = g.lineCap = 'round';
+    this.pr = pr; this.bg = document.createElement('canvas'); this.bg.width = this.bg.height = S * 2;
+    const g = this.bg.getContext('2d'); g.scale?.(2, 2); g.lineJoin = g.lineCap = 'round';
     const trazar = () => { g.beginPath(); idx.forEach((k, i) => (i ? g.lineTo(pr[k][0], pr[k][1]) : g.moveTo(pr[k][0], pr[k][1]))); };
-    g.fillStyle = '#0006'; g.fillRect(0, 0, S, S);
+    g.fillStyle = '#1d1526cc'; g.fillRect(0, 0, S, S);
+    for (const ru of track.piezas?.rutas || []) { g.strokeStyle = { rojo: '#ff6a50', ambar: '#ffc04a', verde: '#6fdc78' }[ru.riesgo] + 'b0'; g.lineWidth = 1.4; g.beginPath(); ru.pts.forEach((q, i) => { if (i % 4 && i !== ru.pts.length - 1) return; const a = proj(q); i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1]); }); g.stroke(); } // rutas con su riesgo
     if (!track.sinCamino) { trazar(); g.strokeStyle = '#000'; g.lineWidth = 6; g.stroke();
     trazar(); g.strokeStyle = '#e8d8b0'; g.lineWidth = 3; g.stroke(); } else { dibujarBandas(g, proj, track, 1); g.strokeStyle = '#3c3'; g.lineWidth = 2; const a0 = proj({ x: track.limites.xMin, z: 0 }), a1 = proj({ x: track.limites.xMax, z: 0 }); g.beginPath(); g.moveTo(a0[0], a0[1]); g.lineTo(a1[0], a1[1]); g.stroke(); } // N1h
     // ríos (azul) y meta (bandera)
@@ -56,7 +57,7 @@ export class Minimap {
   update(race, player, dt) {
     const tr = this.track;
     if ((this.frame++ & 1) === 0) {
-      const c = this.ctx; c.clearRect(0, 0, this.S, this.S); c.drawImage(this.bg, 0, 0);
+      const c = this.ctx; c.clearRect(0, 0, this.S, this.S); c.drawImage(this.bg, 0, 0, this.S, this.S);
       for (const r of race.racers) { if (r.eliminado) continue;
         if (r === player) continue;
         const p = this.proj(r); c.fillStyle = '#' + (r.def.look.ropa).toString(16).padStart(6, '0');

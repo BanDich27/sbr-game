@@ -32,6 +32,12 @@ export class Sfx {
   }
   // X4: golpe cuerpo a cuerpo: dos osciladores graves (90 + 140 Hz) con caída rápida
   golpeMelee() { if (!this.ctx) return; this.beep(90, 0.16, 0.4, 'sawtooth'); this.beep(140, 0.1, 0.3, 'square'); }
+  // Turbo: soplido de ruido que sube + acorde; más largo cuanto mayor el nivel
+  turbo(n = 1) {
+    if (!this.ctx) return; const c = this.ctx, t = c.currentTime, d = 0.25 + 0.18 * n; this._ruido ||= (() => { const b = c.createBuffer(1, c.sampleRate, c.sampleRate), q = b.getChannelData(0); for (let i = 0; i < q.length; i++) q[i] = Math.random() * 2 - 1; return b; })();
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this._ruido; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(1400 + 700 * n, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 0.05); g.gain.exponentialRampToValueAtTime(0.001, t + d); s.connect(f); f.connect(g); g.connect(this.master); s.start(t); s.stop(t + d);
+    [1, 1.25, 1.5, 2].slice(0, n + 1).forEach((m, i) => this.retardo(() => this.beep(330 * m, 0.14, 0.09, 'triangle'), i * 45));
+  }
   // Eventos de carrera: 'cuenta' (graves), 'ya' (agudo), 'meta' (fanfarria corta), 'cansancio' (grave).
   evento(tipo) {
     if (!this.ctx) return;

@@ -38,6 +38,39 @@ export class Sfx {
     const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this._ruido; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(1400 + 700 * n, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 0.05); g.gain.exponentialRampToValueAtTime(0.001, t + d); s.connect(f); f.connect(g); g.connect(this.master); s.start(t); s.stop(t + d);
     [1, 1.25, 1.5, 2].slice(0, n + 1).forEach((m, i) => this.retardo(() => this.beep(330 * m, 0.14, 0.09, 'triangle'), i * 45));
   }
+  // ---- Poderes: cada tipo suena distinto, con una cola de reverberación corta (impulso generado) ----
+  _eco() { const c = this.ctx; if (this.eco !== undefined) return this.eco; if (!c.createConvolver || !c.createBuffer) return (this.eco = null); const n = Math.floor(c.sampleRate * 1.3), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); const v = c.createConvolver(), g = c.createGain(); v.buffer = b; g.gain.value = 0.28; v.connect(g); g.connect(this.master); return (this.eco = v); }
+  _salida(g) { g.connect(this.master); const e = this._eco(); if (e) g.connect(e); }
+  // tono que se desliza de f0 a f1
+  tono(f0, f1, d, v, tipo = 'sine', cuando = 0, vib = 0) { const c = this.ctx, t = c.currentTime + cuando, o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), t + Math.min(0.02, d * 0.2)); g.gain.exponentialRampToValueAtTime(0.0008, t + d); if (vib) { const l = c.createOscillator(), m = c.createGain(); l.frequency.value = vib; m.gain.value = f0 * 0.05; l.connect(m); m.connect(o.frequency); l.start(t); l.stop(t + d); } o.connect(g); this._salida(g); o.start(t); o.stop(t + d + 0.03); }
+  // soplido de ruido filtrado que barre de f0 a f1
+  soplo(f0, f1, d, v, tipo = 'bandpass', q = 1, cuando = 0, ataque = 0.02) { const c = this.ctx; if (!c.createBufferSource || !c.createBiquadFilter) return; const t = c.currentTime + cuando; this._ruido ||= (() => { const b = c.createBuffer(1, c.sampleRate, c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; return b; })(); const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this._ruido; s.loop = true; f.type = tipo; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + ataque); g.gain.exponentialRampToValueAtTime(0.0008, t + d); s.connect(f); f.connect(g); this._salida(g); s.start(t, Math.random() * 0.4); s.stop(t + d + 0.03); }
+  boom(v = 0.6, d = 0.7, cuando = 0) { this.tono(120, 32, d, v, 'sine', cuando); this.soplo(900, 90, d * 0.8, v * 0.6, 'lowpass', 0.7, cuando, 0.006); }
+  poder(tipo, k = 1, n = 1) {
+    if (!this.ctx || !tipo) return; const T = (...a) => this.tono(...a), S = (...a) => this.soplo(...a);
+    if (tipo === 'projectile') { S(600, 4200, 0.22, 0.34 * k, 'bandpass', 1.4); T(1500, 620, 0.34, 0.12 * k, 'triangle'); T(2250, 930, 0.3, 0.05 * k, 'sine'); T(150, 60, 0.12, 0.35 * k); }
+    else if (tipo === 'melee') { for (let i = 0; i < 3; i++) S(1800 + i * 500, 7000, 0.11, 0.26 * k, 'highpass', 0.8, i * 0.045, 0.004); T(170, 55, 0.16, 0.4 * k, 'triangle', 0.04); }
+    else if (tipo === 'speedMult') { S(260, 2600, 0.5, 0.32 * k, 'bandpass', 0.9, 0, 0.12); [196, 294, 392].forEach((f, i) => T(f, f * 1.5, 0.42, 0.07 * k, 'sawtooth', i * 0.03)); }
+    else if (tipo === 'staminaRestore') [523, 659, 784, 1047, 1319].forEach((f, i) => T(f, f, 0.32, 0.09 * k, 'triangle', i * 0.055));
+    else if (tipo === 'invuln') { T(320, 640, 0.3, 0.14 * k, 'square'); T(960, 1280, 0.7, 0.08 * k, 'triangle', 0.05, 9); T(1440, 1920, 0.7, 0.05 * k, 'sine', 0.05, 11); S(3000, 6500, 0.3, 0.1 * k, 'highpass', 1); }
+    else if (tipo === 'pull') { S(400, 3400, 0.26, 0.3 * k, 'bandpass', 2.5, 0, 0.1); S(2600, 7000, 0.05, 0.5 * k, 'highpass', 0.7, 0.25, 0.003); T(240, 720, 0.3, 0.1 * k, 'triangle'); }
+    else if (tipo === 'swap' || tipo === 'cambio') { S(3600, 300, 0.32, 0.3 * k, 'bandpass', 1.6, 0, 0.2); T(1240, 310, 0.4, 0.1 * k, 'sine'); T(1240, 1240, 0.7, 0.1 * k, 'sine', 0.3); T(1860, 1860, 0.5, 0.05 * k, 'sine', 0.3); }
+    else if (tipo === 'fantasma' || tipo === 'senuelo') { T(740, 370, 0.7, 0.12 * k, 'sine', 0, 6); T(554, 277, 0.7, 0.08 * k, 'triangle', 0.05, 7); S(900, 200, 0.6, 0.12 * k, 'bandpass', 3); }
+    else if (tipo === 'trampa') { S(700, 140, 0.3, 0.4 * k, 'lowpass', 1.2); T(220, 70, 0.24, 0.24 * k, 'triangle'); T(330, 90, 0.18, 0.14 * k, 'triangle', 0.09); }
+    else if (tipo === 'revelar' || tipo === 'limpiar') { T(880, 880, 0.3, 0.1 * k, 'triangle'); T(1320, 1320, 0.5, 0.1 * k, 'triangle', 0.1); }
+    else if (tipo === 'definitivo') { S(180, 5200, 0.8, 0.34 * k, 'bandpass', 0.9, 0, 0.6); T(70, 420, 0.8, 0.16 * k, 'sawtooth'); this.boom(0.75 * k, 1.1, 0.78); [130.8, 196, 261.6, 392].forEach(f => T(f, f, 0.9, 0.09 * k, 'sawtooth', 0.78)); S(9000, 2500, 0.9, 0.16 * k, 'highpass', 0.6, 0.78, 0.004); }
+    else if (tipo === 'derribo') { this.boom(0.42 * k, 0.32); S(2400, 500, 0.16, 0.4 * k, 'bandpass', 0.8, 0, 0.003); const f = 440 * Math.pow(2, [0, 0, 4, 7, 12][Math.min(4, n)] / 12); [1, 1.25, 1.5].forEach((m, i) => T(f * m, f * m, 0.26, 0.09 * k, 'square', 0.05 + i * 0.045)); }
+    else if (tipo === 'onda') { this.boom(0.55 * k, 0.8); S(1600, 160, 0.7, 0.26 * k, 'bandpass', 0.7); }
+    else if (tipo === 'ruleta') { for (let i = 0; i < 9; i++) T(700 + (i % 3) * 160, 700 + (i % 3) * 160, 0.05, 0.1 * k, 'square', i * 0.045); [784, 988, 1175, 1568].forEach((f, i) => T(f, f, 0.34, 0.12 * k, 'triangle', 0.45 + i * 0.07)); }
+    else if (tipo === 'atrapa') { T(1900, 2500, 0.16, 0.14 * k, 'triangle'); T(2850, 2850, 0.3, 0.07 * k, 'sine', 0.04); T(180, 90, 0.08, 0.3 * k); }
+    else if (tipo === 'rebote') { T(1500, 1900, 0.12, 0.1 * k, 'triangle'); T(260, 120, 0.08, 0.2 * k); }
+    else if (tipo === 'cohete') { S(500, 2600, 0.7, 0.08 * k, 'bandpass', 4, 0, 0.5); this.boom(0.2 * k, 0.6, 0.7); S(5000, 1800, 0.7, 0.1 * k, 'highpass', 0.8, 0.72, 0.004); }
+  }
+  // Griterío del público: ruido con dos formantes que se hincha solo; v = 0..1 según lo cerca que estén las gradas
+  publico(v) {
+    const c = this.ctx; if (!c || !c.createBiquadFilter || !c.createBufferSource) return; const q = v * v * 0.5; if (!this.pub) { if (q < 0.01) return; const s = c.createBufferSource(), g = c.createGain(), n = c.sampleRate * 3, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); let a = 0; for (let i = 0; i < n; i++) { a = a * 0.6 + (Math.random() * 2 - 1) * 0.4; d[i] = a * (0.65 + 0.35 * Math.sin(i / n * 6.283 * 5) * Math.sin(i / n * 6.283 * 3)); } s.buffer = b; s.loop = true; g.gain.value = 0; for (const [f, Q, k] of [[620, 1.6, 1], [1150, 2.4, 0.8], [2500, 2, 0.35]]) { const fl = c.createBiquadFilter(), gg = c.createGain(); fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = Q; gg.gain.value = k; s.connect(fl); fl.connect(gg); gg.connect(g); } g.connect(this.master); s.start(); this.pub = g; }
+    if (Math.abs(q - (this.pubV ?? -1)) > 0.004) { this.pubV = q; this.pub.gain.setTargetAtTime(q, c.currentTime, 0.35); } if (v > 0.45 && c.currentTime > (this.silb || 0)) { this.silb = c.currentTime + 0.8 + Math.random() * 2.2; const f = 1800 + Math.random() * 900; this.tono(f, f * 1.35, 0.3, 0.03 * v, 'sine'); }
+  }
   // Eventos de carrera: 'cuenta' (graves), 'ya' (agudo), 'meta' (fanfarria corta), 'cansancio' (grave).
   evento(tipo) {
     if (!this.ctx) return;
@@ -52,7 +85,7 @@ export class Sfx {
     else if (tipo === 'zona_lazo') { this.beep(300, 0.12, 0.2, 'triangle'); this.retardo(() => this.beep(520, 0.18, 0.2, 'triangle'), 90); this.retardo(() => this.beep(180, 0.15, 0.25, 'sawtooth'), 200); } // Z4: lazo (silbido y tirón)
     else if (tipo === 'zona_rayo') { this.beep(2400, 0.06, 0.3, 'square'); this.retardo(() => this.beep(60, 0.5, 0.5, 'sawtooth'), 70); } // Z4: chasquido y trueno
     else if (tipo === 'zona_aviso') { this.beep(880, 0.08, 0.15, 'square'); this.retardo(() => this.beep(660, 0.08, 0.15, 'square'), 110); }
-    else if (tipo === 'impacto') { this.beep(90, 0.18, 0.35, 'sawtooth'); this.beep(180, 0.08, 0.2, 'square'); }
+    else if (tipo === 'impacto') { if (this.conPoderes) { this.boom(0.34, 0.22); this.soplo(3000, 700, 0.12, 0.3, 'bandpass', 0.8, 0, 0.003); } else { this.beep(90, 0.18, 0.35, 'sawtooth'); this.beep(180, 0.08, 0.2, 'square'); } }
     else if (tipo === 'fallo') { const o = this.ctx.createOscillator(), g = this.ctx.createGain(), t = this.ctx.currentTime; o.type = 'sine'; o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(120, t + 0.18); g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18); o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.2); }
     else if (tipo === 'bloqueo') { this.beep(1200, 0.1, 0.18, 'triangle'); this.retardo(() => this.beep(1500, 0.12, 0.15, 'triangle'), 70); }
     else if (tipo === 'cansancio') this.beep(110, 0.35, 0.3, 'sawtooth');
@@ -73,7 +106,7 @@ export class Sfx {
     this.windG.gain.setTargetAtTime(Math.min(0.25, v / 100), t, 0.1);
     this.windF.frequency.setTargetAtTime(300 + v * 25, t, 0.1);
     if (v > 2 && t >= this.next) { this.thump(); this.next = t + Math.max(0.12, 0.5 - v * 0.016); }
-    if (nStand !== this.n) { this.n = nStand; this.stand(); }
+    if (nStand !== this.n) { this.n = nStand; if (!this.conPoderes) this.stand(); }
   }
 }
 

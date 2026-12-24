@@ -10,13 +10,13 @@ export const PREMIOS_RULETA = {
 };
 export const nombreDerribo = n => (n >= 5 ? '¡ESTRAGO!' : ['', '¡DERRIBO!', '¡DOBLE!', '¡TRIPLE!', '¡CUÁDRUPLE!'][n] || '');
 
-// Premio por acertar con un poder (solo el jugador): turbo, dos herraduras, Spin de estilo y 25 % menos de recarga. Cuenta derribos seguidos (4 s).
+// Premio por acertar con un poder (solo el jugador): turbo, dos herraduras, Spin de estilo y 20 % menos de recarga. Cuenta derribos seguidos (4 s).
 export function premioDerribo(S, r, o, slot = 0) {
   const race = S.race; if (r !== race.racers[0] || r.finished) return;
   const now = race.time || 0; r.derribos = (r.derribos || 0) + 1; r.racha = now - (r.tDerribo ?? -9) < 4 ? (r.racha || 0) + 1 : 1; r.tDerribo = now; r.mejorDerribo = Math.max(r.mejorDerribo || 0, r.racha);
   darTurbo(r, r.racha >= 3 ? 2 : 1, 'poder'); { const e = estilo(r, 'derribo'); if (slot !== 3) r.spinPend = (r.spinPend || 0) + e; } // el definitivo no se paga a sí mismo
   sumarHerradura(r); sumarHerradura(r);
-  r.st.cd *= 0.75; r.st.cds[1] *= 0.75; r.st.cds[2] *= 0.75;
+  r.st.cd *= 0.8; r.st.cds[1] *= 0.8; r.st.cds[2] *= 0.8;
   S.events.push({ tipo: 'derribo', racer: o, por: r, n: r.racha });
 }
 // Golpe de área o de contacto: aturde, empuja hacia fuera y avisa. Devuelve true si ha hecho efecto.

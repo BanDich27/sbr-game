@@ -250,9 +250,9 @@ export class StandSystem {
     if (this.shout) { this.shout.t -= dt; if (this.shout.t <= 0) this.shout = null; }
   }
   // QA-111: fin de carrera: limpia efectos (fantasma, invuln…) que ya no se actualizan.
-  // Correr bien recarga los poderes del jugador: cada herradura −0,35 s y cada derrape con turbo −1,3 s.
+  // Correr bien recarga los poderes del jugador: cada herradura −0,25 s y cada derrape con turbo −1,2 s.
   recarga() {
-    const r = this.race.racers[0]; if (!r?.piedad) return; const h = r.herrTotal || 0, d = r.nDerrapes || 0, a = (this._rec ||= { h, d }), q = 0.35 * Math.max(0, h - a.h) + 1.3 * Math.max(0, d - a.d); a.h = h; a.d = d;
+    const r = this.race.racers[0]; if (!r?.piedad) return; const h = r.herrTotal || 0, d = r.nDerrapes || 0, a = (this._rec ||= { h, d }), q = 0.25 * Math.max(0, h - a.h) + 1.2 * Math.max(0, d - a.d); a.h = h; a.d = d;
     if (q) { r.st.cd = Math.max(0, r.st.cd - q); r.st.cds[1] = Math.max(0, r.st.cds[1] - q); r.st.cds[2] = Math.max(0, r.st.cds[2] - q); }
   }
   limpiarFinal() { for (const r of this.race.racers) { r.st.efectos = []; r.st.ars = []; r.iman = 0; Object.assign(r.fx, freshFx(), { rebufo: 1 }); } this.proyectiles = []; this.trampas = []; this.senuelos = []; this.entes = []; }

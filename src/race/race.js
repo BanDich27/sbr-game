@@ -84,7 +84,7 @@ export class Race {
     }
     this.racers.forEach((r, i) => {
       if (r.eliminado) { r.speed = 0; return; } // U4
-      if (r.finished) { r.update(dt, { acel: 0, giro: 0, sprint: false }, this.track); return; }
+      if (r.finished) { r.speed *= Math.max(0, 1 - 0.7 * dt); r.update(dt, { acel: 0, giro: 0, sprint: false }, this.track); return; } // tras la línea se frena delante de las gradas
       r.update(dt, inputs[i], this.track); this.procesarRampa(r, inputs[i], dt);
       if (!this.arena && (this.track.campo ? cruzaMeta(this.track, r.x, r.z) : (r.t >= 0.995 || Math.hypot(r.x - this.track.meta.x, r.z - this.track.meta.z) < this.track.radioMeta))) { r.finished = true; r.estimado = false; r.time = this.state === 'carrera' ? this.time : this.time + (this.clock - this.clockFin); }
     });

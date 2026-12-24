@@ -210,7 +210,7 @@ export class StandFx {
     const TR = S.trampas || [], SN = S.senuelos || [];
     TR.forEach((tr, i) => {
       let n = this.nubes[i]; if (!n) { if (i >= 8) return; n = nubeCarne(); this.scene.add(n); this.extra.push(n); this.nubes[i] = n; }
-      n.visible = true; n.position.set(tr.x, (tr.y ?? 0) + this.alt(tr.x, tr.z), tr.z); n.scale.setScalar(tr.r);
+      n.visible = !this.camara || Math.hypot(this.camara.position.x - tr.x, this.camara.position.z - tr.z) > tr.r + 3.5; /* recién soltada queda justo delante de la cámara: no se dibuja hasta que se aleja */ n.position.set(tr.x, (tr.y ?? 0) + this.alt(tr.x, tr.z), tr.z); n.scale.setScalar(tr.r);
       const fin = Math.min(1, tr.t / 0.5), ini = Math.min(1, (n.userData.vivo = (n.userData.tr === tr ? n.userData.vivo : 0) + dt) / 0.3); n.userData.tr = tr;
       for (const b of n.userData.bultos) { b.position.y = b.userData.b + Math.sin(now * 2.5 + b.userData.f) * 0.06; b.scale.setScalar((0.4 + 0.6 * ini) * fin * (1 + Math.sin(now * 3 + b.userData.f) * 0.08)); }
       const enemiga = tr.owner !== jug && !(tr.owner.bando && tr.owner.bando === jug.bando), cerca = enemiga && Math.hypot(jug.x - tr.x, jug.z - tr.z) < tr.r + 25;

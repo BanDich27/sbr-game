@@ -18,7 +18,7 @@ try {
         const riv = R.racers.filter(o => o !== q && !o.eliminado); const poner = (o, d, l) => { o.x = q.x + Math.sin(q.heading) * d + Math.cos(q.heading) * l; o.z = q.z + Math.cos(q.heading) * d - Math.sin(q.heading) * l; o.heading = q.heading; o.speed = q.speed; o.st.efectos = []; o.st.cd = 9; o.st.cds = [9, 9, 9]; };
         const cuerpo = ['melee'].includes(q.st.def.rol); poner(riv[0], cuerpo ? 6 : 18, 1.5); poner(riv[1], cuerpo ? 10 : 24, -5); if (riv[2]) poner(riv[2], cuerpo ? 14 : 34, 6); q.t = Math.min(q.t, riv[0].t); q.aim = undefined; window.pasa(1);
         const kd = k => dispatchEvent(new KeyboardEvent('keydown', { code: k })); s.piloto(false); s.keys.KeyW = true; kd(['KeyE', 'KeyQ', '', 'KeyF'][slot]); }, slot);
-      let f = 0; for (const t of TS) { await p.evaluate(n => window.pasa(n), t - f); f = t; await p.screenshot({ path: `${OUT}/${j}-s${slot}-f${t}.png` }); }
+      let f = 0; for (const t of TS) { await p.evaluate(n => window.pasa(n), t - f); f = t; if (process.env.ESPERA) await p.waitForTimeout(+process.env.ESPERA); await p.screenshot({ path: `${OUT}/${j}-s${slot}-f${t}.png` }); }
       await p.evaluate(() => { window.__sbr.piloto(true); window.pasa(70); });
     }
     console.log(j, await p.evaluate(() => JSON.stringify(window.__perf))); await cx.close();

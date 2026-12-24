@@ -54,7 +54,7 @@ const css = `#hud #h-st2,#hud .h-mov,#hud .h-lab,#hud #h-rol,#hud #h-spin,#hud #
 #hp .n{position:absolute;left:50%;bottom:calc(100% + 13px);transform:translateX(-50%);white-space:nowrap;font:italic 800 19px/1 var(--ui);text-shadow:0 2px 0 #000b,0 0 8px #0008;opacity:0}#hp .pod:first-child .n{left:-2px;transform:none}#hp .n.on{animation:podNom 1.3s ease-out}@keyframes podNom{0%{opacity:0;translate:0 12px}12%{opacity:1;translate:0 0}75%{opacity:1}100%{opacity:0}}
 [data-touch].pod{border:0!important;background:radial-gradient(circle at 50% 30%,var(--c1),var(--c2) 75%)!important;box-shadow:0 0 0 2px #1d1526,0 0 0 4px #ffffff40,0 5px 10px #0007;font-size:0!important;opacity:1!important}[data-touch].pod .k{display:none}[data-touch].pod::before{inset:-4px}[data-touch].pod.ult{width:64px!important;height:64px!important;visibility:visible!important}[data-touch].pod.ult.carga{filter:saturate(.4) brightness(.6)}[data-touch].pod.pulsado{filter:brightness(1.6)}
 @media (max-height:500px){#hp .pod{width:54px;height:54px}#hp .pod.ult{width:70px;height:70px}}@media (max-width:600px){#hp{left:14px;gap:12px}#hp .pod{width:54px;height:54px}#hp .pod.ult{width:68px;height:68px}}
-body.fin-carrera #hp{display:none}`;
+body.fin-carrera #hp{display:none}body.vuelo [data-touch].pod.ult,body.llegada [data-touch].pod.ult{visibility:hidden!important}`;
 export class HudPoderes {
   constructor(def, st, tactil) {
     if (!document.getElementById('hp-css')) { const s = document.createElement('style'); s.id = 'hp-css'; s.textContent = css; document.head.appendChild(s); }

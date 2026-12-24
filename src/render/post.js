@@ -28,7 +28,7 @@ void main(){ vec2 u = vU; float ca = 0.0; for (int i = 0; i < 3; i++) { vec4 w =
   c += br * uRes; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, uSat); c *= mix(uSom, uLuz, smoothstep(0.05, 0.75, l));
   c = c / (1.0 + max(vec3(0.0), c - 0.82) * 0.75); c = max(c, 0.0); c = pow(c, vec3(1.0 / 2.2)); c = mix(vec3(0.5), c, uCon) + 0.006; c *= 1.0 - uVin * smoothstep(0.14, 0.62, rr);
   if (uTinK > 0.0) c = mix(c, mix(c, uTin, smoothstep(0.1, 0.55, rr)), uTinK);
-  if (uImp > 0.0) { float m = dot(c, vec3(0.3, 0.59, 0.11)); vec3 q = m > 0.52 ? vec3(1.0) : m > 0.3 ? uTin : vec3(0.05, 0.02, 0.09); c = mix(c, q, uImp); }
+  if (uImp > 0.0) { float m = dot(c, vec3(0.3, 0.59, 0.11)); vec3 q = m > 0.7 ? vec3(1.0) : m > 0.42 ? mix(uTin, vec3(1.0), 0.15) : m > 0.24 ? uTin * 0.45 : vec3(0.05, 0.02, 0.09); c = mix(c, q, uImp * 0.85); }
   c += (h(vU * 731.0 + uT) - 0.5) / 255.0; gl_FragColor = vec4(c, 1.0); }`;
 export class Acabado {
   constructor(renderer, decor, solDir, solColor) {
@@ -47,7 +47,8 @@ export class Acabado {
   }
   // Onda de choque en pantalla desde un punto del mundo
   onda(x, y, z, camara, radio = 0.6) { const p = this.v.set(x, y, z).project(camara); if (p.z > 1) return; this.ondas[this.oi++ % 3].set(p.x * 0.5 + 0.5, p.y * 0.5 + 0.5, radio, 1); }
-  impacto(color, k = 1) { this.imp = k; this.mf.uniforms.uTin.value.set(...new THREE.Color(color).convertLinearToSRGB().toArray()); }
+  impacto(color, k = 1) { if (this.t < (this.tImp || 0)) return; this.tImp = this.t + 4; this.imp = k; // como mucho una viñeta de impacto cada 4 s
+    this.mf.uniforms.uTin.value.set(...new THREE.Color(color).convertLinearToSRGB().toArray()); }
   tinte(color, k) { this.tinObj = k; if (k > 0) this.mf.uniforms.uTin.value.set(...new THREE.Color(color).convertLinearToSRGB().toArray()); }
   pasa(mat, destino) { this.q.material = mat; this.r.setRenderTarget(destino); this.r.render(this.esc, this.cam); }
   update(dt, vel) { this.t += dt; this.vel += (vel - this.vel) * Math.min(1, dt * 6); for (const w of this.ondas) if (w.w > 0) w.w = Math.max(0, w.w - dt * 2.1); this.imp = this.imp > 0.02 ? Math.max(0, this.imp - dt * 9) : 0; this.tinK += ((this.tinObj || 0) - this.tinK) * Math.min(1, dt * 5); }

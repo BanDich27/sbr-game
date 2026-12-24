@@ -112,4 +112,15 @@ export class Gradas {
   // Distancia del jugador al público más cercano de salida o meta (para el griterío) y animación
   update(dt, x, z, { cuenta = false, fin = false } = {}) { this.t += dt; uGente.uT.value = this.t; uGente.uFoco.value.set(x, z); const obj = fin ? 1 : cuenta ? 0.45 : 0.22; this.emo += (obj - this.emo) * Math.min(1, dt * 3); uGente.uEmo.value = this.emo; this.mueveGlobos(); for (const m of this.lejos) m.visible = Math.abs(m.boundingSphere.center.z - z) - m.boundingSphere.radius < 480; /* la meta no se dibuja desde la salida */ const S = this.sitios, d = Math.min(Math.hypot(x - S.ini.x, z - S.ini.z), Math.hypot(x - S.fin.x, z - S.fin.z)); return Math.max(0, 1 - Math.max(0, d - 25) / 90) * (fin ? 1 : 0.65); }
 }
+// Coso de la Arena: anillo de tribunas llenas mirando al centro, valla, banderas y globos.
+export class GradasArena {
+  constructor(scene, stage, radio, { ligero = false } = {}) {
+    const e = E[stage.decor] || E.llanura, G = this.g = new THREE.Group(), VC = new THREE.MeshLambertMaterial({ vertexColors: true }), R0 = radio + 3.5, n = Math.round(6.283 * (R0 + 0.6) / (LARGO + 0.5)), o = this.o = new THREE.Object3D(), flags = [], sitios = []; let s = 77; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; this.t = 0; this.emo = 0.4; this.globos = [];
+    const im = new THREE.InstancedMesh(tribunaGeo(e, ALTO_META), VC, n); for (let i = 0; i < n; i++) { const a = i / n * 6.2832, x = Math.cos(a) * R0, z = Math.sin(a) * R0, g = -a, c = Math.cos(g), q = Math.sin(g); o.position.set(x, 0, z); o.rotation.set(0, g, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); for (let f = 0; f < FILAS; f++) for (let k = 0; k < 14; k++) { if (r() > (ligero ? 0.45 : 0.8) || k === 7) continue; const lx = 0.75 + f * FONDO, lz = -LARGO / 2 + 0.6 + k * 0.83 + (f % 2) * 0.35; sitios.push({ x: x + lx * c + lz * q, y: 1.3 + f * ALTO_META, z: z - lx * q + lz * c, rumbo: g }); } flags.push({ x: Math.cos(a) * (R0 + 7.6), y: 13.4, z: Math.sin(a) * (R0 + 7.6), c1: i % 2 ? e.t[0] : e.b, c2: e.t[1], rumbo: 0.4, esc: 1.1 }); }
+    im.castShadow = im.receiveShadow = true; im.frustumCulled = false; G.add(im, gente(sitios, 91), banderas(flags)); [[e.t[0], e.t[1]], [e.b, 0xfff6e2]].forEach(([a, b], k) => { const l = k ? [[70, 60, 60, 1.2], [-40, 78, 110, 1.3]] : [[-80, 52, 30, 1.1], [30, 88, -90, 1.4], [-20, 60, -110, 1.2]], m = new THREE.InstancedMesh(globoGeo(a, b), VC, l.length); m.frustumCulled = false; m.userData.superficie = true; this.globos.push({ m, l }); G.add(m); }); scene.add(G); this.mueveGlobos();
+  }
+  animar(v = 1) { this.emo = Math.max(this.emo, v); }
+  update(dt, x, z, { fin = false } = {}) { this.t += dt; uGente.uT.value = this.t; uGente.uFoco.value.set(x, z); this.emo += ((fin ? 1 : 0.3) - this.emo) * Math.min(1, dt * 0.9); uGente.uEmo.value = this.emo; this.mueveGlobos(); return 0.45 + this.emo * 0.5; }
+}
+GradasArena.prototype.mueveGlobos = Gradas.prototype.mueveGlobos;
 const dSeg = (r, x, z) => { const dx = r.bx - r.ax, dz = r.bz - r.az, l = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((x - r.ax) * dx + (z - r.az) * dz) / l)); return Math.hypot(x - r.ax - dx * u, z - r.az - dz * u); };

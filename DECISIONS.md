@@ -261,3 +261,10 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - 2026-12-24: Varias líneas de código estaban dentro de comentarios `//` (botón de pausa, mar de la etapa 1, selector de etapa de Contrarreloj/Exploración). No poner código detrás de un comentario en la misma línea.
 - 2026-12-24: Los tests de geometría usan `tests/etapaPrueba.mjs` (etapa fija) para poder rediseñar mapas sin romperlos.
 - 2026-12-24: Tipografías Rye y Barlow Condensed (OFL) en `public/fonts`. Sin dependencias nuevas.
+- 2026-12-24 (poderes): Acertar con un poder premia siempre (turbo + 2 herraduras + menos recarga) para que atacar nunca corte el ritmo. El definitivo no da Spin por sus propios golpes: si no, se encadenaba solo.
+- 2026-12-24 (poderes): Los poderes de contacto del jugador no se gastan sin objetivo; los de los rivales sí. Los rivales llevan versiones rebajadas (campo `ia`) para que las 48 carreras de `balance-roles` sigan repartidas (11 ganadores distintos).
+- 2026-12-24 (poderes): La Armadura ya no frena al 30 % (era aburrida de usar): va al 85 % y suelta una onda al abrirse.
+- 2026-12-24 (dificultad): Normal y Difícil suben de ritmo porque el jugador ahora tiene poderes más fuertes (medido con `npm run equilibrio`).
+- 2026-12-24 (acabado): Post-proceso propio en un archivo, sin EffectComposer ni dependencias. Si el dispositivo no lo admite se dibuja directo.
+- 2026-12-24 (gradas): El público se anima en el shader (0 coste de CPU) y no proyecta sombra.
+- 2026-12-24 (llegada): Los resultados salen 3,4 s después de cruzar (o al tocar). Las pruebas e2e esperan a que se vea `#h-res`.

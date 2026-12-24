@@ -69,7 +69,7 @@ import { Ambiente } from './audio/ambiente.js';
 import { Espectaculo } from './render/espectaculo.js';
 import { Vfx, paletaDe } from './render/vfx.js';
 import { Acabado } from './render/post.js';
-import { Gradas } from './render/gradas.js';
+import { Gradas, GradasArena } from './render/gradas.js';
 import { Cine, retrato } from './ui/cine.js';
 import { HudPoderes, slotE } from './ui/hudPoderes.js';
 import { nombreDerribo, PREMIOS_RULETA } from './stands/arsenal.js';
@@ -187,12 +187,12 @@ function pintaObjetivo() {
   objEl.style.borderColor = objHecho ? '#6f6' : '#fff6';
   objEl.innerHTML = (objHecho ? '<s style="opacity:.6">' : '') + '🎯 ' + textoPildora(objetivoEtapa, { sprintPts: player.sprintPts, sprintsOro: player.sprintsOro, partes: player.partes, aciertos: player.aciertos }) + (objHecho ? '</s> ✔' : '');
 }
-const arenaEl = document.createElement('div'); arenaEl.style.cssText = 'position:fixed;top:72px;left:50%;transform:translateX(-50%);width:min(560px,70vw);z-index:2;pointer-events:none;font:700 14px sans-serif;color:#fff;text-shadow:0 0 4px #000;display:none'; document.body.appendChild(arenaEl);
+const arenaEl = document.createElement('div'); arenaEl.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(620px,' + (innerHeight > innerWidth ? 92 : 48) + 'vw);z-index:2;pointer-events:none;font:700 14px sans-serif;color:#fff;text-shadow:0 0 4px #000;display:none'; document.body.appendChild(arenaEl);
 function arenaColocar() { race?.stands?.limpiarFinal(); const [a, b] = salidasArena(); [[player, a], [rivals[0].r, b]].forEach(([r, s]) => { r.x = s.x; r.z = s.z; r.heading = s.heading; r.speed = 0; }); }
 function arenaHud() {
   if (!arena) return; arenaEl.style.display = 'block';
-  const barra = (v, col) => '<div style="flex:1;height:14px;background:#0008;border:2px solid #000"><div style="width:' + Math.round(v / ARENA.vida * 100) + '%;height:100%;background:' + col + '"></div></div>';
-  arenaEl.innerHTML = '<div style="display:flex;gap:8px;align-items:center">TÚ ' + barra(arena.vida.get(player), '#5fd35f') + '<b style="min-width:54px;text-align:center">' + Math.ceil(arena.t) + ' s</b>' + barra(arena.vida.get(rivals[0].r), '#e05050') + ' ' + nombreCorto(rivals[0].r.def) + '</div><div style="text-align:center;font-size:12px">Asalto ' + arena.asalto + ' · ' + arena.victorias.get(player) + ' - ' + arena.victorias.get(rivals[0].r) + ' · racha ' + (+store.get('sbrArenaRacha') || 0) + ' · Rival a ' + Math.round(Math.hypot(rivals[0].r.x - player.x, rivals[0].r.z - player.z)) + ' m</div>';
+  const barra = (v, izq, nom, col) => { const p = Math.max(0, Math.round(v / ARENA.vida * 100)); return `<div style="flex:1;min-width:0;text-align:${izq ? 'left' : 'right'}"><b style="display:block;font:italic 800 clamp(14px,2vw,22px)/1.1 Barlow,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nom}</b><div style="height:20px;margin-top:3px;border-radius:10px;background:#1d1526d0;box-shadow:0 0 0 3px #1d1526,0 4px 10px #0007;overflow:hidden;display:flex;justify-content:${izq ? 'flex-end' : 'flex-start'}"><i style="display:block;height:100%;width:${p}%;border-radius:9px;transition:width .25s;background:linear-gradient(#fff6,#fff0 55%),${p < 30 ? '#ff4a3a' : col}"></i></div></div>`; }, rv0 = rivals[0].r, gan = r => '●'.repeat(arena.victorias.get(r)) || '·';
+  const html = '<div style="display:flex;gap:14px;align-items:flex-end">' + barra(arena.vida.get(player), true, nombreCorto(player.def), '#5fd35a') + '<b style="font:400 clamp(30px,5vw,48px)/1 Rye,serif;min-width:64px;text-align:center;color:#ffc93c;text-shadow:0 3px 0 #1d1526">' + Math.ceil(arena.t) + '</b>' + barra(arena.vida.get(rv0), false, nombreCorto(rv0.def), '#ff9a2a') + '</div><div style="display:flex;justify-content:space-between;margin-top:5px;font:800 15px Barlow,sans-serif"><span style="color:#ffc93c">' + gan(player) + '</span><span>Asalto ' + arena.asalto + ' · racha ' + (+store.get('sbrArenaRacha') || 0) + '</span><span style="color:#ffc93c">' + gan(rv0) + '</span></div>'; if (arenaEl._h !== html) { arenaEl._h = html; arenaEl.innerHTML = html; }
 }
 function arenaFrame(dt) {
   if (!arena || race.state !== 'carrera') return;
@@ -420,7 +420,7 @@ function start() {
   consejoT = 0; consejoEl.style.opacity = 0;
   bajaAuto = false; fpsMed = 60; calPost = { bajo: 0, hecho: false }; calEst = { bajo: 0, hecho: false };
   document.body.classList.remove('llegada'); tFin = 0; if (hud) { hud.espera = 0; hud.el.classList.remove('llegada'); }
-  if (!voloYa && gradas && !opts.reducirDestellos && !new URLSearchParams(location.search).has('sinpres')) { voloYa = true; vuelo = 3.4; document.body.classList.add('vuelo'); cine.etapa(modo === 'rapida' ? 'CARRERA RÁPIDA' : 'ETAPA ' + (camp.etapaActual + 1) + ' DE ' + STAGES.length, stage.nombre.replace(/^Etapa \d+: /, ''), [(stage.largo / 1000).toFixed(1).replace('.', ',') + ' km', DIFICULTADES[camp.dificultad]?.nombre || 'Normal', lluvia ? 'Lluvia' : null].filter(Boolean).join(' · ')); }
+  if (!voloYa && gradas && modo !== 'arena' && !opts.reducirDestellos && !new URLSearchParams(location.search).has('sinpres')) { voloYa = true; vuelo = 3.4; document.body.classList.add('vuelo'); cine.etapa(modo === 'rapida' ? 'CARRERA RÁPIDA' : 'ETAPA ' + (camp.etapaActual + 1) + ' DE ' + STAGES.length, stage.nombre.replace(/^Etapa \d+: /, ''), [(stage.largo / 1000).toFixed(1).replace('.', ',') + ' km', DIFICULTADES[camp.dificultad]?.nombre || 'Normal', lluvia ? 'Lluvia' : null].filter(Boolean).join(' · ')); }
   pres = modo === 'campeonato' && !opts.reducirDestellos && !new URLSearchParams(location.search).has('sinpres') ? 3.2 : 0; presK = -1; slowT = 0; slowHecho = false;
   sfx.reset(); rec.reset(); lastCnt = 4; lastStam = 1; metaHecho = false; yaHecho = false;
   if (fx) fx.dispose();
@@ -448,6 +448,7 @@ function start() {
     if (t === 'impacto' && r === player && e?.por && e.por !== player && e.por.st?.def) { chico(textoGolpe(e.por.def.nombre, e.por.st.def.nombre)); } // DD5: ¿quién me ha dado?
     if (t === 'jefeAviso') { aviso(e.texto, 2); return; }
     if (t === 'definitivo') { if (r === player) { ultT = Math.max(2.5, e.dur || 4); sfx.musica.evento('definitivo'); sfx.poder?.('definitivo'); if (!opts.reducirDestellos) { cine.lanzar(e.nombre); } } else if (Math.hypot(r.x - player.x, r.z - player.z) < 90) { chico(nombreCorto(r.def) + ': ' + e.nombre); sfx.poder?.('definitivo', 0.5); } return; }
+    if (modo === 'arena' && ['derribo', 'golpe', 'onda'].includes(t)) gradas?.animar?.(1);
     if (t === 'derribo') { const n = nombreDerribo(e.n); if (n) cine.letrero(n, e.n === 1 ? nombreCorto(r.def) : ''); sfx.poder?.('derribo', 1, e.n); if (!opts.reducirDestellos) { show.sacudir(0.35 + 0.1 * e.n); if (e.n >= 3) post.impacto(paleta[0], 1); } return; }
     if (t === 'onda') { if (Math.hypot(e.x - player.x, e.z - player.z) < 60) { sfx.poder?.('onda', r === player ? 1 : 0.5); if (!opts.reducirDestellos) { post.onda(e.x, alt(e.x, e.z) + 1, e.z, camera, 0.75); show.sacudir(r === player ? 0.45 : 0.25); } } return; }
     if (t === 'ruleta') { if (r === player) { cine.letrero(PREMIOS_RULETA[e.premio][0]); sfx.poder?.('ruleta'); } return; }
@@ -515,6 +516,7 @@ const COHETES = [[0xff5a4a, 0xffe08a], [0x4ac8ff, 0xffffff], [0xffc93c, 0xfff6d0
 const terminaVuelo = () => { vuelo = 0; cine.etapa(null); document.body.classList.remove('vuelo'); };
 
 if (relieve && modo !== 'arena') { gradas = new Gradas(scene, stage, track, alt, { ligero: esTactil }); gradas.despejar([decorG, carasG, obsG], track); (track.decorGrande ||= []).push(...gradas.solidos); }
+if (modo === 'arena') { gradas = new GradasArena(scene, stage, ARENA.radio, { ligero: esTactil }); trackG.visible = false; const fuera = new THREE.Matrix4().makeScale(0, 0, 0), mm = new THREE.Matrix4(), vv = new THREE.Vector3(); decorG.traverse(o => { if (!o.isInstancedMesh) return; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, mm); vv.setFromMatrixPosition(mm); if (Math.hypot(vv.x, vv.z) < ARENA.radio + 16) o.setMatrixAt(i, fuera); } o.instanceMatrix.needsUpdate = true; }); } // el coso: nada de arco de salida ni cactus en medio
 show = new Espectaculo({ scene, camera, renderer, stage, track, alt, lluvia, tactil: esTactil, sfx, reducir: () => !!opts.reducirDestellos }); if (esTactil) { const si = impostor(def), inv = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); si.traverse(m => { if (m.isMesh) { m.material = inv; m.castShadow = true; m.receiveShadow = false; } }); rider.add(si); } else show.jinete(rider); /* en móvil la sombra del jugador sale de una silueta de 2 mallas, no de sus ~30 piezas */ for (const x of rivals) x.imp.traverse?.(m => { if (m.isMesh) m.castShadow = true; });
 post = new Acabado(renderer, stage.decor, show.atm.dir, show.atm.A.sol); post.calidad(nivelAcabado());
 start(); hud.sinLetrero = true; hp = new HudPoderes(player.def, player.st, esTactil);
@@ -689,7 +691,7 @@ function frame() {
   sea.position.y = 0.02 + Math.sin(clock.elapsedTime * 1.5) * 0.05;
   arranqueEl.style.opacity = race.state === 'cuenta' && pres <= 0 && vuelo <= 0 && modo !== 'arena' ? 1 : 0; // JS8: banda de controles durante la cuenta atrás
   const cnt = race.state === 'cuenta' ? Math.ceil(race.count) : 0;
-  if (cnt !== lastCnt) { if (cnt > 0) sfx.evento('cuenta'); else if (!yaHecho) { sfx.evento('ya'); yaHecho = true; if (gradas) for (const s of [-1, 1]) vfx.confeti(s * 27, alt(s * 27, 14) + 9, 14, 60, -s, -0.4, 17); } lastCnt = cnt; }
+  if (cnt !== lastCnt) { if (cnt > 0) sfx.evento('cuenta'); else if (!yaHecho) { sfx.evento('ya'); yaHecho = true; if (gradas && modo !== 'arena') for (const s of [-1, 1]) vfx.confeti(s * 27, alt(s * 27, 14) + 9, 14, 60, -s, -0.4, 17); } lastCnt = cnt; }
   if (player.finished && metaHecho) { // fuegos y confeti mientras dure la celebración
     tFin += dt0; if (hud.espera > 0 && (hud.espera -= dt0) <= 0) hud.espera = 0; if (!(hud.espera > 0)) { cine.llegada(null); document.body.classList.remove('llegada'); hud.el.classList.remove('llegada'); }
     if ((tCohete -= dt0) <= 0 && tFin < 25 && modo !== 'arena') { tCohete = (tFin < 5 ? 0.32 : 1.1) * (0.7 + Math.random() * 0.6) * (opts.reducirDestellos ? 2.5 : 1); const M = track.meta, c = COHETES[Math.random() * 6 | 0]; vfx.fuego(M.x + (Math.random() - 0.5) * 110, alt(M.x, M.z) + 34 + Math.random() * 30, M.z + 20 - Math.random() * 95, c[0], c[1], 0.8 + Math.random() * 0.5); if (tFin < 12) sfx.poder('cohete', 0.55); }

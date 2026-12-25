@@ -50,6 +50,7 @@ import { varianteDe } from './data/vestuario.js';
 import { crearGrabador, grabar, muestra, rango, muestraFantasma } from './race/grabacion.js';
 import { SPRINT_T } from './race/sprints.js';
 import { llueve } from './data/clima.js';
+import { Ventanas } from './render/ventana.js';
 import { TORMENTA, Lluvia } from './render/atmosfera.js';
 import { crearRetos, actualizarReto, cobrarReto, TIPOS } from './race/retos.js';
 import { crearEliminatoria, CONTROLES } from './race/eliminatoria.js';
@@ -119,7 +120,7 @@ scene.fog = new THREE.Fog(cieloE, 60, 260);
 const cieloLimpio = new THREE.Color(stage.cielo), suave = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const tormentaCol = new THREE.Color(0xc8a060), cieloCol = new THREE.Color(cieloE); let tormentaAviso = false;
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 2000);
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); renderer.debug.checkShaderErrors = new URLSearchParams(location.search).has('debug'); /* comprobar cada shader frena la carga; en el juego publicado no hace falta */
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 renderer.domElement.addEventListener("webglcontextlost", e => e.preventDefault()); // DD10: permite que el contexto WebGL se restaure solo (si no, la pantalla se queda en negro)
 renderer.setSize(innerWidth, innerHeight);
@@ -137,11 +138,11 @@ const obsG = buildObstacles(generarObstaculos(track.stage, track)); scene.add(ob
 const sea = new THREE.Mesh(new THREE.PlaneGeometry(600, 2200), materialAgua(0x2a9ad8, { claro: 0x9be8f0, escala: 0.55 }));
 sea.rotation.x = -Math.PI / 2; if (track.sinCamino) sea.position.set(track.limites.xMin - 300, 0.02, stage.largo / 2); else sea.position.set(-340, 0.02, 700); if (stage.id === 1) scene.add(sea); // N2: sin camino, el mar queda fuera del mapa (al oeste)
 
-const decorG = buildDecor(stage, track); scene.add(decorG); marca('decorado');
+let ventanas = null; const decorG = buildDecor(stage, track); scene.add(decorG); marca('decorado');
 const chev = buildChevrones(track); if (chev) scene.add(chev);
 // M1d: mapa abierto con relieve: terreno 3D por trozos en vez del plano; todo lo construido a y = 0 se asienta en el suelo
 const alt = (x, z) => relieve ? relieve.altura(x, z) : 0; let carasG = null;
-const NIEBLA = relieve ? [150, 640, 80, 360] : [60, 260, 40, 180]; // near, far, near baja, far baja (M1d: 520 u en mapa abierto)
+const NIEBLA = relieve ? (matchMedia('(pointer: coarse)').matches ? [130, 500, 80, 360] : [150, 640, 80, 360]) : [60, 260, 40, 180]; // near, far, near baja, far baja (M1d: 520 u en mapa abierto)
 if (relieve) { track.campo = crearCampoMeta(stage, track, relieve); ground.material = new THREE.MeshLambertMaterial({ color: stage.suelo }); ground.position.y = -40; /* a −8 tapaba el fondo de los valles y barrancos: el caballo parecía hundirse en el suelo */ scene.add(buildTerreno(stage, track, relieve)); { const caras = carasG = buildCaras(stage, track, relieve); if (caras) scene.add(caras); } if (relieve.manzanas?.length) scene.add(buildManzanas(relieve.manzanas, stage.id, stage.largo)); asentar(trackG, relieve); asentar(obsG, relieve); asentar(decorG, relieve, 0.1, true); if (track.rios?.puentes?.length) scene.add(buildPuentes(track.rios.puentes)); if (track.sinCamino) for (const o of [buildCalles(stage, track, alt), buildBalizas(stage, track, alt), buildAbrevaderos(stage, track, alt), buildAsentamientos(stage, track, alt), buildHitos(stage, track, alt), buildCharcas(track, alt), buildPlazas(stage, track, alt), buildSaltos(track, alt)]) if (o) scene.add(o); } // N3g/N3h: calles de NY y balizas de huecos
 
 marca('terreno+obstáculos'); // BB8
@@ -336,7 +337,7 @@ let topeAcabado = (() => { try { const v = sessionStorage.getItem('sbrAcabado');
 const nivelAcabado = () => (opts.cine === false || esBaja() || mediaAuto ? 0 : Math.min(esTactil ? 1 : 2, opts.calidad === 'alta' ? 2 : topeAcabado));
 const aplicarOpciones = () => {
   if ('ontouchstart' in window || navigator.maxTouchPoints > 0) keys.KeyW = opts.autoGalope !== false; // QA-165: el galope automático se aplica al momento
-  escalarDecor(decorG, esBaja()); show?.calidad(esBaja(), esTactil, mediaAuto);
+  escalarDecor(decorG, esBaja()); ventanas?.update(ventanas.x, ventanas.z, true); show?.calidad(esBaja(), esTactil, mediaAuto);
   const niv = nivelAcabado(); post?.calidad(niv); renderer.setPixelRatio(esBaja() ? 1 : Math.min(devicePixelRatio || 1, 2, niv ? Math.max(1, Math.sqrt(3.4e6 / (innerWidth * innerHeight))) : 2)); // con el acabado puesto no pasa de ~3,4 Mpx
   renderer.setSize(innerWidth, innerHeight); if (!(stage.id === 2 && player && player.t > 0.12 && player.t < 0.3) && semanal?.regla.id !== 'nocturna') { scene.fog.near = esBaja() ? NIEBLA[2] : NIEBLA[0]; scene.fog.far = esBaja() ? NIEBLA[3] : NIEBLA[1]; } // en plena tormenta lo gestiona frame
   document.body.classList.toggle('hud-grande', opts.hudGrande); document.body.classList.toggle('daltonico', !!opts.daltonico); aplicarPaletaRoles(ROLES, !!opts.daltonico); document.body.style.setProperty('--hud-escala', (opts.hudEscala ?? 1) * (opts.hudGrande ? 1.3 : 1)); sfx.aplicar();
@@ -534,6 +535,7 @@ const terminaVuelo = () => { vuelo = 0; cine.etapa(null); document.body.classLis
 if (relieve && modo !== 'arena') { gradas = new Gradas(scene, stage, track, alt, { ligero: esTactil }); gradas.despejar([decorG, carasG, obsG], track); (track.decorGrande ||= []).push(...gradas.solidos); registrarSolidos(scene, track); }
 if (modo === 'arena') { gradas = new GradasArena(scene, stage, ARENA.radio, { ligero: esTactil }); arenaFx = new ArenaFx(scene); trackG.visible = false; const fuera = new THREE.Matrix4().makeScale(0, 0, 0), mm = new THREE.Matrix4(), vv = new THREE.Vector3(); decorG.traverse(o => { if (!o.isInstancedMesh) return; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, mm); vv.setFromMatrixPosition(mm); if (Math.hypot(vv.x, vv.z) < ARENA.radio + 16) o.setMatrixAt(i, fuera); } o.instanceMatrix.needsUpdate = true; }); } // el coso: nada de arco de salida ni cactus en medio
 show = new Espectaculo({ scene, camera, renderer, stage, track, alt, lluvia, tactil: esTactil, sfx, reducir: () => !!opts.reducirDestellos }); if (esTactil) { const si = impostor(def), inv = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); si.traverse(m => { if (m.isMesh) { m.material = inv; m.castShadow = true; m.receiveShadow = false; } }); rider.add(si); } else show.jinete(rider); /* en móvil la sombra del jugador sale de una silueta de 2 mallas, no de sus ~30 piezas */ for (const x of rivals) x.imp.traverse?.(m => { if (m.isMesh) m.castShadow = true; });
+ventanas = modo === 'arena' ? null : new Ventanas([trackG, obsG, decorG, carasG, ...scene.children.filter(c => c.name === 'balizas')], esTactil ? 380 : 470);
 post = new Acabado(renderer, stage.decor, show.atm.dir, show.atm.A.sol); post.calidad(nivelAcabado());
 start(); hud.sinLetrero = true; hp = new HudPoderes(player.def, player.st, esTactil);
 const pintar = () => post.render(scene, camera);
@@ -780,6 +782,7 @@ function frame() {
   if (race.hazards.aviso && race.hazards.avisado !== race.hazards.nAvisos) { race.hazards.avisado = race.hazards.nAvisos; { aviso(race.hazards.aviso === 'estampida' ? '¡ESTAMPIDA!' : race.hazards.aviso === 'tren' ? '¡TREN!' : '¡CARRUAJES!'); if (race.hazards.aviso === 'tren') { sfx.beep(520, 0.5, 0.2, 'sawtooth'); sfx.retardo(() => sfx.beep(390, 0.7, 0.2, 'sawtooth'), 450); } } }
   if (race.momentos?.evento) { const L = LETRERO[race.momentos.evento]; race.momentos.evento = null; cine.letrero(L[0], L[1]); sfx.poder?.('onda', 0.8); sfx.evento('zona_rocas'); if (!opts.reducirDestellos) show.sacudir(0.5); }
   if (!rectaFinal && race.state === 'carrera' && !player.finished && modo !== 'arena' && track.sinCamino && track.meta.z - player.z < 235 && race.time > 10) { rectaFinal = true; cine.letrero('¡RECTA FINAL!', race.racers.length > 1 ? 'Vas ' + race.position(player) + '.º' : ''); sfx.musica.evento('primero'); }
+  ventanas?.update(player.x, player.z);
   hf.update(dt, race, player, show.eventos(player), { fin: race.state === 'resultados', tactil: esTactil }); if (arenaFx && race.cosasArena) arenaFx.update(dt, race.cosasArena, vfx); show.update(dt, race, player, rivals.map(x => x.r), player.heading + camYaw, vfx);
   hz?.userData.update?.(race.clock || 0); zonasG?.userData.update?.(race.clock || 0); pintaObjetivo(); fx.camara = camera; fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
   hud.update(race, player, dt, camera); if (pres > 0 || vuelo > 0) hud.cnt.textContent = ''; pintaAvisos(dt); // Q1: sin «4» de cuenta durante la presentación

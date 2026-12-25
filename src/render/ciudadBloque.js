@@ -76,6 +76,8 @@ export const barrilGeo = () => una('barril', () => hornearPiezas([
   [cyl(0.42, 0.42, 1.1, 8), 0x8a5a2a, 0, 0.55, 0], [cyl(0.45, 0.45, 0.08, 8), 0x3a3a3a, 0, 0.25, 0], [cyl(0.45, 0.45, 0.08, 8), 0x3a3a3a, 0, 0.85, 0]]));
 // O24: rascacielos del fondo con fachada (pilares, franjas de ventanas por planta, cornisas y remate) en vez de cajas lisas.
 // Base 10 × 10, alto `alto`; cuatro fachadas iguales. ~200 cajas horneadas en una geometría.
+// Caja con las 4 paredes en un grupo y techo+base en otro: 2 llamadas de dibujo por edificio en vez de 6.
+const cajaDosCaras = () => { const g = new THREE.BoxGeometry(1, 1, 1), a = g.index.array, q = [0, 1, 4, 5, 2, 3].flatMap(k => [...a.slice(k * 6, k * 6 + 6)]); g.setIndex(q); g.clearGroups(); g.addGroup(0, 24, 0); g.addGroup(24, 12, 1); return g; };
 export const rascacieloGeo = (alto = 24, col = 0x8a8a96) => una(`rasc${alto}|${col}`, () => {
   const c = new THREE.Color(col), osc = c.clone().multiplyScalar(0.72).getHex(), cla = c.clone().lerp(new THREE.Color(0xffffff), 0.3).getHex();
   const P = [[box(10, alto, 10), col, 0, alto / 2, 0], [box(10.6, 1.4, 10.6), osc, 0, 0.7, 0], [box(10.8, 0.6, 10.8), cla, 0, alto + 0.3, 0],
@@ -123,7 +125,7 @@ export function buildManzanas(manzanas, semilla = 7, largo = 0) {
     const lado = new THREE.MeshLambertMaterial({ color: 0xffffff, map: fachadaTex(col, Math.max(1, Math.round(ancho / 16)), alto / 16) });
     if (!lado.map) lado.color.setHex(col);
     const techo = new THREE.MeshLambertMaterial({ color: new THREE.Color(col).multiplyScalar(0.55) });
-    const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), [lado, lado, techo, techo, lado, lado], l.length);
+    const im = new THREE.InstancedMesh(cajaDosCaras(), [lado, techo], l.length);
     l.forEach(([x, z, w, d], i) => { mt.compose(p.set(x, alto / 2, z), q, e.set(w, alto, d)); im.setMatrixAt(i, mt); });
     im.computeBoundingSphere(); im.userData.manzanas = true; grupo.add(im);
   }

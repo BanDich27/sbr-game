@@ -11,6 +11,7 @@ function ruido(x, z, celda, s) { // ruido de valor 2D bilineal suavizado, 0..1
   const fx = x / celda, fz = z / celda, i = Math.floor(fx), j = Math.floor(fz), u = suave(fx - i), v = suave(fz - j);
   return (hash(i, j, s) * (1 - u) + hash(i + 1, j, s) * u) * (1 - v) + (hash(i, j + 1, s) * (1 - u) + hash(i + 1, j + 1, s) * u) * v;
 }
+const LEJOS = { d: 1e6, t: 0 };
 export function crearRelieve(stage, track) {
   const L = track.limites, W = Math.ceil((L.xMax - L.xMin) / CELDA) + 1, H = Math.ceil((L.zMax - L.zMin) / CELDA) + 1;
   const alt = new Float32Array(W * H), mur = new Uint8Array(W * H), edif = new Uint8Array(W * H), cfg = stage.relieve || {}, amp = AMP[stage.decor] ?? 3, s = stage.id || 1;
@@ -41,7 +42,7 @@ export function crearRelieve(stage, track) {
       h += a.alto * suave(Math.max(0, Math.min(1, -sd / 3 + 0.5))) * Math.max(0, Math.min(1, (80 - dl) / 20));
     }
     for (const b of barrancos) { const rx = x - b.x, rz = z - b.z, u = rx * b.dx + rz * b.dz, v = Math.abs(-rx * b.dz + rz * b.dx); if (Math.abs(u) < b.largo / 2 && v < b.ancho / 2) h -= b.hondo * (1 - (v / (b.ancho / 2)) ** 2); }
-    const { d, t } = cerca(x, z);
+    const { d, t } = track.sinCamino && !(emb && z > (emb.desde - 0.2) * stage.largo) ? LEJOS : cerca(x, z); // sin camino solo hace falta en el embudo de la meta (buscarla en todo el mapa era la mitad de la carga)
     const w = track.sinCamino ? 1 : suave(Math.max(0, Math.min(1, (d - (ancho / 2 + 4)) / 24))); // aplanado junto al camino (N1b: sin camino no hay pasillo llano)
     h *= w;
     for (const b of bandas) if (b.tipo === 'rio') { const av = Math.abs(coordBanda(b, x, z).v), hw = b.ancho / 2; if (av < hw + 28) h *= suave(Math.max(0, Math.min(1, (av - hw - 4) / 24))); } // N2: orillas llanas junto a un río de banda (en montaña/invierno la orilla era un talud = muro y tapaba puentes y vados)

@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { enRuta, ANCHO_RUTA } from '../race/piezas.js';
 export const circulo = (x, z, r, im = null, i = 0) => ({ tipo: 'roca_grande', x, z, r, bajo: false, oculto: true, im, i });
 // Una instancia que no se dibuja (calidad baja recorta el decorado) tampoco choca.
-export const seDibuja = o => !o.im || o.i < o.im.count;
+export const seDibuja = o => !o.im || o.i < (o.im.userData.nTotal ?? o.im.count); // con render/ventana.js `count` es solo lo que se ve ahora
 export function registrarSolidos(scene, track) {
   const out = [], m = new THREE.Matrix4(), nada = new THREE.Matrix4().makeScale(0, 0, 0).setPosition(0, -60, 0), v = new THREE.Vector3(); scene.updateMatrixWorld(true);
   scene.traverse(o => {

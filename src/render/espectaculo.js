@@ -15,6 +15,7 @@ export class Espectaculo {
     Object.assign(this, { scene, camera, renderer, stage, track, alt, sfx, tactil, reducir }); this.t = 0; this.trauma = 0; this.fov = 0; this.pitido = 0;
     this.atm = new Atmosfera(scene, stage, { lluvia }); this.piezas = track.piezas?.herraduras.length ? new PiezasFx(scene, stage, track, alt) : null;
     this.pradera = track.relieve && !stage.arena ? new Pradera(scene, stage, track, tactil ? { lado: 34, paso: 2.9 } : { lado: 50, paso: 2.7 }) : null;
+    if (tactil && this.pradera) this.pradera.grupo.traverse(m => { m.userData.superficie = true; }); // en móvil la hierba no da sombra
     this.mundo = track.mundo && !stage.arena ? new Mundo(scene, stage, track, alt, { ligero: tactil }) : null; this.dentro = 0; this.mom = track.sinCamino && track.relieve && !stage.arena ? new MomentosFx(scene, stage, track, alt, { ligero: tactil }) : null;
     this.chispas = new Chispas(scene, 140); this.estela = new Estela(scene); this.lineas = new Lineas(camera, scene); this.redondas = new SombrasRedondas(scene, 12); this.polvo = POLVO[stage.decor] || 0xd8c8a0; this.terron = new THREE.Color(this.polvo).multiplyScalar(0.55).getHex(); this.nv = new THREE.Vector3();
     for (const o of scene.children) o.traverse(m => { if (m.isInstancedMesh && !m.userData.superficie && m !== this.piezas?.her) m.castShadow = true; if (m.isMesh && m.material?.isMeshLambertMaterial) m.receiveShadow = true; });

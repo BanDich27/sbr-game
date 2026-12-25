@@ -72,11 +72,12 @@ export function generarPiezas(stage, track) {
     for (const p of pares) { const [i, j] = p.split(',').map(Number), a = A[i], b = B[j], pts = curva(a, b); if (pts) P.rutas.push({ pts, riesgo: b.riesgo || 'ambar', desde: a, hasta: b, capa: c }); }
   }
   // 2) Túneles: los tramos más limpios de las rutas, repartidos a lo largo de la etapa
+  const pasaCerca = (o, q, d) => { o.paso ??= Math.max(...o.pts.map((p, i) => (i ? Math.hypot(p.x - o.pts[i - 1].x, p.z - o.pts[i - 1].z) : 0))); for (let i = 0; i < o.pts.length;) { const l = Math.hypot(o.pts[i].x - q.x, o.pts[i].z - q.z); if (l < d) return true; i += Math.max(1, Math.floor((l - d) / o.paso)); } return false; }; // salta los puntos que no pueden estar cerca
   const SPRINTS = [1 / 3, 2 / 3].map(t => t * stage.largo), lejosSprint = z => SPRINTS.every(q => Math.abs(z - q) > 26), cand = [];
   for (const r of P.rutas) { const n = TUNEL.puntos; let mejor = null;
     for (let i = 7; i + n < r.pts.length - 7; i++) { let giro = 0, ok = true, y0 = R.altura(r.pts[i].x, r.pts[i].z);
       for (let k = 0; ok && k < n; k++) { const q = r.pts[i + k], h = rumbo(r.pts, i + k), cx = Math.cos(h), sz = Math.sin(h); if (k) giro += Math.abs(Math.atan2(Math.sin(h - rumbo(r.pts, i + k - 1)), Math.cos(h - rumbo(r.pts, i + k - 1))));
-        const y = R.altura(q.x, q.z); ok = q.z > 130 && q.z < stage.largo * 0.85 && Math.abs(q.x) < W - 22 && lejosSprint(q.z) && Math.abs(y - y0) < 0.55 && [-10.5, -5, 5, 10.5].every(o => { const x = q.x + cx * o, z = q.z - sz * o; return !R.muro(x, z) && !agua(x, z) && Math.abs(R.altura(x, z) - y) < 1.7; }) && libreCasas(q.x, q.z, 14) && (k % 3 || !P.rutas.some(o => o !== r && o.pts.some(p => Math.hypot(p.x - q.x, p.z - q.z) < 19))); y0 = y; }
+        const y = R.altura(q.x, q.z); ok = q.z > 130 && q.z < stage.largo * 0.85 && Math.abs(q.x) < W - 22 && lejosSprint(q.z) && Math.abs(y - y0) < 0.55 && [-10.5, -5, 5, 10.5].every(o => { const x = q.x + cx * o, z = q.z - sz * o; return !R.muro(x, z) && !agua(x, z) && Math.abs(R.altura(x, z) - y) < 1.7; }) && libreCasas(q.x, q.z, 14) && (k % 3 || !P.rutas.some(o => o !== r && pasaCerca(o, q, 19))); y0 = y; }
       if (!ok) continue; const v = giro + Math.abs(i + n / 2 - r.pts.length / 2) / r.pts.length; if (!mejor || v < mejor.v) mejor = { v, i }; }
     if (mejor) cand.push({ r, ...mejor, z: r.pts[mejor.i].z, x: r.pts[mejor.i].x }); }
   cand.sort((a, b) => a.v - b.v); for (const q of cand) { if (P.tuneles.length >= 4) break; if (P.tuneles.some(t => Math.abs(t.pts[0].z - q.z) < 170)) continue; P.tuneles.push({ pts: q.r.pts.slice(q.i, q.i + TUNEL.puntos).map((p, k) => ({ x: p.x, z: p.z, h: rumbo(q.r.pts, q.i + k) })), ruta: q.r, i: q.i }); }

@@ -86,7 +86,7 @@ export function buildDecor(stage, track) {
 
 // S11: calidad baja dibuja solo el 60 % de las instancias del decorado.
 export function escalarDecor(grupo, baja) {
-  for (const im of grupo.children) if (im.userData.n) im.count = baja ? Math.ceil(im.userData.n * 0.6) : im.userData.n;
+  for (const im of grupo.children) if (im.userData.n) { const c = baja ? Math.ceil(im.userData.n * 0.6) : im.userData.n; if (im.userData.ventana) im.userData.nTotal = c; else im.count = c; }
 }
 
 // Chevrones en el exterior de las curvas cerradas (cambio de tangente > 25° en 40 u). Función pura de datos + malla.

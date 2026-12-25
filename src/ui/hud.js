@@ -22,7 +22,7 @@ import { COFRE } from '../data/contratos.js';
 import { tituloDe } from '../data/titulos.js';
 import { sumarXpPase, mesDe } from '../pase.js';
 import { abrev } from './etiquetas.js';
-import { registrarTramo } from '../race/carreraJefes.js';
+import { registrarTramo, estadoJefes } from '../race/carreraJefes.js';
 import { progresar } from '../contratos.js';
 import { estadoNemesis, registrarFinal, nemesisDe } from '../race/nemesis.js';
 import { objetivoDe, cumple as cumpleObjetivo, PREMIO_OBJETIVO } from '../race/objetivos.js';
@@ -72,6 +72,7 @@ export class Hud {
     this.next.onclick = () => {
       if (this.modo === 'rapida' && esRetoDia()) { location.reload(); return; } // DD1: Reintentar el reto (misma semilla)
       if (this.modo === 'rapida') { try { sessionStorage.removeItem('sbrSemRapida'); } catch {} store.set('sbrEtapa', String(Math.floor(Math.random() * 7))); location.reload(); return; } // CC1: «Otra»: misma configuración, etapa y rivales nuevos
+      if (this.modo === 'arena') { location.reload(); return; } // otro rival al azar
       if (this.modo === 'etapa') { store.set('sbrEtapa', String((camp.etapaActual + 1) % 7)); location.reload(); return; } // Etapa suelta: sigue con la de al lado
       if (this.modo !== 'campeonato') { // H11: contrarreloj / exploración: guarda el récord y vuelve al menú
         const id0 = store.get('sbrPlayer'), mi0 = this.lastRes.find(r => r.id === id0);
@@ -132,7 +133,7 @@ export class Hud {
     this.t.textContent = fmt(race.time);
     { const po = race.state === 'cuenta' ? race.racers.length : race.position(player), n = race.racers.filter(r => !r.eliminado).length; if (po !== this._po || n !== this._n) { const a = this._po; this._po = po; this._n = n; this.pos.innerHTML = `${po}<sup>º</sup><small>/${n}</small>`; this.pos.classList.toggle('p1', po === 1); if (a && race.state === 'carrera') { this.pos.classList.remove('sube', 'baja'); void this.pos.offsetWidth; this.pos.classList.add(po < a ? 'sube' : 'baja'); } } }
     if (this.modo === 'relevos') { // W8b: clasificación por equipos en vivo (3 chips arriba al centro)
-      if (!this.eqEl) { const d = document.createElement('div'); d.style.cssText = 'position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:8px;font:bold 14px sans-serif;text-shadow:0 0 3px #000'; this.el.appendChild(d); this.eqEl = d; }
+      if (!this.eqEl) { const d = document.createElement('div'); d.style.cssText = 'position:absolute;top:44px;left:50%;transform:translateX(-50%);display:flex;gap:6px;white-space:nowrap;font:800 14px var(--ui);text-shadow:0 0 3px #000'; this.el.appendChild(d); this.eqEl = d; }
       const orden = race.racers.slice().sort((x, y) => (y.finished - x.finished) || (x.finished ? x.time - y.time : y.t - x.t)), eq = puntosEquipo(orden.map(r => ({ id: r.def.id })));
       const mio = bandoDe(player.def.id), txt = eq.map(e => `<span style="padding:2px 8px;border-radius:10px;background:#0008;border:2px solid ${BANDOS[e.bando].color};${e.bando === mio ? 'color:#fff' : 'color:#ccc'}">${BANDOS[e.bando].nombre} ${e.puntos}</span>`).join('');
       if (this.eqTxt !== txt) { this.eqTxt = txt; this.eqEl.innerHTML = txt; }
@@ -198,7 +199,7 @@ export class Hud {
         const eq = puntosEquipo(this.lastRes.slice().sort((x, y) => (y.finished - x.finished) || (x.time - y.time)));
         this.gc.innerHTML = '<h2>Equipos (menos puntos = mejor)</h2><table>' + eq.map((e, i) => `<tr><td>${i + 1}º</td><td style="color:${BANDOS[e.bando].color}">${BANDOS[e.bando].nombre}${bandoDe(store.get('sbrPlayer') || '') === e.bando ? ' ★' : ''}</td><td>${e.puntos} pts</td></tr>`).join('') + '</table>';
       }
-      this.el.querySelector('#h-rep').style.display = this.modo === 'rapida' && esRetoDia() ? 'none' : ''; /* R11: en el reto «Repetir» y «Reintentar» hacían lo mismo */ this.next.textContent = this.modo === 'rapida' ? (esRetoDia() ? 'Reintentar' : 'Otra') : this.modo === 'etapa' ? (this.camp.etapaActual < 6 ? 'Etapa ' + (this.camp.etapaActual + 2) : 'Etapa 1') : this.modo !== 'campeonato' ? 'Volver al menú' : ult ? 'Terminar' : 'Siguiente etapa';
+      this.el.querySelector('#h-rep').style.display = this.modo === 'rapida' && esRetoDia() ? 'none' : ''; /* R11: en el reto «Repetir» y «Reintentar» hacían lo mismo */ this.next.textContent = this.modo === 'rapida' ? (esRetoDia() ? 'Reintentar' : 'Otra') : this.modo === 'etapa' ? (this.camp.etapaActual < 6 ? 'Etapa ' + (this.camp.etapaActual + 2) : 'Etapa 1') : this.modo === 'arena' ? 'Otro rival' : this.modo === 'jefes' && race.jefe?.estado === 'derrotado' ? (estadoJefes((() => { try { return JSON.parse(store.get('sbrJefes')); } catch { return null; } })()).i >= 3 ? 'Terminar' : 'Siguiente jefe') : this.modo !== 'campeonato' ? 'Volver al menú' : ult ? 'Terminar' : 'Siguiente etapa';
       if (!camp0) this.gc.innerHTML = '';
       { const h2 = this.gc.querySelector('h2'); if (h2) { // QA-208/DD4: la clasificación general (o por equipos) va plegada para que los resultados quepan en una pantalla (abierta en la última etapa: es el campeón)
         const d = document.createElement('details'), sm = document.createElement('summary'); d.style.pointerEvents = 'auto'; d.open = !!ult; sm.textContent = h2.textContent; h2.remove(); const resto = [...this.gc.childNodes]; d.append(sm, ...resto); this.gc.append(d); } }
@@ -207,10 +208,10 @@ export class Hud {
         let prem = this.el.querySelector('#h-prem');
         if (!prem) { prem = document.createElement('div'); prem.id = 'h-prem';  this.gc.parentNode.insertBefore(prem, this.gc); }
         { // cabecera: puesto grande, etapa y estrellas
-          const pj = mi && mi.finished ? 1 + this.lastRes.filter(r => r.finished && r.time < mi.time).length : 0, H = this.el.querySelector('#h-res header'), dif = store.get('sbrDif') || 'normal', nEs = pj && (camp0 || this.modo === 'etapa') ? estrellasDe(pj, dif) : 0; H.querySelector('.pu').innerHTML = pj && race.racers.length > 1 ? pj + '<sup>º</sup>' : ''; H.querySelector('.pu').className = 'pu p' + pj; H.querySelector('h1').textContent = race.racers.length < 2 ? 'Tu tiempo' : pj === 1 ? '¡Victoria!' : pj && pj <= 3 ? '¡Al podio!' : 'Resultados'; H.querySelector('small').textContent = (race.track?.stage?.nombre || '').replace(/^Etapa \d+: /, '') + ' · ' + ({ facil: 'Fácil', normal: 'Normal', dificil: 'Difícil' }[dif] || '') + (mi && mi.finished ? ' · ' + fmt(mi.time) : ''); H.querySelector('.es').innerHTML = nEs ? [1, 2, 3].map(k => `<i class="${k <= nEs ? 'on' : ''}" style="animation-delay:${0.25 + k * 0.22}s">★</i>`).join('') : ''; }
+          const pj = mi && mi.finished ? 1 + this.lastRes.filter(r => r.finished && r.time < mi.time).length : 0, H = this.el.querySelector('#h-res header'), dif = store.get('sbrDif') || 'normal', nEs = pj && (camp0 || this.modo === 'etapa') ? estrellasDe(pj, dif) : 0; H.querySelector('.pu').innerHTML = pj && race.racers.length > 1 ? pj + '<sup>º</sup>' : ''; H.querySelector('.pu').className = 'pu p' + pj; H.querySelector('h1').textContent = this.modo === 'jefes' ? (race.jefe?.estado === 'derrotado' ? '¡Jefe derrotado!' : 'Se te ha escapado') : this.modo === 'arena' && pj ? (pj === 1 ? '¡Victoria!' : 'Derrota') : race.racers.length < 2 ? 'Tu tiempo' : pj === 1 ? '¡Victoria!' : pj && pj <= 3 ? '¡Al podio!' : 'Resultados'; H.querySelector('small').textContent = (race.track?.stage?.nombre || '').replace(/^Etapa \d+: /, '') + ' · ' + ({ facil: 'Fácil', normal: 'Normal', dificil: 'Difícil' }[dif] || '') + (mi && mi.finished ? ' · ' + fmt(mi.time) : ''); H.querySelector('.es').innerHTML = nEs ? [1, 2, 3].map(k => `<i class="${k <= nEs ? 'on' : ''}" style="animation-delay:${0.25 + k * 0.22}s">★</i>`).join('') : ''; }
         if (mi && mi.finished && pl && !this.premiado) {
           this.premiado = true; this.jefeHecho = race.jefe?.estado === 'derrotado'; // QA-41
-          const puesto = 1 + this.lastRes.filter(r => r.finished && r.time < mi.time).length;
+          const puesto = 1 + this.lastRes.filter(r => r.finished && r.time < mi.time).length, puestoL = this.modo === 'arena' ? (pl.arenaGano ? 1 : 99) : race.racers.length < 2 ? 99 : puesto; // puestoL: para logros y contratos solo cuenta ganar a alguien
           let rec = recompensaEtapa({ puesto, partes: pl.partes || 0, jefes: pl.jefes || 0, medalla: medallaDePuesto(puesto) });
           let extraTxt = ''; if (pl.mejorRacha) { const pr = premioRacha(pl.mejorRacha); rec = { dolares: rec.dolares + pr, xp: rec.xp }; extraTxt += '<br>Adelantamientos ' + NOMBRES_RACHA[Math.min(3, pl.mejorRacha)] + ' +$' + pr; /* R10: sin «¡RACHA ¡…» */ } // W3
           if (pl.herrTotal) { rec = { dolares: rec.dolares + 2 * pl.herrTotal, xp: rec.xp }; extraTxt += '<br>' + pl.herrTotal + ' herraduras +$' + 2 * pl.herrTotal; } if (pl.derribos) { rec = { dolares: rec.dolares + 10 * pl.derribos, xp: rec.xp }; extraTxt += '<br>' + pl.derribos + (pl.derribos === 1 ? ' derribo' : ' derribos') + ' con poderes +$' + 10 * pl.derribos; }
@@ -250,9 +251,9 @@ export class Hud {
           if (this._retoDia) { a.perfil.retoDia = this._retoDia; this._retoDia = null; } // DD1
           if (this.modo === 'semanal' && this.semanalOk !== undefined) a.perfil.semanal = this.semanalOk;
           if (this.modo === 'desafio' && this.desafioOk) { a.perfil.desafios[fechaHoy()] = true; }
-          const lg = this.modo === 'contrarreloj' || this.modo === 'rapida' ? { perfil: a.perfil, nuevos: [] } : comprobarLogros(a.perfil, { puesto, finished: true, velMax: (pl.velMax || 0) * 3.6, aciertos: pl.aciertos || 0, mejorCombo: pl.mejorCombo || 0, partes: pl.partes || 0, jefes: pl.jefes || 0, modo: this.modo, dificultad: store.get('sbrDif') || 'normal' }, fechaHoy());
+          const lg = this.modo === 'contrarreloj' || this.modo === 'rapida' ? { perfil: a.perfil, nuevos: [] } : comprobarLogros(a.perfil, { puesto: puestoL, finished: true, velMax: (pl.velMax || 0) * 3.6, aciertos: pl.aciertos || 0, mejorCombo: pl.mejorCombo || 0, partes: pl.partes || 0, jefes: pl.jefes || 0, modo: this.modo, dificultad: store.get('sbrDif') || 'normal' }, fechaHoy());
           a.perfil = lg.perfil; if (this.modo === 'campeonato' || this.modo === 'eliminatoria') a.perfil = registrarPartida(a.perfil, puesto, store.get('sbrDif') || 'normal'); // BB6: historial para sugerir dificultad; T3: contratos diarios (no progresan en Contrarreloj)
-          const ct = this.modo === 'rapida' ? { estado: a.perfil.contratos, premio: { dolares: 0, xp: 0 }, completados: [], cofre: false } : progresar(a.perfil.contratos, fechaHoy(), { puesto, finished: true, velMax: (pl.velMax || 0) * 3.6, aciertos: pl.aciertos || 0, mejorCombo: pl.mejorCombo || 0, partes: pl.partes || 0, jefes: pl.jefes || 0, usosE: pl.usosE || 0, modo: this.modo, dificultad: store.get('sbrDif') || 'normal' });
+          const ct = this.modo === 'rapida' ? { estado: a.perfil.contratos, premio: { dolares: 0, xp: 0 }, completados: [], cofre: false } : progresar(a.perfil.contratos, fechaHoy(), { puesto: puestoL, finished: true, velMax: (pl.velMax || 0) * 3.6, aciertos: pl.aciertos || 0, mejorCombo: pl.mejorCombo || 0, partes: pl.partes || 0, jefes: pl.jefes || 0, usosE: pl.usosE || 0, modo: this.modo, dificultad: store.get('sbrDif') || 'normal' });
           a.perfil = { ...a.perfil, contratos: ct.estado, dolares: a.perfil.dolares + ct.premio.dolares, xp: a.perfil.xp + ct.premio.xp };
           const pz = sumarXpPase(a.perfil, mesDe(fechaHoy()), rec.xp + ct.premio.xp); a.perfil = pz.perfil; // V2: XP del mes para el pase
           const desbAntes = RACERS.filter(r => desbloqueado(perfilAntes, r.id)).length, desbDespues = RACERS.filter(r => desbloqueado(a.perfil, r.id)).length; // CC4

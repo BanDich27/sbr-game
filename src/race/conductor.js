@@ -47,7 +47,7 @@ function planear(r, race, P, desde = null, previa = null) {
 }
 
 // Al empezar otra carrera el rival olvida la anterior (línea, gustos, esperas con hora…); su nivel y su nombre se quedan.
-const EFIMERO = ['linea', 'nodos', 'i', 'fuera', 'lat', 'latObj', 'latReal', 'tCar', 'ref', 'escapa', 'sinDer', 'sinDesvio', 'tDesvio', 'perdido', 'tPlan', 'gustos', 'carrilP', 'listo', 'puesto', 'arranque', 'espera', 'movEspera', 'standOk', 'saltoOk', 'spr', 'tomar', 'sinAtajoHasta', 'tRef', 'tSin', 'nRecol'];
+const EFIMERO = ['linea', 'nodos', 'i', 'fuera', 'lat', 'latObj', 'latReal', 'tCar', 'ref', 'escapa', 'sinDer', 'sinDesvio', 'tDesvio', 'perdido', 'tPlan', 'gustos', 'carrilP', 'listo', 'puesto', 'arranque', 'espera', 'movEspera', 'standOk', 'saltoOk', 'spr', 'tomar', 'sinAtajoHasta', 'tRef', 'tSin', 'tSig', 'nRecol'];
 export function olvidar(r) { if (!r.ai) return; for (const k of EFIMERO) delete r.ai[k]; r.ai.giro = 0; r.ayuda = 0; r._valla = null; }
 // Deja trazadas las líneas durante la carga: en el «¡YA!» no hay tirón.
 export function preparar(race) { if (usaConductor(race)) for (const r of race.racers) if (r.ai && !r.ai.linea) planear(r, race, iaDe(r.def.id)); }
@@ -88,10 +88,20 @@ function despejar(r, race, ang, dist) {
   const corto = Math.min(dist, 9.5), l0 = lib(ang); if (l0 >= Math.min(corto, 6)) return ang; let m = ang, mv = l0 - 3; for (const o of [0.3, -0.3, 0.6, -0.6, 0.95, -0.95, 1.35, -1.35, 1.9, -1.9]) { const v = Math.min(lib(ang + o), 14) - Math.abs(o) * 3.2 - Math.abs(norma(ang + o - r.heading)) * 1.2; if (v > mv) { mv = v; m = ang + o; } } return m;
 }
 
+// Los que no te sueltan cogen TU ruta: si vas por otro lado del mapa, cambian a la tuya campo a través en cuanto hay paso libre. Así siempre hay con quien pelear.
+function rutaJugador(race, player) { // la ruta por la que va el jugador (se mira dos veces por segundo)
+  const c = (race._ruJ ||= { t: -1, e: null }); if (race.time < c.t) { if (c.t - race.time > 1) c.t = -1; else return c.e; } c.t = race.time + 0.5; const G = grafo(race); let m = null, md = 34; for (const e of G.aristas) for (let j = 0; j < e.ru.pts.length; j += 2) { const p = e.ru.pts[j], d = Math.hypot(p.x - player.x, p.z - player.z); if (d < md) { md = d; m = e; } } return (c.e = m);
+}
+function seguirJugador(r, race, player, P) {
+  const a = r.ai; if (a.tSig > race.time || race.state !== 'carrera' || r === player || player.finished || P.desvioPartes) return; a.tSig = race.time + 1.1 + 0.6 * Math.random();
+  const dz = r.z - player.z, d = Math.hypot(r.x - player.x, dz); if (d < 24 || d > 150 || Math.abs(dz) > 60) return; const e = rutaJugador(race, player); if (!e || a.nodos?.includes(e.b)) return;
+  let m = null, md = Infinity; for (const p of e.ru.pts) { if (p.z < r.z + 8) continue; const q = Math.hypot(p.x - r.x, p.z - r.z) - 0.9 * (p.z - r.z); if (q < md && visible(race, r.x, r.z, p.x, p.z)) { md = q; m = p; } } if (!m) return;
+  const L = planear(r, race, P, e.b, e); if (L) a.i = buscar(L, { x: m.x, z: m.z }, 0, e.ru.pts.length * 3)[0];
+}
 // Lo que haría el jinete este fotograma: { giro, acel, derrape, vMax, recta }.
 export function conducir(r, race, player, dt, P, D) {
   const a = r.ai, tr = race.track, vm = vmaxDe(r.def), v = Math.max(0, r.speed), mano = (1.4 + 0.8 * r.def.stats.manejo) * (r.fx?.turnMult ?? 1) * r.mods.manejo, gira = u => mano * (1 - 0.45 * Math.min(1.4, u / vm) ** 2) * Math.min(1, Math.max(0.2, u / 8));
-  a.carrilP ??= (Math.random() - 0.5) * 9; const L = situar(r, race, P); if (!L) return null;
+  a.carrilP ??= (Math.random() - 0.5) * 9; if (a.puesto < 0.45) seguirJugador(r, race, player, P); const L = situar(r, race, P); if (!L) return null;
   if ((a.tCar = (a.tCar ?? 0) - dt) <= 0) { a.tCar = 0.16 + 0.08 * Math.random(); carril(r, race, L, D, P); if (a.lat === undefined) a.lat = clamp(a.latReal, -HOLGURA, HOLGURA); }
   a.lat += clamp((a.latObj ?? 0) - a.lat, -(2.5 + 0.2 * v) * dt, (2.5 + 0.2 * v) * dt); a.lat = clamp(a.lat, -(a.iz ?? HOLGURA), a.de ?? HOLGURA);
   // punto al que mira

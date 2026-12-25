@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { hornear } from './escenarioBloque.js';
 import { gente } from './gradas.js';
-import { MODELOS } from './mundoModelos.js';
+import { MODELOS } from './mundoModelos.js'; import { exterior } from './tunelesBloque.js';
 import { TUNEL, LANZADOR } from '../race/piezas.js';
 const mz = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex();
 const uFoco = { value: new THREE.Vector3() }, uT = { value: 0 };
@@ -24,13 +24,13 @@ class Ventana {
 // ---- Túneles ---------------------------------------------------------------------------------------------------------
 // Perfil por bioma: colores de pared/techo/costilla, luz y adornos. Se construye anilla a anilla siguiendo la ruta.
 const PIEL = {
-  playa: { pared: [0x8a5f3a, 0x9c6e45], techo: [0x7a5230, 0x8a5f3a], cost: 0x5a3a22, fuera: [0x6a4528, 0x7a5232], luz: 0xffd27a, nombre: 'EL NAUFRAGIO' },
-  desierto: { pared: [0x7a4a2c, 0x6a3e24], techo: [0x5e3820, 0x6a3e24], cost: 0xa87a48, fuera: [0xb4552f, 0xc8683a], luz: 0xffb84a, nombre: 'MINA PERDIDA' },
-  montana: { pared: [0x5a5f6e, 0x4c5160], techo: [0x434856, 0x4c5160], cost: 0x6a7080, fuera: [0x7a7f8a, 0x8d9098], luz: 0x7ae8ff, nombre: 'CUEVA DE CRISTAL' },
-  llanura: { pared: [0xb83228, 0xc8402f], techo: [0x8a5f38, 0x7a5230], cost: 0xf6f0e6, fuera: [0xa82c22, 0xb83228], luz: 0xffd88a, nombre: 'EL GRANERO' },
-  pantano: { pared: [0x6a5238, 0x7a6244], techo: [0x5a4630, 0x6a5238], cost: 0x4a3a26, fuera: [0x4e3e2a, 0x5a4a32], luz: 0x9aff9a, nombre: 'TRONCO HUECO' },
-  invierno: { pared: [0xa8d8f4, 0x8cc4ea], techo: [0xc4e8fa, 0xa8d8f4], cost: 0xe8f8ff, fuera: [0xf4faff, 0xdcecf8], luz: 0xbef0ff, nombre: 'CUEVA DE HIELO' },
-  ciudad: { pared: [0x9a4a36, 0xa8543e], techo: [0x7a3a2a, 0x8a4432], cost: 0xd8c8a8, fuera: [0x8a8078, 0x9a9088], luz: 0xffe6a0, nombre: 'PASO SUBTERRÁNEO' },
+  playa: { pared: [0x8a5f3a, 0x9c6e45], techo: [0x7a5230, 0x8a5f3a], cost: 0x5a3a22, luz: 0xffd27a, nombre: 'EL NAUFRAGIO' },
+  desierto: { pared: [0x7a4a2c, 0x6a3e24], techo: [0x5e3820, 0x6a3e24], cost: 0xa87a48, luz: 0xffb84a, nombre: 'MINA PERDIDA' },
+  montana: { pared: [0x5a5f6e, 0x4c5160], techo: [0x434856, 0x4c5160], cost: 0x6a7080, luz: 0x7ae8ff, nombre: 'CUEVA DE CRISTAL' },
+  llanura: { pared: [0xb83228, 0xc8402f], techo: [0x8a5f38, 0x7a5230], cost: 0xf6f0e6, luz: 0xffd88a, nombre: 'EL GRANERO' },
+  pantano: { pared: [0x6a5238, 0x7a6244], techo: [0x5a4630, 0x6a5238], cost: 0x4a3a26, luz: 0x9aff9a, nombre: 'TRONCO HUECO' },
+  invierno: { pared: [0xa8d8f4, 0x8cc4ea], techo: [0xc4e8fa, 0xa8d8f4], cost: 0xe8f8ff, luz: 0xbef0ff, nombre: 'CUEVA DE HIELO' },
+  ciudad: { pared: [0x9a4a36, 0xa8543e], techo: [0x7a3a2a, 0x8a4432], cost: 0xd8c8a8, luz: 0xffe6a0, nombre: 'PASAJE CENTRAL' },
 };
 function cartelTunel(txt, col) { const c = document.createElement('canvas'); c.width = 512; c.height = 96; const g = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const pinta = () => { g.fillStyle = '#2a1c18'; g.fillRect(0, 0, 512, 96); g.strokeStyle = '#' + new THREE.Color(col).getHexString(); g.lineWidth = 8; g.strokeRect(6, 6, 500, 84); g.fillStyle = '#ffe9b0'; g.font = '54px Rye,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 256, 50, 470); t.needsUpdate = true; }; pinta(); document.fonts?.load?.('54px Rye').then(pinta).catch(() => {}); return t; }
 let _texB; const texBrillo = () => { if (_texB) return _texB; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.4, 'rgba(255,255,255,.4)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return (_texB = new THREE.CanvasTexture(c)); };
@@ -39,11 +39,12 @@ function buildTunel(t, stage, alt) {
   const pon = (l, i, w, h, d, c, dx, dy, dz = 0, rz = 0, rx = 0) => { const q = t.pts[i], s = Math.sin(q.h), k = Math.cos(q.h); l.push([w, h, d, c, q.x + k * dx + s * dz, y(i) + dy, q.z - s * dx + k * dz, q.h, rx, rz]); };
   // Sección: pared vertical, chaflán y techo (herradura). Pieza un pelín más larga que el paso para que no haya rendijas en la curva.
   for (let i = 0; i < N; i++) { const a = t.pts[Math.max(0, i - 1)], b = t.pts[Math.min(N - 1, i + 1)], L = Math.hypot(b.x - a.x, b.z - a.z) / (i && i < N - 1 ? 2 : 1) + 0.75, k = i % 2;
-    for (const s of [-1, 1]) { pon(p, i, 1.1, 5.4, L, S.pared[k], s * (A + 0.55), 2.5); pon(p, i, 3.9, 0.9, L, S.techo[k], s * (A - 1.05), 6.3, 0, -s * 0.95); pon(p, i, 2.3, 6.6, L, S.fuera[(i + (s > 0)) % 2], s * (A + 2.2), 2.7); }
-    pon(p, i, A * 2 - 3.6, 0.9, L, S.techo[1 - k], 0, H - 0.55); pon(p, i, A * 2 - 1, 1.5, L, S.fuera[k], 0, H + 0.5); for (const s of [-1, 1]) pon(p, i, 4.6, 1.6, L, S.fuera[1 - k], s * (A - 0.2), 7.2, 0, -s * 0.85);
+    for (const s of [-1, 1]) { pon(p, i, 1.1, 5.4, L, S.pared[k], s * (A + 0.55), 2.5); pon(p, i, 3.9, 0.9, L, S.techo[k], s * (A - 1.05), 6.3, 0, -s * 0.95); }
+    pon(p, i, A * 2 - 3.6, 0.9, L, S.techo[1 - k], 0, H - 0.55);
     if (i % 3 === 0) { for (const s of [-1, 1]) { pon(p, i, 0.7, 6, 0.8, S.cost, s * (A - 0.1), 2.8); pon(p, i, 4, 0.7, 0.8, S.cost, s * (A - 1.75), 6.2, 0, -s * 0.95); } pon(p, i, A * 2 - 4, 0.7, 0.8, S.cost, 0, H - 1.05); }
     if (i % 3 === 1) for (const s of [-1, 1]) adornos(stage.decor, p, luces, pon, i, s, A, H, S);
   }
+  exterior(stage.decor, t, y, p, luces, A, H);
   // Bocas: marco grande con luces y cartel
   for (const [i, dz] of [[0, -1.6], [N - 1, 1.6]]) { for (const s of [-1, 1]) { pon(p, i, 2, 9.4, 1.6, S.cost, s * (A + 1.5), 4.5, dz); pon(p, i, 2.6, 0.9, 2.2, mz(S.cost, 0x000000, 0.25), s * (A + 1.5), 0.4, dz); pon(p, i, 2.6, 0.9, 2.2, mz(S.cost, 0x000000, 0.25), s * (A + 1.5), 9.3, dz); pon(luces, i, 0.7, 0.9, 0.7, S.luz, s * (A - 0.4), 6.3, dz * 1.6); } pon(p, i, A * 2 + 6, 1.5, 1.7, S.cost, 0, 9.4, dz); pon(p, i, A * 2 + 2, 0.7, 1.9, mz(S.cost, 0x000000, 0.25), 0, 10.4, dz);
     for (let q = -3; q <= 3; q++) pon(luces, i, 0.42, 0.42, 0.42, q % 2 ? 0xffffff : S.luz, q * 2, 8.5, dz * 1.65); }
@@ -51,7 +52,7 @@ function buildTunel(t, stage, alt) {
   { const pos = [], uv = [], idx = [], quad = (P, u, v) => { const b = pos.length / 3; for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(P[0] + u[0] * i + v[0] * j, P[1] + u[1] * i + v[1] * j, P[2] + u[2] * i + v[2] * j); uv.push((i + 1) / 2, (j + 1) / 2); } idx.push(b, b + 1, b + 2, b, b + 2, b + 3); };
     for (let i = 1; i < N; i += 3) for (const s of [-1, 1]) { const q = t.pts[i], sn = Math.sin(q.h), k = Math.cos(q.h), x = q.x + k * s * (A - 2.6), z = q.z - sn * s * (A - 2.6); quad([x, alt(x, z) + 0.16, z], [k * 4.6, 0, -sn * 4.6], [sn * 4.6, 0, k * 4.6]); quad([q.x + k * s * (A - 0.08), y(i) + 4, q.z - sn * s * (A - 0.08)], [sn * 3.4, 0, k * 3.4], [0, 3.2, 0]); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); const b = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: texBrillo(), color: S.luz, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 })); b.renderOrder = 2; G.add(b); } // charcos de luz de los faroles
-  const q0 = t.pts[0], c = new THREE.Mesh(new THREE.PlaneGeometry(9.4, 1.76), new THREE.MeshBasicMaterial({ map: cartelTunel(S.nombre, S.luz) })); c.position.set(q0.x - Math.sin(q0.h) * 2.7, y(0) + 11.6, q0.z - Math.cos(q0.h) * 2.7); c.rotation.y = q0.h + Math.PI; G.add(c); const cb = new THREE.Mesh(new THREE.BoxGeometry(10, 2.2, 0.5), new THREE.MeshLambertMaterial({ color: mz(S.cost, 0x000000, 0.4) })); cb.position.copy(c.position).add(new THREE.Vector3(Math.sin(q0.h) * 0.35, 0, Math.cos(q0.h) * 0.35)); cb.rotation.y = q0.h; G.add(cb);
+  const q0 = t.pts[0], c = new THREE.Mesh(new THREE.PlaneGeometry(9.4, 1.76), new THREE.MeshBasicMaterial({ map: cartelTunel(S.nombre, S.luz) })); c.position.set(q0.x - Math.sin(q0.h) * 3.5, y(0) + 11.8, q0.z - Math.cos(q0.h) * 3.5); c.rotation.y = q0.h + Math.PI; G.add(c); const cb = new THREE.Mesh(new THREE.BoxGeometry(10, 2.2, 0.5), new THREE.MeshLambertMaterial({ color: mz(S.cost, 0x000000, 0.4) })); cb.position.copy(c.position).add(new THREE.Vector3(Math.sin(q0.h) * 0.35, 0, Math.cos(q0.h) * 0.35)); cb.rotation.y = q0.h; G.add(cb);
   return G;
 }
 function adornos(d, p, luz, pon, i, s, A, H, S) { // lo que cuelga o crece dentro de cada túnel

@@ -230,7 +230,7 @@ function pintaAvisos(dt) {
   if (t) avisoEl.textContent = t;
   consejoEl.style.visibility = (innerHeight > innerWidth && grande) || (innerHeight <= innerWidth && (cine.ocupado || msg.textContent)) ? 'hidden' : 'visible'; // BB1: en vertical el consejo se oculta con un aviso grande
   avisoEl.style.opacity = t && !cuenta && race?.state !== 'resultados' ? 1 : 0; // R3: sin avisos sobre los resultados
-  const bajo = innerHeight < 500, b0 = document.body.classList.contains('jefe') ? (innerHeight > innerWidth ? 'max(31%, 236px)' : 'max(31%, 160px)') : innerHeight > innerWidth ? 'max(27%, 200px)' : '22%'; avisoEl.style.top = grande ? (bajo ? `calc(${b0} + 12vh)` : `calc(${b0} + min(96px, 14vh))`) : b0; avisoEl.style.fontSize = grande ? (bajo ? '20px' : '26px') : (bajo ? '28px' : '40px'); // X13: offsets relativos al alto; R9: en vertical, por debajo del objetivo (no se pisan)
+  const bajo = innerHeight < 500, b0 = document.body.classList.contains('jefe') ? (innerHeight > innerWidth ? 'max(31%, 236px)' : bajo ? 'max(31%, 126px)' : 'max(31%, 186px)') : innerHeight > innerWidth ? 'max(27%, 200px)' : '22%'; avisoEl.style.top = grande ? (bajo ? `calc(${b0} + 12vh)` : `calc(${b0} + min(96px, 14vh))`) : b0; avisoEl.style.fontSize = grande ? (bajo ? '20px' : '26px') : (bajo ? '28px' : '40px'); // X13: offsets relativos al alto; R9: en vertical, por debajo del objetivo (no se pisan)
 }
 // F7: bocadillos de rivalidad al adelantar / ser adelantado (frases cortas, canvas redibujado solo al activarse)
 const FRASES = { diego: ['¡Quítate de mi camino!', '¡Yo soy el mejor!'], gyro: ['¡Nyo ho ho!', '¡GO! GO!'], johnny: ['No me rendiré...', '¡Voy a ganar!'], valentine: ['Por mi nación.', 'Nada personal.'], default: ['¡Te alcanzaré!', '¡Adiós!', '¡Cuidado!'] };

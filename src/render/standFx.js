@@ -23,7 +23,7 @@ const KIND_DEF = ['bola'], CLAVES = ['disco', 'bola', 'acero', 'anillos', 'sats'
 const KIND = { tusk: ['disco'], ball_breaker: ['acero', 'anillos'], wrecking_ball: ['acero', 'sats'] };
 function texto(txt, color, w = 256) {
   const c = document.createElement('canvas'); c.width = w; c.height = 64; const g = c.getContext('2d');
-  g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.fillStyle = color; g.strokeStyle = '#000'; g.lineWidth = 6; g.strokeText(txt, w / 2, 44); g.fillText(txt, w / 2, 44);
+  g.font = 'italic 800 44px Barlow,sans-serif'; g.textAlign = 'center'; g.fillStyle = color; g.strokeStyle = '#000'; g.lineWidth = 6; g.strokeText(txt, w / 2, 44); g.fillText(txt, w / 2, 44);
   return new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
 }
 
@@ -122,8 +122,8 @@ export class StandFx {
       const a = this._anillo(); if (a) { a.visible = true; a.userData.t = 0; a.userData.racer = r; a.material.color.setHex(v.aura); }
       if (r.st.id === 'hey_ya' && e.valor) {
         const k = e.valor >= 1.6 ? 2 : e.valor >= 1.3 ? 1 : 0, key = 'ya' + k;
-        if (!this.textos[key]) { const s = texto(['¡Suerte!', '¡Gran suerte!', '¡¡JACKPOT!!'][k], ['#ffe070', '#ffa030', '#ff4060'][k]); s.scale.set(5, 1.25, 1); s.visible = false; this.scene.add(s); this.extra.push(s); this.textos[key] = s; }
-        const s = this.textos[key]; s.userData.t = 1.2; s.userData.racer = r; s.visible = true;
+        if (!this.textos[key]) { const s = texto(['¡Suerte!', '¡Gran suerte!', '¡¡JACKPOT!!'][k], ['#ffe070', '#ffa030', '#ff4060'][k]); s.scale.set(3.4, 0.85, 1); s.visible = false; this.scene.add(s); this.extra.push(s); this.textos[key] = s; }
+        for (const q of ['ya0', 'ya1', 'ya2']) if (this.textos[q]) this.textos[q].visible = false; const s = this.textos[key]; s.userData.t = 1.2; s.userData.racer = r; s.visible = true;
       }
     }
     // Figuras: fade+escala de entrada (0.25 s) y salida (0.3 s), idle flotante; junto al usuario, detrás y a la derecha
@@ -163,7 +163,7 @@ export class StandFx {
       if (k >= 1) { a.visible = false; continue; }
       a.position.set(r.x, 0.3 + (r.suelo || 0), r.z); a.scale.setScalar(2 + k * 6); a.material.opacity = (1 - k) * (this.reducirDestellos ? 0.35 : 1);
     }
-    for (const s of Object.values(this.textos)) { if (!s.visible) continue; s.userData.t -= dt; if (s.userData.t <= 0) { s.visible = false; continue; } const r = s.userData.racer; s.position.set(r.x, (r.suelo || 0) + 7 + (1.2 - s.userData.t) * 1.5, r.z); }
+    for (const s of Object.values(this.textos)) { if (!s.visible) continue; s.userData.t -= dt; if (s.userData.t <= 0) { s.visible = false; continue; } const r = s.userData.racer; s.position.set(r.x, (r.suelo || 0) + (r.y || 0) + 4.3 + (1.2 - s.userData.t) * 0.7, r.z); }
     // Proyectiles con forma por Stand/técnica
     this.proj.forEach((m, i) => {
       const p = S.proyectiles[i];

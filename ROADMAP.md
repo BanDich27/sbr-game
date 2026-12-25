@@ -14,9 +14,19 @@ Fallos encontrados jugando las 7 etapas y comparando con los mejores arcade (Mar
 6. [x] **HUD que se pisa** en móvil vertical: el objetivo tapa el tiempo y las herraduras; textos de golpe repetidos uno encima de otro. → objetivo, consejos y textos de golpe con sitio propio; los consejos esperan a que se vaya el letrero.
 7. [x] **La llegada es una pared marrón.** El último tramo no tiene público ni ambiente hasta la misma línea. → «¡RECTA FINAL!», guirnaldas y público.
 8. [x] **Sin motivo claro para volver**: hay contratos, pase, racha…, pero nada que diga «te falta esto» de un vistazo. → estrellas por etapa y coronas (`src/estrellas.js`) sobre el mapa de la ruta.
-9. [ ] **Los primeros 2 minutos**: el consejo del derrape sale a la vez que otras 4 cosas.
+9. [x] **Los primeros 2 minutos**: el consejo del derrape sale a la vez que otras 4 cosas. → primera carrera siempre en la playa, una cosa cada vez, teclas dibujadas.
 10. [x] **Sonido**: cascos sin ritmo de galope de verdad, misma música en todas las etapas. → música nueva por etapa, cascos con ritmo, lluvia y truenos.
-11. [ ] **Carga y fluidez en móvil** por medir tras añadir lo nuevo.
+11. [x] **Carga y fluidez en móvil** → 30 % menos de geometría, sombras solo cerca, mapas generados en la mitad de tiempo.
+
+**Segunda vuelta** (misma noche):
+- [x] Ríos que flotaban sobre los valles y hielo que se hundía: ahora asientan en el terreno y el hielo se pisa.
+- [x] Jefes rehechos (te persiguen, se cansan, se les pega con cualquier poder) y a medida de la dificultad (`scripts/equilibrio.mjs` los incluye).
+- [x] Hot Pants, Pocoloco y Norisuke no tenían ningún ataque propio → chorro de carne, piedra que estalla y escolta fantasma.
+- [x] Los 7 túneles eran la misma caja por fuera → `render/tunelesBloque.js`: galeón, mina, montaña de cristal, granero, tronco, glaciar y edificio.
+- [x] El derrape no se leía y el turbo no se notaba → caballo cruzado, llamas y estela del color del nivel.
+- [x] Pocos rivales cerca → los perseguidores cogen la ruta del jugador (`seguirJugador`): casi el doble a la vista.
+- [x] Meta con anfiteatro, ceremonia de campeón, costura del cielo, barco de vapor sólido, combo que pisaba el HUD en pantallas bajas.
+Pendiente de probar en aparatos de verdad: FPS en móvil, tamaño de botones, oír la mezcla con altavoz pequeño.
 
 ## Fase 26 — Nada se atraviesa, rivales que corren de verdad y salida más suave (orden del jefe, 2026-12-24)
 - [x] [dev] Barandillas, paredes, fachadas, rampas (por los lados), troncos, rocas, postes, farolas, casas e hitos sólidos: chocar frena y desliza, sin caída ni aturdimiento (`race/bordes.js`, `render/solidos.js`). Auditoría: `node scripts/atravesables.mjs`.

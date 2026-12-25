@@ -287,3 +287,8 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - 2026-12-25 (Arena): Columnas que paran disparos y herraduras de oro que dan Spin; más daño y recarga más rápida para que los asaltos acaben en K. O.
 - 2026-12-25 (menú): De 9 botones sueltos a 5 (Establo, Premios, Progreso, Opciones, Controles) con pestañas y un marco común (`ui/marco.js`, `ui/paneles.js`).
 - 2026-12-25 (rendimiento): `render/ventana.js` dibuja solo las copias cercanas de árboles, rocas y balizas, y solo dan sombra las de al lado. En el juego publicado no se comprueban los shaders (frenaba la carga).
+- 2026-12-25 (meta y campeón): Detrás de la meta hay un anfiteatro lleno y la carrera se frena sola tras cruzar. Ganar el campeonato lleva a una ceremonia en Nueva York con podio.
+- 2026-12-25 (ríos y hielo): El agua se pone a la altura de sus orillas y el lecho siempre queda por debajo; el hielo se pisa por encima, sin mojarse.
+- 2026-12-25 (poderes): Los tres corredores «de apoyo» ganan un ataque en una tecla que ya tenían. Solo lo lleva el jugador (`ia: null`), así no cambia el equilibrio.
+- 2026-12-25 (túneles): Cada etapa tiene su exterior de túnel; sirven de referencia en el horizonte de un mapa abierto. Van horneados en la malla que ya había (sin dibujos extra).
+- 2026-12-25 (rivales): Los rivales mejor colocados cambian a la ruta del jugador si va por otro lado. Se prefiere pelea cerca a que cada uno corra por su sitio.

@@ -1,22 +1,15 @@
+import { ponCss, conDedos } from './marco.js';
 import { opts, setOpcion, TECLAS, ACCIONES, nombreTecla, limpiaTeclas } from '../options.js';
 // Panel de opciones (accesible con Tab/Enter). onChange se llama tras cada cambio para aplicar en caliente.
 export function openOptions(parent, onChange, onClose) {
-  const el = document.createElement('div'); el.id = 'opciones';
-  el.style.cssText = 'position:fixed;inset:0;z-index:20;background:#101820;color:#fff;font:18px sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px';
-  el.innerHTML = `<h2>Opciones</h2>
-<label>Volumen <input id="o-vol" type="range" min="0" max="1" step="0.05"></label>
-<label>Música <input id="o-mus" type="range" min="0" max="1" step="0.05"></label>
-<label><input id="o-sil" type="checkbox"> Silencio (M)</label>
-<label>Cámara <select id="o-cam"><option value="cerca">Cerca</option><option value="normal">Normal</option><option value="lejos">Lejos</option></select></label>
-<label>Calidad <select id="o-cal"><option value="auto">Automática</option><option value="alta">Alta</option><option value="baja">Baja (más fluido)</option></select> <small>(el antialias requiere recargar)</small></label>
-<label><input id="o-cin" type="checkbox"> Efectos de cine (brillo, sol y color; quítalo si va lento)</label><label><input id="o-fla" type="checkbox"> Reducir movimiento y destellos</label>
-<label><input id="o-zur" type="checkbox"> Zurdo (táctil, se aplica al recargar)</label><label><input id="o-gal" type="checkbox"> Galope automático (táctil)</label><label><input id="o-vib" type="checkbox"> Vibración (táctil)</label>
-<label><input id="o-hud" type="checkbox"> HUD grande</label><label><input id="o-hco" type="checkbox"> HUD completo (objetivos, partes…)</label><label><input id="o-aho" type="checkbox"> Ahorro de batería (30 FPS en el móvil)</label>
-<label><input id="o-con" type="checkbox"> Mostrar consejos</label>
-<label><input id="o-dal" type="checkbox"> Modo daltónico</label>
-<label>Tamaño del HUD <input id="o-esc" type="range" min="0.8" max="1.4" step="0.05"></label>
-<fieldset id="o-teclas" style="border:1px solid #fff4;font-size:15px"><legend>Teclas</legend></fieldset>
-<button id="o-ok" style="font:bold 18px sans-serif;padding:8px 24px;cursor:pointer">Cerrar</button>`;
+  ponCss(); const tactil = conDedos(), el = document.createElement('div'); el.id = 'opciones'; el.className = 'pn';
+  const si = (id, t, d = '') => `<label><span>${t}${d ? `<small>${d}</small>` : ''}</span><input id="${id}" type="checkbox"></label>`;
+  el.innerHTML = `<div class="pc"><h2>Opciones</h2><button class="x" id="o-ok" aria-label="Cerrar">✕</button></div><div class="gr">
+<section><h3>Sonido</h3><label>Volumen <input id="o-vol" type="range" min="0" max="1" step="0.05"></label><label>Música <input id="o-mus" type="range" min="0" max="1" step="0.05"></label>${si('o-sil', 'Silencio', tactil ? '' : 'Tecla M')}</section>
+<section><h3>Imagen</h3><label>Calidad <select id="o-cal"><option value="auto">Automática</option><option value="alta">Alta</option><option value="baja">Baja (más fluida)</option></select></label><label>Cámara <select id="o-cam"><option value="cerca">Cerca</option><option value="normal">Normal</option><option value="lejos">Lejos</option></select></label>${si('o-cin', 'Efectos de cine', 'Brillo, sol y color. Quítalo si va lento')}${si('o-fla', 'Reducir movimiento y destellos')}</section>
+<section><h3>Pantalla</h3><label>Tamaño de los marcadores <input id="o-esc" type="range" min="0.8" max="1.4" step="0.05"></label>${si('o-hud', 'Marcadores grandes')}${si('o-hco', 'Marcadores completos', 'Objetivos, partes…')}${si('o-con', 'Consejos')}${si('o-dal', 'Colores para daltónicos')}</section>
+<section ${tactil ? '' : 'hidden'}><h3>Móvil</h3>${si('o-gal', 'Galope automático')}${si('o-vib', 'Vibración')}${si('o-zur', 'Mandos para zurdos', 'Se aplica al recargar')}${si('o-aho', 'Ahorro de batería', '30 imágenes por segundo')}</section>
+<section ${tactil ? 'hidden' : ''}><h3>Teclas</h3><div class="te" id="o-teclas"></div></section></div>`;
   const q = s => el.querySelector(s);
   q('#o-vol').value = opts.volumen; q('#o-mus').value = opts.musica ?? 0.5; q('#o-sil').checked = opts.silencio; q('#o-cal').value = opts.calidad; q('#o-cam').value = opts.camara || 'normal'; q('#o-fla').checked = opts.reducirDestellos; q('#o-cin').checked = opts.cine !== false; q('#o-aho').checked = opts.ahorro !== false; q('#o-hco').checked = !!opts.hudCompleto; q('#o-zur').checked = !!opts.zurdo; q('#o-gal').checked = opts.autoGalope !== false; q('#o-vib').checked = opts.vibracion !== false; q('#o-hud').checked = opts.hudGrande; q('#o-con').checked = opts.consejos !== false; q('#o-dal').checked = !!opts.daltonico; q('#o-esc').value = opts.hudEscala ?? 1;
   const set = (k, v) => { setOpcion(k, v); onChange && onChange(k, v); };
@@ -28,9 +21,8 @@ export function openOptions(parent, onChange, onClose) {
   { // T9: remapeo de teclas (clic en la acción y pulsa la tecla nueva; no se permiten repetidas)
     const fs = q('#o-teclas'), est = document.createElement('small'); let espera = null;
     const pinta = () => {
-      fs.querySelectorAll('button').forEach(b => b.remove()); fs.querySelectorAll('br').forEach(b => b.remove());
-      for (const k of Object.keys(ACCIONES)) { const b = document.createElement('button'); b.textContent = ACCIONES[k] + ': ' + (espera === k ? '…pulsa una tecla' : nombreTecla(opts.teclas[k])); b.style.cssText = 'margin:2px;padding:3px 8px;cursor:pointer'; b.onclick = () => { espera = k; est.textContent = ''; pinta(); }; fs.appendChild(b); }
-      const r = document.createElement('button'); r.textContent = 'Restablecer'; r.style.cssText = 'margin:2px;padding:3px 8px;cursor:pointer'; r.onclick = () => { set('teclas', { ...TECLAS }); espera = null; est.textContent = ''; pinta(); }; fs.appendChild(r); fs.appendChild(est);
+      fs.innerHTML = ''; for (const k of Object.keys(ACCIONES)) { const n = document.createElement('span'), b = document.createElement('button'); n.textContent = ACCIONES[k]; b.className = 'bo' + (espera === k ? '' : ' s'); b.textContent = espera === k ? 'Pulsa una…' : nombreTecla(opts.teclas[k]); b.onclick = () => { espera = k; est.textContent = ''; pinta(); }; fs.append(n, b); }
+      const r = document.createElement('button'); r.className = 'bo s'; r.textContent = 'Restablecer'; r.onclick = () => { set('teclas', { ...TECLAS }); espera = null; est.textContent = ''; pinta(); }; fs.append(est, r);
     };
     el.addEventListener('keydown', e => {
       if (!espera) return; e.preventDefault(); e.stopPropagation();
@@ -42,6 +34,5 @@ export function openOptions(parent, onChange, onClose) {
     pinta();
   }
   q('#o-ok').onclick = () => { el.remove(); onClose && onClose(); };
-  const css = document.createElement('style'); css.textContent = '#opciones :focus-visible,#pausa :focus-visible{outline:3px solid #ffd800}'; el.appendChild(css);
   parent.appendChild(el); q('#o-ok').focus(); return el;
 }

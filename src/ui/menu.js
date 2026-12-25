@@ -2,6 +2,7 @@ import { MODELOS } from '../render/modelos.js';
 import { retratoDe, coloresDe } from './retratos.js';
 import { abrirRuta } from './ruta.js';
 import { abrirModos, MODOS } from './modos.js';
+import { ICONOS, abrirEstablo, abrirPremios, abrirProgreso, avisosPremios } from './paneles.js';
 import { totalEstrellas, TOPE } from '../estrellas.js';
 import { nombreCorto } from './etiquetas.js';
 import { Sfx } from '../audio.js';
@@ -60,12 +61,12 @@ const css = `#menu{position:fixed;inset:0;color:#fff;font:600 15px var(--ui);ove
 #menu .modos button.r{display:flex;align-items:center;gap:8px;text-align:left;min-height:46px;padding:7px 10px}#menu .modos button.r svg{flex:0 0 26px;width:26px;height:26px}#menu .modos button.r small{display:block;font:600 12px/1.1 var(--ui);opacity:.8}#menu .modos,#menu .dif{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0!important}#menu .dif{grid-template-columns:repeat(3,1fr)}#menu .modos button,#menu .dif button{margin:0!important}#menu .rot{font:800 13px var(--ui);letter-spacing:.4px;color:var(--oro);margin-top:4px}
 #menu #go{flex:none;margin-top:auto;font:400 30px var(--tit);padding:14px;cursor:pointer;background:var(--rojo);color:#fff;border:0;border-radius:16px;box-shadow:0 6px 0 #7c1a10,0 10px 24px #0007;text-shadow:0 3px 0 #0006;transition:transform .08s,box-shadow .08s;position:sticky;bottom:0;z-index:3}#menu #go:hover:not(:disabled){filter:brightness(1.12)}#menu #go:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 #7c1a10}#menu #unlock{background:var(--oro)!important;color:var(--tinta)!important;font-size:18px!important}
 #menu select{font:800 16px var(--ui);padding:9px 10px;border-radius:12px;border:0;background:var(--hueso);color:var(--tinta);width:100%;margin:0!important}
-#menu .pie{position:absolute;left:0;right:0;bottom:0;padding:12px 28px 16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#menu .pie button{margin:0!important;background:#1d1526b8}
+#menu .pie{position:absolute;left:0;right:0;bottom:0;padding:12px 28px 16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#menu .pie button{position:relative;display:flex;align-items:center;gap:9px;margin:0!important;background:#1d1526b8;padding:10px 18px;font-size:16px}#menu .pie svg{width:22px;height:22px;color:var(--oro)}#menu .pie i{position:absolute;right:-5px;top:-7px;min-width:21px;border-radius:11px;background:var(--rojo);font:800 13px/21px var(--ui);text-align:center}
 #menu>div[style*="inset"]{background:#1d1526f2!important;backdrop-filter:blur(6px);font-family:var(--ui)!important;z-index:9!important;padding:18px;box-sizing:border-box;overflow:auto}#menu>div[style*="inset"] h2{font:400 32px var(--tit)}
-@media (max-width:900px) and (orientation:landscape),(max-height:560px){#menu .cabeza{left:14px;top:8px}#menu h1{font-size:22px}#menu h1 small{display:none}#menu .cab{right:14px;top:8px;padding:4px 10px;font-size:14px}#menu .cab b{font-size:16px}#menu .cab em{width:54px}#menu .lista{left:14px;top:44px;bottom:50px;gap:7px;width:33vw}#menu .lista button.r b{font-size:11px;padding:1px 1px 3px}#menu .lista button.r i.rol{width:15px;height:15px;font-size:9px;left:3px;top:3px}#menu .modos button.r{min-height:34px!important}#menu .modos button.r svg{flex-basis:18px;width:18px;height:18px}#menu .modos button.r small{display:none}#menu .info{right:14px;top:40px;bottom:8px;width:35vw;gap:4px}#menu .txt h2{font-size:18px!important}#menu .txt p:not(.pwt),#menu .mov,#menu .txt .sts,#menu .txt .sub{display:none}#menu .pw,#menu .pw.u{width:38px;height:38px}#menu .pws{margin-top:4px}#menu .pwt{font-size:13px!important;min-height:34px;margin:6px 0 0!important}#menu button.r{padding:7px 8px;font-size:13px}#menu #go{font-size:21px;padding:8px}#menu .pie{padding:6px 14px 8px;justify-content:flex-start;right:36vw;flex-wrap:nowrap;overflow:auto}#menu .st{margin:2px 0;font-size:13px}}
+@media (max-width:900px) and (orientation:landscape),(max-height:560px){#menu .cabeza{left:14px;top:8px}#menu h1{font-size:22px}#menu h1 small{display:none}#menu .cab{right:14px;top:8px;padding:4px 10px;font-size:14px}#menu .cab b{font-size:16px}#menu .cab em{width:54px}#menu .lista{left:14px;top:44px;bottom:50px;gap:7px;width:33vw}#menu .lista button.r b{font-size:11px;padding:1px 1px 3px}#menu .lista button.r i.rol{width:15px;height:15px;font-size:9px;left:3px;top:3px}#menu .modos button.r{min-height:34px!important}#menu .modos button.r svg{flex-basis:18px;width:18px;height:18px}#menu .modos button.r small{display:none}#menu .info{right:14px;top:40px;bottom:8px;width:35vw;gap:4px}#menu .txt h2{font-size:18px!important}#menu .txt p:not(.pwt),#menu .mov,#menu .txt .sts,#menu .txt .sub{display:none}#menu .pw,#menu .pw.u{width:38px;height:38px}#menu .pws{margin-top:4px}#menu .pwt{font-size:13px!important;min-height:34px;margin:6px 0 0!important}#menu button.r{padding:7px 8px;font-size:13px}#menu #go{font-size:21px;padding:8px}#menu .pie{padding:0 14px 8px;justify-content:flex-start;right:38vw;flex-wrap:nowrap;gap:6px}#menu .pie button{flex:0 1 92px;min-width:0;padding:6px 8px;gap:6px;font-size:13px}#menu .pie svg{width:17px;height:17px}#menu .st{margin:2px 0;font-size:13px}}
 @media (orientation:portrait) and (max-width:900px){#menu{--alt:33%}#menu::before{background:linear-gradient(#1d1526c8 0,#1d152600 16%,#1d152600 34%,#1d1526e0 47%,#1d1526 100%)}#menu .cabeza{left:14px;right:14px;top:12px}#menu h1{font-size:27px}#menu h1 small{display:none}#menu .cab{left:14px;right:auto;top:48px;font-size:15px;padding:5px 10px;gap:8px}#menu .cab b{font-size:17px}#menu .cab em{width:60px}
 #menu .lista{left:0;right:0;top:var(--alt,40%);bottom:auto;width:auto;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:4px 14px 8px;scroll-snap-type:x proximity;scrollbar-width:none}#menu .lista button.r{flex:0 0 76px;scroll-snap-align:center}#menu .lista button.r b{font-size:13px}#menu #cont{flex:0 0 auto;max-width:130px;font-size:14px}#menu .modos button.r small{display:none}#menu .modos button.r{min-height:44px}
-#menu .info{left:14px;right:14px;top:calc(var(--alt,40%) + 112px);bottom:56px;width:auto;gap:6px}#menu .txt{position:relative}#menu .txt h2{font-size:22px!important}#menu .txt p:not(.pwt),#menu .mov,#menu .txt .sts{display:none}#menu .txt .sub{display:none}#menu .pws{margin:6px 0 0;gap:14px}#menu .pw,#menu .pw.u{width:46px;height:46px}#menu .pw.ras{width:42px;height:42px}#menu .pwt{min-height:34px;margin:6px 0 0!important}#menu .st{display:block;font-size:13px}#menu .st span{display:block;margin-top:3px}#menu #go{font-size:27px;padding:12px}#menu .pie{padding:6px 14px 12px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}#menu .pie button{flex:none;padding:9px 13px}}
+#menu .info{left:14px;right:14px;top:calc(var(--alt,40%) + 112px);bottom:72px;width:auto;gap:6px}#menu .txt{position:relative}#menu .txt h2{font-size:22px!important}#menu .txt p:not(.pwt),#menu .mov,#menu .txt .sts{display:none}#menu .txt .sub{display:none}#menu .pws{margin:6px 0 0;gap:14px}#menu .pw,#menu .pw.u{width:46px;height:46px}#menu .pw.ras{width:42px;height:42px}#menu .pwt{min-height:34px;margin:6px 0 0!important}#menu .st{display:block;font-size:13px}#menu .st span{display:block;margin-top:3px}#menu #go{font-size:27px;padding:12px}#menu .pie{padding:0 10px 10px;flex-wrap:nowrap;gap:6px}#menu .pie button{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;font-size:12.5px;padding:7px 0 6px}}
 @media (orientation:portrait) and (max-width:900px) and (max-height:740px){#menu{--alt:27%}#menu .pwt{display:none}#menu .txt h2{font-size:18px!important}#menu .pw,#menu .pw.u{width:40px;height:40px}#menu .pws{gap:10px}#menu #go{font-size:23px;padding:9px}}`;
 
 function disposeModel(m) {
@@ -136,106 +137,20 @@ export function showMenu(onStart, saved, onContinue) {
     document.body.classList.toggle('hud-grande', opts.hudGrande); document.body.classList.toggle('daltonico', !!opts.daltonico); aplicarPaletaRoles(ROLES, !!opts.daltonico); document.body.style.setProperty('--hud-escala', (opts.hudEscala ?? 1) * (opts.hudGrande ? 1.3 : 1));
   });
   { // H5: establo de mejoras de caballo
-    const bc = document.createElement('button'); bc.className = 'r'; bc.textContent = 'Controles'; bc.style.marginLeft = '8px'; bc.onclick = () => openControles(el); el.querySelector('#opc').after(bc);
-    const bl = document.createElement('button'); bl.className = 'r'; bl.textContent = 'Logros'; bl.style.marginLeft = '8px'; el.querySelector('#opc').after(bl);
-    bl.onclick = () => { // S6: panel de logros
-      const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:16px;z-index:5;overflow:auto';
-      dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Logros ' + Object.keys(perfil.logros || {}).length + '/' + LOGROS.length + '</h2>' + LOGROS.map(l => { const ok = !!(perfil.logros || {})[l.id]; return '<div style="opacity:' + (ok ? 1 : 0.45) + '">' + (ok ? '🏆 ' : '🔒 ') + '<b>' + l.nombre + '</b> · ' + l.desc + ' · $' + l.premio + '</div>'; }).join('') + '<button class="r cerrar">Cerrar</button>';
-      dlg.querySelector('.cerrar').onclick = () => dlg.remove(); el.appendChild(dlg);
+    // Pie: cinco botones con icono; todo lo demás vive dentro, en pestañas (ui/paneles.js)
+    let vista = null, rendCab = null; // QA-57: un único renderer por Establo
+    const soltar = (final = true) => { if (vista) { cancelAnimationFrame(vista.raf); vista.cab?.traverse(o => { if (o.geometry && !o.geometry.userData?.compartida) o.geometry.dispose(); [].concat(o.material || []).forEach(m => { if (!m.userData?.compartida && !m.userData?.cacheada) m.dispose?.(); }); }); vista = null; } if (final && rendCab) { rendCab.dispose(); rendCab.forceContextLoss(); rendCab = null; } };
+    const caballo = (cont, id) => { // U8: vista 3D del caballo de bloques con su capa
+      soltar(false); if (!cont) return; const h = CABALLOS[id], base = sel.caballo || { color: 0xb07a3a, crin: 0xf2e2c0 }, W = 300, H = 180, rend = rendCab || (rendCab = new THREE.WebGLRenderer({ antialias: true, alpha: true })); rend.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rend.setSize(W, H); cont.innerHTML = ''; cont.appendChild(rend.domElement);
+      const sc = new THREE.Scene(), cm = new THREE.PerspectiveCamera(33, W / H, 0.1, 50); cm.position.set(0, 2.1, 7); cm.lookAt(0, 1.35, 0); sc.add(new THREE.HemisphereLight(0xffffff, 0x886644, 1.6)); const sun = new THREE.DirectionalLight(0xfff0d0, 2); sun.position.set(3, 6, 4); sc.add(sun);
+      const cab = caballoBloque(PELAJES[h.pelaje] ? conPelaje(base, h.pelaje) : base); sc.add(cab); const t0 = performance.now(); let tp = t0;
+      const bucle = t => { cab.rotation.y = 0.6 + (t - t0) / 1800; animarCaballoBloque(cab, 0.7, Math.min(0.05, (t - tp) / 1000), null); tp = t; if (!cont.isConnected) { soltar(); return; } rend.render(sc, cm); vista.raf = requestAnimationFrame(bucle); }; vista = { raf: requestAnimationFrame(bucle), cab }; // QA-58
     };
-    const ba = document.createElement('button'); ba.className = 'r'; ba.textContent = 'Álbum'; ba.style.marginLeft = '8px'; el.querySelector('#opc').after(ba);
-    ba.onclick = () => { // W4: Álbum del Cadáver Santo (7 etapas × ojos/brazo/corazón)
-      const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:15px;z-index:5';
-      const casilla = (e, w) => perfil.album?.[e + '-' + w] ? '<span style="display:inline-block;width:70px;padding:6px;margin:2px;border:2px solid #ffd34a;border-radius:6px;color:#ffd34a">◆ ' + w + '</span>' : '<span style="display:inline-block;width:70px;padding:6px;margin:2px;border:2px solid #555;border-radius:6px;color:#666">◇ ???</span>';
-      dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Álbum del Cadáver Santo · ' + etapasCompletas(perfil) + '/' + ETAPAS_ALBUM + ' etapas</h2><small>Spin inicial +' + Math.round(bonusAlbum(perfil) * 100) + '% · completa las 21 partes: título «Guardián del Cadáver» y $' + PREMIO_ALBUM + '</small>' + STAGES.slice(0, ETAPAS_ALBUM).map(st => '<div>' + st.nombre.replace(/^Etapa \d+: /, '').padEnd(0) + '<br>' + PODERES_ALBUM.map(w => casilla(st.id, w)).join('') + '</div>').join('') + '<button class="r cerrar">Cerrar</button>';
-      dlg.querySelector('.cerrar').onclick = () => dlg.remove(); el.appendChild(dlg);
-    };
-    const bRec = document.createElement('button'); bRec.className = 'r'; bRec.textContent = 'Récords'; bRec.style.marginLeft = '8px'; el.querySelector('#opc').after(bRec);
-    bRec.onclick = () => { // W9: tabla de récords con pestañas por modo (dificultad actual)
-      const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:15px;z-index:5;overflow:auto';
-      const dif = store.get('sbrDif') || 'normal', MODOS = [['campeonato', 'Campeonato'], ['contrarreloj', 'Contrarreloj'], ['eliminatoria', 'Eliminatoria'], ['jefes', 'Jefes']], fmt = t => Math.floor(t / 60) + ':' + (t % 60).toFixed(2).padStart(5, '0');
-      const pinta = k => { const filas = tablaRecords(leerRecords(), k, dif).map(f => '<div style="min-width:280px;display:flex;justify-content:space-between;gap:16px"><span>' + (k === 'jefes' ? 'Carrera de jefes' : STAGES[f.etapa - 1]?.nombre.replace(/^Etapa \d+: /, '') || 'Etapa ' + f.etapa) + '</span><b style="color:' + (f.t === null ? '#666' : '#ffd34a') + '">' + (f.t === null ? '—' : fmt(f.t) + (f.id ? ' · ' + (RACERS.find(x => x.id === f.id)?.nombre || f.id) : '')) + '</b></div>').join('');
-        dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Récords · ' + dif + '</h2><div>' + MODOS.map(([m, n]) => '<button class="r' + (m === k ? ' sel' : '') + '" data-m="' + m + '" style="margin:0 3px">' + n + '</button>').join('') + '</div>' + filas + '<button class="r cerrar">Cerrar</button>';
-        dlg.querySelectorAll('button[data-m]').forEach(b => { b.onclick = () => pinta(b.dataset.m); }); dlg.querySelector('.cerrar').onclick = () => dlg.remove(); };
-      pinta('campeonato'); el.appendChild(dlg);
-    };
-    const bp = document.createElement('button'); bp.className = 'r'; bp.textContent = 'Pase'; bp.style.marginLeft = '8px'; el.querySelector('#opc').after(bp);
-    bp.onclick = () => { // V2: pase de temporada
-      const mes = mesDe(fechaHoy()), dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:15px;z-index:5';
-      const pinta = () => {
-        const niv = nivelPase(perfil, mes), pa = limpiaPase(perfil.pase, mes), sig = XP_ACUM[niv] ?? null;
-        dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Pase de temporada ' + mes + ' · Nivel ' + niv + '/' + NIVELES + '</h2><small>' + (sig ? pa.xp + '/' + sig + ' XP' : 'completado') + '</small><div style="width:80%;max-width:900px;overflow-x:auto;display:flex;gap:6px;padding:6px">' + PREMIOS.map((pr, i) => { const n = i + 1, ok = n <= niv, co = pa.cobrados.includes(n); return '<div style="flex:0 0 96px;text-align:center;padding:6px;border:3px solid ' + (n === niv ? '#ffd34a' : '#fff4') + ';border-radius:8px;background:' + (ok ? '#ffd34a22' : '#0006') + '">' + (ok ? '' : '🔒 ') + 'Nv ' + n + '<br><small>' + pr.texto + '</small><br>' + (ok && !co ? '<button class="r" data-n="' + n + '">Cobrar</button>' : co ? '✅' : '') + '</div>'; }).join('') + '</div><button class="r cerrar">Cerrar</button>';
-        dlg.querySelectorAll('button[data-n]').forEach(b => { b.onclick = () => { const r = cobrarPase(perfil, mes, +b.dataset.n); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); pinta(); } }; });
-        dlg.querySelector('.cerrar').onclick = () => dlg.remove();
-      };
-      pinta(); el.appendChild(dlg);
-    };
-    const br = document.createElement('button'); br.className = 'r'; br.textContent = 'Racha'; br.style.marginLeft = '8px'; el.querySelector('#opc').after(br);
-    br.onclick = () => { // U6: panel de los 7 días
-      const dia = limpiaRacha(perfil.racha)?.n || 0, dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:16px;z-index:5';
-      dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Racha diaria</h2><div style="display:flex;gap:8px">' + PREMIOS_RACHA.map((p, i) => '<div style="width:80px;padding:8px;text-align:center;border:3px solid ' + (i + 1 === dia ? '#ffd34a' : '#fff4') + ';background:' + (i + 1 <= dia ? '#ffd34a33' : '#0006') + ';border-radius:8px">Día ' + (i + 1) + '<br><b>' + (i === 6 ? '🎁 ' : '') + '$' + p + '</b></div>').join('') + '</div><small>Entra cada día para no perder la racha.</small><button class="r cerrar">Cerrar</button>';
-      dlg.querySelector('.cerrar').onclick = () => dlg.remove(); el.appendChild(dlg);
-    };
-    const bk = document.createElement('button'); bk.className = 'r'; bk.textContent = 'Contratos'; bk.style.marginLeft = '8px'; el.querySelector('#opc').after(bk);
-    bk.onclick = () => { // T3: contratos de hoy
-      const est = limpiaContratos(perfil.contratos, fechaHoy()), hoy = contratosDelDia(fechaHoy());
-      const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:16px;z-index:5;overflow:auto';
-      dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Contratos de hoy</h2>' + hoy.map(c => { const n = est.progreso[c.id] || 0, ok = est.cobrados.includes(c.id); return '<div style="width:320px;opacity:' + (ok ? 0.6 : 1) + '">' + (ok ? '✅ ' : '📜 ') + '<b>' + c.texto + '</b> · $' + c.premio + ' +' + c.xp + 'XP<div style="height:8px;background:#fff3;border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:' + Math.round(n / c.objetivo * 100) + '%;background:#ffd34a"></i></div><small>' + n + '/' + c.objetivo + '</small></div>'; }).join('') + '<div>' + (est.cobrados.includes('cofre') ? '🎁 Cofre diario cobrado' : '🎁 Completa los 3: cofre de $' + COFRE.dolares) + '</div><button class="r cerrar">Cerrar</button>';
-      dlg.querySelector('.cerrar').onclick = () => dlg.remove(); el.appendChild(dlg);
-    };
-    const bt = document.createElement('button'); bt.className = 'r'; bt.textContent = 'Establo'; bt.style.marginLeft = '8px'; el.querySelector('#opc').after(bt);
-    bt.onclick = () => {
-      const dlg = document.createElement('div'); dlg.style.cssText = 'position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:18px;z-index:5';
-      let vistaId = null, vista = null;
-      let rendCab = null; // QA-57: un único renderer por Establo
-      const liberarVista = (final = true) => { if (vista) { cancelAnimationFrame(vista.raf); vista.cab?.traverse(o => { if (o.geometry && !o.geometry.userData?.compartida) o.geometry.dispose(); [].concat(o.material || []).forEach(m => { if (!m.userData?.compartida && !m.userData?.cacheada) m.dispose?.(); }); }); vista = null; } if (final && rendCab) { rendCab.dispose(); rendCab.forceContextLoss(); rendCab = null; } };
-      const mostrarCaballo = (dlg, id) => { // U8: vista 3D del caballo de bloques con su capa
-        liberarVista(false); const cont = dlg.querySelector('#vista-cab'); if (!cont) return;
-        const h = CABALLOS[id], base = sel.caballo || { color: 0xb07a3a, crin: 0xf2e2c0 };
-        const rend = rendCab || (rendCab = new THREE.WebGLRenderer({ antialias: false, alpha: true })); rend.setSize(240, 130); cont.innerHTML = ''; cont.appendChild(rend.domElement);
-        const sc = new THREE.Scene(), cm = new THREE.PerspectiveCamera(35, 240 / 130, 0.1, 50); cm.position.set(0, 1.8, 6); cm.lookAt(0, 1, 0);
-        sc.add(new THREE.HemisphereLight(0xffffff, 0x886644, 1.4)); const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(3, 6, 4); sc.add(sun);
-        const cab = caballoBloque(PELAJES[h.pelaje] ? conPelaje(base, h.pelaje) : base); sc.add(cab);
-        const t0 = performance.now(); let tp = t0, raf = 0;
-        const bucle = t => { cab.rotation.y = (t - t0) / 1500; animarCaballoBloque(cab, 0, (t - tp) / 1000, null); tp = t; if (!cont.isConnected) { liberarVista(); return; } rend.render(sc, cm); vista.raf = requestAnimationFrame(bucle); }; // QA-58
-        vista = { rend, raf, cab }; vista.raf = requestAnimationFrame(bucle);
-      };
-      let pest = 0;
-      const pinta = () => {
-        dlg.innerHTML = '<h2 style="margin:0;color:#ffd34a">Establo · $' + perfil.dolares + '</h2>' + Object.entries(MEJORAS).map(([k, n]) => {
-          const nv = perfil.mejoras[k], max = nv >= MAX_MEJORA, c = costeMejora(nv);
-          return '<div>' + n + ' ' + '●'.repeat(nv) + '○'.repeat(MAX_MEJORA - nv) + ' <button class="r" data-k="' + k + '"' + (max || perfil.dolares < c ? ' disabled' : '') + '>' + (max ? 'MAX' : 'Mejorar $' + c) + '</button></div>';
-        }).join('') + '<h3 style="margin:6px 0 0;color:#ffd34a">Equipo (' + perfil.equipo.puestos.length + '/' + MAX_PUESTOS + ')</h3>' + Object.entries(EQUIPO).map(([id, e]) => {
-          const tengo = perfil.equipo.comprados.includes(id), pu = perfil.equipo.puestos.includes(id);
-          return '<div style="font-size:15px">' + e.nombre + ' · ' + e.efecto + ' <button class="r" data-e="' + id + '"' + ((!tengo && perfil.dolares < e.precio) || (tengo && !pu && perfil.equipo.puestos.length >= MAX_PUESTOS) ? ' disabled' : '') + '>' + (!tengo ? 'Comprar $' + e.precio : pu ? 'Quitar' : 'Equipar') + '</button></div>';
-        }).join('') + '<h3 style="margin:6px 0 0;color:#ffd34a">Título</h3><select id="sel-tit" style="padding:4px;font-size:15px"><option value="">Sin título</option>' + desbloqueados(perfil, mesDe(fechaHoy())).map(id => '<option value="' + id + '"' + (perfil.titulo === id ? ' selected' : '') + '>' + TITULOS.find(t => t.id === id).texto + '</option>').join('') + '</select>' + '<h3 style="margin:6px 0 0;color:#ffd34a">Cuadra</h3><div id="vista-cab" style="width:240px;height:130px"></div>' + Object.values(CABALLOS).map(h => {
-          const tengo = perfil.cuadra.comprados.includes(h.id), pu = perfil.cuadra.puesto === h.id, m = h.mods, bar = v => { const n = Math.max(0, Math.min(5, Math.round(3 + ((v || 1) - 1) * 15))); return '<b style="display:inline-block;width:40px;height:7px;background:#fff3;vertical-align:middle"><i style="display:block;height:100%;width:' + n * 20 + '%;background:#ffd34a"></i></b>'; };
-          const ok = tengo || (perfil.dolares >= h.precio && rangoDe(perfil.xp).nivel >= h.rango);
-          return '<div style="font-size:14px"><span data-v="' + h.id + '" style="cursor:pointer;text-decoration:underline">' + (pu ? '⭐ ' : '') + h.nombre + '</span> · Vel ' + bar(m.vel) + ' Ace ' + bar(m.acel) + ' Res ' + bar(m.resist) + ' Sal ' + bar(m.salto) + ' Gir ' + bar(m.giro) + ' <button class="r" data-h="' + h.id + '"' + (pu || !ok ? ' disabled' : '') + '>' + (pu ? 'Elegido' : tengo ? 'Elegir' : 'Comprar $' + h.precio + (h.rango ? ' (rango ' + h.rango + ')' : '')) + '</button></div>';
-        }).join('') + '<h3 style="margin:6px 0 0;color:#ffd34a">Vestuario · ' + sel.nombre + '</h3>' + TRAJES.map(tr => {
-          const k = sel.id + ':' + tr, tengo = tr === 'clasico' || perfil.vestuario.comprados.includes(k), pu = (perfil.vestuario.puesto[sel.id] || 'clasico') === tr, v = tr === 'clasico' ? { camisa: sel.look.ropa, pantalon: 0x4a4a5a } : VESTUARIO[sel.id][tr];
-          const cu = c => '<i style="display:inline-block;width:14px;height:14px;border:1px solid #fff;background:#' + c.toString(16).padStart(6, '0') + '"></i>';
-          const bloq = tr === 'dorado' && !tengo && rangoDe(perfil.xp).nivel < RANGO_DORADO, ok = tengo || (!bloq && perfil.dolares >= PRECIOS[tr]);
-          return '<div style="font-size:14px">' + cu(v.camisa) + cu(v.pantalon) + ' ' + NOMBRE_TRAJE[tr] + (bloq ? ' 🔒 rango ' + RANGO_DORADO : '') + ' <button class="r" data-t="' + tr + '"' + (pu || !ok ? ' disabled' : '') + '>' + (pu ? 'Puesto' : tengo ? 'Poner' : 'Comprar $' + PRECIOS[tr]) + '</button></div>';
-        }).join('') + '<button class="r cerrar">Cerrar</button>';
-        { // AA9: pestañas en el mismo panel (Mejoras / Equipo / Caballos y título / Vestuario) con el saldo siempre arriba
-          const kids = [...dlg.children], cerrar = kids.pop(), cab = kids.shift(), grupos = [{ n: 'Mejoras', els: [] }]; // cab = h2 con el saldo
-          for (const k of kids) { if (k.tagName === 'H3') grupos.push({ n: /^Equipo/.test(k.textContent) ? 'Equipo' : /^Vestuario/.test(k.textContent) ? 'Vestuario' : /^Título/.test(k.textContent) ? 'Título' : 'Cuadra', els: [] }); grupos[grupos.length - 1].els.push(k); }
-          const barra = document.createElement('div'); barra.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;justify-content:center';
-          grupos.forEach((g, i) => { const bt2 = document.createElement('button'); bt2.className = 'r'; bt2.textContent = g.n; bt2.style.opacity = i === pest ? 1 : 0.6; bt2.onclick = () => { pest = i; pinta(); }; barra.appendChild(bt2); g.els.forEach(e => { e.style.display = i === pest ? '' : 'none'; }); });
-          cab.after(barra);
-        }
-        { const st = dlg.querySelector('#sel-tit'); if (st) st.onchange = () => { const r = elegirTitulo(perfil, st.value, mesDe(fechaHoy())); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); } }; }
-        mostrarCaballo(dlg, vistaId || perfil.cuadra.puesto);
-        dlg.querySelectorAll('span[data-v]').forEach(sp => { sp.onclick = () => { vistaId = sp.dataset.v; mostrarCaballo(dlg, vistaId); }; });
-        dlg.querySelectorAll('button[data-t]').forEach(b => { b.onclick = () => { const tr = b.dataset.t, tengo = tr === 'clasico' || perfil.vestuario.comprados.includes(sel.id + ':' + tr), r = tengo ? ponerTraje(perfil, sel.id, tr) : comprarTraje(perfil, sel.id, tr); if (r.ok) { perfil = r.perfil; if (!tengo) { const q = ponerTraje(perfil, sel.id, tr); if (q.ok) perfil = q.perfil; } guardarPerfil(perfil); pintaCab(); pick(sel); pinta(); } }; });
-        dlg.querySelectorAll('button[data-h]').forEach(b => { b.onclick = () => { const id = b.dataset.h, r = perfil.cuadra.comprados.includes(id) ? elegirCaballo(perfil, id) : comprarCaballo(perfil, id); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); pinta(); } }; });
-        dlg.querySelectorAll('button[data-e]').forEach(b => { b.onclick = () => { const id = b.dataset.e, eq = perfil.equipo; const r = !eq.comprados.includes(id) ? comprarEquipo(perfil, id) : eq.puestos.includes(id) ? quitar(perfil, id) : equipar(perfil, id); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); pinta(); } }; });
-        dlg.querySelectorAll('button[data-k]').forEach(b => { b.onclick = () => { const r = comprarMejora(perfil, b.dataset.k); if (r.ok) { perfil = r.perfil; guardarPerfil(perfil); pintaCab(); pinta(); } }; });
-        dlg.querySelector('.cerrar').onclick = () => { liberarVista(); dlg.remove(); };
-      };
-      pinta(); el.appendChild(dlg);
-    };
+    const ctx = { padre: el, perfil: () => perfil, pon: p => { perfil = p; guardarPerfil(perfil); pintaCab(); pintaPie(); }, sel: () => sel, elegir: d => pick(d), caballo, soltar }, pie = el.querySelector('.pie');
+    const pon = (id, n, f) => { const b = document.createElement('button'); b.className = 'r'; b.dataset.pie = id; b.innerHTML = ICONOS[id] + '<span>' + n + '</span>'; b.onclick = f; pie.insertBefore(b, el.querySelector('#opc')); return b; };
+    pon('establo', 'Establo', () => abrirEstablo(ctx)); pon('premios', 'Premios', () => abrirPremios(ctx, avisosPremios(perfil) ? 2 : 0)); pon('progreso', 'Progreso', () => abrirProgreso(ctx));
+    const opc = el.querySelector('#opc'); opc.innerHTML = ICONOS.opciones + '<span>Opciones</span>'; pie.appendChild(pon('controles', 'Controles', () => openControles(el)));
+    const pintaPie = () => { const n = avisosPremios(perfil), b = pie.querySelector('[data-pie=premios]'); b.querySelector('i')?.remove(); if (n) b.insertAdjacentHTML('beforeend', '<i>' + n + '</i>'); }; pintaPie();
   }
   pick(sel);
   let ultMenu = 0; const tactilMenu = ('ontouchstart' in window) || navigator.maxTouchPoints > 0; // DD7: el menú 3D a 20 FPS en táctil (ahorro de batería)

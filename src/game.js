@@ -64,6 +64,7 @@ import { RACERS } from './data/racers.js';
 import { buildRacer, animateRacer, impostor } from './render/characters.js';
 import { jefeMontado, copiaD4c } from './render/jefesBloque.js';
 import { HudJefe } from './ui/hudJefe.js';
+import { ICONOS } from './ui/marco.js';
 import { puertaSprint, materialSuelo, rampaGeo, RAMPA } from './render/escenarioBloque.js';
 import { lineaBanderas, buildCalles, buildBalizas } from './render/sinCaminoBloque.js';
 import { buildAbrevaderos } from './render/abrevaderosBloque.js';
@@ -347,10 +348,9 @@ function pausar(v) {
   paused = v; sfx.suspender(v); if (v) { consejoT = 0; consejoEl.style.opacity = 0; }
   if (!v) { pausaEl?.remove(); pausaEl = null; return; }
   pausaEl = document.createElement('div'); pausaEl.id = 'pausa';
-  pausaEl.style.cssText = 'position:fixed;inset:0;z-index:15;background:#000a;color:#fff;font:bold 22px sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px';
-  pausaEl.innerHTML = '<h1>Pausa</h1>' + ['Continuar', 'Reiniciar etapa', 'Opciones', 'Menú', 'Controles'].map((t, i) => `<button data-i="${i}" style="font:inherit;padding:8px 28px;cursor:pointer;min-width:240px">${t}</button>`).join('');
+  { const po = race.position(player), n = race.racers.filter(r => !r.eliminado).length, t = race.time || 0; pausaEl.innerHTML = `<h1>Pausa</h1><p>${stage.nombre.replace(/^Etapa \d+: /, '')}${n > 1 && race.state === 'carrera' ? ` · <b>${po}.º</b> de ${n}` : ''} · ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}</p>` + [['0', 'Continuar', ICONOS.seguir], ['1', 'Reiniciar', ICONOS.repetir], ['2', 'Opciones', ICONOS.opciones], ['4', 'Cómo se juega', ICONOS.controles], ['3', 'Salir al menú', ICONOS.salir]].map(([i, n, ic]) => `<button data-i="${i}" class="${i === '0' ? 'pri' : ''}">${ic}${n}</button>`).join(''); }
   pausaEl.addEventListener('click', e => {
-    const i = e.target.dataset?.i; if (i === undefined) return;
+    const i = e.target.closest?.('button[data-i]')?.dataset.i; if (i === undefined) return;
     if (i === '0') pausar(false);
     else if (i === '1') { pausar(false); start(); }
     else if (i === '2') openOptions(pausaEl, aplicarOpciones);

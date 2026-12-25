@@ -283,3 +283,7 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - 2026-12-25 (rasgos): Cada corredor lleva un rasgo propio siempre activo (`data/rasgos.js`), sin tecla nueva. Solo lo lleva el jugador, para no descolocar el equilibrio de los rivales.
 - 2026-12-25 (Norisuke): Su definitivo pasa a ser «Cabalgata»: ocho caballos fantasma en cuña que arrollan. Era el único definitivo que solo daba velocidad.
 - 2026-12-25 (cámara): En carrera el plano cercano es 2,3: lo que se cuela entre la cámara y el jinete no tapa la vista.
+- 2026-12-25 (jefes): El jefe te persigue por el mapa (salta lo que le estorba), se cansa cada 8 s y recibe de cualquier poder o de una embestida con turbo. Antes se quedaba en un punto y no se le podía dar. Solo sale en Campeonato, Etapa suelta y Carrera de jefes.
+- 2026-12-25 (Arena): Columnas que paran disparos y herraduras de oro que dan Spin; más daño y recarga más rápida para que los asaltos acaben en K. O.
+- 2026-12-25 (menú): De 9 botones sueltos a 5 (Establo, Premios, Progreso, Opciones, Controles) con pestañas y un marco común (`ui/marco.js`, `ui/paneles.js`).
+- 2026-12-25 (rendimiento): `render/ventana.js` dibuja solo las copias cercanas de árboles, rocas y balizas, y solo dan sombra las de al lado. En el juego publicado no se comprueban los shaders (frenaba la carga).

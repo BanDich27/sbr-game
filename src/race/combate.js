@@ -21,7 +21,7 @@ export function robarParte(race, ladron, victima) {
   if (!race.partes || !(victima.partes > 0) || (victima.roboCd || 0) > 0) return null;
   const parte = [...race.partes].reverse().find(p => p.dueño === victima); if (!parte) return null;
   parte.dueño = ladron; parte.avisada = false; ladron.partes = (ladron.partes || 0) + 1; victima.partes--; victima.roboCd = 5;
-  race.stands.events.push({ tipo: 'robo', racer: ladron, victima, parte });
+  race.red?.parte(parte, ladron); race.stands.events.push({ tipo: 'robo', racer: ladron, victima, parte });
   return parte;
 }
 

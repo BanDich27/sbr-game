@@ -1,7 +1,8 @@
 import { MODELOS } from '../render/modelos.js';
 import { retratoDe, coloresDe } from './retratos.js';
 import { abrirRuta } from './ruta.js';
-import { abrirModos, MODOS } from './modos.js';
+import { abrirModos, MODOS, ICONO_AMIGOS } from './modos.js';
+import { abrirSalaUI, haySala } from './sala.js';
 import { ICONOS, abrirEstablo, abrirPremios, abrirProgreso, avisosPremios } from './paneles.js';
 import { totalEstrellas, TOPE } from '../estrellas.js';
 import { nombreCorto } from './etiquetas.js';
@@ -161,7 +162,8 @@ export function showMenu(onStart, saved, onContinue) {
   const retoEtiqueta = () => { const r = perfil.retoDia; return r && r.fecha === fechaHoy() && r.mejor ? ' · ' + Math.floor(r.mejor / 60) + ':' + String(Math.round(r.mejor % 60)).padStart(2, '0') + (r.medalla ? ' ' + ESTRELLAS[r.medalla] : '') : ''; }; // DD1: mejor marca de hoy en el botón
   const pintaModo = (b, k) => { const M = MODOS[k]; b.innerHTML = M.svg + '<span>' + M.nombre + '<small>' + (k === 'campeonato' ? '★ ' + totalEstrellas(perfil.estrellas) + '/' + TOPE : k === 'reto' && retoEtiqueta() ? retoEtiqueta().slice(3) : M.corto) + '</small></span>'; };
   const eligeModo = k => { modo = k; for (const c of mEl.children) c.remove === undefined || c.classList.toggle('sel', c.dataset.modo === k); eEl.style.display = MODOS[k].etapa ? 'block' : 'none'; pintaModos(); refrescaSemanal(); };
-  const pintaModos = () => { const l = ['rapida', 'campeonato', 'reto']; if (!l.includes(modo)) l[2] = modo; mEl.innerHTML = ''; for (const k of l) { const b = document.createElement('button'); b.className = 'r' + (k === modo ? ' sel' : ''); b.dataset.modo = k; pintaModo(b, k); b.onclick = () => eligeModo(k); mEl.appendChild(b); } const mas = document.createElement('button'); mas.className = 'r'; mas.id = 'mas-modos'; mas.innerHTML = MODOS.mas.svg + '<span>Más modos<small>' + (Object.keys(MODOS).length - 1) + ' formas de jugar</small></span>'; mas.onclick = () => abrirModos(el, modo, eligeModo); mEl.appendChild(mas); };
+  let pintaModos = () => { const l = ['rapida', 'campeonato', 'reto']; if (!l.includes(modo)) l[2] = modo; mEl.innerHTML = ''; for (const k of l) { const b = document.createElement('button'); b.className = 'r' + (k === modo ? ' sel' : ''); b.dataset.modo = k; pintaModo(b, k); b.onclick = () => eligeModo(k); mEl.appendChild(b); } const mas = document.createElement('button'); mas.className = 'r'; mas.id = 'mas-modos'; mas.innerHTML = MODOS.mas.svg + '<span>Más modos<small>' + (Object.keys(MODOS).length - 1) + ' formas de jugar</small></span>'; mas.onclick = () => abrirModos(el, modo, eligeModo); mEl.appendChild(mas); };
+  { const am = document.createElement('button'); am.className = 'r'; am.id = 'amigos'; am.style.gridColumn = '1/-1'; am.innerHTML = ICONO_AMIGOS + '<span>Jugar con amigos<small>Online, hasta 8 jinetes</small></span>'; am.onclick = () => abrirSalaUI(el, sel.id); const p0 = pintaModos; pintaModos = () => { p0(); mEl.appendChild(am); }; if (haySala()) setTimeout(() => abrirSalaUI(el, sel.id), 0); }
   pintaModos(); difEl.after(el.querySelector('#go')); // el botón de correr queda al final (fijo abajo), con modos y dificultad justo encima
   { // U3: tarjeta del desafío semanal (regla en grande y cuenta atrás hasta el lunes)
     const card = document.createElement('div'); card.className = 'pre'; card.style.cssText = 'margin:6px 4px;padding:6px 10px;border:2px solid #ffd34a;border-radius:8px;background:#0007;font-size:14px;display:none'; mEl.after(card);

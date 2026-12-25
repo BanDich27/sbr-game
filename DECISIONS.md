@@ -292,3 +292,5 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - 2026-12-25 (poderes): Los tres corredores «de apoyo» ganan un ataque en una tecla que ya tenían. Solo lo lleva el jugador (`ia: null`), así no cambia el equilibrio.
 - 2026-12-25 (túneles): Cada etapa tiene su exterior de túnel; sirven de referencia en el horizonte de un mapa abierto. Van horneados en la malla que ya había (sin dibujos extra).
 - 2026-12-25 (rivales): Los rivales mejor colocados cambian a la ruta del jugador si va por otro lado. Se prefiere pelea cerca a que cada uno corra por su sitio.
+- 2026-12-25 Multijugador sobre un punto de encuentro MQTT público (sin servidor ni cuentas, porque el juego es estático en GitHub Pages). Los servicios públicos no dan garantías: si algún día fallan, basta con cambiar `SERVIDORES` en `src/red/canal.js`. Mensajes cifrados con el código. Se descarta WebRTC directo: con datos móviles suele hacer falta un servidor de paso y enseñaría la IP a los demás.
+- 2026-12-25 Con amigos no cuentan las mejoras del establo ni salen jefes: carreras justas y sin tener que sincronizar un jefe por jugador.

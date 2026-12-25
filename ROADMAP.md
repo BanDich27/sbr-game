@@ -3,6 +3,12 @@ Cada tarea lleva etiqueta de rol: `[dev]` Sonnet, `[opus]` Director, `[qa]` Haik
 Las tareas hechas de las fases 1-7 están archivadas en `docs/historial-roadmap.md`. Specs en `docs/specs/` (lee `arquitectura.md` primero).
 Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fidelidad visual y modelos CC0 (los assets 3D son siempre `[opus]`).
 
+## Fase 28 — Jugar con amigos (orden directa del jefe, 2026-12-25)
+Spec: `docs/specs/multijugador.md`.
+- [x] Salas con código o enlace, hasta 8 personas: Steel Ball Run entera, una etapa o carrera rápida.
+- [x] Salida a la vez, poderes entre jugadores, relevo de quien se desconecta y clasificación única.
+- [ ] [qa] Probar con móviles reales en redes distintas (wifi y datos) y anotar retardo y cortes.
+
 ## Fase 27 — Noche del 25-12-2026: que sea la leche (orden directa del jefe) — EN CURSO
 Respaldo de la versión anterior: rama `respaldo-2026-12-25`. Herramienta nueva: `scripts/peli.mjs` (tira de fotogramas seguidos o foto con código propio).
 Fallos encontrados jugando las 7 etapas y comparando con los mejores arcade (Mario Kart World, Forza Horizon, Sonic Racing, Star Wars Episode I Racer), ordenados por cuánto los nota el jugador:

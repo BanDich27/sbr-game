@@ -132,7 +132,7 @@ export function conducir(r, race, player, dt, P, D) {
 export const SOMBRAS = 2.3; // rivales (de 10) que viven pegados al jugador
 export const esSombra = r => !!r.ai && r.ai.puesto < SOMBRAS / 10;
 export function hueco(r, race, player) {
-  const a = r.ai; if (a.puesto === undefined) { const l = race.racers.filter(q => q !== player && q.ai).map(q => [q, q.ai.dif * vmaxDe(q.def) + Math.random() * 1.5]).sort((x, y) => y[1] - x[1]); l.forEach(([q], i) => { q.ai.puesto = l.length > 1 ? i / (l.length - 1) : 0.3; }); a.puesto ??= 0.5; }
+  const a = r.ai; if (a.puesto === undefined) { const l = race.racers.filter(q => q !== player && q.ai && !q.persona).map(q => [q, q.ai.dif * vmaxDe(q.def) + Math.random() * 1.5]).sort((x, y) => y[1] - x[1]); l.forEach(([q], i) => { q.ai.puesto = l.length > 1 ? i / (l.length - 1) : 0.3; }); a.puesto ??= 0.5; }
   const ult = clamp((player.t - 0.55) / 0.35, 0, 1), D = a.D || {};
   if (a.puesto < SOMBRAS / 10) return (D.sombra ?? 4) * (1 - 0.6 * ult) + (16 - 8 * ult) * Math.sin(race.time * 0.17 + (a.fase ??= Math.random() * 6.3)); // los dos mejores no te sueltan: a ratos delante, a ratos detrás
   return (48 - 90 * a.puesto) * (1 - 0.72 * ult);

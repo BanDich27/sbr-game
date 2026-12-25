@@ -99,13 +99,18 @@ import { CosasArena, COLUMNAS } from './race/arenaCosas.js';
 import { ArenaFx } from './render/arenaBloque.js';
 import { Arena, ARENA, etapaArena, salidasArena, limitarArena, rachaArena } from './race/arena.js';
 
-const chosen = store.get('sbrPlayer');
+import { crearCarreraRed } from './ui/carreraRed.js';
+import { showChampion } from './ui/champion.js';
 
-const camp = new Campeonato(RACERS.map(r => r.id), (() => { try { return JSON.parse(store.get('sbrCamp')); } catch { return null; } })() || { dificultad: store.get('sbrDif') || 'normal' });
+const chosen = store.get('sbrPlayer');
+const red = crearCarreraRed(); // partida con amigos (null si se juega solo)
+const hoy = () => red?.cfg.fecha || fechaHoy();
+
+const camp = new Campeonato(red ? red.orden : RACERS.map(r => r.id), (() => { try { return JSON.parse(store.get('sbrCamp')); } catch { return null; } })() || { dificultad: store.get('sbrDif') || 'normal' });
 const modo = store.get('sbrModo') || 'campeonato'; // H11: 'campeonato' | 'contrarreloj' | 'exploracion'
-if (modo === 'campeonato') camp.nemesis = estadoNemesis(camp.nemesis, chosen); // T4
+if (modo === 'campeonato' && !red) camp.nemesis = estadoNemesis(camp.nemesis, chosen); // T4
 if (modo === 'campeonato') store.set('sbrCamp', JSON.stringify(camp.toJSON())); // QA-168: la semilla del campeonato (objetivos) se persiste al crearla
-const nemId = modo === 'campeonato' ? nemesisDe(camp.nemesis) : null;
+const nemId = modo === 'campeonato' && !red ? nemesisDe(camp.nemesis) : null;
 const desafio = modo === 'desafio' ? desafioDe(fechaHoy(), chosen) : null; // H13
 const semanal = modo === 'semanal' ? desafioSemanal(fechaHoy(), chosen) : null; // U3
 const esReto = modo === 'rapida' && (() => { try { return sessionStorage.getItem('sbrReto') === '1'; } catch { return false; } })(), retoInfo = esReto ? retoDelDia(fechaHoy(), RACERS.map(r => r.id), chosen) : null; if (esReto) { try { sessionStorage.setItem('sbrRetoFecha', String(fechaHoy())); } catch {} } /* QA-204: el día del reto es el de la salida */ // DD1: Reto del día (rápida con la semilla de la fecha)
@@ -114,7 +119,7 @@ else if (modo !== 'campeonato') camp.etapaActual = retoInfo ? retoInfo.etapa : s
 const semillaRapida = retoInfo ? retoInfo.semilla : (() => { try { const v = +sessionStorage.getItem('sbrSemRapida'); if (v) return v; const n = 1 + Math.floor(Math.random() * 1e9); sessionStorage.setItem('sbrSemRapida', String(n)); return n; } catch { return 1; } })(); // CC1
 const stage = modo === 'arena' ? etapaArena(STAGES[Math.min(camp.etapaActual, STAGES.length - 1)]) : modo === 'rapida' ? tramoRapido(STAGES[Math.min(camp.etapaActual, STAGES.length - 1)], semillaRapida) : STAGES[Math.min(camp.etapaActual, STAGES.length - 1)]; // W7: la arena es un círculo con el decorado de la etapa
 const scene = new THREE.Scene();
-const lluvia = llueve(stage, fechaHoy()) && modo !== 'contrarreloj'; // V6 (Contrarreloj sin clima: récords comparables)
+const lluvia = llueve(stage, hoy()) && modo !== 'contrarreloj'; // V6 (Contrarreloj sin clima: récords comparables)
 const cieloE = lluvia ? TORMENTA.bajo : stage.cielo; let escampa = false;
 scene.background = new THREE.Color(cieloE);
 scene.fog = new THREE.Fog(cieloE, 60, 260);
@@ -150,7 +155,7 @@ marca('terreno+obstáculos'); // BB8
 // Corredor jugador
 const def = getRacer(chosen);
 const player = new Racer(def); player.rasgo = def.id; /* data/rasgos.js */ if (modo === 'relevos') player.bando = bandoDe(def.id); // W8
-const perfil = leerPerfil(); player.mods = modsDePerfil(perfil); player.maestria = nivelMaestria(perfil.spinXp || 0); player.maestriaStand = nivelStand((perfil.maestria || {})[def.stand || def.tecnica]); player.usosUtiles = 0; if (semanal?.regla.id === 'dobleSpin') player.mods.spin = (player.mods.spin ?? 1) * 2; // U3
+const perfil = leerPerfil(); if (!red) { player.mods = modsDePerfil(perfil); player.maestria = nivelMaestria(perfil.spinXp || 0); } player.maestriaStand = red ? 0 : nivelStand((perfil.maestria || {})[def.stand || def.tecnica]); /* con amigos todos corren en igualdad: sin mejoras del establo */ player.usosUtiles = 0; if (semanal?.regla.id === 'dobleSpin') player.mods.spin = (player.mods.spin ?? 1) * 2; // U3
 const capa = CABALLOS[perfil.cuadra?.puesto]?.pelaje; // O11: el caballo de la cuadra se ve con su capa
 // V4: puertas de los sprints (O18: puerta de bloques, render/escenarioBloque.js)
 if (modo !== 'arena') SPRINT_T.forEach(T => { const p = track.pointAt(T), q = track.pointAt(Math.min(1, T + 0.002)), g = puertaSprint(stage.ancho); g.position.set(p.x, 0, p.z); g.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); scene.add(g); });
@@ -177,15 +182,15 @@ const rider = buildRacer({ ...def, ...(def.caballo && PELAJES[capa] ? { caballo:
 let phase = 0;
 // Rivales
 const arenaRival = modo === 'arena' ? (() => { const l = RACERS.filter(r => r.id !== def.id && r.id !== 'ringo' && r.id !== 'blackmore'); return l[Math.floor(Math.random() * l.length)].id; })() : null; // W7: un rival al azar
-const tutorialActivo = debeHaberTutorial(leerPerfil(), modo); let tutEst = tutorialActivo ? estadoTutorial() : null; // CC5: tutorial jugable (perfil nuevo, primera carrera)
-const adaptativo = modo === 'campeonato' ? ajusteAdaptativo(camp.historial) : 1; // CC9: ±8 % máx. según las últimas etapas
+const tutorialActivo = !red && debeHaberTutorial(leerPerfil(), modo); let tutEst = tutorialActivo ? estadoTutorial() : null; // CC5: tutorial jugable (perfil nuevo, primera carrera)
+const adaptativo = modo === 'campeonato' && !red ? ajusteAdaptativo(camp.historial) : 1; // CC9: ±8 % máx. según las últimas etapas
 const idsRapida = retoInfo ? retoInfo.rivales : modo === 'rapida' ? elegirRivales(RACERS.filter(r => r.id !== def.id).map(r => r.id), RIVALES_RAPIDA, semillaRapida) : []; // CC1
-const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || idsRapida.includes(r.id) || r.id === arenaRival || modo === 'eliminatoria' || modo === 'etapa' || (modo === 'relevos' && r.id !== 'ringo' && r.id !== 'blackmore') || (desafio && desafio.rivales.includes(r.id)) || (semanal && semanal.rivales.includes(r.id)))).map(d => { const r = new Racer(d); if (modo === 'relevos') r.bando = bandoDe(d.id); initAi(r, { dificultad: semanal?.regla.id === 'rivalesFuria' ? 'dificil' : camp.dificultad, etapa: camp.etapaActual, progresivo: modo === 'campeonato' || modo === 'etapa' }); if (adaptativo !== 1) r.ai.dif *= adaptativo; /* CC9 */ if (tutorialActivo) r.ai.dif *= 0.7; /* CC5: los rivales arrancan al 70 % durante el tutorial */ const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(nombreCorto(d), d.id === nemId ? '#ff4040' : '#fff', d.id === nemId)); if (d.id === nemId) r.ai.dif *= 1.05; const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
+const rivals = RACERS.filter(r => r.id !== def.id && (red ? red.orden.includes(r.id) : modo === 'campeonato' || idsRapida.includes(r.id) || r.id === arenaRival || modo === 'eliminatoria' || modo === 'etapa' || (modo === 'relevos' && r.id !== 'ringo' && r.id !== 'blackmore') || (desafio && desafio.rivales.includes(r.id)) || (semanal && semanal.rivales.includes(r.id)))).map(d => { const r = new Racer(d); if (modo === 'relevos') r.bando = bandoDe(d.id); initAi(r, { dificultad: semanal?.regla.id === 'rivalesFuria' ? 'dificil' : camp.dificultad, etapa: camp.etapaActual, progresivo: modo === 'campeonato' || modo === 'etapa' }); if (adaptativo !== 1) r.ai.dif *= adaptativo; /* CC9 */ if (tutorialActivo) r.ai.dif *= 0.7; /* CC5: los rivales arrancan al 70 % durante el tutorial */ const tr = red && varianteDe(d.id, red.trajes[d.id]), ap = red?.apodos[d.id], m = buildRacer(tr ? { ...d, variante: tr } : d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(ap || nombreCorto(d), ap ? '#ffc93c' : d.id === nemId ? '#ff4040' : '#fff', d.id === nemId)); if (d.id === nemId) r.ai.dif *= 1.05; const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
 // F2: avisos grandes y temblor de cámara
 let arena = null, arenaFx = null, arenaPausa = 0, zonasG = null;
 // Z5: objetivo de etapa del campeonato (una línea bajo la posición, tachada al cumplirlo)
 const objEl = document.createElement('div'); objEl.id = 'h-obj'; objEl.style.cssText = 'position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:2;max-width:60vw;text-align:center;font:800 15px Barlow,sans-serif;color:#ffe9b0;pointer-events:none;display:none;background:#1d1526b0;border:1px solid #fff3;border-radius:10px;padding:2px 10px'; document.body.appendChild(objEl);
-const objetivoEtapa = modo === 'campeonato' ? objetivoDe(camp.semilla, camp.etapaActual) : null;
+const objetivoEtapa = modo === 'campeonato' && !red ? objetivoDe(camp.semilla, camp.etapaActual) : null;
 let objHecho = false, finalAvisado = false;
 function pintaObjetivo() {
   if (modo === 'campeonato' && camp.etapaActual === ULTIMA_ETAPA_CAMPEONATO && !finalAvisado && race.state === 'carrera' && race.time > 1.6) { finalAvisado = true; aviso('¡GRAN FINAL! PUNTOS ×1,5', 3); } // AA4
@@ -344,22 +349,24 @@ const aplicarOpciones = () => {
   document.body.classList.toggle('hud-grande', opts.hudGrande); document.body.classList.toggle('daltonico', !!opts.daltonico); aplicarPaletaRoles(ROLES, !!opts.daltonico); document.body.style.setProperty('--hud-escala', (opts.hudEscala ?? 1) * (opts.hudGrande ? 1.3 : 1)); sfx.aplicar();
 };
 function pausar(v) {
+  if (red) { if (!v) { pausaEl?.remove(); pausaEl = null; return; } if (pausaEl || !race || race.state === 'resultados' || mapa?.vivo) return; clearKeys(); v = 'menu'; } // con amigos la carrera no se para: solo se abre el menú
+  else
   if (v === paused || !race || race.state === 'resultados' || mapa?.vivo) return; // QA-36: con el mapa abierto no se alterna la pausa
-  paused = v; sfx.suspender(v); if (v) { consejoT = 0; consejoEl.style.opacity = 0; }
+  if (!red) { paused = v; sfx.suspender(v); } if (v) { consejoT = 0; consejoEl.style.opacity = 0; }
   if (!v) { pausaEl?.remove(); pausaEl = null; return; }
   pausaEl = document.createElement('div'); pausaEl.id = 'pausa';
-  { const po = race.position(player), n = race.racers.filter(r => !r.eliminado).length, t = race.time || 0; pausaEl.innerHTML = `<h1>Pausa</h1><p>${stage.nombre.replace(/^Etapa \d+: /, '')}${n > 1 && race.state === 'carrera' ? ` · <b>${po}.º</b> de ${n}` : ''} · ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}</p>` + [['0', 'Continuar', ICONOS.seguir], ['1', 'Reiniciar', ICONOS.repetir], ['2', 'Opciones', ICONOS.opciones], ['4', 'Cómo se juega', ICONOS.controles], ['3', 'Salir al menú', ICONOS.salir]].map(([i, n, ic]) => `<button data-i="${i}" class="${i === '0' ? 'pri' : ''}">${ic}${n}</button>`).join(''); }
+  { const po = race.position(player), n = race.racers.filter(r => !r.eliminado).length, t = race.time || 0; pausaEl.innerHTML = `<h1>${red ? 'Menú' : 'Pausa'}</h1><p>${stage.nombre.replace(/^Etapa \d+: /, '')}${n > 1 && race.state === 'carrera' ? ` · <b>${po}.º</b> de ${n}` : ''} · ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}</p>` + [['0', 'Continuar', ICONOS.seguir], ['1', 'Reiniciar', ICONOS.repetir], ['2', 'Opciones', ICONOS.opciones], ['4', 'Cómo se juega', ICONOS.controles], ['3', red ? 'Salir de la partida' : 'Salir al menú', ICONOS.salir]].filter(b => !(red && b[0] === '1')).map(([i, n, ic]) => `<button data-i="${i}" class="${i === '0' ? 'pri' : ''}">${ic}${n}</button>`).join(''); }
   pausaEl.addEventListener('click', e => {
     const i = e.target.closest?.('button[data-i]')?.dataset.i; if (i === undefined) return;
     if (i === '0') pausar(false);
     else if (i === '1') { pausar(false); start(); }
     else if (i === '2') openOptions(pausaEl, aplicarOpciones);
     else if (i === '4') openControles(pausaEl, modo === 'arena' ? 'arena' : 'carrera');
-    else { store.remove('sbrPlayer'); location.reload(); }
+    else if (red) red.salir(); else { store.remove('sbrPlayer'); location.reload(); }
   });
   document.body.appendChild(pausaEl); pausaEl.querySelector('button').focus();
 }
-addEventListener('keydown', e => { const modal = document.querySelector('[data-modal]'); if (modal && e.code === 'Escape') { modal.remove(); return; } const opcEl = document.querySelector('#opciones'); if (opcEl && e.code === 'Escape') { opcEl.querySelector('#o-ok')?.click(); return; } /* QA-33: Esc cierra Opciones sin reanudar */ if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) pausar(!paused); if (e.code === 'KeyM' && !e.repeat) { setOpcion('silencio', !opts.silencio); sfx.aplicar(); } });
+addEventListener('keydown', e => { const modal = document.querySelector('[data-modal]'); if (modal && e.code === 'Escape') { modal.remove(); return; } const opcEl = document.querySelector('#opciones'); if (opcEl && e.code === 'Escape') { opcEl.querySelector('#o-ok')?.click(); return; } /* QA-33: Esc cierra Opciones sin reanudar */ if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) pausar(red ? !pausaEl : !paused); if (e.code === 'KeyM' && !e.repeat) { setOpcion('silencio', !opts.silencio); sfx.aplicar(); } });
 // S10: mapa a pantalla completa (Tab). Fuera de campaña pausa la carrera; en campaña solo se superpone.
 let mapa = null;
 const cerrarMapa = () => { mapa?.cerrar(); };
@@ -367,11 +374,11 @@ addEventListener('keydown', e => {
   if (mapa?.vivo && (e.code === 'Escape' || e.code === 'Tab')) { e.preventDefault(); e.stopImmediatePropagation(); cerrarMapa(); return; }
   if (e.code !== 'Tab' || e.repeat || paused || !race || race.state !== 'carrera') return;
   e.preventDefault();
-  const pausa = modo !== 'campeonato'; if (pausa) { paused = true; sfx.suspender(true); }
+  const pausa = modo !== 'campeonato' && !red; if (pausa) { paused = true; sfx.suspender(true); }
   mapa = abrirMapa({ track, stage, race: () => race, player: () => player }, () => { mapa = null; if (pausa) { paused = false; sfx.suspender(false); } });
 }, true);
-addEventListener('blur', () => { cerrarMapa(); pausar(true); }); // QA-37
-document.addEventListener('visibilitychange', () => { if (document.hidden) { cerrarMapa(); pausar(true); } });
+addEventListener('blur', () => { cerrarMapa(); if (!red) pausar(true); }); // QA-37
+document.addEventListener('visibilitychange', () => { if (document.hidden) { cerrarMapa(); if (!red) pausar(true); } });
 const pb = Object.assign(document.createElement('div'), { textContent: 'II' });
 pb.style.cssText = 'position:fixed;top:178px;right:12px;z-index:6;width:40px;height:40px;border-radius:50%;border:2px solid #fff;color:#fff;background:#0007;font:bold 16px sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none';
 pb.id = 'b-pausa'; pb.title = 'Pausa (P)'; pb.dataset.touch = '1'; pb.onclick = () => pausar(true); document.body.appendChild(pb); // Z7: se oculta en resultados (body.fin-carrera [data-touch]). (Esta línea estaba dentro del comentario: el botón de pausa no salía nunca)
@@ -431,14 +438,14 @@ function start() {
   bajaAuto = false; fpsMed = 60; calPost = { bajo: 0, hecho: false }; calEst = { bajo: 0, hecho: false };
   document.body.classList.remove('llegada'); tFin = 0; if (hud) { hud.espera = 0; hud.el.classList.remove('llegada'); }
   if (!voloYa && gradas && modo !== 'arena' && !opts.reducirDestellos && !new URLSearchParams(location.search).has('sinpres')) { voloYa = true; vuelo = 3.4; document.body.classList.add('vuelo', 'presentada'); cine.etapa(modo === 'rapida' ? 'CARRERA RÁPIDA' : 'ETAPA ' + (camp.etapaActual + 1) + ' DE ' + STAGES.length, stage.nombre.replace(/^Etapa \d+: /, ''), [(stage.largo / 1000).toFixed(1).replace('.', ',') + ' km', DIFICULTADES[camp.dificultad]?.nombre || 'Normal', lluvia ? 'Lluvia' : null].filter(Boolean).join(' · ')); }
-  pres = modo === 'campeonato' && !opts.reducirDestellos && !new URLSearchParams(location.search).has('sinpres') ? 3.2 : 0; presK = -1; slowT = 0; slowHecho = false;
+  pres = modo === 'campeonato' && !red && !opts.reducirDestellos && !new URLSearchParams(location.search).has('sinpres') ? 3.2 : 0; presK = -1; slowT = 0; slowHecho = false;
   sfx.reset(); rec.reset(); lastCnt = 4; lastStam = 1; metaHecho = false; yaHecho = false;
   if (fx) fx.dispose();
   if (hz) { scene.remove(hz); hz.traverse(c => { if (!c.geometry?.userData.compartida) c.geometry?.dispose(); if (c.material !== MATERIAL_MOVIL) c.material?.dispose(); }); }
   racha = rachaInicial(); player.mejorRacha = 0; abrevAvisado = 0; rectaFinal = false; escampa = false;
   for (const x of rivals) { x.r.eliminado = false; x.r.estimado = false; x.delante = null; } // QA-88
-  race = new Race(track, [player, ...rivals.map(x => x.r)]); document.body.classList.toggle('solo', race.racers.length === 1); { const mas = modo === 'arena' ? [...(track.decorGrande || []), ...COLUMNAS.map(c => ({ ...c, tipo: 'columna' }))] : [...(track.decorGrande || []), ...(track.solidos || []), ...solidosEventos(race)]; if (mas.length) { race.obstaculos.push(...mas); race.rejilla = new Rejilla(race.obstaculos); } } /* todo lo que se ve es sólido */ if (modo !== 'arena') preparar(race); race.finAlJefe = modo === 'jefes'; if (!['campeonato', 'etapa', 'jefes'].includes(modo)) race.jefe = null; /* en los demás modos el jefe solo estorba */ race.ayudaJugador = modo === 'campeonato' || modo === 'etapa'; grab = crearGrabador(race.racers.length); finRepeticion(); track.clima = lluvia ? { lluvia: true } : null; race.reglas = semanal?.regla || null; track.reglas = race.reglas; if (race.reglas?.id === 'nocturna') { scene.fog.near = 12; scene.fog.far = 70; } race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; }); // N3a: el decorado grande de las etapas sin camino es sólido
-  player.spin = modo === 'contrarreloj' ? 0 : Math.min(1, bonusAlbum(leerPerfil())); // W4 (QA-100: no en contrarreloj): Spin inicial por etapas completas del Álbum
+  race = new Race(track, [player, ...rivals.map(x => x.r)]); document.body.classList.toggle('solo', race.racers.length === 1); { const mas = modo === 'arena' ? [...(track.decorGrande || []), ...COLUMNAS.map(c => ({ ...c, tipo: 'columna' }))] : [...(track.decorGrande || []), ...(track.solidos || []), ...solidosEventos(race)]; if (mas.length) { race.obstaculos.push(...mas); race.rejilla = new Rejilla(race.obstaculos); } } /* todo lo que se ve es sólido */ if (modo !== 'arena') preparar(race); race.finAlJefe = modo === 'jefes'; if (red) red.conectar(race, red.orden); if (red || !['campeonato', 'etapa', 'jefes'].includes(modo)) race.jefe = null; /* en los demás modos el jefe solo estorba */ race.ayudaJugador = modo === 'campeonato' || modo === 'etapa'; grab = crearGrabador(race.racers.length); finRepeticion(); track.clima = lluvia ? { lluvia: true } : null; race.reglas = semanal?.regla || null; track.reglas = race.reglas; if (race.reglas?.id === 'nocturna') { scene.fog.near = 12; scene.fog.far = 70; } race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; }); // N3a: el decorado grande de las etapas sin camino es sólido
+  player.spin = modo === 'contrarreloj' || red ? 0 : Math.min(1, bonusAlbum(leerPerfil())); // W4 (QA-100: no en contrarreloj): Spin inicial por etapas completas del Álbum
   rampaMeshes.forEach(m => scene.remove(m)); rampaMeshes = race.rampas.map(q => { const m = new THREE.Mesh(rampaGeo(stage.decor), MAT_RAMPA); m.position.set(q.x, alt(q.x, q.z), q.z); m.rotation.y = q.heading; scene.add(m); return m; }); // W5
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
   if (modo === 'arena') { // W7: Arena de Stands 1 contra 1: los golpes e impactos del StandSystem restan vida
@@ -512,7 +519,7 @@ function start() {
       if (t === 'impacto' && e?.por === player && !opts.reducirDestellos) { const n2 = performance.now(); if (n2 - ultHit > 350) { ultHit = n2; hitStop = e.melee ? 0.075 : 0.085; fovPunch = 0.2; post.onda(r.x, r.suelo + 1.8, r.z, camera, 0.35); if (e.melee) shake = Math.max(shake, 0.15); } } // J1: melee con sensación (parón 60 ms + sacudida)
     } const n = performance.now(); if (n - ultSfx > 120 && Math.hypot(r.x - player.x, r.z - player.z) < 80) { ultSfx = n; sfx.evento(t); } };
   celeb?.dispose(); { const tn = new THREE.Vector3(); track.tangentAt(0.997, tn); celeb = new Celebracion(scene, track.meta, tn, () => opts.reducirDestellos); if (gradas) celeb.publico.visible = false; }
-  if (!hud) hud = new Hud(`${stage.nombre} · ${DIFICULTADES[camp.dificultad]?.nombre || 'Normal'}`, start, camp, track);
+  if (!hud) hud = new Hud(`${stage.nombre} · ${DIFICULTADES[camp.dificultad]?.nombre || 'Normal'}`, start, camp, track); if (red) red.unir(hud, camp, (c, apodos, volver, menu) => { hud.el.remove(); hud.onFin?.(); showChampion(c, chosen, [], { apodos, volver: 'Volver a la sala', onNuevo: volver, onMenu: menu, fanfare: hud.fanfare }); });
   hud.fanfare = () => sfx.evento('meta'); hud.onFin = () => { renderer.setAnimationLoop(null); sfx.suspender(true); };
   hud.shown = false; hud.premiado = false; hud.res.style.display = 'none'; { const pi = hud.res.querySelector('#h-podio'); if (pi) { pi.style.display = 'none'; pi.removeAttribute('src'); } } hud.el.classList.remove('fin'); document.body.classList.remove('fin-carrera');
   show.iniciar(); hf.reiniciar(); precalentarStands(); // W6
@@ -542,7 +549,7 @@ start(); hud.sinLetrero = true; hp = new HudPoderes(player.def, player.st, esTac
 const pintar = () => post.render(scene, camera);
 
 const clock = new THREE.Clock();
-const salta = () => { sfx.start(); if (vuelo > 0) terminaVuelo(); else pres = 0; if (hud?.espera > 0 && tFin > 0.8) hud.espera = 0; };
+const salta = () => { sfx.start(); if (vuelo > 0) terminaVuelo(); else pres = 0; if (!red && hud?.espera > 0 && tFin > 0.8) hud.espera = 0; };
 addEventListener('keydown', salta); addEventListener('pointerdown', salta);
 const NOIN = { acel: 0, giro: 0, sprint: false }; let piloto = false; // piloto automático (solo pruebas con ?debug)
 // Cámara orbital (D2): clic derecho mantenido + ratón gira alrededor del jinete; al soltar vuelve detrás.
@@ -595,7 +602,7 @@ function frameReplay(dt0) {
 let ultimoDibujo = 0, eraPrimero = false, ultPrimero = -99;
 function frame() {
   if (esTactil && opts.ahorro !== false && !DEBUG_SIN_TOPE) { const ahora = performance.now(), tope = race?.state === 'carrera' && !paused ? TOPE_FPS.carrera : TOPE_FPS.menu; if (!debeDibujar(ultimoDibujo, ahora, tope)) return; ultimoDibujo = ahora; } // DD7: ahorro de batería en táctil (30 FPS en carrera, 20 en resultados/pausa)
-  const dt0 = Math.min(clock.getDelta(), 0.05), dt = dt0 * (slowT > 0 ? 0.3 : 1) * (paused ? 1 : cine.paso(dt0)); if (slowT > 0) slowT -= dt0; // P6: cámara lenta en finales ajustados
+  const real = Math.min(clock.getDelta(), red ? 0.4 : 0.05), dt0 = Math.min(real, 0.05), lento = paused ? 1 : cine.paso(dt0), dt = red ? dt0 : dt0 * (slowT > 0 ? 0.3 : 1) * lento; if (slowT > 0) slowT -= dt0; // P6: cámara lenta en finales ajustados
   if (replay) { frameReplay(dt0); return; }
   repBtn.style.display = race.state === 'resultados' && !(hud.espera > 0) && grab && duracionOk(grab) && !paused ? 'block' : 'none'; { const alto = innerHeight > innerWidth, H = hud.el.querySelector('#h-res'), sitio = alto && H ? H : document.body; if (repBtn.style.display !== 'none' && repBtn.parentNode !== sitio) sitio.append(repBtn); } // en vertical va junto al podio, no encima de los premios
   if (paused) { standPulse = resetPulse = saltoPulse = golpePulse = false; movPulse = 0; dashPulse = null; pintar(); return; } // QA-31: sin pulsos en cola durante la pausa
@@ -622,8 +629,12 @@ function frame() {
   guia.visible = false; // JS3: sin guía de apuntado (E apunta sola)
   const done = race.state === 'resultados';
   if (done && consejoT > 0) { consejoT = 0; consejoEl.style.opacity = 0; } // R3: sin consejos sobre la tabla de resultados
-  const ins = [done ? NOIN : piloto && race.state === 'carrera' ? Object.assign(input, aiInput(player, race, player, dt)) : input, ...rivals.map(x => race.state === 'cuenta' ? NOIN : aiInput(x.r, race, player, dt))];
-  if (hitStop > 0) hitStop -= dt; else if (pres <= 0 && vuelo <= 0) race.update(dt, ins); // H9: pausa breve al acertar
+  const ins = [done ? NOIN : piloto && race.state === 'carrera' ? Object.assign(input, aiInput(player, race, player, dt)) : input, ...rivals.map(x => race.state === 'cuenta' || x.r.remoto || !x.r.ai ? NOIN : aiInput(x.r, race, player, dt))];
+  if (red) { // el reloj es común: aunque el aparato vaya lento se simula todo el tiempo real, en pasos cortos
+    hitStop = 0; if (nCuadro > 1 && vuelo <= 0) red.listo(); if (vuelo > 0 && red.T !== null && red.T - red.ahora() < 4) terminaVuelo();
+    const n = Math.max(1, Math.ceil(real / 0.05)); for (let i = 0; i < n; i++) { red.antesPaso(); race.update(real / n, ins); if (!i) { input.stand = input.salto = false; input.mov = 0; for (let q = 1; q < ins.length; q++) ins[q] = { ...ins[q], stand: false, mov: 0, salto: false }; } red.despuesPaso(); }
+    if (race.state === 'resultados' && !red.finAplicado) hud.espera = Math.max(hud.espera || 0, 0.6); if (red.aplicaFin()) hud.espera = player.finished && metaHecho && tFin < 3 ? 1.5 : 0; red.aviso(race, vuelo);
+  } else if (hitStop > 0) hitStop -= dt; else if (pres <= 0 && vuelo <= 0) race.update(dt, ins); // H9: pausa breve al acertar
   arenaFrame(dt);
   if (race.state === 'carrera' && (!player.finished || race.time - player.time < 1) && grab) /* AA10: 1 s tras la meta */ grabar(grab, race.time, race.racers);
   if (player.finished && !slowHecho) { slowHecho = true; if (!opts.reducirDestellos && race.racers.some(r => r !== player && !r.eliminado && !r.finished && r.restante / Math.max(r.speed, 1) < 1)) slowT = 0.6; }
@@ -651,7 +662,7 @@ function frame() {
         const ra = actualizarRacha(racha, 'adelanto', race.time); racha = ra.estado; player.mejorRacha = racha.mejor; // W3
         player.spin = Math.min(1, (player.spin || 0) + SPIN_ADELANTO); if (race.time > 4) player.spinPend = (player.spinPend || 0) + estilo(player, 'adelanto'); /* JS2: cada adelantamiento da Spin (compensa el ritmo quitado) */
         if (ra.subio && race.time > 4) { sfx.beep(520 + 140 * racha.nivel, 0.12, 0.2, 'triangle'); } }
-      if (rv.delante !== null && d !== rv.delante && rv.cd <= 0 && Math.hypot(r.x - player.x, r.z - player.z) < 25) { rv.cd = 8; if (race.time >= 5 && Math.hypot(r.x - camera.position.x, r.z - camera.position.z) >= 6 && charla.pedir(r.def.id, 1, race.time)) decir(rv, r.def.id, r.def.id === nemId ? FRASES_NEM : undefined); if (d && rv.delante === false && modo === 'campeonato') camp.nemesis = sumarNem(camp.nemesis, r.def.id, 1); }
+      if (rv.delante !== null && d !== rv.delante && rv.cd <= 0 && Math.hypot(r.x - player.x, r.z - player.z) < 25) { rv.cd = 8; if (race.time >= 5 && Math.hypot(r.x - camera.position.x, r.z - camera.position.z) >= 6 && charla.pedir(r.def.id, 1, race.time)) decir(rv, r.def.id, r.def.id === nemId ? FRASES_NEM : undefined); if (d && rv.delante === false && modo === 'campeonato' && !red) camp.nemesis = sumarNem(camp.nemesis, r.def.id, 1); }
       rv.delante = d;
     }
     if (bub.userData.t > 0 && (bub.userData.t -= dt) <= 0) bub.visible = false;

@@ -1,5 +1,6 @@
 // MODOS: fichas de todos los modos de juego (icono, nombre, en qué consiste) y panel para elegir.
 const I = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+export const ICONO_AMIGOS = I('<circle cx="8" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2 20c0-4 2.600-6.500 6-6.500s6 2.500 6 6.500M15 14.200c3.500-.8 7 1.300 7 5.300"/>');
 export const MODOS = { // etapa: 1 = se elige etapa con el selector
   rapida: { nombre: 'Carrera rápida', corto: '1 minuto, 6 jinetes', desc: 'Un tramo al azar contra 5 rivales. Perfecta para una partida corta.', svg: I('<path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/>') },
   campeonato: { nombre: 'Campeonato', corto: '7 etapas', desc: 'De San Diego a Nueva York contra los 10 rivales. Consigue las 21 estrellas.', svg: I('<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6"/>') },

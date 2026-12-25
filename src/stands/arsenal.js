@@ -95,7 +95,7 @@ export function pasoArsenal(S, r, dt) {
 // Cosas sueltas por el mapa: la bola colosal y el tornado.
 export function pasoEntes(S, dt) {
   const race = S.race, now = race.time || 0, R = race.track.relieve;
-  S.entes = S.entes.filter(e => {
+  const R0 = race.red, paso = e => {
     e.t -= dt; const r = e.owner, ob = rivalDelante(S, r, e.que === 'tornado' ? 70 : 60, 0.8, e.x, e.z, e.h); let h = r.heading; if (ob) h = Math.atan2(ob.x - e.x, ob.z - e.z);
     let dh = h - e.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); const g = (ob ? 1.3 : 0.7) * dt; e.h += Math.max(-g, Math.min(g, dh)); e.giro += e.v * dt / e.r;
     const nx = e.x + Math.sin(e.h) * e.v * dt, nz = e.z + Math.cos(e.h) * e.v * dt;
@@ -109,7 +109,8 @@ export function pasoEntes(S, dt) {
     { const dx = e.x - r.x, dz = e.z - r.z, del = dx * Math.sin(e.h) + dz * Math.cos(e.h), lat = Math.abs(dx * Math.cos(e.h) - dz * Math.sin(e.h)); e.rebufo = del > 0 && del < 45 && lat < e.r + 2; if (e.rebufo) r.fx.speedMult = Math.min(1.35, r.fx.speedMult * 1.12); } // correr por el surco que abre da velocidad
     if (e.t <= 0) { onda(S, r, e.r + 5, 0.8, { x: e.x, z: e.z, slot: e.slot }); return false; }
     return true;
-  });
+  };
+  S.entes = S.entes.filter(e => (R0 ? R0.con(e.owner, () => paso(e)) : paso(e)));
 }
 // Tras un impacto, ¿sigue vivo el proyectil? Rebota en otro rival o vuelve a la mano (bumerán).
 export function trasImpacto(S, p, t) {

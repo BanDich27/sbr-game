@@ -87,12 +87,13 @@ export class Race {
       this.racers.forEach((r, i) => { if (inputs[i]?.stand && !r.finished) this.stands.activar(r); if (inputs[i]?.mov && !r.finished) this.stands.activar(r, inputs[i].mov); });
     }
     this.racers.forEach((r, i) => {
+      if (r.remoto) { this.red.mover(r, dt); return; } // lo simula otra persona (red/carrera.js)
       if (r.eliminado) { r.speed = 0; return; } // U4
       if (r.finished) { // tras la línea se frena en el ruedo de la meta, cada uno en su sitio y mirando al frente (el jugador, el que menos se aleja: la cámara lo rodea)
         const E = this.track.stage.embudo?.ancho; if (E && this.track.sinCamino && !this.arena) { r.paraEn ??= E * (r === this.racers[0] ? (E < 45 ? 0.08 : 0.2) : 0.14 + 0.26 * (((i * 7) % 11) / 11)); r.speed = Math.min(r.speed, Math.max(0, (this.track.meta.z + r.paraEn - r.z) * 2.3)); const g = Math.atan2(Math.sin(-r.heading), Math.cos(-r.heading)) * Math.min(1, 2.5 * dt); r.heading += g; r.dirMov = r.heading; } else r.speed *= Math.max(0, 1 - 0.7 * dt);
         r.update(dt, { acel: 0, giro: 0, sprint: false }, this.track); return; }
       const ox = r.x, oz = r.z; r.update(dt, inputs[i], this.track); if (!this.arena) pasoRampas(r, this, ox, oz, dt); this.procesarRampa(r, inputs[i], dt);
-      if (!this.arena && (this.track.campo ? cruzaMeta(this.track, r.x, r.z) : (r.t >= 0.995 || Math.hypot(r.x - this.track.meta.x, r.z - this.track.meta.z) < this.track.radioMeta))) { r.finished = true; r.estimado = false; r.time = this.state === 'carrera' ? this.time : this.time + (this.clock - this.clockFin); }
+      if (!this.arena && (this.track.campo ? cruzaMeta(this.track, r.x, r.z) : (r.t >= 0.995 || Math.hypot(r.x - this.track.meta.x, r.z - this.track.meta.z) < this.track.radioMeta))) { r.finished = true; r.estimado = false; r.time = this.red ? this.red.tiempo() : this.state === 'carrera' ? this.time : this.time + (this.clock - this.clockFin); }
     });
     { const j = this.racers[0]; if (j?.rasgo === 'diego') { const s = Math.sin(j.heading), c = Math.cos(j.heading); const antes = j.presa; j.presa = !j.finished && this.racers.some(o => { if (o === j || o.finished || o.eliminado) return false; const dx = o.x - j.x, dz = o.z - j.z, d = Math.hypot(dx, dz); return d < 45 && dx * s + dz * c > d * 0.8; }); if (j.presa && !antes && !(j._presaT > this.time)) { j._presaT = this.time + 9; (j.flujo ||= []).push({ que: 'rasgo', texto: '¡Presa!' }); } } }
     if (this.state === 'carrera') this.piezas.update(dt);
@@ -101,13 +102,14 @@ export class Race {
     if (this.state === 'carrera' && this.racers.length > 1) { this.sprints ||= crearSprints(); for (const e of actualizarSprints(this.sprints, this.racers, this.track.sinCamino ? (r => r.z / this.track.stage.largo) : undefined)) { const pt = puntosSprint(e.puesto); if (!pt) continue; e.racer.sprintPts = (e.racer.sprintPts || 0) + pt; if (e.puesto === 1) e.racer.sprintsOro = (e.racer.sprintsOro || 0) + 1; this.stands.events.push({ tipo: 'sprint', racer: e.racer, puesto: e.puesto, sprint: e.sprint }); } } // V4
     if (this.elim && this.state === 'carrera') for (const r of controlar(this.elim, this.racers)) { r.estimado = true; r.time = 1e5 + 100 - this.elim.orden.length * 10; r.x = r.z = 1e5; r.t = -1; r.restante = 1e9; /* QA-42/43: fuera de juego */ this.stands.events.push({ tipo: 'eliminado', racer: r }); } // U4
     if (this.finAlJefe && this.jefe?.estado === 'derrotado' && !this.racers[0].finished && this.state === 'carrera') { const p0 = this.racers[0]; p0.finished = true; p0.estimado = false; p0.time = this.time; } // T8: Carrera de jefes termina al derrotar al jefe
-    if (this.racers[0].finished || this.racers[0].eliminado) { if (this.state === 'carrera') { this.state = 'resultados'; this.clockFin = this.clock; this.stands.limpiarFinal(); this.racers.forEach(r => { if (!r.finished && !r.eliminado) { r.estimado = true; r.time = estimarTiempo(this.time, r, this.track.length); } }); } }
+    if ((this.racers[0].finished || this.racers[0].eliminado) && this.state === 'carrera') this.cerrar();
   }
+  cerrar() { this.state = 'resultados'; this.clockFin = this.clock; this.stands.limpiarFinal(); this.racers.forEach(r => { if (!r.finished && !r.eliminado) { r.estimado = true; r.time = estimarTiempo(this.time, r, this.track.length); } }); }
   // F5: el primero que pasa cerca recoge la parte: +0.3 resistencia y +2 pts de clasificación general al final.
   recogerPartes() {
     for (const p of this.partes) {
       if (p.dueño) continue;
-      for (const r of this.racers) if (Math.hypot(r.x - p.x, r.z - p.z) < p.r) { p.dueño = r; r.partes++; r.stamina = Math.min(1, r.stamina + 0.3); ganarSpin(r, 0.25); this.stands.events.push({ tipo: 'parte', racer: r }); break; }
+      for (const r of this.racers) if (!r.remoto && Math.hypot(r.x - p.x, r.z - p.z) < p.r) { p.dueño = r; this.red?.parte(p, r); r.partes++; r.stamina = Math.min(1, r.stamina + 0.3); ganarSpin(r, 0.25); this.stands.events.push({ tipo: 'parte', racer: r }); break; }
     }
   }
   // Obstáculos: empuja fuera, frena según lo de frente que vayas y te hace rodearlos. Sin caídas ni aturdimientos (orden del jefe, 2026-12-24).

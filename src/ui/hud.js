@@ -34,6 +34,7 @@ import { podioImagen } from './podio.js';
 import { cara } from './retratos.js';
 import { abrirRuta } from './ruta.js';
 import { registrarEstrellas, estrellasDe } from '../estrellas.js';
+import { nombreCorto } from './etiquetas.js';
 import { fmt } from '../race/race.js';
 const css = `#hud{z-index:1;position:fixed;inset:0;pointer-events:none;color:#fff;font:bold 18px sans-serif;text-shadow:0 0 4px #000}
 #hud>div{position:absolute}#h-st{top:10px;left:12px}@media (max-width:600px){#h-st{font-size:12px;max-width:52vw;line-height:1.15}#h-t{font-size:20px}}#h-t{top:10px;right:12px;font-size:26px}
@@ -70,6 +71,7 @@ export class Hud {
     this.modo = store.get('sbrModo') || 'campeonato';
     addEventListener('keydown', e => { if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat && getComputedStyle(this.el.querySelector('#h-res')).display !== 'none' && document.activeElement?.tagName !== 'BUTTON' && !document.querySelector('[data-modal]')) { e.preventDefault(); (document.querySelector('#ruta .g') || this.next).click(); } }); // JS8: «Siguiente» con Enter/Espacio
     this.next.onclick = () => {
+      if (this.red) { this.red.siguiente(this.lastRes); return; } // partida con amigos
       if (this.modo === 'rapida' && esRetoDia()) { location.reload(); return; } // DD1: Reintentar el reto (misma semilla)
       if (this.modo === 'rapida') { try { sessionStorage.removeItem('sbrSemRapida'); } catch {} store.set('sbrEtapa', String(Math.floor(Math.random() * 7))); location.reload(); return; } // CC1: «Otra»: misma configuración, etapa y rivales nuevos
       if (this.modo === 'arena') { location.reload(); return; } // otro rival al azar
@@ -100,7 +102,7 @@ export class Hud {
         return;
       }
       guardarRecords(actualizarRecords(leerRecords(), null, id, tiempos, med).records);
-      camp.registrar(this.lastRes, store.get('sbrPlayer')); store.set('sbrCamp', JSON.stringify(camp.toJSON())); if (camp.terminado) { store.remove('sbrPlayer'); store.remove('sbrCamp'); save.clear(); } else save.set(store.get('sbrPlayer'), camp.toJSON()); if (camp.terminado) { location.reload(); return; } const de = camp.etapaActual - 1; abrirRuta(document.body, { estrellas: leerPerfil().estrellas, quien: id, actual: camp.etapaActual, fija: true, titulo: 'Siguiente parada', avance: [Math.max(0, de), camp.etapaActual], botones: [{ txt: '¡A por ella!', g: 1, fn: () => location.reload() }] }); }; q('#h-menu').onclick = () => { store.remove('sbrPlayer'); location.reload(); };
+      camp.registrar(this.lastRes, store.get('sbrPlayer')); store.set('sbrCamp', JSON.stringify(camp.toJSON())); if (camp.terminado) { store.remove('sbrPlayer'); store.remove('sbrCamp'); save.clear(); } else save.set(store.get('sbrPlayer'), camp.toJSON()); if (camp.terminado) { location.reload(); return; } const de = camp.etapaActual - 1; abrirRuta(document.body, { estrellas: leerPerfil().estrellas, quien: id, actual: camp.etapaActual, fija: true, titulo: 'Siguiente parada', avance: [Math.max(0, de), camp.etapaActual], botones: [{ txt: '¡A por ella!', g: 1, fn: () => location.reload() }] }); }; q('#h-menu').onclick = () => { if (this.red) { this.red.salir(); return; } store.remove('sbrPlayer'); location.reload(); };
   }
   // Retícula: roja si hay rival a tiro en el cono de apuntado; rombo y distancia sobre el rival fijado.
   actualizarMira(race, player, camera) {
@@ -183,11 +185,11 @@ export class Hud {
       this.shown = true; this.res.style.display = 'block'; { const im = this.res.querySelector('#h-podio'), top = race.results().filter(r => !r.eliminado).slice(0, 3).map(r => r.def.id); if (im && top.length >= 3 && !opts.reducirDestellos) { const u = podioImagen(top); if (u) { im.src = u; im.style.display = 'block'; } } } this.el.classList.add('fin'); document.body.classList.add('fin-carrera'); // X5: resultados sin barra de habilidades ni controles táctiles
       const tituloJ = tituloDe(leerPerfil(), mesDe(fechaHoy()));
       this.table.innerHTML = race.results().map((r, i, arr) =>
-        `<tr${r.def.id === store.get('sbrPlayer') ? ' class="yo"' : ''}><td>${r.finished ? 1 + arr.filter(o => o.finished && o.time < r.time).length : i + 1}º</td><td>${cara(r.def.id, 28)}</td><td>${r.def.nombre}${r.maestroRacha ? " ★" : ""}${r.def.id === store.get('sbrPlayer') && tituloJ ? '<br><small style="color:#ffd34a">«' + tituloJ + '»</small>' : ''}${r.def.id === store.get('sbrPlayer') && r.finished ? ' ' + ({ oro: '🥇', plata: '🥈', bronce: '🥉' }[medallaDePuesto(1 + arr.filter(o => o.finished && o.time < r.time).length)] || '') : ''}</td><td>${r.eliminado ? 'ELIMINADO' : r.finished ? fmt(r.time) : r.estimado ? '≈' + fmt(r.time) : '—'}</td></tr>`).join('');
-      const nom = id => race.racers.find(r => r.def.id === id).def.nombre + (race.racers.find(r => r.def.id === id).maestroRacha ? " ★" : "");
+        `<tr${r.def.id === store.get('sbrPlayer') ? ' class="yo"' : ''}><td>${r.finished ? 1 + arr.filter(o => o.finished && o.time < r.time).length : i + 1}º</td><td>${cara(r.def.id, 28)}</td><td>${r.apodo ? '<b' + (r === player ? '' : ' style="color:#ffc93c"') + '>' + r.apodo + '</b> · ' + nombreCorto(r.def) : r.def.nombre}${r.maestroRacha ? " ★" : ""}${r.def.id === store.get('sbrPlayer') && tituloJ ? '<br><small style="color:#ffd34a">«' + tituloJ + '»</small>' : ''}${r.def.id === store.get('sbrPlayer') && r.finished ? ' ' + ({ oro: '🥇', plata: '🥈', bronce: '🥉' }[medallaDePuesto(1 + arr.filter(o => o.finished && o.time < r.time).length)] || '') : ''}</td><td>${r.eliminado ? 'ELIMINADO' : r.finished ? fmt(r.time) : r.estimado ? '≈' + fmt(r.time) : '—'}</td></tr>`).join('');
+      const nom = id => (race.racers.find(r => r.def.id === id)?.apodo ? race.racers.find(r => r.def.id === id).apodo + ' · ' : '') + race.racers.find(r => r.def.id === id).def.nombre + (race.racers.find(r => r.def.id === id).maestroRacha ? " ★" : "");
       { // Z5: objetivo de etapa del campeonato (solo el jugador)
-        const rr = race.results(), pl0 = rr.find(r => !r.ai) || rr[0], nem = this.modo === 'campeonato' ? nemesisDe(this.camp.nemesis) : null, iP = rr.indexOf(pl0), iN = nem ? rr.findIndex(r => r.def.id === nem) : -1;
-        this.objetivoOk = this.modo === 'campeonato' && cumpleObjetivo(objetivoDe(this.camp.semilla, this.camp.etapaActual), { sprintPts: pl0.sprintPts, sprintsOro: pl0.sprintsOro, stamina: pl0.stamina, partes: pl0.partes, aciertos: pl0.aciertos, zonaGolpes: pl0.zonaGolpes, delanteNemesis: iN >= 0 && iP < iN, finished: pl0.finished });
+        const rr = race.results(), pl0 = rr.find(r => r === player) || rr[0], nem = this.modo === 'campeonato' && !this.red ? nemesisDe(this.camp.nemesis) : null, iP = rr.indexOf(pl0), iN = nem ? rr.findIndex(r => r.def.id === nem) : -1;
+        this.objetivoOk = !this.red && this.modo === 'campeonato' && cumpleObjetivo(objetivoDe(this.camp.semilla, this.camp.etapaActual), { sprintPts: pl0.sprintPts, sprintsOro: pl0.sprintsOro, stamina: pl0.stamina, partes: pl0.partes, aciertos: pl0.aciertos, zonaGolpes: pl0.zonaGolpes, delanteNemesis: iN >= 0 && iP < iN, finished: pl0.finished });
         this.lastRes = rr.map(r => ({ id: r.def.id, finished: (r.finished || !!r.estimado) && !r.eliminado, time: r.time, partes: r.partes || 0, sprintPts: r.sprintPts || 0, objetivo: r === pl0 && this.objetivoOk }));
       }
       const ult = this.camp.etapaActual >= ULTIMA_ETAPA_CAMPEONATO, camp0 = this.modo === 'campeonato', gc = camp0 ? this.camp.vistaPrevia(this.lastRes) : [], prev = camp0 ? this.camp.general() : [];
@@ -201,6 +203,7 @@ export class Hud {
       }
       this.el.querySelector('#h-rep').style.display = this.modo === 'rapida' && esRetoDia() ? 'none' : ''; /* R11: en el reto «Repetir» y «Reintentar» hacían lo mismo */ this.next.textContent = this.modo === 'rapida' ? (esRetoDia() ? 'Reintentar' : 'Otra') : this.modo === 'etapa' ? (this.camp.etapaActual < 6 ? 'Etapa ' + (this.camp.etapaActual + 2) : 'Etapa 1') : this.modo === 'arena' ? 'Otro rival' : this.modo === 'jefes' && race.jefe?.estado === 'derrotado' ? (estadoJefes((() => { try { return JSON.parse(store.get('sbrJefes')); } catch { return null; } })()).i >= 3 ? 'Terminar' : 'Siguiente jefe') : this.modo !== 'campeonato' ? 'Volver al menú' : ult ? 'Terminar' : 'Siguiente etapa';
       if (!camp0) this.gc.innerHTML = '';
+      if (this.red) { this.el.querySelector('#h-rep').style.display = 'none'; this.el.querySelector('#h-menu').textContent = 'Salir de la partida'; this.red.pintaSiguiente(this.next); }
       { const h2 = this.gc.querySelector('h2'); if (h2) { // QA-208/DD4: la clasificación general (o por equipos) va plegada para que los resultados quepan en una pantalla (abierta en la última etapa: es el campeón)
         const d = document.createElement('details'), sm = document.createElement('summary'); d.style.pointerEvents = 'auto'; d.open = !!ult; sm.textContent = h2.textContent; h2.remove(); const resto = [...this.gc.childNodes]; d.append(sm, ...resto); this.gc.append(d); } }
       { // H4: recompensa en dólares y XP (una vez por carrera; solo si el jugador terminó)
@@ -217,7 +220,7 @@ export class Hud {
           if (pl.herrTotal) { rec = { dolares: rec.dolares + 2 * pl.herrTotal, xp: rec.xp }; extraTxt += '<br>' + pl.herrTotal + ' herraduras +$' + 2 * pl.herrTotal; } if (pl.derribos) { rec = { dolares: rec.dolares + 10 * pl.derribos, xp: rec.xp }; extraTxt += '<br>' + pl.derribos + (pl.derribos === 1 ? ' derribo' : ' derribos') + ' con poderes +$' + 10 * pl.derribos; }
           if (pl.sprintsOro) { rec = { dolares: rec.dolares + 100 * pl.sprintsOro, xp: rec.xp }; extraTxt += '<br>¡SPRINT ganado x' + pl.sprintsOro + '! +$' + 100 * pl.sprintsOro; }
           if ((this.modo === 'campeonato' || this.modo === 'etapa') && this.modo !== 'x') { const re = registrarEstrellas(leerPerfil().estrellas, this.camp.etapaActual + 1, puesto, store.get('sbrDif') || 'normal'); this._estrellas = re.estado; if (re.dolares) rec = { dolares: rec.dolares + re.dolares, xp: rec.xp }; if (re.ahora > re.antes) extraTxt = '<br>¡' + (re.ahora - re.antes === 1 ? 'Estrella nueva' : (re.ahora - re.antes) + ' estrellas nuevas') + ' en esta etapa!' + extraTxt; if (re.corona) extraTxt = '<br>👑 ¡CORONA! +$500' + extraTxt; for (const h of re.hitos) extraTxt = '<br>★ ' + h.n + ' ESTRELLAS: ' + h.texto + ' +$' + h.dolares.toLocaleString('es') + extraTxt; }
-          if (this.modo === 'campeonato') { // T4: némesis (puntos por quién termina delante; «venganza» si el némesis termina detrás)
+          if (this.modo === 'campeonato' && !this.red) { // T4: némesis (puntos por quién termina delante; «venganza» si el némesis termina detrás)
             const nr = registrarFinal(estadoNemesis(this.camp.nemesis, id), id, this.lastRes); this.camp.nemesis = nr.estado;
             if (nr.venganza) { rec = { dolares: rec.dolares + 150, xp: rec.xp }; extraTxt += '<br>¡VENGANZA! +$150'; }
           }

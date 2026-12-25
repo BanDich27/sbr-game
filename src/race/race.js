@@ -88,7 +88,9 @@ export class Race {
     }
     this.racers.forEach((r, i) => {
       if (r.eliminado) { r.speed = 0; return; } // U4
-      if (r.finished) { r.speed *= Math.max(0, 1 - 0.7 * dt); r.update(dt, { acel: 0, giro: 0, sprint: false }, this.track); return; } // tras la línea se frena delante de las gradas
+      if (r.finished) { // tras la línea se frena en el ruedo de la meta, cada uno en su sitio y mirando al frente (el jugador, el que menos se aleja: la cámara lo rodea)
+        const E = this.track.stage.embudo?.ancho; if (E && this.track.sinCamino && !this.arena) { r.paraEn ??= E * (r === this.racers[0] ? (E < 45 ? 0.08 : 0.2) : 0.14 + 0.26 * (((i * 7) % 11) / 11)); r.speed = Math.min(r.speed, Math.max(0, (this.track.meta.z + r.paraEn - r.z) * 2.3)); const g = Math.atan2(Math.sin(-r.heading), Math.cos(-r.heading)) * Math.min(1, 2.5 * dt); r.heading += g; r.dirMov = r.heading; } else r.speed *= Math.max(0, 1 - 0.7 * dt);
+        r.update(dt, { acel: 0, giro: 0, sprint: false }, this.track); return; }
       const ox = r.x, oz = r.z; r.update(dt, inputs[i], this.track); if (!this.arena) pasoRampas(r, this, ox, oz, dt); this.procesarRampa(r, inputs[i], dt);
       if (!this.arena && (this.track.campo ? cruzaMeta(this.track, r.x, r.z) : (r.t >= 0.995 || Math.hypot(r.x - this.track.meta.x, r.z - this.track.meta.z) < this.track.radioMeta))) { r.finished = true; r.estimado = false; r.time = this.state === 'carrera' ? this.time : this.time + (this.clock - this.clockFin); }
     });

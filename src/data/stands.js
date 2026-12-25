@@ -95,7 +95,7 @@ for (const [id, [extra, definitivo]] of Object.entries(MOVS)) Object.assign(STAN
 const MOVT = {
   wrecking_ball: [[mv('Bola doble', 13, { tipo: 'projectile', n: 2, abanico: 0.12, manejoMult: 0.3, duracion: 2 }), mv('Rebote', 12, { tipo: 'speedMult', speedMult: 1.2, duracion: 2, orbita: { n: 3, t: 4 } })], mv('Wrecking Ball máxima', 0, { tipo: 'projectile', n: 3, abanico: 0.2, stun: 1.2, manejoMult: 0.3, duracion: 3, rebote: 2, ondaYa: { r: 12, stun: 0.9 }, turbo: 2 })],
   carrera_a_pie: [[mv('Cuchilla de arena', 9, { tipo: 'projectile', stun: 0.6, manejoMult: 0.5, duracion: 2 }), mv('Zancada', 12, { tipo: 'speedMult', speedMult: 1.2, duracion: 2, ondaYa: { r: 6, stun: 0.4 } })], mv('Tormenta de arena', 0, { tipo: 'projectile', n: 5, abanico: 0.2, stun: 0.8, tornado: { t: 6, r: 8 } })],
-  veterano: [[mv('Rebufo largo', 12, { tipo: 'speedMult', speedMult: 1.15, duracion: 3, iman: { r: 8, t: 4 } }), mv('Respiro', 15, { tipo: 'staminaRestore', cantidad: 0.25, turbo: 1 })], mv('Experiencia', 0, { tipo: 'speedMult', speedMult: 1.35, duracion: 5, sinGastoResistencia: true, turbo: 3, iman: { r: 10, t: 6 }, arrolla: { r: 1.8, stun: 0.7 } })],
+  veterano: [[mv('Rebufo largo', 12, { tipo: 'speedMult', speedMult: 1.15, duracion: 3, iman: { r: 8, t: 4 } }), mv('Respiro', 15, { tipo: 'staminaRestore', cantidad: 0.25, turbo: 1 })], mv('Cabalgata', 0, { tipo: 'speedMult', speedMult: 1.35, duracion: 5, sinGastoResistencia: true, turbo: 3, iman: { r: 10, t: 6 }, manada: { n: 8, t: 6, stun: 0.9 }, ia: { manada: null, arrolla: { r: 1.8, stun: 0.7 } } })],
 };
 for (const [id, [extra, definitivo]] of Object.entries(MOVT)) Object.assign(TECNICAS[id], { extra, definitivo });
 
@@ -111,5 +111,5 @@ export const EXPLICA = {
   d4c: ['Cámbiate de sitio con el rival de delante.', 'Pasa a otro mundo: atraviesas todo y reapareces con una onda.', 'Cinco segundos intocable: la desgracia cae sobre quien se acerque.'],
   wrecking_ball: ['Bola que descontrola al rival y rebota en otro.', 'Tres bolas giran a tu alrededor y golpean a quien se acerque.', 'Onda y tres bolas que rebotan sin parar.'],
   carrera_a_pie: ['Cuchilla de arena: le cuesta girar a quien le da.', 'Zancada: acelerón que aparta a los de al lado.', 'Levanta un tornado de arena que se traga a los de delante.'],
-  veterano: ['Rebufo largo: corres más y atraes herraduras.', 'Respiro: recuperas resistencia y sales con turbo.', 'Toda la experiencia de golpe: turbo morado sin cansarte.'],
+  veterano: ['Rebufo largo: corres más y atraes herraduras.', 'Respiro: recuperas resistencia y sales con turbo.', 'Ocho caballos fantasma galopan contigo en cuña y arrollan a quien se cruce.'],
 };

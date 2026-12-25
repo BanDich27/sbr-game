@@ -8,7 +8,7 @@ const norma = a => Math.atan2(Math.sin(a), Math.cos(a));
 // (tx, tz) = hacia dónde se sigue; el caballo se endereza solo hacia ahí para no quedarse empujando la pared.
 export function rozar(r, seno, tx, tz, dt) {
   const s = Math.min(1, Math.max(0, seno));
-  if (!(r.tBorde > 0)) { const golpe = 0.04 + 0.46 * s; r.speed *= 1 - golpe; if (s > 0.2) (r.flujo ||= []).push({ que: 'roza', fuerte: s > 0.55, k: s }); }
+  if (!(r.tBorde > 0)) { const golpe = (0.04 + 0.46 * s) * (r.rasgo === 'magent' ? 0.4 : 1); r.speed *= 1 - golpe; if (s > 0.2) (r.flujo ||= []).push({ que: 'roza', fuerte: s > 0.55, k: s }); }
   else r.speed *= Math.max(0, 1 - (0.25 + 1.1 * s) * dt);
   r.tBorde = 0.3; const rumbo = Math.atan2(tx, tz), d = norma(rumbo - r.heading), g = (1.6 + 3.4 * s) * dt;
   if (Math.abs(d) < 2.4) { r.heading += Math.max(-g, Math.min(g, d)); r.dirMov += Math.max(-3 * g, Math.min(3 * g, norma(rumbo - r.dirMov))); }

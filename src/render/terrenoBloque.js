@@ -23,7 +23,7 @@ export function colorVertice(stage, base, x, z, h, pend, out) {
   out.setRGB(k, k, k);
   const d = stage.decor;
   const hond = sm(-1.0, -3.2, h + (n2 - 0.5) * 1.6); // hondonadas y fondos de barranco
-  if (d === 'playa') { const W = (stage.anchoMapa || 440) / 2; mezcla(out, base, k, 0x9aa860, 0.8 * sm(0.3, 0.75, (x + W) / (2 * W) + (n1 - 0.5) * 0.35)); } // MC-E1: arena junto al mar (oeste) → pradera costera seca tierra adentro
+  if (d === 'playa') { const W = (stage.anchoMapa || 440) / 2; const lado = (x + W) / (2 * W), v = 0.92 * sm(0.52, 0.6, n1 * 0.75 + n2 * 0.1 + lado * 0.34 - 0.06); mezcla(out, base, k, 0xa6c455, v); mezcla(out, base, k, 0xd9a860, 0.5 * (1 - v) * sm(0.45, 0.2, n2)); } // MC-E1: arena dorada con calvas de hierba viva, más cuanto más lejos del mar
   else if (d === 'pantano') { const w = 0.8 * sm(0.46, 0.66, n1); mezcla(out, base, k, 0x4f7f3a, 0.7 * sm(0.42, 0.2, n1)); mezcla(out, base, k, 0x7a6236, w * sm(0.25, 0.6, n2)); } // MC-E5: manchas de musgo y de fango (no pradera uniforme)
   else if (d === 'ciudad' && stage.largo) { const w = 0.9 * (1 - sm(0.17, 0.235, z / stage.largo + (n1 - 0.5) * 0.04)); mezcla(out, base, k, 0x7f9450, w); mezcla(out, base, k, 0x8a7a52, w * 0.6 * sm(0.4, 0.8, n1)); } // MC-E7: afueras de hierba y tierra (t < 0.3) → adoquín gris de la ciudad
   if (d !== 'invierno' && hond > 0) { const f = 1 - 0.16 * hond; out.r *= f; out.g *= f * 1.02; out.b *= f; }

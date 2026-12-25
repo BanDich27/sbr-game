@@ -280,3 +280,6 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - 2026-12-25 (estrellas): 3 estrellas por etapa (acabar / podio / ganar) y corona en Difícil, como motivo para repetir; sin moneda nueva.
 - 2026-12-25 (momentos): Cada etapa tiene un momento propio. Avalancha y estampida solo frenan (nada tira al jinete) y se disparan una vez, en el tramo más largo sin cruces.
 - 2026-12-25 (clima): La etapa que llueve empieza en tormenta y escampa a mitad con arcoíris. La lluvia ya no pinta la etapa de gris.
+- 2026-12-25 (rasgos): Cada corredor lleva un rasgo propio siempre activo (`data/rasgos.js`), sin tecla nueva. Solo lo lleva el jugador, para no descolocar el equilibrio de los rivales.
+- 2026-12-25 (Norisuke): Su definitivo pasa a ser «Cabalgata»: ocho caballos fantasma en cuña que arrollan. Era el único definitivo que solo daba velocidad.
+- 2026-12-25 (cámara): En carrera el plano cercano es 2,3: lo que se cuela entre la cámara y el jinete no tapa la vista.

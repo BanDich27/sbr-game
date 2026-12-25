@@ -20,6 +20,7 @@ export function reiniciarFlujo(r) {
 const avisar = (r, que, extra) => { const f = (r.flujo ||= []); if (f.length < 64) f.push({ que, ...extra }); };
 
 export function darTurbo(r, nivel, origen = '') {
+  if (r.rasgo === 'mountain_tim' && (origen === 'valla' || origen === 'rampa' || origen === 'lanzador')) nivel = Math.min(3, nivel + 1);
   const T = TURBOS[nivel]; if (!T) return;
   const a = r.turbo; // no se acumulan: manda el mejor y se alarga hasta su duración
   r.turbo = a && a.v > T.v ? { ...a, t: Math.max(a.t, T.t) } : { v: T.v, t: Math.max(T.t, a?.t || 0), dur: T.t, nivel };
@@ -46,11 +47,11 @@ export function pasoDerrape(r, input, dt, manejo) {
   const d = r.der;
   if (!input.derrape || r.finished || r.fx?.stun || r.tropiezo > 0.3 || r.speed < 0.35 * vmaxDe(r.def)) { // soltar = turbo; chocar o frenarse = nada
     const n = r.fx?.stun || r.tropiezo > 0.3 || r.speed < 0.35 * vmaxDe(r.def) ? 0 : d.nivel; r.der = null;
-    if (n) { r.nDerrapes = (r.nDerrapes || 0) + 1; darTurbo(r, n, 'derrape'); r.spinPend = (r.spinPend || 0) + estilo(r, 'derrape'); }
+    if (n) { r.nDerrapes = (r.nDerrapes || 0) + 1; darTurbo(r, n, 'derrape'); if (r.rasgo === 'johnny' && r.st) { const k = 1 - 0.22 * n; r.st.cd *= k; if (r.st.cds) { r.st.cds[1] *= k; r.st.cds[2] *= k; } avisar(r, 'rasgo', { texto: 'Recarga' }); } r.spinPend = (r.spinPend || 0) + estilo(r, 'derrape'); }
     return null;
   }
   const k = Math.max(-1, Math.min(1, input.giro * d.dir)); // +1 = hacia dentro, −1 = abriendo
-  if (!(r.y > 0)) d.t += dt * (0.9 + 0.35 * Math.max(0, k) + 0.25 * Math.min(0, k));
+  if (!(r.y > 0)) d.t += dt * (r.rasgo === 'gyro' ? 1.4 : 1) * (0.9 + 0.35 * Math.max(0, k) + 0.25 * Math.min(0, k));
   const n = nivelDerrape(d.t); if (n > d.nivel) { d.nivel = n; avisar(r, 'chispa', { nivel: n }); }
   return d.dir * (0.62 + (k > 0 ? 0.8 * k : 0.48 * k)) * (manejo / 1.95);
 }
@@ -67,7 +68,7 @@ export function salir(r) {
 // Rebufo con impulso: 1,3 s pegado detrás de un rival = turbo.
 export const REBUFO_T = 1.3;
 export function pasoRebufo(r, dt) {
-  if (r.draft && r.speed > 10) { r.draftT = (r.draftT || 0) + dt; if (r.draftT >= REBUFO_T) { r.draftT = -2.5; darTurbo(r, 1, 'rebufo'); r.spinPend = (r.spinPend || 0) + estilo(r, 'rebufo'); } }
+  if (r.draft && r.speed > 10) { r.draftT = (r.draftT || 0) + dt * (r.rasgo === 'norisuke' ? 2 : 1); if (r.draftT >= REBUFO_T) { r.draftT = r.rasgo === 'norisuke' ? -1.2 : -2.5; darTurbo(r, 1, 'rebufo'); r.spinPend = (r.spinPend || 0) + estilo(r, 'rebufo'); } }
   else r.draftT = r.draftT < 0 ? Math.min(0, r.draftT + dt) : Math.max(0, (r.draftT || 0) - 2 * dt);
 }
 export function pasoFlujo(r, dt) {
@@ -75,5 +76,5 @@ export function pasoFlujo(r, dt) {
   const c = r.combo2; if (c && c.t > 0 && (c.t -= dt) <= 0) { c.t = 0; c.n = 0; }
   const obj = r.der ? r.der.dir * 0.42 : 0; r.derVis = (r.derVis || 0) + (obj - (r.derVis || 0)) * Math.min(1, 9 * dt);
 }
-export function sumarHerradura(r) { r.herrTotal = (r.herrTotal || 0) + 1; r.herr = Math.min(MAX_HERRADURAS, (r.herr || 0) + 1); r.stamina = Math.min(1, r.stamina + 0.015); r.spinPend = (r.spinPend || 0) + 0.004; avisar(r, 'herradura', { n: r.herrTotal }); }
-export function perderHerraduras(r, n = 3) { const q = Math.min(r.herr || 0, n); if (q) { r.herr -= q; avisar(r, 'pierde', { n: q }); } return q; }
+export function sumarHerradura(r) { if (r.rasgo === 'pocoloco' && Math.random() < 0.16) { r.herrTotal = (r.herrTotal || 0) + 3; r.herr = Math.min(MAX_HERRADURAS, (r.herr || 0) + 3); r.spinPend = (r.spinPend || 0) + 0.02; avisar(r, 'rasgo', { texto: '¡×4!' }); } r.herrTotal = (r.herrTotal || 0) + 1; r.herr = Math.min(MAX_HERRADURAS, (r.herr || 0) + 1); r.stamina = Math.min(1, r.stamina + 0.015); r.spinPend = (r.spinPend || 0) + 0.004; avisar(r, 'herradura', { n: r.herrTotal }); }
+export function perderHerraduras(r, n = 3) { if (r.rasgo === 'magent') return 0; const q = Math.min(r.herr || 0, n); if (q) { r.herr -= q; avisar(r, 'pierde', { n: q }); } return q; }

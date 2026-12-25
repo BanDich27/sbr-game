@@ -44,6 +44,7 @@ export function desplegar(S, r, ef, slot) {
   if (ef.iman) pon({ que: 'iman', t: ef.iman.t, r: ef.iman.r });
   if (ef.orbita) pon({ que: 'orbita', t: ef.orbita.t, n: ef.orbita.n, dados: new Map(), slot });
   if (ef.arrolla) pon({ que: 'arrolla', t: ef.arrolla.t ?? ef.duracion ?? 3, r: ef.arrolla.r, stun: ef.arrolla.stun, dados: new Map(), slot });
+  if (ef.manada) pon({ que: 'manada', t: ef.manada.t, dura: ef.manada.t, n: ef.manada.n, stun: ef.manada.stun, dados: new Map(), slot });
   if (ef.pisoton) pon({ que: 'pisoton', t: ef.pisoton.t ?? ef.duracion ?? 4, cada: ef.pisoton.cada, acc: ef.pisoton.cada * 0.5, r: ef.pisoton.r, stun: ef.pisoton.stun, slot });
   if (ef.onda) pon({ que: 'ondaFin', t: ef.duracion ?? 1, r: ef.onda.r, stun: ef.onda.stun, slot, extra: 0 });
   if (ef.ondaYa) onda(S, r, ef.ondaYa.r, ef.ondaYa.stun, { slot, empuje: 4 });
@@ -59,6 +60,8 @@ export function desplegar(S, r, ef, slot) {
     S.events.push({ tipo: 'ruleta', racer: r, premio });
   }
 }
+// Cuña de caballos fantasma: sitio del caballo `i` (entra desde atrás y se abre). Lo usan la lógica y el dibujo.
+export function sitioManada(r, a, i) { const k = Math.min(1, (a.dura - a.t) / 0.7), s = i % 2 ? 1 : -1, f = 1 + (i >> 1), lat = s * (1.2 + 2.5 * f) * k, d = (11 - f * 3.1) * k - 16 * (1 - k), sn = Math.sin(r.heading), cs = Math.cos(r.heading); return { x: r.x + sn * d + cs * lat, z: r.z + cs * d - sn * lat }; }
 export const tieneArs = (r, que) => r.st?.ars?.find(a => a.que === que);
 
 // Avance por fotograma de los efectos propios de cada corredor.
@@ -68,6 +71,7 @@ export function pasoArsenal(S, r, dt) {
     a.t -= dt; if (r.finished) a.t = 0;
     if (a.que === 'iman') r.iman = a.r;
     else if (a.que === 'arrolla') { for (const o of race.racers) if (!amigo(r, o) && !(a.dados.get(o) > now) && Math.hypot(o.x - r.x, o.z - r.z) < a.r + 1) { a.dados.set(o, now + 2); golpeArea(S, r, o, a.stun, 3, a.slot); } romperVallas(S, r.x, r.z, 1.5, r.heading, r.speed); }
+    else if (a.que === 'manada') for (let i = 0; i < a.n; i++) { const q = sitioManada(r, a, i); for (const o of race.racers) if (!amigo(r, o) && !(a.dados.get(o) > now) && Math.hypot(o.x - q.x, o.z - q.z) < 2.3) { a.dados.set(o, now + 2); golpeArea(S, r, o, a.stun, 3, a.slot); } romperVallas(S, q.x, q.z, 1.2, r.heading, r.speed); }
     else if (a.que === 'orbita') {
       for (const o of race.racers) if (!amigo(r, o) && !(a.dados.get(o) > now) && Math.hypot(o.x - r.x, o.z - r.z) < 4.4) { a.dados.set(o, now + 2); golpeArea(S, r, o, 0.6, 3, a.slot); }
       S.proyectiles = S.proyectiles.filter(p => { if (p.owner === r || (r.bando && p.owner.bando === r.bando) || Math.hypot(p.x - r.x, p.z - r.z) > 4.6) return true; S.events.push({ tipo: 'bloqueo', racer: r }); S.sumaSpin(r, 0.1); return false; });

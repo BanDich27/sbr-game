@@ -28,7 +28,8 @@ export class Racer {
     if (this.exhausted) m *= 0.8; // cansado se nota, pero nunca te deja fuera de la carrera
     m *= multTurbo(this) * multHerraduras(this);
     if (this.pend) m *= this.pend > 0 ? Math.max(0.55, 1 - 0.9 * this.pend) : Math.min(1.12, 1 - 0.4 * this.pend); // M1b: cuestas
-    if (!(this.terreno.tipo === 'campo' && this.def.tecnica?.startsWith('carrera'))) m *= this.turbo ? Math.max(this.terreno.vel, 0.5 + 0.5 * this.terreno.vel) : this.terreno.vel; // con turbo el barro y el agua frenan la mitad (atajos)
+    if (this.presa) m *= 1.055; // rasgo de Diego
+    if (this.rasgo === 'sandman') m *= Math.max(1, this.terreno.vel); else if (!(this.terreno.tipo === 'campo' && this.def.tecnica?.startsWith('carrera'))) m *= this.turbo ? Math.max(this.terreno.vel, 0.5 + 0.5 * this.terreno.vel) : this.terreno.vel; // con turbo el barro y el agua frenan la mitad (atajos)
     if (this.fx) m *= this.fx.speedMult * this.fx.rebufo;
     if (this.ayuda) m *= this.ayuda; // JS12: ayuda al jugador muy atrasado
     if (this.cb.bloqueo) m *= 0.85;
@@ -43,9 +44,9 @@ export class Racer {
     // Salto (B3): por flanco, en suelo y con resistencia; en el aire casi no hay control.
     const aire = this.y > 0;
     if (input.salto && !aire && this.stamina > 0.08) { this.vy = this.mods.salto; this.y = 0.001; this.stamina -= 0.04 * (this.mods.costeSalto ?? 1); }
-    if (this.y > 0) { this.vy -= (this._vuelo ? 12 : 20) * dt; this.y += this.vy * dt; if (this.y <= 0) { if (this.vy < -6.5) (this.flujo ||= []).push({ que: 'cae', k: Math.min(1, (-this.vy - 5) / 13) }); this.y = 0; this.vy = 0; } }
+    if (this.y > 0) { this.vy -= (this._vuelo ? 12 : this.rasgo === 'valentine' && this.vy < 2 ? 9 : 20) * dt; this.y += this.vy * dt; if (this.y <= 0) { if (this.vy < -6.5) (this.flujo ||= []).push({ que: 'cae', k: Math.min(1, (-this.vy - 5) / 13) }); this.y = 0; this.vy = 0; } }
     const enAire = this.y > 0;
-    if (enAire) input = { ...input, acel: 0, giro: input.giro * (this.vy > 6 || this.y > 3 ? 0.5 : 0.3) };
+    if (enAire) input = { ...input, acel: 0, giro: input.giro * (this.rasgo === 'valentine' ? 0.9 : this.vy > 6 || this.y > 3 ? 0.5 : 0.3) };
     const sprint = input.sprint && !this.cb.bloqueo && this.stamina > 0.02 && !this.exhausted && input.acel > 0;
     this.speed += input.acel * 22 * (this.mods.acel ?? 1) * dt;
     if (!this._vuelo) this.speed *= 1 - (enAire ? 0.08 : 0.6) * dt; // en el aire se conserva la velocidad: saltar nunca frena
@@ -95,7 +96,7 @@ export class Racer {
     const k = this.terreno.resist * (track.stage.terreno?.resistencia ?? 1) * (1.5 - this.def.stats.resistencia) * this.mods.resist * (fx?.noStamina ? 0.01 : 1) * (this.def.tecnica === 'carrera_a_pie' ? TECNICAS.carrera_a_pie.efecto.resistenciaMult : 1);
     // Resistencia: SOLO la gasta el sprint (y las cuestas arriba). Galopar normal la recupera: nunca hay que soltar el acelerador para descansar.
     this.fatiga = Math.min(1, Math.max(0, this.fatiga + (sprint ? 0.05 : -0.08) * dt)); // B4: encadenar sprints muy largos cuesta un poco más
-    const rec = (this.mods.recup ?? 1) * (1 - 0.35 * this.fatiga) / Math.max(0.6, k);
+    const rec = (this.mods.recup ?? 1) * (this.rasgo === 'hot_pants' ? 2 : 1) * (1 - 0.35 * this.fatiga) / Math.max(0.6, k);
     if (sprint && this.turbo) { /* el turbo no gasta: encadenar turbos es la forma de correr sin cansarse */ }
     else if (sprint) this.stamina -= 0.17 * (1 + 0.6 * this.fatiga) * k * (1 + 1.2 * Math.max(0, this.pend || 0)) * dt;
     else if (input.acel <= 0) this.stamina += 0.16 * rec * dt;

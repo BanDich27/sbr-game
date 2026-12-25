@@ -92,6 +92,7 @@ export class Race {
       const ox = r.x, oz = r.z; r.update(dt, inputs[i], this.track); if (!this.arena) pasoRampas(r, this, ox, oz, dt); this.procesarRampa(r, inputs[i], dt);
       if (!this.arena && (this.track.campo ? cruzaMeta(this.track, r.x, r.z) : (r.t >= 0.995 || Math.hypot(r.x - this.track.meta.x, r.z - this.track.meta.z) < this.track.radioMeta))) { r.finished = true; r.estimado = false; r.time = this.state === 'carrera' ? this.time : this.time + (this.clock - this.clockFin); }
     });
+    { const j = this.racers[0]; if (j?.rasgo === 'diego') { const s = Math.sin(j.heading), c = Math.cos(j.heading); const antes = j.presa; j.presa = !j.finished && this.racers.some(o => { if (o === j || o.finished || o.eliminado) return false; const dx = o.x - j.x, dz = o.z - j.z, d = Math.hypot(dx, dz); return d < 45 && dx * s + dz * c > d * 0.8; }); if (j.presa && !antes && !(j._presaT > this.time)) { j._presaT = this.time + 9; (j.flujo ||= []).push({ que: 'rasgo', texto: '¡Presa!' }); } } }
     if (this.state === 'carrera') this.piezas.update(dt);
     for (const r of this.racers) { if (r.spinPend) { ganarSpin(r, r.spinPend); r.spinPend = 0; } if (r.gracia > 0) r.gracia -= dt; if (r !== this.racers[0] && r.flujo?.length) r.flujo.length = 0; }
     this.recogerPartes(); this.collide(); this.colisionObstaculos(dt);
@@ -121,7 +122,7 @@ export class Race {
         { const lado = Math.sign(dx * Math.cos(r.dirMov) - dz * Math.sin(r.dirMov)) || 1, g = lado * (1.2 + 2.6 * Math.max(0, frontal)) * dt; r.heading += g; r.dirMov += g; } // lo rodea solo: nadie se queda empujando una roca
         if (r.speed > 8 && frontal < 0.5) { r.speed *= Math.max(0, 1 - 1.2 * dt); continue; } // de refilón se resbala
         if (r.speed > 8 && !(r.choque > 0)) { // de cara frena en seco, pero ni te caes ni te quedas aturdido
-          const k = 0.62 * frontal * (r.mods?.tropiezo ?? 1) * (r.fx?.revelar ? 0.5 : 1); r.speed *= 1 - k; r.choque = 0.5; r.tropiezo = 0.28; perderHerraduras(r, 2); romperCombo(r); r.der = null; if (r.turbo) r.turbo.t = Math.min(r.turbo.t, 0.2); (r.flujo ||= []).push({ que: 'choca', k }); }
+          const k = 0.62 * frontal * (r.rasgo === 'magent' ? 0.4 : 1) * (r.mods?.tropiezo ?? 1) * (r.fx?.revelar ? 0.5 : 1); r.speed *= 1 - k; r.choque = 0.5; r.tropiezo = 0.28; perderHerraduras(r, 2); romperCombo(r); r.der = null; if (r.turbo) r.turbo.t = Math.min(r.turbo.t, 0.2); (r.flujo ||= []).push({ que: 'choca', k }); }
       }
     }
   }
@@ -133,7 +134,7 @@ export class Race {
       if (d2 >= 5.76 || d2 === 0 || a.fx?.fantasma || b.fx?.fantasma) continue; // J6: fantasma atraviesa rivales
       const d = Math.sqrt(d2), push = (2.4 - d) / 2, nx = dx / d, nz = dz / d;
       a.x -= nx * push; a.z -= nz * push; b.x += nx * push; b.z += nz * push;
-      const at = a.turbo && !b.turbo ? a : b.turbo && !a.turbo ? b : null, vi = at === a ? b : a; // quien va con turbo aparta al otro; sin turbo, el roce apenas frena
+      const at = a.turbo && !b.turbo ? a : b.turbo && !a.turbo ? b : a.rasgo === 'wekapipo' && a.speed > 12 ? a : null, vi = at === a ? b : a; // quien va con turbo aparta al otro; sin turbo, el roce apenas frena
       if (at) { if (!(vi.empujado > this.time)) { vi.empujado = this.time + 1.5; vi.speed *= 0.72; const s = at === a ? 1 : -1; vi.x += nx * s * 1.6; vi.z += nz * s * 1.6; (at.flujo ||= []).push({ que: 'empuja' }); ganarSpin(at, estilo(at, 'golpe')); } }
       else (a.t < b.t ? a : b).speed *= 0.99;
     }

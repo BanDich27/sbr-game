@@ -3,8 +3,8 @@ import { UMBRAL_DERRAPE, COMBO_T, MAX_HERRADURAS } from '../race/flujo.js';
 const COL = ['#4ac8ff', '#ff9a2a', '#d05aff'], ICO = '<svg viewBox="0 0 32 32"><path d="M8 28V15a8 8 0 0 1 16 0v13h-5V15a3 3 0 0 0-6 0v13z" fill="#ffc93c" stroke="#5a3500" stroke-width="2.4" stroke-linejoin="round"/><g fill="#5a3500"><circle cx="10.4" cy="20" r="1.1"/><circle cx="21.6" cy="20" r="1.1"/><circle cx="16" cy="9.6" r="1.1"/></g></svg>';
 export class HudFlujo {
   constructor() {
-    this.el = document.createElement('div'); this.el.id = 'hf'; this.el.innerHTML = `<div id="hf-turbo"></div><div id="hf-herr">${ICO}<b>0</b></div><div id="hf-der">${'<i><b></b></i>'.repeat(3)}</div><div id="hf-comb"><div class="n"></div><div class="x"></div><div class="t"><i></i></div></div><div id="hf-salida"></div>`; document.body.appendChild(this.el);
-    const q = s => this.el.querySelector(s); Object.assign(this, { tu: q('#hf-turbo'), he: q('#hf-herr'), heN: q('#hf-herr b'), de: q('#hf-der'), co: q('#hf-comb'), coN: q('#hf-comb .n'), coX: q('#hf-comb .x'), coT: q('#hf-comb .t i'), sa: q('#hf-salida') }); this.seg = [...this.de.querySelectorAll('i b')]; this.seg.forEach((b, i) => { b.style.background = COL[i]; }); this.c = {}; this.tSal = 0;
+    this.el = document.createElement('div'); this.el.id = 'hf'; this.el.innerHTML = `<div id="hf-turbo"></div><div id="hf-herr">${ICO}<b>0</b></div><div id="hf-der">${'<i><b></b></i>'.repeat(3)}</div><div id="hf-comb"><div class="n"></div><div class="x"></div><div class="t"><i></i></div></div><div id="hf-salida"></div><div id="hf-ras"></div>`; document.body.appendChild(this.el);
+    const q = s => this.el.querySelector(s); Object.assign(this, { tu: q('#hf-turbo'), he: q('#hf-herr'), heN: q('#hf-herr b'), de: q('#hf-der'), co: q('#hf-comb'), coN: q('#hf-comb .n'), coX: q('#hf-comb .x'), coT: q('#hf-comb .t i'), sa: q('#hf-salida'), ra: q('#hf-ras') }); this.seg = [...this.de.querySelectorAll('i b')]; this.seg.forEach((b, i) => { b.style.background = COL[i]; }); this.c = {}; this.tSal = 0;
   }
   set(k, v, f) { if (this.c[k] !== v) { this.c[k] = v; f(v); } }
   clase(el, c) { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); }
@@ -14,6 +14,7 @@ export class HudFlujo {
     this.set('herr', p.herr, v => { this.heN.textContent = v; this.he.classList.toggle('max', v >= MAX_HERRADURAS); });
     for (const e of eventos) {
       if (e.que === 'herradura') this.clase(this.he, 'pop'), clearTimeout(this.tp), this.tp = setTimeout(() => this.he.classList.remove('pop'), 90);
+      else if (e.que === 'rasgo') { this.ra.textContent = '★ ' + e.texto; this.clase(this.ra, 'on'); }
       else if (e.que === 'pierde') this.clase(this.he, 'menos');
       else if (e.que === 'estilo') { this.coN.innerHTML = e.n > 1 ? '<small>×</small>' + e.n : ''; this.coX.textContent = e.texto; this.co.classList.add('on'); this.clase(this.co, 'golpe'); this.tCo = e.n > 1 ? COMBO_T : 1.6; if (e.id === 'salida') this.salida('<b>¡SALIDA PERFECTA!</b>', 1.2); }
       else if (e.que === 'turbo' && e.origen === 'salida' && e.nivel === 1) this.salida('¡Buena salida!', 0.9);

@@ -2,6 +2,8 @@
 // con el motor de render/vfx.js. Lo grande (bola colosal, tornado, bolas en órbita) son mallas propias de pool fijo.
 import * as THREE from 'three';
 import { paletaDe } from './vfx.js';
+import { hornear } from './escenarioBloque.js';
+import { sitioManada } from '../stands/arsenal.js';
 const R = (a = 1) => (Math.random() - 0.5) * 2 * a, TAU = Math.PI * 2;
 
 // Bola de acero: esfera con surcos en espiral y reflejos duros de dibujo (shader propio, sin texturas).
@@ -62,6 +64,16 @@ export class PoderesFx {
     if (r.fx.stun && r.st.efectos.some(e => e.tipo === 'stun' && e.restante > 0.15)) for (let s = 0; s < 3; s++) { const a = this.t * 6 + s * TAU / 3; if (this.cada(k + 's' + s, dt, 20)) v.soltar(r.x + Math.cos(a) * 1.1, y + 3.9, r.z + Math.sin(a) * 1.1, 0, 0, 0, { forma: 'estrella', color: 0xffe24a, tam: 1.1, tam2: 0.3, vida: 0.16 }); } // estrellitas de mareo
   }
   orbita(dt) { let i = 0; this.race.racers.forEach((r, ri) => { const o = r.st.ars?.find(a => a.que === 'orbita'); if (!o || this.lejos(r.x, r.z)) return; const P = paletaDe(r.st.id), y = this.y(r); for (let q = 0; q < o.n; q++, i++) { let m = this.orbitas[i]; if (!m) { if (i >= 12) return; m = this.orbitas[i] = this.malla(new THREE.SphereGeometry(0.46, 16, 12), materialBola(0xc8ccd8, 0xffffff, 0x6a7080)); m.castShadow = true; } const a = this.t * 7 + q / o.n * TAU, d = 2.9 * Math.min(1, (o.t < 0.3 ? o.t / 0.3 : 1)), x = r.x + Math.cos(a) * d, z = r.z + Math.sin(a) * d, yy = y + 1.5 + Math.sin(a * 2) * 0.35; m.visible = true; m.scale.setScalar(1); m.position.set(x, yy, z); m.rotation.set(this.t * 13, this.t * 9, 0); this.v.cintas.estela('o' + ri + q, x, yy, z, q % 2 ? P[2] : P[0], 0.42, 0.9); } }); for (; i < this.orbitas.length; i++) this.orbitas[i].visible = false; void dt; }
+  // Cuña de caballos fantasma de Norisuke: dos poses de galope que se alternan (2 llamadas de dibujo).
+  manada(dt) {
+    const r = this.race.racers.find(o => o.st.ars?.some(a => a.que === 'manada')); if (!r) { if (this.fan) this.fan.forEach(m => { m.visible = false; }); return; }
+    if (!this.fan) { const C = 0x8cc8ff, D = 0x4a8cff, B = 0xe8f6ff, pose = k => hornear([[1, 1.05, 2.5, C, 0, 1.75, 0], [0.62, 1.6, 0.8, C, 0, 2.55, 1.5, 0, 0.75], [0.55, 0.6, 1.3, B, 0, 3.0, 2.45, 0, 0.5], [0.22, 1.7, 0.6, D, 0, 2.95, 1.15, 0, 0.75], [0.24, 0.3, 1.9, D, 0, 2.1, -1.95, 0, k ? 0.35 : -0.15], ...[[0.34, 1.05, k ? 0.9 : -0.5], [-0.34, 1.05, k ? 0.6 : -0.8], [0.34, -1.0, k ? -0.9 : 0.6], [-0.34, -1.0, k ? -0.6 : 0.9]].map(([x, z, a]) => [0.3, 1.5, 0.34, D, x, 0.85, z - Math.sin(a) * 0.55, 0, a])]);
+      const mt = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6, fog: false }); this.fan = [0, 1].map(k => { const m = new THREE.InstancedMesh(pose(k), mt, 8); m.frustumCulled = false; m.renderOrder = 5; this.scene.add(m); this.mio.push(m); return m; }); this.fo = new THREE.Object3D(); }
+    const a = r.st.ars.find(q => q.que === 'manada'), v = this.v, P = paletaDe(r.st.id), o = this.fo, fin = Math.min(1, a.t / 0.5); this.fan[0].material.opacity = 0.78 * fin; this.fan.forEach(m => { m.visible = true; });
+    for (let i = 0; i < 8; i++) { const q = sitioManada(r, a, i), f = this.t * 3.1 + i * 0.37, k = Math.floor(f * 2) % 2, y = v.alt(q.x, q.z) + Math.abs(Math.sin(f * Math.PI)) * 0.55; o.position.set(q.x, y, q.z); o.rotation.set(Math.sin(f * TAU) * 0.13, r.heading, 0, 'YXZ'); o.scale.setScalar(i < a.n ? 1.05 : 0); o.updateMatrix(); this.fan[k].setMatrixAt(i, o.matrix); o.scale.setScalar(0); o.updateMatrix(); this.fan[1 - k].setMatrixAt(i, o.matrix);
+      v.cintas.estela('fa' + i, q.x - Math.sin(r.heading) * 1.6, y + 1.9, q.z - Math.cos(r.heading) * 1.6, i % 2 ? P[0] : P[1], 0.2, 0.6 * fin); for (let n = this.cada('fa' + i, dt, 9 * v.dens); n > 0; n--) v.soltar(q.x + R(0.6), y + 0.3, q.z + R(0.6), -Math.sin(r.heading) * 6, 2, -Math.cos(r.heading) * 6, { forma: 'brillo', color: P[0], tam: 1, tam2: 0.2, vida: 0.5 }); }
+    this.fan.forEach(m => { m.instanceMatrix.needsUpdate = true; });
+  }
   entes(dt) {
     const S = this.race.stands, v = this.v; let c = 0, t = 0;
     for (const e of S.entes || []) {
@@ -81,7 +93,7 @@ export class PoderesFx {
     v.soltar(x, y, z, p.vx * 0.9, 0, p.vz * 0.9, { forma: 'brillo', color: P[0], tam: 2.8 * g, tam2: 1.6, vida: 0.07, alfa: 0.75 }); for (let q = this.cada('p' + p._k, dt, 60 * v.dens); q > 0; q--) v.soltar(x + R(0.3), y + R(0.3), z + R(0.3), p.vx * 0.3 + R(3), R(3), p.vz * 0.3 + R(3), { forma: q % 3 ? 'chispa' : 'estrella', color: P[q % 2], tam: 0.8 * g, tam2: 0.1, vida: 0.35 });
   }
   update(dt) {
-    this.t += dt; this.race.racers.forEach((r, i) => this.estado(r, i, dt)); this.orbita(dt); this.entes(dt); const v = this.v;
+    this.t += dt; this.race.racers.forEach((r, i) => this.estado(r, i, dt)); this.orbita(dt); this.entes(dt); this.manada(dt); const v = this.v;
     if (this.garras?.length) { this.garras = this.garras.filter(g => (g.t -= dt) > 0); this.garras.forEach(g => v.cintas.linea('z' + g.i, g.f(1 - g.t / g.d), g.c, 0.34, Math.min(1, g.t / 0.12))); }
     if (this.acc.size > 400) this.acc.clear();
   }

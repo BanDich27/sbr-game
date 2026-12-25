@@ -26,6 +26,12 @@ Fallos encontrados jugando las 7 etapas y comparando con los mejores arcade (Mar
 - [x] El derrape no se leía y el turbo no se notaba → caballo cruzado, llamas y estela del color del nivel.
 - [x] Pocos rivales cerca → los perseguidores cogen la ruta del jugador (`seguirJugador`): casi el doble a la vista.
 - [x] Meta con anfiteatro, ceremonia de campeón, costura del cielo, barco de vapor sólido, combo que pisaba el HUD en pantallas bajas.
+
+**Tercera vuelta** (otra vez las 7 etapas con otros corredores, los 8 modos, móvil vertical y horizontal):
+- [x] El jefe de Nueva York te hundía del 1.º al 10.º → pega menos en plena etapa.
+- [x] Resultados: en PC se cortaban los dos últimos y en móvil «Repetición» tapaba los premios.
+- [x] «Adelantamiento» en la Arena y «1.º de 1» en solitario, fuera. «¡Suerte!» ya no tapa la distancia.
+Siguiente, por orden: 1) récords compartidos entre amigos con un código; 2) una segunda ruta por etapa tras completar el campeonato; 3) voces o gritos propios por corredor (sintetizados); 4) medallas de Contrarreloj con tiempos de jugadores reales.
 Pendiente de probar en aparatos de verdad: FPS en móvil, tamaño de botones, oír la mezcla con altavoz pequeño.
 
 ## Fase 26 — Nada se atraviesa, rivales que corren de verdad y salida más suave (orden del jefe, 2026-12-24)

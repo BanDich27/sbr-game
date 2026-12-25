@@ -29,7 +29,7 @@ export const RACERS = [
       sombrero: 'casco_jockey', pose: 'felina', accesorios: ['latigo', 'botas_altas'] },
   },
   {
-    id: 'mountain_tim', nombre: 'Mountain Tim', dorsal: 'D-1',
+    id: 'mountain_tim', corto: 'Tim', nombre: 'Mountain Tim', dorsal: 'D-1',
     stats: { velocidad: 0.65, resistencia: 0.8, manejo: 0.7 },
     stand: 'oh_lonesome_me', tecnica: null,
     caballo: { nombre: 'Caballo de Tim', color: 0x7a4a24, crin: 0x2a1a0c, patron: 'pio' },
@@ -45,7 +45,7 @@ export const RACERS = [
       pose: 'arena', sombrero: 'pluma', accesorios: [] },
   },
   {
-    id: 'hot_pants', nombre: 'Hot Pants', dorsal: 'F-1',
+    id: 'hot_pants', corto: 'Hot Pants', nombre: 'Hot Pants', dorsal: 'F-1',
     stats: { velocidad: 0.8, resistencia: 0.82, manejo: 0.8 },
     stand: 'cream_starter', tecnica: null,
     caballo: { nombre: 'Caballo de Hot Pants', color: 0xf0e8dc, crin: 0xc0b0a0, crinEstilo: 'trenzada' },
@@ -86,7 +86,7 @@ export const RACERS = [
   },
   {
     // Directiva 2026-11-29: Valentine corre (jugable e IA). Sin dorsal oficial: 'P-1' (Presidente).
-    id: 'valentine', nombre: 'Funny Valentine', dorsal: 'P-1',
+    id: 'valentine', corto: 'Valentine', nombre: 'Funny Valentine', dorsal: 'P-1',
     stats: { velocidad: 0.75, resistencia: 0.75, manejo: 0.75 },
     stand: 'd4c', tecnica: null,
     caballo: { nombre: 'Caballo presidencial', color: 0xf4f0e8, crin: 0xe8d070, crinEstilo: 'larga' },

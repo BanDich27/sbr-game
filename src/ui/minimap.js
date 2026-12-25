@@ -1,3 +1,5 @@
+import { cara } from './retratos.js';
+import { nombreCorto } from './etiquetas.js';
 import { opts } from '../options.js';
 // Minimapa del trazado + tabla de posiciones en vivo + barra de progreso. Spec: docs/specs/hud-minimapa.md.
 export function proyector(pts, w, h, margen, estirar = false) { // estirar: escala x y z por separado (mapas muy alargados como las etapas sin camino)
@@ -73,11 +75,9 @@ export class Minimap {
     if (this.tt >= 0.25) {
       this.tt = 0;
       const orden = race.racers.filter(r => !r.eliminado || r === player).sort((a, b) => b.t - a.t), i = orden.indexOf(player);
-      const filas = new Set([0, i - 2, i - 1, i, i + 1].filter(k => k >= 0 && k < orden.length));
-      this.tabla.innerHTML = [...filas].sort((a, b) => a - b).map(k => {
-        const o = orden[k], d = Math.round((o.t - player.t) * tr.length), nom = o.def.nombre.split(' ')[0];
-        return `<div style="${o === player ? 'color:#ffd800' : ''}">${k + 1}º ${nom} ${o === player ? '' : (d > 0 ? '+' : '') + d + ' m'}</div>`;
-      }).join('');
+      const filas = [i - 2, i - 1, i, i + 1, i + 2].filter(k => k >= 0 && k < orden.length); while (filas.length > 4) filas.splice(i > 1 ? filas.length - 1 : 0, 1); // los de delante y el que te pisa los talones
+      const html = filas.map(k => { const o = orden[k], d = Math.round((o.t - player.t) * tr.length); return `<div class="f${o === player ? ' yo' : ''}"><span>${o === player ? nombreCorto(o.def) : (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + ' m'}</span>${cara(o.def.id, 28)}<b>${k + 1}</b></div>`; }).join('');
+      if (html !== this._h) { this._h = html; this.tabla.innerHTML = html; }
       this.prog.innerHTML = `<div style="height:100%;width:${Math.min(100, player.t * 100)}%;background:#ffd800"></div>`;
     }
   }

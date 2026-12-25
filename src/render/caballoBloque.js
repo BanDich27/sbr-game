@@ -120,7 +120,7 @@ export function caballoBloque(cb) {
 }
 
 // Fases por pata [delD, delI, trasD, trasI] (fracción del ciclo) y amplitudes por aire.
-const PASO = { fase: [0, 0.5, 0.75, 0.25], A: 0.32, K: 0.55 }, GALOPE = { fase: [0.42, 0.52, 0, 0.1], A: 0.72, K: 1.15 };
+const PASO = { fase: [0, 0.5, 0.75, 0.25], A: 0.32, K: 0.55 }, GALOPE = { fase: [0.42, 0.52, 0, 0.1], A: 0.92, K: 1.35 };
 export function animarCaballoBloque(h, rel, dt, est) {
   const S = h.userData.bl, k = Math.min(1, dt * 6), TAU = Math.PI * 2;
   const quieto = rel < 0.04, gal = rel >= 0.5, G = gal ? GALOPE : PASO;
@@ -141,17 +141,19 @@ export function animarCaballoBloque(h, rel, dt, est) {
   });
   const w = TAU * S.c, galK = gal ? 1 : 0.4;
   const cuerpo = S.cuerpo;
-  cuerpo.position.y = Math.abs(Math.sin(w)) * 0.07 * (S.A / 0.72) * galK + Math.sin(S.t * 1.6) * 0.01;
-  cuerpo.rotation.x = Math.sin(w + 0.6) * 0.05 * (S.A / 0.72) * galK - a * 0.12;
+  if (S.enAire && !est?.aire) S.sq = 1; S.enAire = !!est?.aire; S.sq = Math.max(0, (S.sq || 0) - dt * 3.4); // al caer flexiona y rebota
+  const vigor = galK * (S.A / 0.92) * (0.55 + 0.45 * Math.min(1.3, rel)), plancha = Math.sin(Math.PI * (S.sq || 0)) * 0.42;
+  cuerpo.position.y = (0.5 - 0.5 * Math.cos(w * 1 + 0.9)) * 0.24 * vigor - plancha + Math.sin(S.t * 1.6) * 0.01; // un bote por zancada: el caballo sube y baja de verdad
+  cuerpo.rotation.x = Math.sin(w + 0.6) * 0.115 * vigor - a * 0.16 + plancha * 0.25;
   cuerpo.rotation.z = Math.sin(S.t * 30) * 0.05 * S.stun;
-  S.cuello.rotation.x = 0.6 + Math.sin(w - 0.8) * 0.12 * (S.A / 0.72) * galK + S.baja * 0.55 - a * 0.25 - rel * 0.12;
+  S.cuello.rotation.x = 0.6 + Math.sin(w - 0.8) * 0.24 * vigor + S.baja * 0.55 - a * 0.25 - rel * 0.12;
   S.cuello.rotation.y = Math.sin(S.t * 22) * 0.25 * S.stun;
   S.cabeza.rotation.x = -0.2 + S.baja * 0.3 + Math.sin(S.t * 0.7) * 0.04 * (quieto ? 1 : 0);
   // Cola: cae en reposo, se levanta con la velocidad y ondea con inercia
   const levanta = Math.min(1, rel * 1.4);
   S.cola.forEach((sg, i) => {
     // R2: curva creciente hacia la punta (látigo) con onda desfasada por tramo; nunca tres tramos alineados
-    sg.rotation.x = i === 0 ? -1.15 + levanta * 0.7 + Math.sin(w) * 0.12 * levanta : -0.22 * i - 0.08 + Math.sin(w - i * 1.1) * 0.26 * levanta;
+    sg.rotation.x = i === 0 ? -1.15 + levanta * 0.8 + Math.sin(w) * 0.22 * levanta : -0.22 * i - 0.08 + Math.sin(w - i * 1.1) * 0.4 * levanta;
     sg.rotation.y = Math.sin(S.t * (quieto ? 1.3 : 5) - i * 0.9) * (quieto ? 0.18 : 0.16) * (1 + i * 0.4);
   });
 }

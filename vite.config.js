@@ -1,1 +1,3 @@
-export default { base: './' };
+// `base` relativa para GitHub Pages. El complemento deja el código de la carrera bajándose en segundo plano mientras se está en el menú.
+const precarga = { name: 'precarga-carrera', transformIndexHtml: { order: 'post', handler: (html, ctx) => { const c = Object.values(ctx.bundle || {}).find(x => x.type === 'chunk' && x.name === 'game'); return c ? [{ tag: 'link', attrs: { rel: 'prefetch', href: './' + c.fileName, as: 'script', crossorigin: true }, injectTo: 'head' }] : []; } } };
+export default { base: './', plugins: [precarga], build: { chunkSizeWarningLimit: 900, rollupOptions: { output: { manualChunks: id => (id.includes('node_modules/three') ? 'three' : undefined) } } } };

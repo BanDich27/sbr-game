@@ -7,7 +7,7 @@ import { construirSuperficies } from './terrain.js';
 import { iaDe } from '../data/ia.js';
 import { recolocar } from './recovery.js';
 import { darTurbo, vmaxDe } from './flujo.js';
-import { usaConductor, conducir, hueco } from './conductor.js';
+import { usaConductor, conducir, hueco, esSombra } from './conductor.js';
 const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
 // IA de rivales. En las etapas sin camino conduce race/conductor.js; aquí quedan el ritmo, el sprint, los poderes, el combate y la conducción simple de la Arena y de las pistas con camino.
 export function initAi(r, opts = { dificultad: 'normal', etapa: 0 }) {
@@ -78,11 +78,11 @@ export function aiInput(r, race, player, dt = 1 / 60) {
   if (!C) porCamino(r, race, dt, D0);
   const D = D0, solo = r === player, gap = solo ? 0 : (r.t - player.t) * track.length - (C ? hueco(r, race, player) : 0);
   let dif = a.dif; if (!C) dif *= 1 - D.goma * 2.2 * Math.max(-1, Math.min(1, gap / 220));
-  else { const e = Math.max(-1, Math.min(1, gap / 75)); dif *= e > 0 ? 1 - D.frena * e : 1 - D.caza * e; } // afloja si se escapa de su hueco, aprieta si se queda: el pelotón va siempre cerca
+  else { const so = esSombra(r) && !solo, e = Math.max(-1, Math.min(1, gap / (so ? 45 : 75))); dif *= e > 0 ? 1 - D.frena * e : 1 - (so ? D.cazaSombra : D.caza) * e; } // afloja si se escapa de su hueco, aprieta si se queda: el pelotón va siempre cerca
   if (r.t > 0.88) dif *= 1 + D.goma * 0.6; // el último pique
   if (C) dif *= 1 + 0.012 * Math.sin(race.time * 0.21 + (a.fase ??= Math.random() * 6.3)); // nadie corre como un reloj
   const sprint = C ? esprinta(r, race, C, P, D) : esprintaCamino(r, race, P, D), vm = r.maxSpeed(C ? sprint : false) * dif * (P.cauto && Math.abs(a.giro) > 0.5 ? 0.93 : 1); // Mountain Tim frena en curvas cerradas
-  if (C && !solo) { const pegado = r.t < player.t && Math.hypot(r.x - player.x, r.z - player.z) < 28; r.ayuda = Math.min(pegado ? 1.08 : 1.28, Math.max(1, dif)); } // para remontar puede pasar de su tope, pero nunca adelanta como un misil en tu cara
+  if (C && !solo) { const pegado = r.t < player.t && Math.hypot(r.x - player.x, r.z - player.z) < 28; r.ayuda = Math.min(pegado ? 1.08 : esSombra(r) ? 1.42 : 1.3, Math.max(1, dif)); } // para remontar puede pasar de su tope, pero nunca adelanta como un misil en tu cara
   const target = C ? Math.min(vm, C.vMax) : vm;
   const op = race.stands.aiWants(r);
   // Retardo humano (1-4 s) tras salir del cooldown; el escudo reacciona al instante.

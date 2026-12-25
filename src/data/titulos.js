@@ -1,6 +1,7 @@
 // V7: títulos desbloqueables (logros, rango, pase, contratos). `ok(perfil, mesPase)` decide el desbloqueo.
 import { rangoDe, albumCompleto } from '../perfil.js';
 import { nivelPase } from '../pase.js';
+import { totalEstrellas, totalCoronas, TOPE } from '../estrellas.js';
 const logro = id => ({ ok: p => !!p.logros?.[id] });
 export const TITULOS = [
   { id: 'novato', texto: 'Novato del Steel Ball Run', ok: () => true },
@@ -16,6 +17,7 @@ export const TITULOS = [
   { id: 'golden', texto: 'Maestro de la Rotación', ...logro('golden') },
   { id: 'guardian', texto: 'Guardián del Cadáver', ok: p => albumCompleto(p) },
   { id: 'maestro_stand', texto: 'Maestro de Stand', ok: p => Object.values(p.maestria || {}).some(n => n >= 150) }, // Y8b: 150 usos útiles con un mismo Stand
+  { id: 'costa', texto: 'De costa a costa', ok: p => totalEstrellas(p.estrellas) >= TOPE }, { id: 'rey', texto: 'Rey del Oeste', ok: p => totalCoronas(p.estrellas) >= 7 },
   { id: 'pase10', texto: 'Veterano de temporada', ok: (p, mes) => nivelPase(p, mes) >= 10 },
   { id: 'pase20', texto: 'Rey de la temporada', ok: (p, mes) => nivelPase(p, mes) >= 20 },
 ];

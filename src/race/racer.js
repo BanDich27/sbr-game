@@ -43,7 +43,7 @@ export class Racer {
     // Salto (B3): por flanco, en suelo y con resistencia; en el aire casi no hay control.
     const aire = this.y > 0;
     if (input.salto && !aire && this.stamina > 0.08) { this.vy = this.mods.salto; this.y = 0.001; this.stamina -= 0.04 * (this.mods.costeSalto ?? 1); }
-    if (this.y > 0) { this.vy -= (this._vuelo ? 12 : 20) * dt; this.y += this.vy * dt; if (this.y <= 0) { this.y = 0; this.vy = 0; } }
+    if (this.y > 0) { this.vy -= (this._vuelo ? 12 : 20) * dt; this.y += this.vy * dt; if (this.y <= 0) { if (this.vy < -6.5) (this.flujo ||= []).push({ que: 'cae', k: Math.min(1, (-this.vy - 5) / 13) }); this.y = 0; this.vy = 0; } }
     const enAire = this.y > 0;
     if (enAire) input = { ...input, acel: 0, giro: input.giro * (this.vy > 6 || this.y > 3 ? 0.5 : 0.3) };
     const sprint = input.sprint && !this.cb.bloqueo && this.stamina > 0.02 && !this.exhausted && input.acel > 0;

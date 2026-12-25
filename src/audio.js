@@ -1,8 +1,11 @@
 // Audio procedural WebAudio: viento (ruido filtrado), galope (golpes sintetizados) y sonido de Stand. Sin assets.
 import { opts } from './options.js';
+import { Musica, intensidad, capasMusica } from './audio/musica.js';
+import { SR, SRB, CASCOS } from './audio/instrumentos.js';
+export { Musica, intensidad, capasMusica };
 export class Sfx {
   constructor() { this.ctx = null; this.next = 0; this.n = 0; this.musica = new Musica(this); }
-  reset() { this.n = 0; }
+  reset() { this.n = 0; this.musica.parar(true); this.musica.tema = null; }
   aplicar() { if (this.master) this.master.gain.value = opts.silencio ? 0 : opts.volumen; this.musica?.aplicar(); }
   retardo(fn, ms) { if (this.susp) return; this.timers = this.timers || new Set(); const id = setTimeout(() => { this.timers.delete(id); fn(); }, ms); this.timers.add(id); }
   suspender(v) { this.susp = !!v; if (v) this.musica?.parar(); if (v && this.timers) { this.timers.forEach(clearTimeout); this.timers.clear(); } try { v ? this.ctx?.suspend() : this.ctx?.resume(); } catch {} }
@@ -15,10 +18,23 @@ export class Sfx {
       const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
       const f = this.windF = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 500; f.Q.value = 0.6;
       const g = this.windG = ctx.createGain(); g.gain.value = 0;
-      this.master = ctx.createGain(); this.master.connect(ctx.destination); this.aplicar();
+      this.master = ctx.createGain(); if (ctx.createDynamicsCompressor) { const q = ctx.createDynamicsCompressor(); q.threshold.value = -16; q.knee.value = 14; q.ratio.value = 5; q.attack.value = 0.004; q.release.value = 0.18; this.master.connect(q); q.connect(ctx.destination); } else this.master.connect(ctx.destination); this.aplicar(); this.taller();
       src.connect(f); f.connect(g); g.connect(this.master); src.start();
     } catch { this.ctx = null; }
   }
+  // Muestras calculadas en segundo plano: cascos por superficie y sonidos del mundo
+  taller() {
+    this.mu = new Map(); const pide = []; for (const k in CASCOS) for (let v = 0; v < 3; v++) pide.push(['casco-' + k + v, 'casco', k, v]); for (const k of ['silbatoTren', 'traqueteo', 'aleteo']) pide.push([k, 'efecto', k]);
+    try { if (typeof Worker === 'undefined') return; this.obrero = new Worker(new URL('./audio/taller.js', import.meta.url), { type: 'module' }); this.obrero.onmessage = ({ data: [k, d, tipo] }) => { if (!d) return; const b = this.ctx.createBuffer(1, d.length, tipo === 'nota' || tipo === 'efecto' ? SR : SRB); b.getChannelData(0).set(d); this.mu.set(k, b); }; this.obrero.onerror = () => { this.obrero = null; }; this.obrero.postMessage(pide); } catch { this.obrero = null; }
+  }
+  pedir(lista) { const l = lista.filter(([k]) => !this.mu?.has(k) && !this.pedidas?.has(k)); if (!l.length) return; for (const [k] of l) (this.pedidas ||= new Set()).add(k); this.obrero?.postMessage(l); }
+  muestra(k, v = 0.3, tasa = 1, pan = 0, eco = false) { const b = this.mu?.get(k), c = this.ctx; if (!b || !c) return false; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = tasa; g.gain.value = v; s.connect(g); let o = g; if (pan && c.createStereoPanner) { o = c.createStereoPanner(); o.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(o); } if (eco) this._salida(o); else o.connect(this.master); s.start(); return s; }
+  // Cada pisada del caballo del jugador (la dispara la animación): el ritmo del galope es el de las patas
+  casco(fuerza, sup = 'tierra', pata = 0) { if (!this.ctx) return; this.conCascos = true; const t = this.ctx.currentTime; if (t - (this.tCasco || 0) < 0.03) return; this.tCasco = t; if (!this.muestra('casco-' + (CASCOS[sup] ? sup : 'tierra') + (Math.random() * 3 | 0), (0.16 + 0.26 * fuerza) * (pata % 2 ? 0.8 : 1) * (sup === 'nieve' ? 1.3 : 1), 0.92 + Math.random() * 0.16 + (pata < 2 ? 0.08 : 0), pata % 2 ? 0.12 : -0.12)) this.thump(); }
+  caida(k = 0.5) { if (!this.ctx) return; this.boom(0.28 + 0.3 * k, 0.28); this.soplo(1400, 300, 0.25, 0.2 * k, 'bandpass', 0.7, 0, 0.004); }
+  lanzador() { if (!this.ctx) return; this.soplo(260, 4200, 0.7, 0.5, 'bandpass', 0.8, 0, 0.05); this.soplo(5200, 1500, 0.9, 0.2, 'highpass', 0.7, 0.1); this.tono(180, 720, 0.55, 0.16, 'triangle'); this.boom(0.35, 0.35); }
+  tren() { if (!this.ctx) return; this.muestra('silbatoTren', 0.3, 1, 0, true); this.retardo(() => this.muestra('traqueteo', 0.42), 1500); this.retardo(() => this.muestra('silbatoTren', 0.34, 1.02, 0, true), 4200); }
+  bandada(ave) { if (!this.ctx) return; this.muestra('aleteo', ave ? 0.4 : 0.16); if (ave) for (let i = 0; i < 3; i++) this.retardo(() => this.tono(2100 + Math.random() * 900, 1500, 0.12, 0.05, 'triangle'), 60 + i * 130 * Math.random()); }
   thump() {
     const c = this.ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
     o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(50, t + 0.1);
@@ -74,8 +90,8 @@ export class Sfx {
   // Eventos de carrera: 'cuenta' (graves), 'ya' (agudo), 'meta' (fanfarria corta), 'cansancio' (grave).
   evento(tipo) {
     if (!this.ctx) return;
-    if (tipo === 'cuenta') this.beep(300, 0.2);
-    else if (tipo === 'ya') this.beep(900, 0.5);
+    if (tipo === 'cuenta') { this.tono(392, 392, 0.22, 0.2, 'triangle'); this.tono(784, 784, 0.16, 0.08, 'square'); this.boom(0.2, 0.18); }
+    else if (tipo === 'ya') { [523, 659, 784, 1047].forEach(f => this.tono(f, f, 0.7, 0.11, 'sawtooth')); this.boom(0.5, 0.5); this.soplo(6000, 2000, 0.6, 0.18, 'highpass', 0.6, 0, 0.004); }
     else if (tipo === 'meta') [523, 659, 784, 1047].forEach((f, i) => this.retardo(() => this.beep(f, 0.25, 0.2, 'triangle'), i * 120));
     else if (tipo === 'alerta') { this.beep(660, 0.08, 0.15, 'square'); this.retardo(() => this.beep(880, 0.08, 0.15, 'square'), 90); }
     else if (tipo === 'golpe') { this.beep(70, 0.1, 0.35, 'sawtooth'); }
@@ -101,81 +117,12 @@ export class Sfx {
   // speed en u/s; running: la carrera está en marcha; nStand: contador de activaciones del jugador
   update(speed, running, nStand, progreso = 0, etapa = 1) {
     if (!this.ctx) return;
-    this.musica.etapa = Math.max(0, Math.min(PATRONES.length - 1, etapa - 1)); this.musica.update(speed, progreso, running);
+    this.musica.etapa = Math.max(0, Math.min(6, etapa - 1)); this.musica.update(speed, progreso, running);
     const t = this.ctx.currentTime, v = running ? Math.max(0, speed) : 0;
-    this.windG.gain.setTargetAtTime(Math.min(0.25, v / 100), t, 0.1);
-    this.windF.frequency.setTargetAtTime(300 + v * 25, t, 0.1);
-    if (v > 2 && t >= this.next) { this.thump(); this.next = t + Math.max(0.12, 0.5 - v * 0.016); }
+    this.windG.gain.setTargetAtTime(Math.min(0.34, Math.pow(v / 34, 1.6) * 0.24), t, 0.15);
+    this.windF.frequency.setTargetAtTime(260 + v * 34, t, 0.15);
+    if (v > 2 && t >= this.next && !this.conCascos) { this.thump(); this.next = t + Math.max(0.12, 0.5 - v * 0.016); }
     if (nStand !== this.n) { this.n = nStand; if (!this.conPoderes) this.stand(); }
   }
 }
 
-// P7: música procedural por etapa (bombo, caja, bajo y arpegio final). Secuenciador con setInterval y notas programadas 100 ms por delante.
-const ESCALAS = [
-  { raiz: 82.41, i: [0, 2, 3, 5, 7, 8, 10] }, // 1 Mi menor
-  { raiz: 73.42, i: [0, 1, 3, 5, 7, 8, 10] }, // 2 Re frigio
-  { raiz: 55, i: [0, 2, 3, 5, 7, 8, 10] }, // 3 La menor
-  { raiz: 98, i: [0, 2, 4, 5, 7, 9, 11] }, // 4 Sol mayor
-  { raiz: 61.74, i: [0, 3, 5, 6, 7, 10, 12] }, // 5 Misisipi: blues (Si, escala de blues: 3ª menor, 4ª, b5, 5ª)
-  { raiz: 92.5, i: [0, 2, 4, 6, 7, 9, 11] }, // 6 Michigan: Fa# lidio, frío y abierto
-  { raiz: 110, i: [0, 2, 3, 5, 7, 9, 10] }, // 7 Nueva York: La dórico, marcha
-];
-// X9: cada etapa (0-6; 7 patrones) usa un patrón de grados distinto; las etapas 5-7 tienen el suyo propio
-const PATRONES = [[0, 0, 4, 0, 3, 0, 5, 4], [0, 2, 4, 0, 3, 1, 5, 4], [0, 0, 3, 0, 5, 0, 3, 2], [0, 4, 2, 4, 0, 4, 5, 3], [0, 0, 3, 0, 2, 0, 4, 3], [0, 2, 0, 3, 0, 4, 3, 0], [0, 4, 2, 4, 5, 4, 2, 4]];
-// Progresión de acordes (grados) y melodía silbada (4 compases × 4 tiempos; null = silencio) de cada etapa
-const PROGRESION = [[0, 5, 3, 4], [0, 1, 0, 6], [0, 5, 2, 6], [0, 3, 4, 0], [0, 3, 0, 4], [0, 1, 5, 4], [0, 3, 6, 4]];
-const _ = null, MELODIA = [[0, _, 2, 4, 5, 4, 2, _, 3, _, 5, 4, 4, _, 1, _], [0, 1, 4, _, 5, 4, 1, _, 0, 1, 3, 4, 1, _, 0, _], [4, _, 4, 2, 5, _, 4, _, 2, 4, 6, _, 4, _, 2, _], [0, 2, 4, 4, 5, 4, 3, _, 4, 4, 2, 1, 0, _, _, 2], [0, _, 3, 0, 4, 3, 2, _, 0, _, 3, 4, 5, 3, 0, _], [4, _, 6, _, 7, 6, 4, _, 5, _, 4, 2, 1, _, _, _], [0, 4, 4, 5, 3, _, 2, 3, 6, _, 5, 3, 4, _, 4, 4]];
-// Tensión del tramo final: 0 hasta el 85 % de la etapa y sube a 1 en la meta.
-export const intensidad = progreso => Math.max(0, Math.min(1, ((progreso || 0) - 0.85) / 0.15));
-// DD8: capas de la música según el estado (puro). estado: { progreso 0..1, rapida, aviso (aviso grande en pantalla) } → { arpegio, ducking (factor de volumen) }.
-export function capasMusica(estado = {}) {
-  const umbral = estado.rapida ? 0.75 : 0.8; // en la rápida el arpegio final entra antes (25 % finales)
-  return { arpegio: (estado.progreso || 0) > umbral, ducking: estado.aviso ? 0.5 : 1 }; // ducking −6 dB durante los avisos grandes
-}
-export class Musica {
-  constructor(sfx) { this.sfx = sfx; this.bus = null; this.id = null; this.paso = 0; this.sig = 0; this.bpm = 120; this.vel = 0; this.progreso = 0; this.etapa = 0; this.activa = false; this.intenso = false; }
-  aplicar() { if (this.bus) this.bus.gain.value = opts.silencio ? 0 : (opts.musica ?? 0.5) * (this.duck ?? 1); }
-  // DD8: contexto de la carrera cada frame: ducking suave (0.6 s) y arpegio según la fase
-  contexto(estado) { this.capas = capasMusica(estado); const d = this.capas.ducking; if (this.bus && d !== this.duck) { this.duck = d; const c = this.sfx.ctx; if (c) this.bus.gain.setTargetAtTime(opts.silencio ? 0 : (opts.musica ?? 0.5) * d, c.currentTime, 0.2); } }
-  // DD8: acorde breve al ponerse 1.º y golpe de platillo al usar la definitiva
-  evento(tipo) {
-    const c = this.sfx.ctx; if (!c || !this.bus) return; const t = c.currentTime, E = ESCALAS[this.etapa];
-    if (tipo === 'primero') for (const m of [1, 1.25, 1.5]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = E.raiz * 2 * m; g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.7); o.connect(g); g.connect(this.bus); o.start(t); o.stop(t + 0.75); }
-    if (tipo === 'definitivo') { const len = Math.floor(c.sampleRate * 0.9), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); src.buffer = buf; f.type = 'highpass'; f.frequency.setValueAtTime(6000, t); f.frequency.exponentialRampToValueAtTime(900, t + 1); g.gain.value = 0.35; src.connect(f); f.connect(g); g.connect(this.bus); src.start(t); }
-  }
-  // etapa: id 1..7 de la etapa; llamar tras sfx.start()
-  iniciar(etapa) {
-    const c = this.sfx.ctx; this.etapa = Math.max(0, Math.min(PATRONES.length - 1, (etapa || 1) - 1)); if (!c || this.id) return;
-    this.bus ||= (() => { const g = c.createGain(); g.connect(this.sfx.master); return g; })(); this.aplicar();
-    this.sig = c.currentTime + 0.1; this.paso = 0; this.activa = true;
-    this.id = setInterval(() => this.tick(), 25);
-  }
-  parar() { if (this.id) clearInterval(this.id); this.id = null; this.activa = false; }
-  // velocidad del jugador y progreso 0..1 de la etapa; ajusta el tempo (110-150 BPM) con suavizado
-  update(speed, progreso, running) { this.vel = Math.max(0, speed || 0); this.progreso = progreso || 0; if (!running && this.activa) this.parar(); else if (running && !this.activa && this.sfx.ctx) this.iniciar(this.etapa + 1); }
-  tick() {
-    const c = this.sfx.ctx; if (!c || !this.activa) return;
-    if (this.sig < c.currentTime) this.sig = c.currentTime; // tras un retraso largo (pestaña en segundo plano) no se programa una ráfaga
-    while (this.sig < c.currentTime + 0.1) {
-      this.bpm += (110 + 40 * Math.min(1, this.vel / 30) + (this.intenso ? 20 : 0) + 10 * intensidad(this.progreso) - this.bpm) * 0.05;
-      this.nota(this.paso, this.sig); this.sig += 60 / this.bpm / 2; this.paso = (this.paso + 1) % 8; if (this.paso === 0) this.compas = ((this.compas || 0) + 1) % 16;
-    }
-  }
-  nota(p, t) {
-    const c = this.sfx.ctx, E = ESCALAS[this.etapa], grado = n => E.raiz * Math.pow(2, (E.i[n % 7] + 12 * Math.floor(n / 7)) / 12);
-    const osc = (tipo, f, v, d, filtro) => { const o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(this.bus); o.start(t); o.stop(t + d + 0.02); return o; };
-    // Banda del Oeste: bombo, caja y charles de ruido, bajo que sigue la progresión, guitarra punteada, palmas de rasgueo y silbido
-    const k = this.compas || 0, prog = PROGRESION[this.etapa % PROGRESION.length][k % 4], ruido = (v, d, frec, tipo = 'highpass', filtroQ = 0.7) => { if (!c.createBufferSource || !c.createBiquadFilter) return; const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); this._r ||= (() => { const q = c.createBuffer(1, c.sampleRate, c.sampleRate), x = q.getChannelData(0); for (let n = 0; n < x.length; n++) x[n] = Math.random() * 2 - 1; return q; })(); src.buffer = this._r; f.type = tipo; f.frequency.value = frec; f.Q.value = filtroQ; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); src.connect(f); f.connect(g); g.connect(this.bus); src.start(t, Math.random() * 0.5); src.stop(t + d + 0.02); };
-    const cuerda = (f, v, d = 0.5, desfase = 0) => { if (!c.createBiquadFilter) return; const tt = t + desfase, o = c.createOscillator(), o2 = c.createOscillator(), fl = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f * 2.003; fl.type = 'lowpass'; fl.frequency.setValueAtTime(f * 9, tt); fl.frequency.exponentialRampToValueAtTime(f * 1.6, tt + d * 0.7); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(v, tt + 0.006); g.gain.exponentialRampToValueAtTime(0.001, tt + d); o.connect(fl); o2.connect(fl); fl.connect(g); g.connect(this.bus); o.start(tt); o2.start(tt); o.stop(tt + d + 0.02); o2.stop(tt + d + 0.02); };
-    if (p === 0 || p === 4 || (p === 5 && k % 2)) { const o = osc('sine', 110, 0.55, 0.17); o.frequency.exponentialRampToValueAtTime(42, t + 0.12); }
-    if (p === 2 || p === 6) { ruido(0.2, 0.13, 1700, 'bandpass'); osc('triangle', 185, 0.16, 0.08); }
-    ruido(p % 2 ? 0.035 : 0.06, 0.035, 7500); if (p % 2 === 0) ruido(0.03, 0.02, 2600, 'bandpass', 6); // charles y cascos
-    osc('triangle', grado(prog + (p === 6 ? 4 : p === 3 ? 2 : 0)), p % 2 ? 0.16 : 0.32, 0.2);
-    if (p === 2 || p === 6 || (p === 7 && k % 4 === 3)) [0, 2, 4].forEach((n, q) => cuerda(grado(prog + n + 7), 0.05, 0.22, q * 0.012)); // rasgueo a contratiempo
-    cuerda(grado(prog + 14 + PATRONES[this.etapa][p % 8] % 7), p % 2 ? 0.035 : 0.055, 0.35); // punteo
-    if (k >= 4 && k % 8 >= 4) { const n = MELODIA[this.etapa % MELODIA.length][(k % 4) * 4 + (p >> 1)]; if (p % 2 === 0 && n !== null && n !== undefined) { const f = grado(n + 14) * 2, o = osc('sine', f * 0.97, 0.075, 0.5); o.frequency.exponentialRampToValueAtTime(f, t + 0.05); const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 5.5; lg.gain.value = f * 0.008; l.connect(lg); if (o.frequency.setValueAtTime) lg.connect(o.frequency); l.start(t); l.stop(t + 0.52); } } // silbido
-    if (this.intenso) osc('sawtooth', grado(5 + (p % 3)) * 2, 0.06, 0.1); // T6: capa extra en el duelo final
-    if (intensidad(this.progreso) > 0) { if (p % 2 === 0) { const o = osc('sine', 55, 0.35 * intensidad(this.progreso) + 0.1, 0.12); o.frequency.exponentialRampToValueAtTime(38, t + 0.12); } if (p === 0) osc('sawtooth', E.raiz, 0.08, 0.5); } // X9: tensión final: bombo en negras y nota pedal grave
-    if (this.capas ? this.capas.arpegio : this.progreso > 0.8) osc('square', grado(7 + ((p * 2) % 5)) * 2, 0.05, 0.12);
-  }
-}

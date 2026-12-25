@@ -3,14 +3,38 @@
 <head>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23c0182a'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23ffd34a'/%3E%3C/svg%3E">
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d1526" />
+  <meta name="description" content="Fan game 3D sin ánimo de lucro: carreras a caballo de costa a costa con poderes, derrapes y atajos. Se juega en el navegador, en PC o móvil." />
   <title>Steel Ball Run - Fan Game</title>
+  <link rel="preload" href="/fonts/rye.woff2" as="font" type="font/woff2" crossorigin />
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: sans-serif; }
-    #hud { position: fixed; top: 10px; left: 10px; color: #fff; text-shadow: 0 0 4px #000; }
+    @font-face{font-family:Rye;src:url(/fonts/rye.woff2) format('woff2');font-display:swap}
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #1d1526; font-family: sans-serif; }
+    /* Pantalla de carga: se ve al instante, antes de bajar el juego. Solo transform/opacity: no se para aunque el navegador esté ocupado. */
+    #carga{position:fixed;inset:0;z-index:99;overflow:hidden;color:#fff6e2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;background:linear-gradient(#3a1f4a 0,#8a3a4a 38%,#e8804a 66%,#ffc86a 78%);transition:opacity .45s;font:600 17px/1.3 'Barlow Condensed','Arial Narrow',system-ui,sans-serif}
+    #carga.fuera{opacity:0;pointer-events:none}#carga h1{font:400 clamp(34px,8vw,76px)/1 Rye,Georgia,serif;margin:0;color:#ffc93c;text-shadow:0 5px 0 #0008;z-index:2}#carga h2{font:400 clamp(19px,3.6vw,32px)/1.1 Rye,Georgia,serif;margin:0;text-shadow:0 3px 0 #0008;z-index:2;min-height:1.1em}
+    #carga .sol{position:absolute;left:50%;top:44%;width:min(70vw,440px);height:min(70vw,440px);margin-left:max(-35vw,-220px);border-radius:50%;background:radial-gradient(circle,#ffe9a0 0 46%,#ffd06a 47% 62%,#ffd06a00 70%)}
+    #carga .s{position:absolute;left:-10%;width:320%;bottom:0;height:34%;background-repeat:repeat-x;background-size:25% 100%;animation:cgS 14s linear infinite}#carga .s.a{bottom:12%;height:30%;animation-duration:30s;opacity:.85}@keyframes cgS{to{transform:translateX(-25%)}}
+    #carga .cab{position:absolute;left:50%;bottom:21%;width:170px;height:112px;margin-left:-85px;animation:cgC .46s ease-in-out infinite alternate;transform-origin:50% 70%}@keyframes cgC{from{transform:translateY(5px) rotate(4deg)}to{transform:translateY(-15px) rotate(-5deg)}}#carga .cab g{transform-box:fill-box;transform-origin:50% 0;animation:cgP .46s ease-in-out infinite alternate}#carga .cab g.d{animation-name:cgQ}@keyframes cgP{from{transform:rotate(38deg)}to{transform:rotate(-34deg)}}@keyframes cgQ{from{transform:rotate(-40deg)}to{transform:rotate(30deg)}}
+    #carga .pie{position:absolute;left:0;right:0;bottom:22px;padding:0 20px;z-index:2;text-shadow:0 2px 0 #000a}#carga .bar{width:min(360px,72vw);height:12px;margin:0 auto 12px;border-radius:9px;background:#0008;overflow:hidden;box-shadow:0 0 0 3px #1d1526}#carga .bar i{display:block;height:100%;width:100%;transform:scaleX(.06);transform-origin:0 0;background:linear-gradient(90deg,#ff9a2a,#ffc93c);transition:transform .5s}
+    #carga p{margin:0;font-size:clamp(15px,2vw,19px)}#carga .tx{position:absolute;top:9%;left:0;right:0;display:grid;gap:8px;padding:0 14px}
   </style>
 </head>
 <body>
+  <div id="carga"><div class="sol"></div><div class="s a"></div><div class="s"></div>
+    <svg class="cab" viewBox="0 0 170 112" fill="#1d1526"><g class="d"><path d="M46 62h10l-2 26 4 22H46l-3-20z"/></g><g><path d="M54 62h11l1 24-5 24H49l3-24z" opacity=".75"/></g><g><path d="M106 62h10l4 24-3 24h-11l1-22z"/></g><g class="d"><path d="M112 60h10l7 24 2 24h-11l-3-20z" opacity=".75"/></g><path d="M40 40q-16-6-26 14 0 14-8 20 20-4 26-24zM38 40h74l24-24 12-2 14 16-6 8-14-4-10 22-8 10H50q-14-2-12-26z"/><path d="M72 40l4-20-8-2V6h22v14l-6 2 10 10 14 2v5l-18-1-4 6 2 20h-9l-4-20zM60 5h38v4H60zM70 0h18v6H70z"/></svg>
+    <div class="tx"><h1>STEEL BALL RUN</h1><h2 id="cg-t"></h2></div><div class="pie"><div class="bar"><i id="cg-b"></i></div><p id="cg-c"></p></div></div>
+  <script>
+    (function () {
+      var g = function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, E = ['Playa de San Diego', 'Desierto de Arizona', 'Montañas Rocosas', 'Grandes Llanuras', 'Río Misisipi', 'Lago Michigan', 'Nueva York'], m = g('sbrModo') || 'campeonato', e = 0;
+      try { e = m === 'campeonato' ? (JSON.parse(g('sbrCamp') || '{}').etapaActual || 0) : +(g('sbrEtapa') || 0); } catch (x) {}
+      var C = ['Gira y mantén saltar para derrapar. Suelta con chispas moradas: es el mejor turbo.', 'Pegarte detrás de un rival te da rebufo… y luego un empujón.', 'Las puertas rojas son estrechas, pero esconden turbo y herraduras.', 'Los géiseres y remolinos te mandan por los aires. Gira en el aire para caer con turbo.', 'Cada herradura te hace un poco más rápido. Con 10 vas a tope.', 'Saltar no frena nunca. Una valla limpia da turbo.', 'Encadena derrapes, saltos y adelantamientos: el combo llena tu definitivo.', 'Galopar no cansa al caballo: solo el esprint gasta la barra verde.', 'Pulsa saltar justo antes del «¡YA!» para salir disparado.', 'Con turbo puedes apartar a los rivales de un empujón.', 'Dentro de los túneles siempre hay una tira de turbo.', 'En el agua se va más lento, salvo que entres con turbo.', 'Ganar en Difícil pone una corona en esa etapa del mapa.'];
+      document.getElementById('cg-t').textContent = g('sbrPlayer') ? (m === 'arena' ? 'Arena de Stands' : E[e] || '') : 'De costa a costa a caballo'; document.getElementById('cg-c').textContent = C[Math.random() * C.length | 0];
+      var s = function (c, d) { return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" preserveAspectRatio="none"><path fill="' + c + '" d="' + d + '"/></svg>') + '")'; }, S = document.querySelectorAll('#carga .s'); S[0].style.backgroundImage = s('#a8503f', 'M0 100V60h30V26h70v34h40V44h26v-20h44v36h50V50h44V30h36v40h60v-4h0v34z'); S[1].style.backgroundImage = s('#4a2238', 'M0 100V46q50-22 100-6t100 4 100-8 100 10v54z');
+      var n = 0.06; window.__prog = function (p) { n = Math.max(n, p); var b = document.getElementById('cg-b'); if (b) b.style.transform = 'scaleX(' + n + ')'; }; window.__listo = function () { window.__prog(1); var c = document.getElementById('carga'); if (!c || c.className) return; c.className = 'fuera'; setTimeout(function () { c.remove(); }, 600); };
+    })();
+  </script>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

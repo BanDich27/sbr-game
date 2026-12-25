@@ -352,14 +352,15 @@ function animarGLB(g, p, ph, v, dt, giro, vmax, est, k) {
     const bl = p.horse.userData.bl;
     if (bl) animarCaballoBloque(p.horse, rel, dt, est);
     const bob = est?.aire ? 0.25 : rel > 0.5 ? 0.12 : rel > 0.04 ? 0.05 : 0;
-    p.rider.position.y = p.riderY + (bl ? bl.cuerpo.position.y : Math.abs(Math.sin(ph)) * bob);
-    A.lean += (0.35 * Math.min(1, Math.max(0, (rel - 0.8) / 0.4)) - A.lean) * Math.min(1, dt * 6);
-    A.side += (-giro * 0.25 - A.side) * Math.min(1, dt * 6);
+    const wB = bl ? 6.283 * bl.c : 0, gal = rel > 0.5 && !est?.aire ? Math.min(1, rel) : 0;
+    p.rider.position.y = p.riderY + (bl ? bl.cuerpo.position.y * 1.25 + (0.5 - 0.5 * Math.cos(wB + 0.3)) * 0.12 * gal : Math.abs(Math.sin(ph)) * bob); // el jinete se levanta en los estribos con cada tranco
+    A.lean += ((est?.aire ? 0.16 : 0.12 * gal + 0.34 * Math.min(1, Math.max(0, (rel - 0.9) / 0.35))) + Math.sin(wB - 0.5) * 0.09 * gal - A.lean) * Math.min(1, dt * 12);
+    A.side += (-giro * 0.34 - A.side) * Math.min(1, dt * 7);
     const pose = est?.pose ? { brazo: [-0.15, 0.05], esfera: [0.05, 0.2], felina: [0.3, 0] }[est.pose] || [0.15, 0] : [0, 0];
     A.px += (pose[0] - A.px) * Math.min(1, dt * 12); A.pz += (pose[1] - A.pz) * Math.min(1, dt * 12);
     p.rider.rotation.x = A.lean + A.px; p.rider.rotation.z = A.side + A.pz;
     if (R) { // manos que siguen el cabeceo del caballo (adelante/atrás con el galope) y torso que acompaña
-      const n = Math.sin(ph * 2) * bob * 1.2;
+      const n = bl ? Math.sin(wB - 0.8) * 0.3 * gal : Math.sin(ph * 2) * bob * 1.2;
       girar(R.UpperArmR, P[0] * f - n, P[1] * f, P[2] * f); girar(R.LowerArmR, P[3] * f);
       girar(R.UpperArmL, P[4] * f - n, P[5] * f, P[6] * f); girar(R.LowerArmL, P[7] * f);
       girar(R.Chest, P[8] * f + n * 0.5, P[9] * f); girar(R.Head, -n * 0.5, A.cab);

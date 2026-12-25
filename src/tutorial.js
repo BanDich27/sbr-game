@@ -21,7 +21,7 @@ const STAND_APUNTA = {
   melee: 'E: tu Stand. Pulsa para enganchar al rival más cercano.',
 };
 // R8: Stands cuyo E no encaja con el texto genérico de su rol.
-const STAND_ID = { cream_starter: 'E: tu Stand. Sella tus heridas y aguanta; Q deja una nube de carne.' };
+const STAND_ID = { cream_starter: 'E: chorro de carne. Te cura y pega al suelo a los de delante.', hey_ya: 'E: ánimos con suerte. Q: chuta una piedra que estalla.', veterano: 'E: dos caballos fantasma te abren paso.' };
 export function textoConsejo(id, rol, apunta, standId) { if (id !== 'stand') return CONSEJOS[id]; if (STAND_ID[standId]) return STAND_ID[standId]; return (apunta ? STAND_APUNTA[rol] : STAND_ROL[rol]) || CONSEJOS[id]; }
 // e: { tiempo, obstaculoBajo, rivalEnCono, standListo, usoE, rivalCerca, pozoCerca, stamina }
 export function siguienteConsejo(e, vistos = []) {

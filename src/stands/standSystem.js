@@ -1,7 +1,7 @@
 import { STANDS, TECNICAS } from '../data/stands.js';
 import { robarParte, tienePoder, esParry, PARRY } from '../race/combate.js';
 import { darTurbo } from '../race/flujo.js';
-import { desplegar, pasoArsenal, pasoEntes, trasImpacto, guiar, premioDerribo, rivalDelante, tieneArs, blancos } from './arsenal.js';
+import { desplegar, onda, pasoArsenal, pasoEntes, trasImpacto, guiar, premioDerribo, rivalDelante, tieneArs, blancos } from './arsenal.js';
 // Sistema de Stands/técnicas (sin Three.js). Spec: docs/specs/stands.md.
 // Cada corredor: r.st = {id, def, cd, efectos:[{tipo, restante, ...}]}; r.fx = multiplicadores derivados.
 const VEL_PROYECTIL = 60;
@@ -237,9 +237,10 @@ export class StandSystem {
           if (p.manejoMult) this.add(t, { tipo: 'turn', restante: p.dur, v: p.manejoMult });
         }
         this.events.push({ tipo: 'impacto', racer: t, por: p.owner, def: p.def });
+        if (p.piedra) onda(this, p.owner, p.piedra, 0.5, { x: t.x, z: t.z, slot: p.slot ?? 0 });
         return trasImpacto(this, p, t);
       }
-      if (p.recorrido >= p.alcance && !p.regresa) { if (!p.dados) { this.events.push({ tipo: 'fallo', racer: p.owner }); if (p.owner.combo) p.owner.combo.n = 0; } if (p.bumeran) { p.regresa = 3; p.presa = null; return true; } return false; }
+      if (p.recorrido >= p.alcance && !p.regresa) { if (!p.dados && !p.piedra) { this.events.push({ tipo: 'fallo', racer: p.owner }); if (p.owner.combo) p.owner.combo.n = 0; } if (p.bumeran) { p.regresa = 3; p.presa = null; return true; } return false; }
       return true;
     });
     this.trampas = this.trampas.filter(tr => { // J2: nube de carne

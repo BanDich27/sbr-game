@@ -461,6 +461,7 @@ function start() {
     if (modo === 'arena' && ['derribo', 'golpe', 'onda'].includes(t)) gradas?.animar?.(1);
     if (t === 'derribo') { const n = nombreDerribo(e.n); if (n) cine.letrero(n, e.n === 1 ? nombreCorto(r.def) : ''); sfx.poder?.('derribo', 1, e.n); if (!opts.reducirDestellos) { show.sacudir(0.35 + 0.1 * e.n); if (e.n >= 3) post.impacto(paleta[0], 1); } return; }
     if (t === 'onda') { if (Math.hypot(e.x - player.x, e.z - player.z) < 60) { sfx.poder?.('onda', r === player ? 1 : 0.5); if (!opts.reducirDestellos) { post.onda(e.x, alt(e.x, e.z) + 1, e.z, camera, 0.75); show.sacudir(r === player ? 0.45 : 0.25); } } return; }
+    if (t === 'chorro') { if (r === player || Math.hypot(r.x - player.x, r.z - player.z) < 40) { sfx.poder?.('trampa', r === player ? 1 : 0.4); if (r === player && !opts.reducirDestellos) show.sacudir(0.2); } return; }
     if (t === 'ruleta') { if (r === player) { cine.letrero(PREMIOS_RULETA[e.premio][0]); sfx.poder?.('ruleta'); } return; }
     if (t === 'atrapa') { if (r === player) { chico('¡Atrapada!'); sfx.poder?.('atrapa'); } return; }
     if (t === 'rebote') { sfx.poder?.('rebote', 0.7); return; }

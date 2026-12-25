@@ -50,6 +50,11 @@ export function desplegar(S, r, ef, slot) {
   if (ef.pisoton) pon({ que: 'pisoton', t: ef.pisoton.t ?? ef.duracion ?? 4, cada: ef.pisoton.cada, acc: ef.pisoton.cada * 0.5, r: ef.pisoton.r, stun: ef.pisoton.stun, slot });
   if (ef.onda) pon({ que: 'ondaFin', t: ef.duracion ?? 1, r: ef.onda.r, stun: ef.onda.stun, slot, extra: 0 });
   if (ef.ondaYa) onda(S, r, ef.ondaYa.r, ef.ondaYa.stun, { slot, empuje: 4 });
+  if (ef.chorro) { // carne a presión hacia delante: pega a los `n` primeros que pille en el cono
+    const no = new Set(); for (let i = 0; i < ef.chorro.n; i++) { const o = rivalDelante(S, r, ef.chorro.r, 0.6, r.x, r.z, H, no); if (!o) break; no.add(o); if (golpeArea(S, r, o, ef.chorro.stun, 0.5, slot) && !o.jefe) S.add(o, { tipo: 'speedMult', restante: 1.6, v: 0.7 }); }
+    S.events.push({ tipo: 'chorro', racer: r, h: H, alcance: ef.chorro.r, dio: [...no] });
+  }
+  if (ef.piedra) S.proyectiles.push({ slot, id: r.st.id, piedra: ef.piedra.r, rebotes: 0, presa: rivalDelante(S, r, ef.piedra.alcance, 0.62), suave: true, owner: r, x: r.x + sn, z: r.z + cs, vx: sn * 55, vz: cs * 55, recorrido: 0, alcance: ef.piedra.alcance, radio: 1.6, stun: ef.piedra.stun });
   if (ef.estela) pon({ que: 'estela', t: 0.35 * ef.estela.n, acc: 0, slot });
   if (ef.coloso) S.entes.push({ que: 'coloso', owner: r, x: r.x + sn * 9, z: r.z + cs * 9, h: H, v: Math.max(18, r.speed) + 13, t: ef.coloso.t, vida: ef.coloso.t, r: ef.coloso.r, dados: new Map(), slot, giro: 0 });
   if (ef.tornado) S.entes.push({ que: 'tornado', owner: r, x: r.x + sn * 16, z: r.z + cs * 16, h: H, v: Math.max(16, r.speed) + 6, t: ef.tornado.t, vida: ef.tornado.t, r: ef.tornado.r, dados: new Map(), slot, giro: 0 });

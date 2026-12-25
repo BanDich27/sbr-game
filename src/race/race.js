@@ -15,6 +15,7 @@ import { construirPartes } from './terrain.js';
 import { TECNICAS } from '../data/stands.js';
 import { reiniciarFlujo, salir, pasoRebufo, estilo, darTurbo, perderHerraduras, romperCombo } from './flujo.js';
 import { Piezas, piezasDe } from './piezas.js';
+import { Momentos } from './momentos.js';
 import { pasoRampas } from './bordes.js';
 import { olvidar } from './conductor.js';
 // Tiempo estimado de llegada de un corredor que no ha terminado (spec: Resultados justos).
@@ -40,6 +41,7 @@ export class Race {
     this.partes = construirPartes(track.stage, track); // X8 (tras el relieve y el campo)
     this.piezas = new Piezas(this); // rutas con herraduras, vallas, rampas y turbos
     this.obstaculos = generarObstaculos(track.stage, track);
+    this.momentos = new Momentos(this);
     this.rampas = track.stage.rampas === false ? [] : track.sinCamino && track.rampas ? track.rampas : [...generarRampas(track.stage, track), ...this.piezas.P.rampas]; // W5 + las de las rutas
     if (!track.sinCamino) this.obstaculos = this.obstaculos.filter(o => !this.rampas.some(q => Math.hypot(o.x - q.x, o.z - q.z) < 9 + o.r)); this.obstaculos.decor = track.stage.decor; this.rejilla = new Rejilla(this.obstaculos); // QA-106: nada sobre las rampas
   }
@@ -81,7 +83,7 @@ export class Race {
       this.stands.update(dt);
       actualizarCombate(this, dt); this.jefe?.update(dt);
       this.racers.forEach((r, i) => { r.cb.bloqueo = !!inputs[i]?.bloqueo && !r.fx.stun && !r.finished; if (inputs[i]?.golpe) golpear(this, r); if (inputs[i]?.dash !== undefined && inputs[i].dash !== null) iniciarDash(r, inputs[i].dash); });
-      this.hazards.update(dt); this.zonas.update(dt);
+      this.hazards.update(dt); this.zonas.update(dt); this.momentos.update(dt);
       this.racers.forEach((r, i) => { if (inputs[i]?.stand && !r.finished) this.stands.activar(r); if (inputs[i]?.mov && !r.finished) this.stands.activar(r, inputs[i].mov); });
     }
     this.racers.forEach((r, i) => {

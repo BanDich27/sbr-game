@@ -275,3 +275,8 @@ En Relevos no corren Ringo ni Blackmore (jefes de Stand sin bando): los 9 corred
 - 2026-12-24 (IA): Los rivales siguen líneas trazadas sobre las rutas de `piezas.js`, no el campo de distancias. El ritmo se regula con `frena`/`caza` por dificultad: cada uno busca un hueco respecto al jugador y los huecos se cierran al final. Pegados por detrás no pasan del +8 % para que no adelanten como misiles.
 - 2026-12-24 (IA): Se quitó el seguimiento del campo en las etapas sin camino; queda una conducción simple para la Arena y las pistas con camino de los tests.
 - 2026-12-24 (salida): La salida perfecta da un empujón (27 % de la velocidad y +10 % durante 1 s), no un turbo de nivel 2.
+- 2026-12-25 (noche del jefe): Saltar ya casi no frena (rozamiento en el aire 0,08): las rampas y géiseres tienen que ser premio, no castigo.
+- 2026-12-25 (rivales): Dos o tres rivales hacen de «sombra» del jugador (`conductor.js`): si vas primero, siempre oyes cascos detrás. No pasan del ritmo de su dificultad.
+- 2026-12-25 (estrellas): 3 estrellas por etapa (acabar / podio / ganar) y corona en Difícil, como motivo para repetir; sin moneda nueva.
+- 2026-12-25 (momentos): Cada etapa tiene un momento propio. Avalancha y estampida solo frenan (nada tira al jinete) y se disparan una vez, en el tramo más largo sin cruces.
+- 2026-12-25 (clima): La etapa que llueve empieza en tormenta y escampa a mitad con arcoíris. La lluvia ya no pinta la etapa de gris.

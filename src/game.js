@@ -49,7 +49,8 @@ import { activarSanto, santoListo } from './race/combate.js';
 import { varianteDe } from './data/vestuario.js';
 import { crearGrabador, grabar, muestra, rango, muestraFantasma } from './race/grabacion.js';
 import { SPRINT_T } from './race/sprints.js';
-import { llueve, gris } from './data/clima.js';
+import { llueve } from './data/clima.js';
+import { TORMENTA, Lluvia } from './render/atmosfera.js';
 import { crearRetos, actualizarReto, cobrarReto, TIPOS } from './race/retos.js';
 import { crearEliminatoria, CONTROLES } from './race/eliminatoria.js';
 import { ORDEN as ORDEN_JEFES, estadoJefes } from './race/carreraJefes.js';
@@ -73,6 +74,7 @@ import { Acabado } from './render/post.js';
 import { Gradas, GradasArena } from './render/gradas.js';
 import { Cine, retrato } from './ui/cine.js';
 import { HudPoderes, slotE } from './ui/hudPoderes.js';
+import { LETRERO } from './race/momentos.js';
 import { nombreDerribo, PREMIOS_RULETA } from './stands/arsenal.js';
 import { materialAgua } from './render/agua.js';
 import { HudFlujo } from './ui/hudFlujo.js';
@@ -108,9 +110,10 @@ const semillaRapida = retoInfo ? retoInfo.semilla : (() => { try { const v = +se
 const stage = modo === 'arena' ? etapaArena(STAGES[Math.min(camp.etapaActual, STAGES.length - 1)]) : modo === 'rapida' ? tramoRapido(STAGES[Math.min(camp.etapaActual, STAGES.length - 1)], semillaRapida) : STAGES[Math.min(camp.etapaActual, STAGES.length - 1)]; // W7: la arena es un círculo con el decorado de la etapa
 const scene = new THREE.Scene();
 const lluvia = llueve(stage, fechaHoy()) && modo !== 'contrarreloj'; // V6 (Contrarreloj sin clima: récords comparables)
-const cieloE = lluvia ? gris(stage.cielo, 0.55) : stage.cielo;
+const cieloE = lluvia ? TORMENTA.bajo : stage.cielo; let escampa = false;
 scene.background = new THREE.Color(cieloE);
 scene.fog = new THREE.Fog(cieloE, 60, 260);
+const cieloLimpio = new THREE.Color(stage.cielo), suave = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const tormentaCol = new THREE.Color(0xc8a060), cieloCol = new THREE.Color(cieloE); let tormentaAviso = false;
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 2000);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -220,7 +223,7 @@ function aviso(txt, prio = 1) { cola.pedir(txt, { prio, dur: 1.1, capa: 'secunda
 function pintaAvisos(dt) {
   const cuenta = !!hud.cnt.textContent, t = cola.paso(cuenta ? 0 : dt).secundario, grande = !!(hud.shout.textContent || cuenta); // BB1: mientras se ve la cuenta atrás / «¡YA!» la cola secundaria espera (no se pierde)
   if (t) avisoEl.textContent = t;
-  consejoEl.style.visibility = innerHeight > innerWidth && grande ? 'hidden' : 'visible'; // BB1: en vertical el consejo se oculta con un aviso grande
+  consejoEl.style.visibility = (innerHeight > innerWidth && grande) || (innerHeight <= innerWidth && cine.ocupado) ? 'hidden' : 'visible'; // BB1: en vertical el consejo se oculta con un aviso grande
   avisoEl.style.opacity = t && !cuenta && race?.state !== 'resultados' ? 1 : 0; // R3: sin avisos sobre los resultados
   const bajo = innerHeight < 500, b0 = innerHeight > innerWidth ? 'max(27%, 200px)' : '22%'; avisoEl.style.top = grande ? (bajo ? `calc(${b0} + 12vh)` : `calc(${b0} + min(96px, 14vh))`) : b0; avisoEl.style.fontSize = grande ? (bajo ? '20px' : '26px') : (bajo ? '28px' : '40px'); // X13: offsets relativos al alto; R9: en vertical, por debajo del objetivo (no se pisan)
 }
@@ -280,7 +283,7 @@ document.addEventListener('visibilitychange', clearKeys);
 let saltoPulse = false, fbNoListo = -9, fbSprint = false, fbSprintT = -9;
 const input = { acel: 0, giro: 0, sprint: false, stand: false };
 
-const sfx = new Sfx(); const ambiente = new Ambiente(sfx, stage); let show = null, derrapando = false; const hf = new HudFlujo(); // BB7: ambiente sonoro por bioma
+const sfx = new Sfx(); const ambiente = new Ambiente(sfx, stage, lluvia); let show = null, derrapando = false; const hf = new HudFlujo(); // BB7: ambiente sonoro por bioma
 const dust = new Dust(scene, stage.suelo), dustCampo = new Dust(scene, new THREE.Color(stage.suelo).multiplyScalar(0.85).getHex(), 60), splash = new Dust(scene, 0xcfe8ff, 60, 2.4); // P1: polvo por terreno y salpicaduras
 const chispas = new Dust(scene, 0xffd060, 48, 2.2); // X4: chispas del golpe cuerpo a cuerpo
 const polvo = (r) => { if ((opts.reducirDestellos || esBaja()) && Math.random() < 0.5) return; const t = r.terreno?.tipo; if (t === 'agua') { if (r.speed > 4) { splash.emit(r.x, r.z, r.heading, 0.2 + r.suelo, 0.8); splash.emit(r.x, r.z, r.heading, 0.2 + r.suelo, -0.8); } } else (t === 'campo' ? dustCampo : dust).emit(r.x, r.z, r.heading, 0.3 + r.suelo); };
@@ -322,7 +325,7 @@ function flotar(txt, r, color) {
   el.animate([{ opacity: 1, transform: 'translate(-50%,-50%) scale(1.6)' }, { opacity: 1, transform: 'translate(-50%,-90%) scale(1)', offset: 0.3 }, { opacity: 0, transform: 'translate(-50%,-220%) scale(1)' }], { duration: 800, fill: 'forwards' });
 }
 let dustAcc = 0;
-const viento = new Dust(scene, 0xffffff, 30, 1.2, { raya: true }); let lluviaAcc = 0; const lluviaFx = lluvia ? new Dust(scene, 0xcfe0ff, 140, -40, { raya: true, vertical: true }) : null; // V6 // F3: líneas de rebufo
+const viento = new Dust(scene, 0xffffff, 30, 1.2, { raya: true }); const lluviaFx = lluvia ? new Lluvia(scene, matchMedia('(pointer: coarse)').matches ? 420 : 900) : null; // V6 // F3: líneas de rebufo
 // Pausa y opciones
 let paused = false, pausaEl = null;
 // Acabado de imagen: 2 = completo (PC), 1 = brillo y color (móvil), 0 = nada. En automático baja un escalón si va a menos de 45 FPS, antes de tocar resolución o sombras.
@@ -382,19 +385,20 @@ msg.style.cssText = 'position:fixed;top:24%;left:0;right:0;text-align:center;fon
 document.body.appendChild(msg);
 let post = null, gradas = null, celeb = null, lastCnt = 4, lastStam = 1, metaHecho = false, yaHecho = false;
 let racha = rachaInicial(); // W3
-let abrevAvisado = 0, race, hud, fx, hz, duelo = estadoDuelo(), grab = null, replay = null; // V1: grabación y repetición
+let rectaFinal = false, abrevAvisado = 0, race, hud, fx, hz, duelo = estadoDuelo(), grab = null, replay = null; // V1: grabación y repetición
 const flash = Object.assign(document.createElement('div'), {});
 flash.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:#b08a50;opacity:0;mix-blend-mode:multiply;z-index:0';
 document.body.appendChild(flash);
 // P10: consejos contextuales (solo Campeonato/Exploración en la etapa 1; cada uno una vez, guardados en localStorage)
 const consejoEl = document.createElement('div'); consejoEl.style.cssText = 'position:fixed;' + (innerHeight > innerWidth ? 'top:56%;' : innerHeight < 500 ? 'top:74px;' : 'top:128px;') + 'left:50%;transform:translateX(-50%);max-width:min(92vw,420px);padding:9px 18px;background:#1d1526e0;color:#fff6e2;font:800 18px Barlow,sans-serif;border-radius:12px;box-shadow:0 4px 0 #0006;z-index:6;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center'; document.body.appendChild(consejoEl);
+consejoEl.id = 'consejo'; const conTeclas = t => t.replace(/(Shift|Espacio|[◀▶⤒»]|(?<![A-Za-zÁ-ú])[EQFW](?![A-Za-zÁ-ú]))/g, '<kbd>$1</kbd>'); // las teclas se dibujan como teclas
 let consejoT = 0; const consejosVistos = (() => { try { const v = JSON.parse(localStorage.getItem('sbrConsejos')); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch { return []; } })();
 function consejos(dt) {
   if (tutEst && race.state === 'carrera') { // CC5: pasos del tutorial en la caja de consejos
     if (race.time > 0.3) {
       tutEst = pasoTutorial(tutEst, { acel: input.acel, sprint: input.sprint, stand: input.stand, derrape: !!player.der }, dt);
       if (tutEst.fin) { for (const x of rivals) x.r.ai.dif /= 0.7; consejoEl.style.opacity = 0; try { guardarPerfil({ ...leerPerfil(), tutorialHecho: true }); } catch {} tutEst = null; return; }
-      { const tt = textoTutorial(tutEst); consejoEl.textContent = esTactil ? tt.replace('Mantén W / ▶ para galopar', '¡Al galope! Gira con ◀ ▶').replace('Shift / »', 'Toca »').replace('Espacio / ', '') : tt.replace(/ \/ [▶»⤒]/g, ''); } consejoEl.style.opacity = 1; consejoT = 0.5; if (innerHeight > innerWidth) { consejoEl.style.top = 'auto'; consejoEl.style.bottom = 'calc(var(--pie, 150px) + 62px)'; } /* DD6: en vertical, encima de la barra de resistencia (no tapa el caballo) */
+      { const t0 = textoTutorial(tutEst), tt = esTactil ? t0.replace('Mantén W / ▶ para galopar', '¡Al galope! Gira con ◀ ▶').replace('Shift / »', 'Toca »').replace('Espacio / ', '') : t0.replace(/ \/ [▶»⤒]/g, ''); if (tt !== consejoEl.dataset.t) { consejoEl.dataset.t = tt; consejoEl.innerHTML = conTeclas(tt); } } consejoEl.style.opacity = 1; consejoT = 0.5; if (innerHeight > innerWidth) { consejoEl.style.top = 'auto'; consejoEl.style.bottom = 'calc(var(--pie, 150px) + 62px)'; } /* DD6: en vertical, encima de la barra de resistencia (no tapa el caballo) */
     }
     return;
   }
@@ -407,7 +411,7 @@ function consejos(dt) {
   const id = siguienteConsejo(e, consejosVistos); if (!id || (stage.id !== 1 && id !== 'rampa')) return;
   consejosVistos.push(id); try { localStorage.setItem('sbrConsejos', JSON.stringify(consejosVistos)); } catch {}
   if (innerHeight > innerWidth) { consejoEl.style.top = '56%'; consejoEl.style.bottom = 'auto'; }
-  consejoEl.textContent = textoConsejo(id, player.st?.def?.rol || STANDS[player.def.stand]?.rol, apuntable(), player.st?.id || player.def.stand); consejoEl.style.opacity = 1; consejoT = 3.5;
+  consejoEl.dataset.t = ''; consejoEl.innerHTML = conTeclas(textoConsejo(id, player.st?.def?.rol || STANDS[player.def.stand]?.rol, apuntable(), player.st?.id || player.def.stand)); consejoEl.style.opacity = 1; consejoT = 3.5;
 }
 const presCard = document.createElement('div'); presCard.style.cssText = 'position:fixed;bottom:12%;left:50%;transform:translateX(-50%);min-width:240px;padding:10px 20px;background:#000c;color:#fff;font:bold 22px sans-serif;border:4px solid #ffd34a;border-radius:10px;z-index:7;text-align:center;display:none;pointer-events:none'; document.body.appendChild(presCard);
 const presLook = new THREE.Vector3(); let presLista = [];
@@ -427,7 +431,7 @@ function start() {
   sfx.reset(); rec.reset(); lastCnt = 4; lastStam = 1; metaHecho = false; yaHecho = false;
   if (fx) fx.dispose();
   if (hz) { scene.remove(hz); hz.traverse(c => { if (!c.geometry?.userData.compartida) c.geometry?.dispose(); if (c.material !== MATERIAL_MOVIL) c.material?.dispose(); }); }
-  racha = rachaInicial(); player.mejorRacha = 0; abrevAvisado = 0;
+  racha = rachaInicial(); player.mejorRacha = 0; abrevAvisado = 0; rectaFinal = false; escampa = false;
   for (const x of rivals) { x.r.eliminado = false; x.r.estimado = false; x.delante = null; } // QA-88
   race = new Race(track, [player, ...rivals.map(x => x.r)]); { const mas = modo === 'arena' ? track.decorGrande || [] : [...(track.decorGrande || []), ...(track.solidos || []), ...solidosEventos(race)]; if (mas.length) { race.obstaculos.push(...mas); race.rejilla = new Rejilla(race.obstaculos); } } /* todo lo que se ve es sólido */ if (modo !== 'arena') preparar(race); race.finAlJefe = modo === 'jefes'; race.ayudaJugador = modo === 'campeonato' || modo === 'etapa'; grab = crearGrabador(race.racers.length); finRepeticion(); track.clima = lluvia ? { lluvia: true } : null; race.reglas = semanal?.regla || null; track.reglas = race.reglas; if (race.reglas?.id === 'nocturna') { scene.fog.near = 12; scene.fog.far = 70; } race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; }); // N3a: el decorado grande de las etapas sin camino es sólido
   player.spin = modo === 'contrarreloj' ? 0 : Math.min(1, bonusAlbum(leerPerfil())); // W4 (QA-100: no en contrarreloj): Spin inicial por etapas completas del Álbum
@@ -761,9 +765,11 @@ function frame() {
   escudo.visible = !!player.cb.bloqueo; if (escudo.visible) { escudo.position.set(player.x + Math.sin(player.heading) * 2.2, player.y + player.suelo + 2.2, player.z + Math.cos(player.heading) * 2.2); escudo.rotation.y = player.heading; }
   if (race.state === 'carrera') avisoProyectil(dt); else alertaEl.style.opacity = 0;
   if (player.draft && player.speed > 5 && !opts.reducirDestellos && Math.random() < 0.5) viento.emit(player.x, player.z, player.heading, 1.2 + player.suelo + Math.random() * 2, (Math.random() - 0.5) * 3.5);
-  if (lluviaFx) { lluviaAcc += dt * (opts.reducirDestellos ? 60 : esBaja() ? 120 : 240); /* QA-79: tasa por segundo, no por frame */ for (; lluviaAcc >= 1; lluviaAcc--) lluviaFx.emit(camera.position.x + (Math.random() - 0.5) * 50, camera.position.z + (Math.random() - 0.5) * 50, 0, 16 + alt(camera.position.x, camera.position.z) + Math.random() * 6); lluviaFx.update(dt, camera.position); }
+  if (lluviaFx) { const kT = 1 - suave(0.4, 0.54, player.z / (stage.largo || track.length)); ambiente.lluvia = kT; show.atm.clima(kT); scene.fog.color.setHex(TORMENTA.bajo).lerp(cieloLimpio, 1 - kT); if (show.atm.rayos(dt, opts.reducirDestellos)) sfx.trueno(Math.random()); if (!escampa && kT < 0.5 && race.state === 'carrera') { escampa = true; if (modo !== 'arena') cine.letrero('¡ESCAMPA!', 'Sale el sol'); } lluviaFx.update(dt, camera, alt(player.x, player.z), kT * (1 - show.dentro)); }
   viento.update(dt, camera.position); dust.update(dt, camera.position); chispas.update(dt, camera.position); dustCampo.update(dt, camera.position); splash.update(dt, camera.position);
   if (race.hazards.aviso && race.hazards.avisado !== race.hazards.nAvisos) { race.hazards.avisado = race.hazards.nAvisos; { aviso(race.hazards.aviso === 'estampida' ? '¡ESTAMPIDA!' : race.hazards.aviso === 'tren' ? '¡TREN!' : '¡CARRUAJES!'); if (race.hazards.aviso === 'tren') { sfx.beep(520, 0.5, 0.2, 'sawtooth'); sfx.retardo(() => sfx.beep(390, 0.7, 0.2, 'sawtooth'), 450); } } }
+  if (race.momentos?.evento) { const L = LETRERO[race.momentos.evento]; race.momentos.evento = null; cine.letrero(L[0], L[1]); sfx.poder?.('onda', 0.8); sfx.evento('zona_rocas'); if (!opts.reducirDestellos) show.sacudir(0.5); }
+  if (!rectaFinal && race.state === 'carrera' && !player.finished && modo !== 'arena' && track.sinCamino && track.meta.z - player.z < 235 && race.time > 10) { rectaFinal = true; cine.letrero('¡RECTA FINAL!', race.racers.length > 1 ? 'Vas ' + race.position(player) + '.º' : ''); sfx.musica.evento('primero'); }
   hf.update(dt, race, player, show.eventos(player), { fin: race.state === 'resultados', tactil: esTactil }); show.update(dt, race, player, rivals.map(x => x.r), player.heading + camYaw, vfx);
   hz?.userData.update?.(race.clock || 0); zonasG?.userData.update?.(race.clock || 0); pintaObjetivo(); fx.camara = camera; fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
   hud.update(race, player, dt, camera); if (pres > 0 || vuelo > 0) hud.cnt.textContent = ''; pintaAvisos(dt); // Q1: sin «4» de cuenta durante la presentación

@@ -24,7 +24,7 @@ export function colorVertice(stage, base, x, z, h, pend, out) {
   const d = stage.decor;
   const hond = sm(-1.0, -3.2, h + (n2 - 0.5) * 1.6); // hondonadas y fondos de barranco
   if (d === 'playa') { const W = (stage.anchoMapa || 440) / 2; mezcla(out, base, k, 0x9aa860, 0.8 * sm(0.3, 0.75, (x + W) / (2 * W) + (n1 - 0.5) * 0.35)); } // MC-E1: arena junto al mar (oeste) → pradera costera seca tierra adentro
-  else if (d === 'pantano') { const w = 0.55 * sm(0.5, 0.72, n1); mezcla(out, base, k, 0x4e5a2c, w); mezcla(out, base, k, 0x5d5634, w * sm(0.3, 0.7, n2)); } // MC-E5: manchas oliva y de fango (no pradera uniforme)
+  else if (d === 'pantano') { const w = 0.8 * sm(0.46, 0.66, n1); mezcla(out, base, k, 0x4f7f3a, 0.7 * sm(0.42, 0.2, n1)); mezcla(out, base, k, 0x7a6236, w * sm(0.25, 0.6, n2)); } // MC-E5: manchas de musgo y de fango (no pradera uniforme)
   else if (d === 'ciudad' && stage.largo) { const w = 0.9 * (1 - sm(0.17, 0.235, z / stage.largo + (n1 - 0.5) * 0.04)); mezcla(out, base, k, 0x7f9450, w); mezcla(out, base, k, 0x8a7a52, w * 0.6 * sm(0.4, 0.8, n1)); } // MC-E7: afueras de hierba y tierra (t < 0.3) → adoquín gris de la ciudad
   if (d !== 'invierno' && hond > 0) { const f = 1 - 0.16 * hond; out.r *= f; out.g *= f * 1.02; out.b *= f; }
   mezcla(out, base, k, ROCA[d] ?? 0x8a8070, d === 'montana' ? sm(0.62, 1.0, pend + (n1 - 0.5) * 0.25) : sm(0.45, 0.9, pend + (n1 - 0.5) * 0.25)); // en montaña las laderas del relieve (amp 22) siguen verdes

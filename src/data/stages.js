@@ -70,7 +70,7 @@ export const STAGES = [
     id: 5, nombre: 'Etapa 5: Río Misisipi', ancho: 16, escala: 1.5,
     zonas: [{ tipo: 'bandidos', t: 0.46, lado: 1, off: 45 }, { tipo: 'bandidos', t: 0.68, lado: -1, off: 60 }],
     puntos: [[0, 0], [0, 140], [-50, 260], [-20, 380], [70, 470], [60, 600], [-40, 700], [-30, 820], [60, 900], [160, 940]],
-    suelo: 0x67913f, cielo: 0xc6e0c4, pista: 0x7a6a4a,
+    suelo: 0x7f9a3c, cielo: 0xf4e6a8, pista: 0x7a6a4a,
     abierto: true, relieveFisico: true, sinCamino: true, largo: 1850, anchoMapa: 460, embudo: { desde: 0.9, ancho: 70 }, // N2: sin camino; brazo del río con puente y 2 vados, cipresal, el gran Misisipi (puentes largos y vado), zanja de la ciénaga con 3 pasarelas; llegada entre terraplenes
     obstaculos: [{ tipo: 'rio', t: 0.16, giro: 0.1, ancho: 22, barro: true, puentes: [{ x: -150, ancho: 12 }, { x: 40, ancho: 12 }], vados: [{ x: -60, ancho: 30 }, { x: 140, ancho: 34 }] },
       { tipo: 'bosque', t: 0.27, x: 60, r: 66 },

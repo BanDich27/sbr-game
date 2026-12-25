@@ -6,16 +6,16 @@ Objetivos de calidad permanentes: directivas «Que sea una bomba» (Roblox), fid
 ## Fase 27 — Noche del 25-12-2026: que sea la leche (orden directa del jefe) — EN CURSO
 Respaldo de la versión anterior: rama `respaldo-2026-12-25`. Herramienta nueva: `scripts/peli.mjs` (tira de fotogramas seguidos o foto con código propio).
 Fallos encontrados jugando las 7 etapas y comparando con los mejores arcade (Mario Kart World, Forza Horizon, Sonic Racing, Star Wars Episode I Racer), ordenados por cuánto los nota el jugador:
-1. [ ] **El mapa está vacío.** Entre cruce y cruce solo hay hierba: nada pasa cerca de la cara, y eso también mata la sensación de velocidad.
-2. [ ] **No hay sorpresas.** Las 7 etapas son la misma receta (río, barranco, sierra) con otro color. Falta un momento propio en cada una: túneles, géiseres, trenes, animales.
-3. [ ] **El galope no se siente.** Visto desde atrás el caballo casi no se mueve, la cámara va sobre raíles y el polvo no se ve.
-4. [ ] **Corres solo.** Si te pones primero, a los 15 s no hay nadie cerca y se acaba la tensión.
-5. [ ] **Resultados y menú de prototipo.** «Clasificación general» encima de la tabla, corredores sin cara (lista de texto), columnas descolocadas.
-6. [ ] **HUD que se pisa** en móvil vertical: el objetivo tapa el tiempo y las herraduras; textos de golpe repetidos uno encima de otro.
-7. [ ] **La llegada es una pared marrón.** El último tramo no tiene público ni ambiente hasta la misma línea.
-8. [ ] **Sin motivo claro para volver**: hay contratos, pase, racha…, pero nada que diga «te falta esto» de un vistazo.
+1. [x] **El mapa está vacío.** Entre cruce y cruce solo hay hierba: nada pasa cerca de la cara, y eso también mata la sensación de velocidad. → `race/mundo.js` + `render/mundoBloque.js`: escenas, bosquetes, fauna y aire por bioma.
+2. [x] **No hay sorpresas.** Las 7 etapas son la misma receta (río, barranco, sierra) con otro color. Falta un momento propio en cada una: túneles, géiseres, trenes, animales. → túneles, géiseres-lanzadera, tren por vía elevada y un momento por etapa (`race/momentos.js`): ballenas, tornado, avalancha, estampida, tormenta que escampa con arcoíris, bolas de nieve, globos del desfile.
+3. [x] **El galope no se siente.** Visto desde atrás el caballo casi no se mueve, la cámara va sobre raíles y el polvo no se ve. → zancada con peso, polvo por casco, cámara que se tumba y se echa atrás con el turbo.
+4. [x] **Corres solo.** Si te pones primero, a los 15 s no hay nadie cerca y se acaba la tensión. → rivales a la sombra del jugador (`SOMBRAS`, `cazaSombra`).
+5. [x] **Resultados y menú de prototipo.** «Clasificación general» encima de la tabla, corredores sin cara (lista de texto), columnas descolocadas. → menú con retratos propios, mapa de la ruta, resultados rehechos.
+6. [x] **HUD que se pisa** en móvil vertical: el objetivo tapa el tiempo y las herraduras; textos de golpe repetidos uno encima de otro. → objetivo, consejos y textos de golpe con sitio propio; los consejos esperan a que se vaya el letrero.
+7. [x] **La llegada es una pared marrón.** El último tramo no tiene público ni ambiente hasta la misma línea. → «¡RECTA FINAL!», guirnaldas y público.
+8. [x] **Sin motivo claro para volver**: hay contratos, pase, racha…, pero nada que diga «te falta esto» de un vistazo. → estrellas por etapa y coronas (`src/estrellas.js`) sobre el mapa de la ruta.
 9. [ ] **Los primeros 2 minutos**: el consejo del derrape sale a la vez que otras 4 cosas.
-10. [ ] **Sonido**: cascos sin ritmo de galope de verdad, misma música en todas las etapas.
+10. [x] **Sonido**: cascos sin ritmo de galope de verdad, misma música en todas las etapas. → música nueva por etapa, cascos con ritmo, lluvia y truenos.
 11. [ ] **Carga y fluidez en móvil** por medir tras añadir lo nuevo.
 
 ## Fase 26 — Nada se atraviesa, rivales que corren de verdad y salida más suave (orden del jefe, 2026-12-24)

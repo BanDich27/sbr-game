@@ -12,7 +12,7 @@ export function retrato(def, luz = 0xffffff, w = 760, h = 520) {
   } catch { return null; }
 }
 function cabeza(m) { let y = 0; const b = new THREE.Box3(), t = new THREE.Box3(); m.traverse(o => { if (o.isMesh && o.visible) { t.setFromObject(o); if (t.max.y > y) { y = t.max.y; b.copy(t); } } }); const c = b.getCenter(new THREE.Vector3()); c.y = y - 0.55; return c; }
-const css = `#cine{position:fixed;inset:0;z-index:7;pointer-events:none;overflow:hidden;font-family:var(--ui);display:none}#cine.on{display:block}
+const css = `#consejo kbd{display:inline-block;margin:0 3px;padding:1px 9px 2px;border-radius:7px;background:#fff6e2;color:#1d1526;font:800 .95em/1.25 var(--ui);box-shadow:0 3px 0 #b9a88a}#cine{position:fixed;inset:0;z-index:7;pointer-events:none;overflow:hidden;font-family:var(--ui);display:none}#cine.on{display:block}
 #cine .b{position:absolute;left:0;right:0;height:9vh;background:#0b0710;animation:ciB 1.05s ease both}#cine .b.t{top:0}#cine .b.p{bottom:0;animation-name:ciP}@keyframes ciB{0%,100%{transform:translateY(-100%)}14%,84%{transform:none}}@keyframes ciP{0%,100%{transform:translateY(100%)}14%,84%{transform:none}}
 #cine .f{position:absolute;left:-12%;right:-12%;top:50%;height:min(46vh,430px);margin-top:calc(min(46vh,430px)/-2);transform:rotate(-7deg);overflow:hidden;background:linear-gradient(100deg,var(--c2),var(--c1) 55%,var(--c3));border-block:6px solid #fff;box-shadow:0 0 0 6px #0b0710,0 0 60px var(--c1);animation:ciF 1.05s cubic-bezier(.2,.9,.2,1) both}@keyframes ciF{0%{clip-path:inset(50% 0 50% 0)}16%,80%{clip-path:inset(-30px 0 -30px 0)}100%{clip-path:inset(50% 0 50% 0)}}
 #cine .r{position:absolute;inset:-10% -60%;background:repeating-linear-gradient(90deg,#fff0 0 34px,#ffffff38 34px 40px,#fff0 40px 96px,#ffffff22 96px 99px);animation:ciR .5s linear infinite}@keyframes ciR{to{transform:translateX(-198px)}}
@@ -39,5 +39,6 @@ export class Cine {
   llegada(puesto, sub = '') { if (!puesto) { this.m.classList.remove('on'); return; } this.m.style.setProperty('--cm', ['#fff', '#ffc93c', '#dfe6f2', '#f0a060'][puesto] || '#fff'); this.m.innerHTML = `<b>${puesto === 1 ? '¡VICTORIA!' : puesto + '.º'}</b><i>${sub}</i>`; this.m.classList.add('on'); }
   // Tarjeta de presentación de la etapa durante el vuelo de cámara. null = quitar
   etapa(num, nombre, datos) { if (!num) { this.e.classList.remove('on'); return; } this.e.innerHTML = `<small>${num}</small><b>${nombre}</b><span>${datos}</span>`; this.e.classList.add('on'); }
-  letrero(txt, sub = '') { this.d.innerHTML = txt + (sub ? `<small>${sub}</small>` : ''); this.d.classList.remove('on'); void this.d.offsetWidth; this.d.classList.add('on'); }
+  get ocupado() { return performance.now() < (this.hastaL || 0); }
+  letrero(txt, sub = '') { this.hastaL = performance.now() + 1050; this.d.innerHTML = txt + (sub ? `<small>${sub}</small>` : ''); this.d.classList.remove('on'); void this.d.offsetWidth; this.d.classList.add('on'); }
 }

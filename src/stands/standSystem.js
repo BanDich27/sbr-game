@@ -1,7 +1,7 @@
 import { STANDS, TECNICAS } from '../data/stands.js';
 import { robarParte, tienePoder, esParry, PARRY } from '../race/combate.js';
 import { darTurbo } from '../race/flujo.js';
-import { desplegar, pasoArsenal, pasoEntes, trasImpacto, guiar, premioDerribo, rivalDelante, tieneArs } from './arsenal.js';
+import { desplegar, pasoArsenal, pasoEntes, trasImpacto, guiar, premioDerribo, rivalDelante, tieneArs, blancos } from './arsenal.js';
 // Sistema de Stands/técnicas (sin Three.js). Spec: docs/specs/stands.md.
 // Cada corredor: r.st = {id, def, cd, efectos:[{tipo, restante, ...}]}; r.fx = multiplicadores derivados.
 const VEL_PROYECTIL = 60;
@@ -64,7 +64,7 @@ export class StandSystem {
   // Rival más cercano al centro del cono (opcionalmente solo por delante).
   enConoMejor(r, angulo, alcance, soloDelante) {
     let best = null, ba = Infinity;
-    for (const o of this.race.racers) {
+    for (const o of blancos(this.race, r)) {
       if (o === r || o.finished || (r.bando && o.bando === r.bando) || (soloDelante && o.t <= r.t) || !enCono(r, o, angulo, alcance)) continue;
       let a = Math.atan2(o.x - r.x, o.z - r.z) - (r.aim ?? r.heading); a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
       if (a < ba) { ba = a; best = o; }
@@ -93,6 +93,7 @@ export class StandSystem {
     c.n = slot !== c.ultimo && now - c.t <= 1.5 && c.n > 0 ? c.n + 1 : 1; c.ultimo = slot; c.t = now; r.mejorCombo = Math.max(r.mejorCombo || 0, c.n);
     if (c.n >= 3) ganarSpin(r, 0.1);
     if (c.n >= 2) this.events.push({ tipo: 'combo', racer: r, n: c.n });
+    if (victima?.jefe) { if (r === this.race.racers[0]) victima.dañar(1); }
     if (victima) premioDerribo(this, r, victima, slot);
   }
   activar(r, slot = 0) {
@@ -182,7 +183,7 @@ export class StandSystem {
   pick(ops, pesos) { let x = Math.random(), i = 0; for (; i < ops.length - 1; i++) { x -= pesos[i]; if (x < 0) break; } return ops[i]; }
   update(dt) {
     const L = this.race.track.length;
-    for (const r of this.race.racers) {
+    for (const r of blancos(this.race, this.race.racers[0])) {
       r.st.cds ??= [0, 0, 0]; r.st.cd = Math.max(0, r.st.cd - dt); r.st.cds[1] = Math.max(0, r.st.cds[1] - dt); r.st.cds[2] = Math.max(0, r.st.cds[2] - dt); if (r.st.poseT > 0) r.st.poseT -= dt;
       const fx = r.fx; Object.assign(fx, freshFx(), { rebufo: fx.rebufo });
       r.st.efectos = r.st.efectos.filter(e => (e.restante -= dt) > 0);
@@ -212,7 +213,7 @@ export class StandSystem {
         else {
         const sn = this.senuelos.find(q => q.owner !== p.owner && Math.hypot(q.x - p.x, q.z - p.z) < 30); // J6: el señuelo atrae los teledirigidos
         if (sn) { const sp = Math.hypot(p.vx, p.vz), cur = Math.atan2(p.vx, p.vz); let d = Math.atan2(sn.x - p.x, sn.z - p.z) - cur; d = Math.atan2(Math.sin(d), Math.cos(d)); const n = cur + Math.max(-5 * dt, Math.min(5 * dt, d)); p.vx = Math.sin(n) * sp; p.vz = Math.cos(n) * sp; if (Math.hypot(sn.x - p.x, sn.z - p.z) < 2) { sn.t = 0; return false; } }
-        else { let t = null; for (const o of this.race.racers) if (o !== p.owner && !(p.owner.bando && o.bando === p.owner.bando) && o.t > p.owner.t && (!t || o.t > t.t)) t = o;
+        else { let t = null; for (const o of blancos(this.race, p.owner)) if (o !== p.owner && !(p.owner.bando && o.bando === p.owner.bando) && o.t > p.owner.t && (!t || o.t > t.t)) t = o;
         if (t) {
           const sp = Math.hypot(p.vx, p.vz), cur = Math.atan2(p.vx, p.vz);
           let d = Math.atan2(t.x - p.x, t.z - p.z) - cur; d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -220,7 +221,7 @@ export class StandSystem {
         } } }
       }
       p.x += p.vx * dt; p.z += p.vz * dt; p.recorrido += Math.hypot(p.vx, p.vz) * dt;
-      for (const t of this.race.racers) {
+      for (const t of blancos(this.race, p.owner)) {
         if (p.dados?.has(t) || t === p.owner || (p.owner.bando && t.bando === p.owner.bando) || Math.hypot(t.x - p.x, t.z - p.z) >= p.radio + 1) continue; // W8/QA-101: sin fuego amigo
         if (t.cb?.dashT > 0) { // dash: el proyectil atraviesa; esquiva si pasa muy cerca (una vez por proyectil)
           if (!p.esquivado && Math.hypot(t.x - p.x, t.z - p.z) < 3) { p.esquivado = true; ganarSpin(t, 0.08); this.events.push({ tipo: 'esquiva', racer: t }); }
@@ -243,7 +244,7 @@ export class StandSystem {
     });
     this.trampas = this.trampas.filter(tr => { // J2: nube de carne
       if ((tr.t -= dt) <= 0) return false;
-      for (const o of this.race.racers) if (o !== tr.owner && !(tr.owner.bando && o.bando === tr.owner.bando) && !o.fx.fantasma && Math.hypot(o.x - tr.x, o.z - tr.z) < tr.r) { this.add(o, { tipo: 'turn', restante: tr.dur, v: tr.manejoMult }); o.tapado = tr.dur * 0.6; this.events.push({ tipo: 'impacto', racer: o, por: tr.owner }); return false; }
+      for (const o of blancos(this.race, tr.owner)) if (o !== tr.owner && !(tr.owner.bando && o.bando === tr.owner.bando) && !o.fx.fantasma && Math.hypot(o.x - tr.x, o.z - tr.z) < tr.r) { this.add(o, { tipo: 'turn', restante: tr.dur, v: tr.manejoMult }); o.tapado = tr.dur * 0.6; this.events.push({ tipo: 'impacto', racer: o, por: tr.owner }); return false; }
       return true;
     });
     this.senuelos = this.senuelos.filter(q => (q.t -= dt) > 0);

@@ -27,7 +27,7 @@ const J = { id: 'j' }, R = { id: 'r' };
 if (rachaArena(2, true) !== 3 || rachaArena(2, false) !== 0) fail('racha');
 {
   const pc = puntosCirculo(); if (pc.length < 8 || pc.some(([x, z]) => Math.abs(Math.hypot(x, z) - ARENA.radio) > 0.5)) fail('círculo');
-  const r = { x: 100, z: 0, speed: 10 }; if (!limitarArena(r) || Math.hypot(r.x, r.z) > ARENA.radio + 1e-6 || r.speed >= 10) fail('límite');
+  const r = { x: 100, z: 0, speed: 10, heading: Math.PI / 2, dirMov: Math.PI / 2 }; if (!limitarArena(r) || Math.hypot(r.x, r.z) > ARENA.radio + 1e-6 || r.speed >= 10) fail('límite');
   const e = etapaArena({ id: 4, puntos: [[0, 0]], rios: [1], abierto: true, relieveFisico: true }); if (e.rios.length || e.abierto || e.puntos.length < 8 || salidasArena().length !== 2) fail('etapaArena');
 }
 console.log('OK: arena de Stands (asaltos, KO, tiempo, premio)');

@@ -1,6 +1,7 @@
 // W7: Modo Arena de Stands 1 contra 1. Lógica pura (sin Three): vida, asaltos al mejor de 3 y premio. Spec: docs/specs/fase13.md §W7.
 // Consume los eventos del StandSystem ('golpe', 'impacto', con `racer` = víctima y `por` = atacante); no toca la física.
-export const ARENA = { radio: 40, asaltos: 3, tiempo: 60, vida: 100, daño: { golpe: 12, impacto: 10, melee: 16 }, premio: { dolares: 300, xp: 60 }, maxAsaltos: 5 };
+import { rozar } from './bordes.js';
+export const ARENA = { radio: 40, asaltos: 3, tiempo: 60, vida: 100, daño: { golpe: 16, impacto: 20, melee: 24 }, premio: { dolares: 300, xp: 60 }, maxAsaltos: 5 };
 export class Arena {
   constructor(jugador, rival, cfg = ARENA) {
     this.cfg = cfg; this.j = jugador; this.r = rival; this.vida = new Map([[jugador, cfg.vida], [rival, cfg.vida]]);
@@ -48,4 +49,4 @@ export const etapaArena = base => ({ ...base, arena: true, puntos: puntosCirculo
 // Posiciones de salida de cada asalto: lados opuestos del círculo mirándose.
 export const salidasArena = (radio = ARENA.radio) => [{ x: -radio * 0.5, z: 0, heading: Math.PI / 2 }, { x: radio * 0.5, z: 0, heading: -Math.PI / 2 }];
 // Mantiene a un corredor dentro de la arena (muro suave): devuelve true si lo recolocó.
-export function limitarArena(r, radio = ARENA.radio) { const d = Math.hypot(r.x, r.z); if (d <= radio) return false; r.x *= radio / d; r.z *= radio / d; r.speed *= 0.6; return true; }
+export function limitarArena(r, radio = ARENA.radio, dt = 1 / 60) { const d = Math.hypot(r.x, r.z); if (d <= radio) { if (r.tBorde > 0) r.tBorde -= dt; return false; } const nx = r.x / d, nz = r.z / d, sen = Math.sin(r.heading) * nx + Math.cos(r.heading) * nz, g = Math.sin(r.heading) * nz - Math.cos(r.heading) * nx > 0 ? 1 : -1; r.x = nx * radio; r.z = nz * radio; if (sen > 0) rozar(r, sen, g * nz - nx * 0.45, -g * nx - nz * 0.45, dt); return true; } // la valla te desliza y te devuelve al ruedo

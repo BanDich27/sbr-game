@@ -99,7 +99,7 @@ export class StandFx {
     this._estela(dt); const pod = this.pod;
     const S = this.race.stands, ev = S.events.splice(0), now = performance.now() / 1000;
     for (const e of ev) {
-      if (['golpe', 'bloqueado', 'parry', 'eliminado', 'santo', 'sprint', 'robo', 'esquiva', 'golpeFallo', 'jefe', 'jefeGolpe', 'destello', 'jefeAviso', 'fallo', 'combo', 'activar', 'giro', 'rampa', 'zona', 'derribo', 'onda', 'ruleta', 'atrapa', 'rebote', 'cambio', 'sinObjetivo', 'valla'].includes(e.tipo) && this.onEvento) this.onEvento(e.tipo === 'golpeFallo' ? 'dash' : e.tipo, e.racer, e);
+      if (['golpe', 'bloqueado', 'parry', 'eliminado', 'santo', 'sprint', 'robo', 'esquiva', 'golpeFallo', 'jefe', 'jefeGolpe', 'jefeMarca', 'jefeEstalla', 'jefeCae', 'jefeCansado', 'destello', 'jefeAviso', 'fallo', 'combo', 'activar', 'giro', 'rampa', 'zona', 'derribo', 'onda', 'ruleta', 'atrapa', 'rebote', 'cambio', 'sinObjetivo', 'valla'].includes(e.tipo) && this.onEvento) this.onEvento(e.tipo === 'golpeFallo' ? 'dash' : e.tipo, e.racer, e);
       if (e.tipo === 'impacto' || e.tipo === 'bloqueo') { // onda de choque (anillo del pool de aura) en el objetivo
         const a = this._anillo(); if (a) { a.visible = true; a.userData.t = 0; a.userData.racer = e.racer; a.material.color.setHex(e.tipo === 'bloqueo' ? 0x20d0d0 : 0xffffff); }
         if (pod) { if (e.tipo === 'impacto') pod.impacto(e.racer, e); else pod.bloqueo(e.racer); }

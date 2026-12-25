@@ -49,7 +49,7 @@ export const STAGES = [
       { tipo: 'bosque', t: 0.71, x: 80, r: 55 },
       { tipo: 'sierra', t: 0.81, giro: -0.06, fondo: 56, alto: 36, pasos: [{ x: 100, ancho: 26, alto: 0 }, { x: -80, ancho: 40, alto: 16 }] }],
     relieve: { colinas: [{ t: 0.08, lado: -1, off: 120, r: 45, h: 24 }, { t: 0.25, lado: -1, off: 130, r: 50, h: 28 }, { t: 0.39, lado: -1, off: 140, r: 50, h: 26 }, { t: 0.54, lado: 1, off: 130, r: 45, h: 24 }] },
-    terreno: { resistencia: 1.1 }, decor: 'montana', peligro: 'catch_the_rainbow', jefe: 'blackmore', jefeT: 0.55, zona: [0.37, 0.58],
+    terreno: { resistencia: 1.1 }, decor: 'montana', peligro: 'catch_the_rainbow', jefe: 'blackmore', jefeT: 0.24, zona: [0.37, 0.58],
   },
   {
     id: 4, nombre: 'Etapa 4: Grandes Llanuras', ancho: 18, escala: 1.5,
@@ -64,7 +64,7 @@ export const STAGES = [
       { tipo: 'sierra', t: 0.65, giro: 0, fondo: 64, alto: 32, pasos: [{ x: -100, ancho: 26, alto: 0 }, { x: 30, ancho: 24, alto: 0 }, { x: 140, ancho: 44, alto: 14 }] },
       { tipo: 'barranco', t: 0.8, giro: 0.08, ancho: 26, hondo: 12, saltos: [{ x: -40, ancho: 12 }], puentes: [{ x: 50, ancho: 12 }, { x: -140, ancho: 14 }, { x: 160, ancho: 14 }] }],
     relieve: { colinas: [{ t: 0.07, lado: 1, off: 100, r: 45, h: 14 }, { t: 0.24, lado: -1, off: 110, r: 55, h: 16 }, { t: 0.4, lado: -1, off: 120, r: 45, h: 12 }, { t: 0.73, lado: -1, off: 120, r: 55, h: 16 }] },
-    terreno: { resistencia: 0.9 }, decor: 'llanura', peligro: 'mandom', jefe: 'ringo', jefeT: 0.72, zona: [0.57, 0.59], eventos: [{ tipo: 'estampida', zona: [0.36, 0.46] }, { tipo: 'tren', zona: [0.22, 0.26] }],
+    terreno: { resistencia: 0.9 }, decor: 'llanura', peligro: 'mandom', jefe: 'ringo', jefeT: 0.58, zona: [0.57, 0.59], eventos: [{ tipo: 'estampida', zona: [0.36, 0.46] }, { tipo: 'tren', zona: [0.22, 0.26] }],
   },
   {
     id: 5, nombre: 'Etapa 5: Río Misisipi', ancho: 16, escala: 1.5,
@@ -110,7 +110,7 @@ export const STAGES = [
       { tipo: 'rio', t: 0.635, giro: 0, ancho: 22, puentes: [{ x: 0, ancho: 14 }, { x: -130, ancho: 12 }], vados: [{ x: 120, ancho: 26 }] },
       { tipo: 'manzanas', t: 0.76, fondo: 58, calles: [{ x: -70, ancho: 24 }, { x: 10, ancho: 12 }, { x: 90, ancho: 26 }] }],
     relieve: {},
-    terreno: { resistencia: 1.0 }, decor: 'ciudad', peligro: null, jefe: 'd4c', jefeT: 0.69, eventos: [{ tipo: 'carruajes', zona: [0.3, 0.9] }],
+    terreno: { resistencia: 1.0 }, decor: 'ciudad', peligro: null, jefe: 'd4c', jefeT: 0.45, eventos: [{ tipo: 'carruajes', zona: [0.3, 0.9] }],
   },
 ];
 

@@ -1,103 +1,86 @@
-// Encuentros de Stand / jefes (H10). Lógica pura, sin Three.js. Spec: docs/specs/jefes.md (versión simplificada: ver DECISIONS.md).
-import * as THREE from 'three';
+// JEFES (encuentros de Stand). Puro, sin Three. El jefe cae del cielo delante de ti y galopa contigo: no te libras dejándolo atrás ni se queda en un rincón.
+//   · Va unos 23 u por delante, haciendo eses. Si algo le corta el paso (sierra, tajo, casas) lo salta.
+//   · Cada pocos segundos se cansa y se queda a tu alcance: es el momento de darle.
+//   · Se le hace daño con CUALQUIER poder o embistiéndole con turbo. Sus ataques se ven venir (marcas en el suelo, cargas, disparos en abanico).
 import { ganarSpin } from '../stands/standSystem.js';
+import { vmaxDe, estilo, sumarHerradura } from './flujo.js';
 export const JEFES = {
-  blackmore: { nombre: 'Blackmore', stand: 'Catch the Rainbow', vida: 3, radio: 2.5, color: 0x80c0ff },
-  ringo: { nombre: 'Ringo Roadagain', stand: 'Mandom', vida: 3, radio: 2.0, color: 0x606060 },
-  d4c: { nombre: 'Valentine (otra dimensión)', stand: 'D4C', vida: 6, radio: 2.2, color: 0x2a4aa0 },
-  sandman: { nombre: 'Sandman', stand: 'In a Silent Way', vida: 3, radio: 2.0, color: 0xd9b25a },
+  blackmore: { nombre: 'Blackmore', stand: 'Catch the Rainbow', vida: 4, color: 0x6ab4ff, ataque: 'Lluvia que cae a plomo: sal de los círculos' },
+  ringo: { nombre: 'Ringo Roadagain', stand: 'Mandom', vida: 4, color: 0xe0609a, ataque: 'Tres disparos seguidos: cambia de lado' },
+  d4c: { nombre: 'Valentine de otro mundo', stand: 'D4C', vida: 6, color: 0x7a9aff, ataque: 'Copias, cambios de sitio y una carga' },
+  sandman: { nombre: 'Sandman', stand: 'In a Silent Way', vida: 4, color: 0xf0a840, ataque: 'Cuchillas de sonido en abanico' },
 };
-const P = new THREE.Vector3(), T = new THREE.Vector3();
-
+export const RITMO = { lejos: 19, cerca: 8.5, ciclo: 8, cansado: 2.7, dura: 34, turbo: 3.4 };
+const giraHacia = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * Math.min(1, k);
 export class Jefe {
   constructor(race, id) {
-    this.race = race; this.id = id; this.def = JEFES[id]; this.vida = this.def.vida * 1; if (id === 'd4c') { this.vida = { facil: 4, normal: 6, dificil: 8 }[race.dificultad || 'normal'] || 6; this.vidaMax = this.vida; this.edad = 0; this.clones = []; this.aturdido = 0; this.avisoSwap = 0; } this.estado = 'espera'; this.inv = 0; this.t0 = 0; this.cola = [];
-    const st = race.track.stage; this.tBase = st.jefeT ?? 0.5; this.x = 0; this.z = 0; this.heading = 0; this.t = 0;
-    this.st = { id: 'jefe', def: { visual: { color: this.def.color } }, efectos: [] }; // para que standFx pueda dibujar sus proyectiles
-    this.fx = { invuln: true }; this.jefe = true; this.timer = 1.5; this.timer2 = 5;
-    this.colocar(this.tBase);
+    const J = JEFES[id]; this.race = race; this.id = id; this.jefe = true; this.estado = 'espera'; this.def = { id: 'jefe_' + id, nombre: J.nombre, stats: { velocidad: 1, resistencia: 1, manejo: 1 }, stand: null, tecnica: null, look: {} }; this.ficha = J;
+    this.vidaMax = this.vida = J.vida; this.inv = 0; this.cola = []; this.marcas = []; this.clones = []; this.timer = 1.8; this.edad = 0; this.fase = 0; this.vj = 20; this.dj = 0; this.doble = 0; this.nAtaque = 0;
+    race.stands.init(this); this.st = { id: 'jefe', def: { visual: { color: J.color } }, cd: 0, cds: [0, 0, 0], efectos: [], ars: [], act: 1 };
+    Object.assign(this, { x: 0, z: 0, y: 0, suelo: 0, heading: 0, dirMov: 0, speed: 0, hint: 0, t: 0, stamina: 1, finished: false, eliminado: false }); this.tBase = race.track.stage.jefeT ?? 0.5;
   }
-  colocar(t) {
-    const tr = this.race.track; tr.pointAt(t, P); tr.tangentAt(t, T);
-    this.x = P.x - T.z * 6; this.z = P.z + T.x * 6; this.t = t; this.heading = Math.atan2(T.x, T.z);
+  get radio() { return 2; }
+  aviso(texto) { this.race.stands.events.push({ tipo: 'jefeAviso', racer: this, texto }); }
+  libre(x, z) { const T = this.race.track, L = T.limites; return !(L && (x < L.xMin + 3 || x > L.xMax - 3 || z > L.zMax - 3)) && !T.relieve?.muro?.(x, z) && !this.race.rejilla?.cerca(x, z, 1.4).some(o => !o.bajo); }
+  cansado() { return this.id === 'd4c' ? this.edad % 9 >= 7 : this.fase % RITMO.ciclo > RITMO.ciclo - RITMO.cansado; }
+  empieza(pl) {
+    const D = { facil: -1, dificil: 2 }[this.race.dificultad || 'normal'] || 0; this.vidaMax = this.vida = Math.max(3, this.ficha.vida + D * (this.id === 'd4c' ? 1 + (D < 0) : 1)); this.estado = 'activo'; this.vj = Math.max(12, pl.speed); this.dj = this.heading = this.dirMov = pl.dirMov ?? pl.heading; this.tFin = RITMO.dura;
+    const [x, z] = this.sitio(pl, RITMO.lejos + 14, 0); this.x = x; this.z = z; this.salto = { x0: x, z0: z, x1: x, z1: z, k: 0.5, T: 1.5, h: 26 }; this.y = 26; this.race.stands.events.push({ tipo: 'jefe', id: this.id, fase: 'inicio', racer: pl });
   }
+  sitio(pl, G, lat) { const s = Math.sin(this.dj), c = Math.cos(this.dj); for (const [g, l] of [[0, 0], [0, 6], [0, -6], [8, 0], [-7, 0], [8, 10], [8, -10], [16, 0], [-7, 9], [-7, -9], [26, 0], [0, 16], [0, -16], [36, 0]]) { const x = pl.x + s * (G + g) + c * (lat + l), z = pl.z + c * (G + g) - s * (lat + l); if (this.libre(x, z)) return [x, z]; } return [pl.x + s * 6, pl.z + c * 6]; }
+  saltar(x, z, h = 7) { const d = Math.hypot(x - this.x, z - this.z); this.salto = { x0: this.x, z0: this.z, x1: x, z1: z, k: 0, T: Math.max(0.65, d / 60), h: h + d * 0.08 }; }
   dañar(n) {
-    if (this.estado !== 'activo' || this.inv > 0) return false;
-    this.vida -= n * (this.doble > 0 ? 2 : 1); this.inv = 0.6;
+    if (this.estado !== 'activo' || this.inv > 0) return false; const race = this.race, pl = race.racers[0];
+    this.vida -= n * (this.doble > 0 ? 2 : 1); this.inv = 1;
     if (this.vida <= 0) {
-      this.estado = 'derrotado'; const r = this.race;
-      r.partes.push({ x: this.x, z: this.z, r: 5, dueño: null, poder: 'corazon', extra: true });
-      const pl = r.racers[0]; ganarSpin(pl, 0.5); pl.jefes = (pl.jefes || 0) + 1;
-      r.stands.events.push({ tipo: 'jefe', id: this.id, fase: 'derrota', racer: pl });
-    } else this.race.stands.events.push({ tipo: 'jefeGolpe', racer: this });
+      this.vida = 0; this.estado = 'derrotado'; this.marcas = []; this.clones = []; (race.partes ||= []).push({ x: this.x, z: this.z, r: 5, dueño: null, poder: 'corazon', extra: true });
+      ganarSpin(pl, 0.5); for (let i = 0; i < 5; i++) sumarHerradura(pl); pl.jefes = (pl.jefes || 0) + 1; race.stands.events.push({ tipo: 'jefe', id: this.id, fase: 'derrota', racer: pl, x: this.x, z: this.z });
+    } else { race.stands.events.push({ tipo: 'jefeGolpe', racer: this, vida: this.vida }); this.tras = 0.75; this.cola = [];
+      if (this.id === 'ringo' && !this.rebobino && this.vida <= this.vidaMax / 2) { this.rebobino = true; this.vida = Math.min(this.vidaMax, this.vida + 1); this.aviso('¡SEIS SEGUNDOS ATRÁS!'); } }
     return true;
   }
-  // S3: D4C. Ciclo de 9 s (más rápido al bajar del 50 % de vida): clones (0-3 s), intercambio (3-5 s, aviso a los 3 s), bandera (5-7 s).
-  updateD4c(dt, pl, L) {
-    this.edad += dt * (this.vida <= this.vidaMax / 2 ? 1.2 : 1); const c = this.edad % 9, ev = this.race.stands.events;
-    if (this.aturdido > 0) { this.aturdido -= dt; return; }
-    if (c < 5 || c >= 7) this.colocar(Math.min(this.tBase + 0.04, Math.max(this.tBase - 0.04, pl.t + 22 / L)));
-    // clones: 3 copias en abanico delante del jugador; cada una dispara una vez; desaparecen al tocarlas o a los 3 s
-    if (c < 3 && !this.clonesHechos) {
-      this.clonesHechos = true; const base = pl.dirMov ?? pl.heading;
-      this.clones = [-0.5, 0, 0.5].map(a => ({ x: pl.x + Math.sin(base + a) * 22, z: pl.z + Math.cos(base + a) * 22, t: 3, disparo: false }));
-    }
+  mover(dt, pl, G, lat, extra = 14) {
+    const T = this.race.track, x0 = this.x, z0 = this.z;
+    if (this.salto) { const q = this.salto; q.k = Math.min(1, q.k + dt / q.T); this.x = q.x0 + (q.x1 - q.x0) * q.k; this.z = q.z0 + (q.z1 - q.z0) * q.k; this.y = 4 * q.h * q.k * (1 - q.k); if (q.k >= 1) { this.salto = null; this.y = 0; this.race.stands.events.push({ tipo: 'jefeCae', racer: this, x: this.x, z: this.z }); } }
+    else { const [tx, tz] = this.sitio(pl, G, lat), dx = tx - this.x, dz = tz - this.z, d = Math.hypot(dx, dz) || 1e-6, vm = (this.fx.stun ? this.vj * 0.35 : this.vj + extra) * dt, s = Math.min(d * Math.min(1, dt * 4) + (this.fx.stun ? 0 : this.vj * dt * 0.6), vm, d), nx = this.x + dx / d * s, nz = this.z + dz / d * s; if (d > 44 || !this.libre(nx, nz)) this.saltar(tx + Math.sin(this.dj) * this.vj * 0.7, tz + Math.cos(this.dj) * this.vj * 0.7); else { this.x = nx; this.z = nz; } if (this.salto && !this.libre(this.salto.x1, this.salto.z1)) { this.salto.x1 = tx; this.salto.z1 = tz; } }
+    const vx = (this.x - x0) / dt, vz = (this.z - z0) / dt, v = Math.hypot(vx, vz); this.speed += (Math.min(45, v) - this.speed) * Math.min(1, dt * 6); if (v > 3) { this.dirMov = Math.atan2(vx, vz); this.heading = giraHacia(this.heading, this.dirMov, dt * 7); } this.t = Math.min(1, pl.t + G / T.length); void T;
+  }
+  disparar(pl, n, abanico, vel, stun, extra = {}) { const base = Math.atan2(pl.x - this.x, pl.z - this.z); for (let i = 0; i < n; i++) { const a = base + (i - (n - 1) / 2) * abanico; this.race.stands.proyectiles.push({ owner: this, id: 'jefe', x: this.x, z: this.z, vx: Math.sin(a) * vel, vz: Math.cos(a) * vel, recorrido: 0, alcance: 80, radio: 1.4, stun, homing: false, rebotes: 0, ...extra }); } }
+  marcar(x, z, r, t) { this.marcas.push({ x, z, r, t, dura: t }); this.race.stands.events.push({ tipo: 'jefeMarca', racer: this, x, z, r, t }); }
+  update(dt) {
+    const race = this.race, pl = race.racers[0]; if (this.estado === 'derrotado' || this.estado === 'superado' || !pl) return;
+    if (this.estado === 'espera') { const L = race.track.stage.largo, z = race.track.sinCamino && L ? (race.finAlJefe ? 90 : Math.min(this.tBase, 0.74) * L - 40) : null; if (!pl.finished && (z !== null ? pl.z > z && pl.z < z + 400 : pl.t > this.tBase - 0.03) && !pl._vuelo) this.empieza(pl); return; }
+    if (pl.finished) { this.estado = 'superado'; return; }
+    this.inv = Math.max(0, this.inv - dt); this.doble = Math.max(0, this.doble - dt); this.fase += dt; this.edad += dt * (this.vida <= this.vidaMax / 2 ? 1.2 : 1); if (this.tras > 0) this.tras -= dt;
+    if (!race.finAlJefe && (this.tFin -= dt) <= 0) { this.estado = 'superado'; this.marcas = []; this.clones = []; race.stands.events.push({ tipo: 'jefe', id: this.id, fase: 'huye', racer: pl, x: this.x, z: this.z }); return; }
+    this.vj += (Math.min(Math.max(6, pl.speed), vmaxDe(pl.def) * 1.12) - this.vj) * Math.min(1, dt * 0.9); this.dj = giraHacia(this.dj, pl.dirMov ?? pl.heading, dt * 2.2);
+    const c = this.edad % 9, carga = this.id === 'd4c' && c >= 5 && c < 7 && !this.cargaHecha, can = this.cansado(), G = this.tras > 0 ? 11 : carga ? 0 : can ? RITMO.cerca : RITMO.lejos;
+    if (can !== this._can) { this._can = can; if (can) race.stands.events.push({ tipo: 'jefeCansado', racer: this }); }
+    this.mover(dt, pl, G, carga ? 0 : Math.sin(this.fase * 1.15) * (can ? 3.5 : 6) + (can ? 0 : 3.5 * Math.sign(Math.sin(this.fase * 1.15) || 1)), carga ? 26 : 14);
+    // contacto: con turbo le das tú; si te carga él, te frena
+    const d = Math.hypot(pl.x - this.x, pl.z - this.z);
+    if (d < RITMO.turbo && this.y < 2.5 && !(pl.y > 3)) { const nx = (pl.x - this.x) / (d || 1), nz = (pl.z - this.z) / (d || 1); if (d < 2.2) { pl.x += nx * (2.2 - d) * 0.5; pl.z += nz * (2.2 - d) * 0.5; }
+      if (pl.turbo && !pl.turbo.suave && this.dañar(1)) { race.stands.add(this, { tipo: 'stun', restante: 0.7 }); pl.spinPend = (pl.spinPend || 0) + estilo(pl, 'golpe'); race.stands.events.push({ tipo: 'impacto', racer: this, por: pl, melee: true }); this.cargaHecha = carga; }
+      else if (carga) { this.cargaHecha = true; if (!pl.fx?.invuln && !(this.inv > 0)) { race.stands.add(pl, { tipo: 'stun', restante: 0.7 }); pl.speed *= 0.5; race.stands.events.push({ tipo: 'impacto', racer: pl, por: this, melee: true }); } } }
+    if (c < 5) this.cargaHecha = false;
+    this.marcas = this.marcas.filter(q => { if ((q.t -= dt) > 0) return true; race.stands.events.push({ tipo: 'jefeEstalla', racer: this, x: q.x, z: q.z, r: q.r }); if (Math.hypot(pl.x - q.x, pl.z - q.z) < q.r + 0.5 && !(pl.y > 1.6) && !pl.fx?.invuln) { race.stands.add(pl, { tipo: 'stun', restante: 0.6 }); pl.speed *= 0.6; race.stands.events.push({ tipo: 'impacto', racer: pl, por: this }); } return false; });
+    this.cola = this.cola.filter(q => { if ((q.t -= dt) > 0) return true; q.f(); return false; });
+    if (this.id === 'd4c') { this.mundos(dt, pl, c); return; }
+    if (can || this.fx.stun || this.y > 4) return; this.timer -= dt; if (this.timer > 0) return; const furia = this.vida <= this.vidaMax / 2; this.nAtaque++; const h = pl.dirMov ?? pl.heading, s = Math.sin(h), k = Math.cos(h);
+    if (this.id === 'blackmore') { this.timer = furia ? 1.9 : 2.5; const v = pl.speed; for (const [q, l] of furia ? [[1, 0], [1, 6], [1, -6], [1.7, 3], [1.7, -3]] : [[1.05, 0], [1.05, 6.5], [1.5, -5]]) this.marcar(pl.x + s * v * q + k * l, pl.z + k * v * q - s * l, 2.7, 0.95 + (q - 1) * 0.7); }
+    else if (this.id === 'ringo') { this.timer = furia ? 2.1 : 2.8; this.aviso(''); for (let i = 0; i < 3; i++) this.cola.push({ t: 0.35 + i * 0.22, f: () => this.disparar({ x: pl.x + Math.sin(pl.dirMov ?? pl.heading) * pl.speed * 0.32, z: pl.z + Math.cos(pl.dirMov ?? pl.heading) * pl.speed * 0.32 }, 1, 0, 62, 0.8) }); }
+    else { this.timer = furia ? 1.7 : 2.3; this.disparar(pl, furia ? 5 : 3, furia ? 0.2 : 0.25, 50, 0.5, { manejoMult: 0.6, dur: 1.5 }); }
+  }
+  // D4C, ciclo de 9 s: copias (0-3), cambio de sitio (3-5), carga (5-7) y cansancio (7-9)
+  mundos(dt, pl, c) {
+    const S = this.race.stands, ev = S.events;
+    if (c < 3 && !this.clonesHechos) { this.clonesHechos = true; const b = pl.dirMov ?? pl.heading; this.clones = [-0.5, 0, 0.5].map(a => ({ a, d: 24, x: pl.x + Math.sin(b + a) * 24, z: pl.z + Math.cos(b + a) * 24, t: 3, disparo: false })); }
     if (c >= 3) this.clonesHechos = false;
     this.clones = this.clones.filter(k => {
-      k.t -= dt; if (!k.disparo && k.t < 2.5) { k.disparo = true; const a = Math.atan2(pl.x - k.x, pl.z - k.z); this.race.stands.proyectiles.push({ owner: this, x: k.x, z: k.z, vx: Math.sin(a) * 25, vz: Math.cos(a) * 25, recorrido: 0, alcance: 60, radio: 1.5, stun: 0.5, homing: false }); }
-      const tocado = Math.hypot(pl.x - k.x, pl.z - k.z) < 3 || this.race.stands.proyectiles.some(p => p.owner === pl && Math.hypot(p.x - k.x, p.z - k.z) < 3);
-      if (tocado) { ev.push({ tipo: 'destello', racer: this }); return false; } // destello: sin daño
-      return k.t > 0;
-    });
-    // intercambio de posición: aviso 1 s antes, solo si el jugador está en el cono de 25 u y no hace dash
-    if (c >= 3 && c < 3 + dt * 1.5) { this.avisoSwap = 1; ev.push({ tipo: 'jefeAviso', racer: this, texto: '¡INTERCAMBIO!' }); }
-    if (this.avisoSwap > 0 && (this.avisoSwap -= dt) <= 0) {
-      if (Math.hypot(pl.x - this.x, pl.z - this.z) < 25 && !(pl.cb?.dashT > 0)) { for (const k of ['x', 'z']) { const tmp = pl[k]; pl[k] = this[k]; this[k] = tmp; } ev.push({ tipo: 'jefeAviso', racer: this, texto: '¡DOJYAAAN!' }); }
-    }
-    // bandera: carga en línea recta hacia el jugador; si bloquea a tiempo, aturde 1.5 s y el daño vale doble
-    if (c >= 5 && c < 7) {
-      const a = Math.atan2(pl.x - this.x, pl.z - this.z); this.x += Math.sin(a) * 30 * dt; this.z += Math.cos(a) * 30 * dt;
-      if (Math.hypot(pl.x - this.x, pl.z - this.z) < 3) {
-        if (pl.cb?.bloqueo) { this.aturdido = 1.5; this.doble = 1.5; this.edad += 2.1; ev.push({ tipo: 'bloqueo', racer: pl }); }
-        else if (!pl.fx.invuln) { this.race.stands.add(pl, { tipo: 'stun', restante: 0.8 }); pl.speed *= 0.4; this.edad += 2.1; }
-      }
-    }
-    if (this.doble > 0) this.doble -= dt;
-  }
-  disparar(pl, n, abanico, vel, stun, extra = {}) {
-    const base = Math.atan2(pl.x - this.x, pl.z - this.z);
-    for (let i = 0; i < n; i++) {
-      const a = base + (i - (n - 1) / 2) * abanico;
-      this.race.stands.proyectiles.push({ owner: this, x: this.x, z: this.z, vx: Math.sin(a) * vel, vz: Math.cos(a) * vel, recorrido: 0, alcance: 80, radio: 1.5, stun, homing: false, ...extra });
-    }
-  }
-  update(dt) {
-    const race = this.race, pl = race.racers[0], L = race.track.length;
-    if (this.estado === 'derrotado' || this.estado === 'superado') return;
-    this.inv = Math.max(0, this.inv - dt);
-    const dist = Math.hypot(pl.x - this.x, pl.z - this.z);
-    if (this.estado === 'espera') {
-      if (dist < 60) { this.estado = 'activo'; if (this.id === 'd4c') { this.vida = this.vidaMax = { facil: 4, normal: 6, dificil: 8 }[race.dificultad || 'normal'] || 6; } race.stands.events.push({ tipo: 'jefe', id: this.id, fase: 'inicio', racer: pl }); }
-      return;
-    }
-    if ((pl.t - this.t) * L > 90) { this.estado = 'superado'; return; }
-    // daño por proyectiles del jugador que pasan cerca
-    race.stands.proyectiles = race.stands.proyectiles.filter(p => { if (p.owner !== pl || Math.hypot(p.x - this.x, p.z - this.z) > this.def.radio + 1) return true; return !this.dañar(1); });
-    if (this.estado !== 'activo') return;
-    if (this.id === 'd4c') { this.updateD4c(dt, pl, L); return; }
-    this.timer -= dt;
-    this.cola = this.cola.filter(c => { c.t -= dt; if (c.t > 0) return true; c.f(); return false; });
-    if (this.id === 'blackmore') { // se mantiene ~25 u por delante dentro de la zona
-      this.colocar(Math.min(this.tBase + 0.04, Math.max(this.tBase - 0.04, pl.t + 25 / L)));
-      if (this.timer <= 0) { this.timer = 3; this.disparar(pl, 5, 0.18, 45, 0.6); }
-    } else if (this.id === 'ringo') { // duelo: 3 balas apuntadas con anticipación
-      if (this.timer <= 0) {
-        this.timer = 2.5;
-        for (let i = 0; i < 3; i++) this.cola.push({ t: i * 0.15, f: () => { const tp = { x: pl.x + Math.sin(pl.dirMov ?? pl.heading) * pl.speed * 0.4, z: pl.z + Math.cos(pl.dirMov ?? pl.heading) * pl.speed * 0.4 }; this.disparar(tp, 1, 0, 70, 1.0); } });
-      }
-    } else if (this.id === 'sandman') { // se mantiene 15-30 u por delante; cuchillas de sonido
-      this.colocar(Math.min(this.tBase + 0.04, Math.max(this.tBase - 0.04, pl.t + 22 / L)));
-      if (this.timer <= 0) { this.timer = 2; this.disparar(pl, 3, 0.25, 55, 0.5, { manejoMult: 0.5, dur: 2 }); }
-    }
+      k.t -= dt; k.d = Math.max(0, k.d - dt * 3); const b = this.dj + k.a, x = pl.x + Math.sin(b) * k.d, z = pl.z + Math.cos(b) * k.d; if (k.d !== undefined && !k.fijo) { k.x += (x - k.x) * Math.min(1, dt * 6); k.z += (z - k.z) * Math.min(1, dt * 6); }
+      if (!k.disparo && k.t < 2.2 - (k.a + 0.5) * 0.7) { k.disparo = true; const a = Math.atan2(pl.x - k.x, pl.z - k.z); S.proyectiles.push({ owner: this, id: 'jefe', x: k.x, z: k.z, vx: Math.sin(a) * 34, vz: Math.cos(a) * 34, recorrido: 0, alcance: 60, radio: 1.4, stun: 0.5, homing: false, rebotes: 0 }); }
+      if (Math.hypot(pl.x - k.x, pl.z - k.z) < 3 || S.proyectiles.some(p => p.owner === pl && Math.hypot(p.x - k.x, p.z - k.z) < 3)) { ev.push({ tipo: 'destello', racer: this }); return false; } return k.t > 0; });
+    if (c >= 3 && c < 3 + dt * 1.5) { this.avisoSwap = 1; this.aviso('¡CAMBIO DE MUNDO!'); }
+    if (this.avisoSwap > 0 && (this.avisoSwap -= dt) <= 0 && !this.salto && !(pl.y > 0) && !pl._vuelo && Math.hypot(pl.x - this.x, pl.z - this.z) < 30 && this.libre(this.x, this.z)) { const o = { x: pl.x, z: pl.z }; ev.push({ tipo: 'cambio', racer: this, otro: pl, x0: this.x, z0: this.z, x1: pl.x, z1: pl.z }); pl.x = this.x; pl.z = this.z; pl.prevX = pl.x; pl.prevZ = pl.z; this.x = o.x; this.z = o.z; }
   }
 }

@@ -4,6 +4,8 @@
 // Reglas: acertar siempre premia al jugador (turbo, herraduras y recarga), así usar un poder nunca corta el ritmo de la carrera.
 import { darTurbo, estilo, sumarHerradura } from '../race/flujo.js';
 
+// A quién puede darle `r`: los corredores y, si es el jugador, el jefe que tenga delante.
+export const blancos = (race, r) => (race.jefe?.estado === 'activo' && r === race.racers[0] ? [...race.racers, race.jefe] : race.racers);
 const amigo = (r, o) => o === r || o.finished || o.eliminado || (r.bando && o.bando === r.bando);
 export const PREMIOS_RULETA = {
   cohete: ['¡COHETE!', 0.3], herraduras: ['¡LLUVIA DE HERRADURAS!', 0.25], estrella: ['¡INTOCABLE!', 0.25], tropezon: ['¡MALA SUERTE PARA TODOS!', 0.2],
@@ -29,12 +31,12 @@ export function golpeArea(S, r, o, stun, empuje, slot, x = r.x, z = r.z) {
 // Onda expansiva: golpea una vez a todos los que estén dentro del radio.
 export function onda(S, r, radio, stun, { x = r.x, z = r.z, slot = 0, empuje = 3 } = {}) {
   S.events.push({ tipo: 'onda', racer: r, x, z, radio }); let n = 0;
-  for (const o of S.race.racers) if (!amigo(r, o) && Math.hypot(o.x - x, o.z - z) < radio && golpeArea(S, r, o, stun, empuje, slot, x, z)) n++;
+  for (const o of blancos(S.race, r)) if (!amigo(r, o) && Math.hypot(o.x - x, o.z - z) < radio && golpeArea(S, r, o, stun, empuje, slot, x, z)) n++;
   return n;
 }
 const romperVallas = (S, x, z, radio, h, v) => { for (const q of S.race.piezas?.P?.vallas || []) if (!q.rota && Math.abs(q.z - z) < radio + 2 && Math.hypot(q.x - x, q.z - z) < radio + q.ancho / 2) { q.rota = S.race.time || 0.01; q.vx = Math.sin(h) * v; q.vz = Math.cos(h) * v; S.events.push({ tipo: 'valla', x: q.x, z: q.z }); } };
 export const rivalDelante = (S, r, alcance, cono = 0.9, x = r.x, z = r.z, h = r.heading, no = null) => { // el más cercano dentro de un cono desde un punto
-  let b = null, m = alcance; for (const o of S.race.racers) { if (amigo(r, o) || no?.has(o)) continue; const dx = o.x - x, dz = o.z - z, d = Math.hypot(dx, dz); if (d >= m || d < 0.01) continue; let a = Math.atan2(dx, dz) - h; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (a > cono) continue; m = d; b = o; } return b;
+  let b = null, m = alcance; for (const o of blancos(S.race, r)) { if (amigo(r, o) || no?.has(o)) continue; const dx = o.x - x, dz = o.z - z, d = Math.hypot(dx, dz); if (d >= m || d < 0.01) continue; let a = Math.atan2(dx, dz) - h; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (a > cono) continue; m = d; b = o; } return b;
 };
 
 // Se llama al activar un movimiento, con el efecto ya aplicado.
@@ -56,7 +58,7 @@ export function desplegar(S, r, ef, slot) {
     if (premio === 'cohete') { darTurbo(r, 3, 'poder'); pon({ que: 'iman', t: 6, r: 10 }); }
     else if (premio === 'herraduras') { for (let i = 0; i < 10; i++) sumarHerradura(r); pon({ que: 'iman', t: 8, r: 12 }); }
     else if (premio === 'estrella') { S.add(r, { tipo: 'invuln', restante: jug ? 4 : 2.5 }); pon({ que: 'arrolla', t: jug ? 4 : 2.5, r: 2.6, stun: 0.8, dados: new Map(), slot }); }
-    else for (const o of S.race.racers) if (!amigo(r, o) && Math.hypot(o.x - r.x, o.z - r.z) < 90) golpeArea(S, r, o, 0.9, 0, slot);
+    else for (const o of blancos(S.race, r)) if (!amigo(r, o) && Math.hypot(o.x - r.x, o.z - r.z) < 90) golpeArea(S, r, o, 0.9, 0, slot);
     S.events.push({ tipo: 'ruleta', racer: r, premio });
   }
 }
@@ -70,10 +72,10 @@ export function pasoArsenal(S, r, dt) {
   for (const a of A) {
     a.t -= dt; if (r.finished) a.t = 0;
     if (a.que === 'iman') r.iman = a.r;
-    else if (a.que === 'arrolla') { for (const o of race.racers) if (!amigo(r, o) && !(a.dados.get(o) > now) && Math.hypot(o.x - r.x, o.z - r.z) < a.r + 1) { a.dados.set(o, now + 2); golpeArea(S, r, o, a.stun, 3, a.slot); } romperVallas(S, r.x, r.z, 1.5, r.heading, r.speed); }
-    else if (a.que === 'manada') for (let i = 0; i < a.n; i++) { const q = sitioManada(r, a, i); for (const o of race.racers) if (!amigo(r, o) && !(a.dados.get(o) > now) && Math.hypot(o.x - q.x, o.z - q.z) < 2.3) { a.dados.set(o, now + 2); golpeArea(S, r, o, a.stun, 3, a.slot); } romperVallas(S, q.x, q.z, 1.2, r.heading, r.speed); }
+    else if (a.que === 'arrolla') { for (const o of blancos(race, r)) if (!amigo(r, o) && !(a.dados.get(o) > now) && Math.hypot(o.x - r.x, o.z - r.z) < a.r + 1) { a.dados.set(o, now + 2); golpeArea(S, r, o, a.stun, 3, a.slot); } romperVallas(S, r.x, r.z, 1.5, r.heading, r.speed); }
+    else if (a.que === 'manada') for (let i = 0; i < a.n; i++) { const q = sitioManada(r, a, i); for (const o of blancos(race, r)) if (!amigo(r, o) && !(a.dados.get(o) > now) && Math.hypot(o.x - q.x, o.z - q.z) < 2.3) { a.dados.set(o, now + 2); golpeArea(S, r, o, a.stun, 3, a.slot); } romperVallas(S, q.x, q.z, 1.2, r.heading, r.speed); }
     else if (a.que === 'orbita') {
-      for (const o of race.racers) if (!amigo(r, o) && !(a.dados.get(o) > now) && Math.hypot(o.x - r.x, o.z - r.z) < 4.4) { a.dados.set(o, now + 2); golpeArea(S, r, o, 0.6, 3, a.slot); }
+      for (const o of blancos(race, r)) if (!amigo(r, o) && !(a.dados.get(o) > now) && Math.hypot(o.x - r.x, o.z - r.z) < 4.4) { a.dados.set(o, now + 2); golpeArea(S, r, o, 0.6, 3, a.slot); }
       S.proyectiles = S.proyectiles.filter(p => { if (p.owner === r || (r.bando && p.owner.bando === r.bando) || Math.hypot(p.x - r.x, p.z - r.z) > 4.6) return true; S.events.push({ tipo: 'bloqueo', racer: r }); S.sumaSpin(r, 0.1); return false; });
     } else if (a.que === 'pisoton') { if ((a.acc += dt) >= a.cada && !(r.y > 0)) { a.acc = 0; onda(S, r, a.r, a.stun, { slot: a.slot }); } }
     else if (a.que === 'estela') { if ((a.acc -= dt) <= 0) { a.acc = 0.35; S.trampas.push({ x: r.x - Math.sin(r.heading) * 4, z: r.z - Math.cos(r.heading) * 4, r: 2.4, t: 5, owner: r, manejoMult: 0.6, dur: 1.6 }); } }
@@ -94,7 +96,7 @@ export function pasoEntes(S, dt) {
     const nx = e.x + Math.sin(e.h) * e.v * dt, nz = e.z + Math.cos(e.h) * e.v * dt;
     if (e.que === 'coloso' && (R?.muro?.(nx, nz) || Math.hypot(nx - r.x, nz - r.z) > 120)) e.t = 0; else { e.x = nx; e.z = nz; }
     romperVallas(S, e.x, e.z, e.r, e.h, e.v);
-    for (const o of race.racers) {
+    for (const o of blancos(race, r)) {
       if (amigo(r, o)) continue; const d = Math.hypot(o.x - e.x, o.z - e.z);
       if (e.que === 'tornado' && d < e.r * 1.7 && d > 1 && !o.fx.invuln) { const k = 9 * dt / d; o.x += (e.x - o.x) * k; o.z += (e.z - o.z) * k; }
       if (d < (e.que === 'tornado' ? e.r * 0.6 : e.r + 1.1) && !(e.dados.get(o) > now)) { e.dados.set(o, now + 2.5); golpeArea(S, r, o, e.que === 'tornado' ? 0.9 : 1.4, 4, e.slot, e.x - Math.sin(e.h) * 3, e.z - Math.cos(e.h) * 3); }

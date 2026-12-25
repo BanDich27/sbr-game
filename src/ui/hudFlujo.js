@@ -22,7 +22,7 @@ export class HudFlujo {
     if (this.tCo > 0) { this.tCo -= dt; if (this.tCo <= 0 || !p.combo2?.n) { this.tCo = 0; this.co.classList.remove('on'); } else this.coT.style.width = Math.round(100 * (p.combo2.t / COMBO_T)) + '%'; }
     const d = p.der; this.set('der', !!d, v => this.de.classList.toggle('on', v)); if (d) for (let i = 0; i < 3; i++) { const a = i ? UMBRAL_DERRAPE[i - 1] : 0, f = Math.max(0, Math.min(1, (d.t - a) / (UMBRAL_DERRAPE[i] - a))); this.seg[i].style.width = f * 100 + '%'; }
     this.set('tu', p.turbo ? p.turbo.nivel : 0, v => { this.tu.style.opacity = v ? 0.16 + v * 0.07 : 0; if (v) this.tu.style.setProperty('--c', v === 1 ? '#ffb43a' : v === 2 ? '#ff7a2a' : '#d05aff'); });
-    if (race.state === 'cuenta' && race.count < 3) this.set('ay', 1, () => { this.sa.innerHTML = tactil ? 'Pulsa <b>saltar</b> justo antes del ¡YA!' : 'Pulsa <b>Espacio</b> justo antes del ¡YA!'; this.sa.style.opacity = 1; this.tSal = 9; });
+    this.set('are', !!race.arena, v => { this.he.style.display = v ? 'none' : ''; }); if (race.state === 'cuenta' && race.count < 3 && !race.arena) this.set('ay', 1, () => { this.sa.innerHTML = tactil ? 'Pulsa <b>saltar</b> justo antes del ¡YA!' : 'Pulsa <b>Espacio</b> justo antes del ¡YA!'; this.sa.style.opacity = 1; this.tSal = 9; });
     else if (race.state === 'carrera' && this.c.ay === 1) { this.c.ay = 2; if (this.tSal > 5) this.tSal = 0.05; }
     if (this.tSal > 0 && (this.tSal -= dt) <= 0) this.sa.style.opacity = 0;
   }

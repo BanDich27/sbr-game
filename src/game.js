@@ -61,7 +61,8 @@ import { initAi, aiInput } from './race/ai.js';
 import { preparar } from './race/conductor.js';
 import { RACERS } from './data/racers.js';
 import { buildRacer, animateRacer, impostor } from './render/characters.js';
-import { jefeBloque } from './render/jefesBloque.js';
+import { jefeMontado, copiaD4c } from './render/jefesBloque.js';
+import { HudJefe } from './ui/hudJefe.js';
 import { puertaSprint, materialSuelo, rampaGeo, RAMPA } from './render/escenarioBloque.js';
 import { lineaBanderas, buildCalles, buildBalizas } from './render/sinCaminoBloque.js';
 import { buildAbrevaderos } from './render/abrevaderosBloque.js';
@@ -92,6 +93,8 @@ import { estadoTutorial, pasoTutorial, textoTutorial, debeHaberTutorial } from '
 import { etiquetasStand, textoStand, textoGolpe } from './ui/etiquetasStand.js';
 import { tramoRapido, elegirRivales, RIVALES_RAPIDA } from './race/rapida.js';
 import { objetivoDe, cumple, textoPildora } from './race/objetivos.js';
+import { CosasArena, COLUMNAS } from './race/arenaCosas.js';
+import { ArenaFx } from './render/arenaBloque.js';
 import { Arena, ARENA, etapaArena, salidasArena, limitarArena, rachaArena } from './race/arena.js';
 
 const chosen = store.get('sbrPlayer');
@@ -177,9 +180,9 @@ const adaptativo = modo === 'campeonato' ? ajusteAdaptativo(camp.historial) : 1;
 const idsRapida = retoInfo ? retoInfo.rivales : modo === 'rapida' ? elegirRivales(RACERS.filter(r => r.id !== def.id).map(r => r.id), RIVALES_RAPIDA, semillaRapida) : []; // CC1
 const rivals = RACERS.filter(r => r.id !== def.id && (modo === 'campeonato' || idsRapida.includes(r.id) || r.id === arenaRival || modo === 'eliminatoria' || modo === 'etapa' || (modo === 'relevos' && r.id !== 'ringo' && r.id !== 'blackmore') || (desafio && desafio.rivales.includes(r.id)) || (semanal && semanal.rivales.includes(r.id)))).map(d => { const r = new Racer(d); if (modo === 'relevos') r.bando = bandoDe(d.id); initAi(r, { dificultad: semanal?.regla.id === 'rivalesFuria' ? 'dificil' : camp.dificultad, etapa: camp.etapaActual, progresivo: modo === 'campeonato' || modo === 'etapa' }); if (adaptativo !== 1) r.ai.dif *= adaptativo; /* CC9 */ if (tutorialActivo) r.ai.dif *= 0.7; /* CC5: los rivales arrancan al 70 % durante el tutorial */ const m = buildRacer(d); m.userData.ph = Math.random() * 6; scene.add(m); const bub = bocadillo(); m.add(bub); m.add(nameTag(nombreCorto(d), d.id === nemId ? '#ff4040' : '#fff', d.id === nemId)); if (d.id === nemId) r.ai.dif *= 1.05; const imp = impostor(d); scene.add(imp); return { r, m, imp, bub, delante: null, cd: 0 }; });
 // F2: avisos grandes y temblor de cámara
-let arena = null, arenaPausa = 0, zonasG = null;
+let arena = null, arenaFx = null, arenaPausa = 0, zonasG = null;
 // Z5: objetivo de etapa del campeonato (una línea bajo la posición, tachada al cumplirlo)
-const objEl = document.createElement('div'); objEl.style.cssText = 'position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:2;max-width:60vw;text-align:center;font:800 15px Barlow,sans-serif;color:#ffe9b0;pointer-events:none;display:none;background:#1d1526b0;border:1px solid #fff3;border-radius:10px;padding:2px 10px'; document.body.appendChild(objEl);
+const objEl = document.createElement('div'); objEl.id = 'h-obj'; objEl.style.cssText = 'position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:2;max-width:60vw;text-align:center;font:800 15px Barlow,sans-serif;color:#ffe9b0;pointer-events:none;display:none;background:#1d1526b0;border:1px solid #fff3;border-radius:10px;padding:2px 10px'; document.body.appendChild(objEl);
 const objetivoEtapa = modo === 'campeonato' ? objetivoDe(camp.semilla, camp.etapaActual) : null;
 let objHecho = false, finalAvisado = false;
 function pintaObjetivo() {
@@ -201,8 +204,8 @@ function arenaHud() {
 }
 function arenaFrame(dt) {
   if (!arena || race.state !== 'carrera') return;
-  limitarArena(player); limitarArena(rivals[0].r); arenaHud();
-  if (arenaPausa > 0) { if ((arenaPausa -= dt) <= 0 && arena.siguienteAsalto()) { arenaColocar(); aviso('¡ASALTO ' + arena.asalto + '!', 3); } return; }
+  limitarArena(player, undefined, dt); limitarArena(rivals[0].r, undefined, dt); arenaHud(); for (const r of [player, rivals[0].r]) { r.st.cd = Math.max(0, r.st.cd - dt * 0.6); for (const i of [1, 2]) r.st.cds[i] = Math.max(0, r.st.cds[i] - dt * 0.6); } /* duelo ágil: todo recarga antes */ if (arenaPausa <= 0) for (const c of race.cosasArena.update(dt, race, arena)) { vfx.rafaga(c.x, 1.6, c.z, 26, 14, { forma: 'estrella', tam: 1, vida: 0.7, g: 9 }, { arriba: 0.7, colores: [0xffd24a, 0xfff6c8] }); if (c.r === player) { sfx.herradura?.(6); aviso('+Rotación', 1); } }
+  if (arenaPausa > 0) { if ((arenaPausa -= dt) <= 0 && arena.siguienteAsalto()) { arenaColocar(); race.cosasArena.reiniciar(); aviso('¡ASALTO ' + arena.asalto + '!', 3); } return; }
   const res = arena.update(dt); if (!res) return;
   const rv = rivals[0].r;
   if (res.partidaTerminada) {
@@ -225,7 +228,7 @@ function pintaAvisos(dt) {
   if (t) avisoEl.textContent = t;
   consejoEl.style.visibility = (innerHeight > innerWidth && grande) || (innerHeight <= innerWidth && cine.ocupado) ? 'hidden' : 'visible'; // BB1: en vertical el consejo se oculta con un aviso grande
   avisoEl.style.opacity = t && !cuenta && race?.state !== 'resultados' ? 1 : 0; // R3: sin avisos sobre los resultados
-  const bajo = innerHeight < 500, b0 = innerHeight > innerWidth ? 'max(27%, 200px)' : '22%'; avisoEl.style.top = grande ? (bajo ? `calc(${b0} + 12vh)` : `calc(${b0} + min(96px, 14vh))`) : b0; avisoEl.style.fontSize = grande ? (bajo ? '20px' : '26px') : (bajo ? '28px' : '40px'); // X13: offsets relativos al alto; R9: en vertical, por debajo del objetivo (no se pisan)
+  const bajo = innerHeight < 500, b0 = document.body.classList.contains('jefe') ? (innerHeight > innerWidth ? 'max(31%, 236px)' : 'max(31%, 160px)') : innerHeight > innerWidth ? 'max(27%, 200px)' : '22%'; avisoEl.style.top = grande ? (bajo ? `calc(${b0} + 12vh)` : `calc(${b0} + min(96px, 14vh))`) : b0; avisoEl.style.fontSize = grande ? (bajo ? '20px' : '26px') : (bajo ? '28px' : '40px'); // X13: offsets relativos al alto; R9: en vertical, por debajo del objetivo (no se pisan)
 }
 // F7: bocadillos de rivalidad al adelantar / ser adelantado (frases cortas, canvas redibujado solo al activarse)
 const FRASES = { diego: ['¡Quítate de mi camino!', '¡Yo soy el mejor!'], gyro: ['¡Nyo ho ho!', '¡GO! GO!'], johnny: ['No me rendiré...', '¡Voy a ganar!'], valentine: ['Por mi nación.', 'Nada personal.'], default: ['¡Te alcanzaré!', '¡Adiós!', '¡Cuidado!'] };
@@ -293,7 +296,7 @@ function voltereta(r, dt) { const q = r.volt; if (!q) return null; q.t += dt; co
 function retroceso(r, dt) { const q = r.retro; if (!q || q.t <= 0) return null; q.t -= dt; const k = Math.sin(Math.PI * Math.min(1, Math.max(0, 1 - q.t / 0.2))); return { dx: q.dx * 1.5 * k, dz: q.dz * 1.5 * k, giro: 0.26 * k * q.lado }; }
 const yRampa = r => { if (r.y > 0 || !race?.rampas?.length) return 0; for (const q of race.rampas) { const k = enRampa(q, r.x, r.z); if (k >= 0) return k * RAMPA.alto; } return 0; };
 const MAT_RAMPA = new THREE.MeshLambertMaterial({ vertexColors: true }); let rampaMeshes = []; // W5
-let partesMesh = [], jefeMesh = null; const cloneMeshes = [];
+const hudJefe = new HudJefe(); let partesMesh = [], jefeMesh = null; const cloneMeshes = [];
 // H11: fantasma del mejor tiempo (contrarreloj): muestreo a 5 Hz en localStorage `sbrFantasma` { [etapa]: { t, p: [[x, z, heading]...] } }
 const leerFantasmas = () => { try { const f = JSON.parse(localStorage.getItem('sbrFantasma')) || {}; if (!f._v) { if (f[5]) { f[7] = f[5]; delete f[5]; } f._v = 2; } return f; } catch { return {}; } }; // S4: la etapa 5 antigua pasa a ser la 7
 let fantRec = [], fantAcc = 0, fantMejor = null, fantMesh = null;
@@ -313,7 +316,7 @@ function guardarFantasma() {
   if (claveFantasma() === null || !player.finished) return; const todos = leerFantasmas(), e = claveFantasma();
   if (!todos[e] || player.time < todos[e].t) { todos[e] = { t: player.time, p: fantRec, id: def.id }; const retos = Object.keys(todos).filter(k => String(k).startsWith('reto')); for (const k of retos.slice(0, Math.max(0, retos.length - 10))) delete todos[k]; /* DD2: solo las 10 últimas claves de reto */ try { localStorage.setItem('sbrFantasma', JSON.stringify(todos)); } catch {} }
 }
-function crearJefeMesh(j) { const g = jefeBloque(j.id); scene.add(g); return g; } // O17: jefes de bloques (render/jefesBloque.js)
+function crearJefeMesh(j) { const g = jefeMontado(j.id); scene.add(g); return g; } // O17: jefes de bloques (render/jefesBloque.js)
 const escudo = new THREE.Mesh(new THREE.CircleGeometry(1.8, 20), new THREE.MeshBasicMaterial({ color: 0x4aa8ff, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); escudo.visible = false; scene.add(escudo); // H7: bloqueo
 // H9: textos flotantes proyectados sobre el objetivo (pool de 6 divs)
 let flotados = []; const flotEls = []; let ultHit = 0, flotI = 0, hitStop = 0, fovPunch = 0, fovVuelo = 0, vueloPrev = null, caePrev = 0; const vFlot = new THREE.Vector3();
@@ -433,17 +436,17 @@ function start() {
   if (hz) { scene.remove(hz); hz.traverse(c => { if (!c.geometry?.userData.compartida) c.geometry?.dispose(); if (c.material !== MATERIAL_MOVIL) c.material?.dispose(); }); }
   racha = rachaInicial(); player.mejorRacha = 0; abrevAvisado = 0; rectaFinal = false; escampa = false;
   for (const x of rivals) { x.r.eliminado = false; x.r.estimado = false; x.delante = null; } // QA-88
-  race = new Race(track, [player, ...rivals.map(x => x.r)]); { const mas = modo === 'arena' ? track.decorGrande || [] : [...(track.decorGrande || []), ...(track.solidos || []), ...solidosEventos(race)]; if (mas.length) { race.obstaculos.push(...mas); race.rejilla = new Rejilla(race.obstaculos); } } /* todo lo que se ve es sólido */ if (modo !== 'arena') preparar(race); race.finAlJefe = modo === 'jefes'; race.ayudaJugador = modo === 'campeonato' || modo === 'etapa'; grab = crearGrabador(race.racers.length); finRepeticion(); track.clima = lluvia ? { lluvia: true } : null; race.reglas = semanal?.regla || null; track.reglas = race.reglas; if (race.reglas?.id === 'nocturna') { scene.fog.near = 12; scene.fog.far = 70; } race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; }); // N3a: el decorado grande de las etapas sin camino es sólido
+  race = new Race(track, [player, ...rivals.map(x => x.r)]); { const mas = modo === 'arena' ? [...(track.decorGrande || []), ...COLUMNAS.map(c => ({ ...c, tipo: 'columna' }))] : [...(track.decorGrande || []), ...(track.solidos || []), ...solidosEventos(race)]; if (mas.length) { race.obstaculos.push(...mas); race.rejilla = new Rejilla(race.obstaculos); } } /* todo lo que se ve es sólido */ if (modo !== 'arena') preparar(race); race.finAlJefe = modo === 'jefes'; race.ayudaJugador = modo === 'campeonato' || modo === 'etapa'; grab = crearGrabador(race.racers.length); finRepeticion(); track.clima = lluvia ? { lluvia: true } : null; race.reglas = semanal?.regla || null; track.reglas = race.reglas; if (race.reglas?.id === 'nocturna') { scene.fog.near = 12; scene.fog.far = 70; } race.elim = modo === 'eliminatoria' ? crearEliminatoria() : null; vivosEl.style.display = race.elim ? 'block' : 'none'; shake = 0; lastAviso = 0; tormentaAviso = false; clearTimeout(recordT); avisoEl.style.opacity = 0; rivals.forEach(x => { x.delante = null; x.cd = 0; x.bub.visible = false; x.bub.userData.t = 0; }); // N3a: el decorado grande de las etapas sin camino es sólido
   player.spin = modo === 'contrarreloj' ? 0 : Math.min(1, bonusAlbum(leerPerfil())); // W4 (QA-100: no en contrarreloj): Spin inicial por etapas completas del Álbum
   rampaMeshes.forEach(m => scene.remove(m)); rampaMeshes = race.rampas.map(q => { const m = new THREE.Mesh(rampaGeo(stage.decor), MAT_RAMPA); m.position.set(q.x, alt(q.x, q.z), q.z); m.rotation.y = q.heading; scene.add(m); return m; }); // W5
   partesMesh.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); partesMesh = race.partes.map(p => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(p.x, 2.2, p.z); scene.add(m); return m; });
   if (modo === 'arena') { // W7: Arena de Stands 1 contra 1: los golpes e impactos del StandSystem restan vida
-    const rv = rivals[0].r; arena = new Arena(player, rv); race.arena = arena; arenaPausa = 0; arenaColocar();
+    const rv = rivals[0].r; arena = new Arena(player, rv); race.arena = arena; race.cosasArena = new CosasArena(); arenaPausa = 0; arenaColocar();
     const evs = race.stands.events, push = evs.push.bind(evs); evs.push = (...a) => { arena.procesar(a); return push(...a); };
     player.arenaGano = undefined;
   }
   race.dificultad = camp.dificultad; prepararFantasma(); presLista = elegirPresentados(race.racers.filter(x => !x.eliminado), player, camp.puntos);
-  if (jefeMesh) { scene.remove(jefeMesh); jefeMesh.userData.liberar(); jefeMesh = null; }
+  hudJefe.quita(); if (jefeMesh) { scene.remove(jefeMesh); jefeMesh.userData.liberar(); jefeMesh = null; }
   hz = buildHazards(race.hazards, alt); if (hz) scene.add(hz);
   if (zonasG) { scene.remove(zonasG); zonasG = null; } zonasG = buildZonas(race.zonas.lista, alt); if (zonasG) scene.add(zonasG); // Y3
   cine.cortar(); ultT = 0; camCine = 0; fx = new StandFx(scene, race).usar(vfx); fx.alt = alt; fx.maestro = new Set(); if (player.maestriaStand >= 3) fx.maestro.add(player); if (modo === 'campeonato') for (const x of rivals) if (camp.maestros.includes(x.r.def.id)) { fx.maestro.add(x.r); x.r.maestroRacha = true; } /* AA7 */ /* Y8b: aura dorada */ fx.reducirDestellos = !!opts.reducirDestellos; let ultSfx = 0; fx.onEvento = (t, r, e) => {
@@ -452,7 +455,7 @@ function start() {
         if (e.definitivo && etiquetasStand(etqEventos, player, race.time).some(x => x.id === ev.id)) flotar(ev.texto, r, ev.color); /* solo las definitivas: con 10 rivales la pantalla se llenaba de letras */ }
       return; }
     if (t === 'impacto' && r === player && e?.por && e.por !== player && e.por.st?.def) { chico(textoGolpe(e.por.def.nombre, e.por.st.def.nombre)); } // DD5: ¿quién me ha dado?
-    if (t === 'jefeAviso') { aviso(e.texto, 2); return; }
+    if (t === 'jefeAviso') { if (e.texto) aviso(e.texto, 2); return; }
     if (t === 'definitivo') { if (r === player) { ultT = Math.max(2.5, e.dur || 4); sfx.musica.evento('definitivo'); sfx.poder?.('definitivo'); if (!opts.reducirDestellos) { cine.lanzar(e.nombre); } } else if (Math.hypot(r.x - player.x, r.z - player.z) < 90) { chico(nombreCorto(r.def) + ': ' + e.nombre); sfx.poder?.('definitivo', 0.5); } return; }
     if (modo === 'arena' && ['derribo', 'golpe', 'onda'].includes(t)) gradas?.animar?.(1);
     if (t === 'derribo') { const n = nombreDerribo(e.n); if (n) cine.letrero(n, e.n === 1 ? nombreCorto(r.def) : ''); sfx.poder?.('derribo', 1, e.n); if (!opts.reducirDestellos) { show.sacudir(0.35 + 0.1 * e.n); if (e.n >= 3) post.impacto(paleta[0], 1); } return; }
@@ -464,12 +467,19 @@ function start() {
     if (t === 'sinObjetivo') { if (race.time - fbNoListo > 0.6) { fbNoListo = race.time; chico('Nadie a tiro'); sfx.beep(140, 0.1, 0.14, 'triangle'); } return; }
     if (t === 'valla') { sfx.beep(170, 0.12, 0.18, 'sawtooth'); return; }
     if (t === 'jefe') {
-      if (e.fase === 'inicio') { aviso('¡ENCUENTRO DE STAND! ' + JEFES[e.id].nombre + ' · ' + JEFES[e.id].stand); jefeMesh ||= crearJefeMesh(race.jefe); }
-      else { aviso('¡JEFE DERROTADO! +$300'); const pm = race.partes[race.partes.length - 1]; const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(pm.x, 2.2, pm.z); scene.add(m); partesMesh.push(m); }
+      const J = JEFES[e.id], y = e.x === undefined ? 0 : alt(e.x, e.z);
+      if (e.fase === 'inicio') { jefeMesh ||= crearJefeMesh(race.jefe); hudJefe.muestra(race.jefe, J); cine.letrero('¡' + J.nombre.toUpperCase() + '!', J.stand); sfx.musica.intenso = true; sfx.poder?.('definitivo', 0.8); if (!opts.reducirDestellos) show.sacudir(0.4); }
+      else if (e.fase === 'huye') { hudJefe.quita(); sfx.musica.intenso = false; aviso(J.nombre + ' se retira', 1); vfx.columna(e.x, e.z, 2.6, 26, 0.7, J.color); vfx.rafaga(e.x, y + 1, e.z, 20, 12, { forma: 'humo', color: 0xffffff, tam: 1.2, tam2: 3, vida: 0.7, freno: 3, suma: false, alfa: 0.9 }); }
+      else { hudJefe.quita(); sfx.musica.intenso = false; cine.letrero('¡JEFE DERROTADO!', '+$300 y una parte del Santo'); sfx.poder?.('derribo', 1, 5); vfx.columna(e.x, e.z, 4, 30, 1, J.color); for (let i = 0; i < 3; i++) vfx.fuego(e.x + (Math.random() - 0.5) * 14, y + 9 + i * 4, e.z + (Math.random() - 0.5) * 14, J.color, 0xffffff, 0.8); vfx.rafaga(e.x, y + 2, e.z, 50, 22, { forma: 'estrella', tam: 1.2, vida: 1.1, g: 12 }, { arriba: 0.6, colores: [0xffd24a, 0xffffff, J.color] }); if (!opts.reducirDestellos) { show.sacudir(0.9); post.impacto(J.color, 1); }
+        const pm = race.partes[race.partes.length - 1], m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: 0xffd34a })); m.position.set(pm.x, 2.2 + y, pm.z); scene.add(m); partesMesh.push(m); }
       return;
     }
     if (t === 'destello') { flotar('¡CLON!', r, '#c0c0ff'); return; }
-    if (t === 'jefeGolpe') { flotar('¡GOLPE!', r, '#ffd800'); return; }
+    if (t === 'jefeGolpe') { sfx.poder?.('derribo', 0.9, 2); if (!opts.reducirDestellos) { show.sacudir(0.5); post.impacto(JEFES[race.jefe.id].color, 0.7); } return; }
+    if (t === 'jefeMarca') { vfx.marca('halo', e.x, e.z, e.r * 1.5, e.t, 0xff4a3a, { alfa: 0.55 }); vfx.marca('sello', e.x, e.z, e.r * 1.25, e.t, 0xff5a4a); return; }
+    if (t === 'jefeEstalla') { const y = alt(e.x, e.z), c = JEFES[race.jefe.id].color; vfx.columna(e.x, e.z, e.r * 0.8, 22, 0.4, c); vfx.marca('onda', e.x, e.z, e.r * 2, 0.45, 0xffffff); vfx.rafaga(e.x, y + 0.5, e.z, 16, 13, { forma: 'humo', color: 0xe0f0ff, tam: 1, tam2: 2, vida: 0.5, g: 14, suma: false, alfa: 0.9 }); if (Math.hypot(e.x - player.x, e.z - player.z) < 30) { sfx.poder?.('onda', 0.5); if (!opts.reducirDestellos) show.sacudir(0.2); } return; }
+    if (t === 'jefeCae') { const y = alt(e.x, e.z); vfx.marca('onda', e.x, e.z, 9, 0.5, JEFES[race.jefe.id].color); vfx.marca('grietas', e.x, e.z, 5, 1.6, JEFES[race.jefe.id].color); vfx.rafaga(e.x, y + 0.4, e.z, 22, 12, { forma: 'humo', color: 0xf0e0c0, tam: 1.2, tam2: 3, vida: 0.7, freno: 3, suma: false, alfa: 0.9 }, { plano: true, arriba: 0.2 }); const d = Math.hypot(e.x - player.x, e.z - player.z); if (d < 60) { sfx.caida?.(0.9); if (!opts.reducirDestellos) show.sacudir(0.5 * (1 - d / 70)); } return; }
+    if (t === 'jefeCansado') { hudJefe.ahora(); return; }
     if (t === 'combo') { if (r === player) { aviso('¡COMBO x' + e.n + '!'); sfx.beep(520 + 120 * e.n, 0.1, 0.15, 'triangle'); } return; }
     if (t === 'fallo') { if (r === player) sfx.evento('fallo'); return; }
     if (r === player && (t === 'bloqueo' || t === 'parry')) player.usosUtiles = (player.usosUtiles || 0) + 1; // Y8
@@ -522,7 +532,7 @@ const COHETES = [[0xff5a4a, 0xffe08a], [0x4ac8ff, 0xffffff], [0xffc93c, 0xfff6d0
 const terminaVuelo = () => { vuelo = 0; cine.etapa(null); document.body.classList.remove('vuelo'); };
 
 if (relieve && modo !== 'arena') { gradas = new Gradas(scene, stage, track, alt, { ligero: esTactil }); gradas.despejar([decorG, carasG, obsG], track); (track.decorGrande ||= []).push(...gradas.solidos); registrarSolidos(scene, track); }
-if (modo === 'arena') { gradas = new GradasArena(scene, stage, ARENA.radio, { ligero: esTactil }); trackG.visible = false; const fuera = new THREE.Matrix4().makeScale(0, 0, 0), mm = new THREE.Matrix4(), vv = new THREE.Vector3(); decorG.traverse(o => { if (!o.isInstancedMesh) return; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, mm); vv.setFromMatrixPosition(mm); if (Math.hypot(vv.x, vv.z) < ARENA.radio + 16) o.setMatrixAt(i, fuera); } o.instanceMatrix.needsUpdate = true; }); } // el coso: nada de arco de salida ni cactus en medio
+if (modo === 'arena') { gradas = new GradasArena(scene, stage, ARENA.radio, { ligero: esTactil }); arenaFx = new ArenaFx(scene); trackG.visible = false; const fuera = new THREE.Matrix4().makeScale(0, 0, 0), mm = new THREE.Matrix4(), vv = new THREE.Vector3(); decorG.traverse(o => { if (!o.isInstancedMesh) return; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, mm); vv.setFromMatrixPosition(mm); if (Math.hypot(vv.x, vv.z) < ARENA.radio + 16) o.setMatrixAt(i, fuera); } o.instanceMatrix.needsUpdate = true; }); } // el coso: nada de arco de salida ni cactus en medio
 show = new Espectaculo({ scene, camera, renderer, stage, track, alt, lluvia, tactil: esTactil, sfx, reducir: () => !!opts.reducirDestellos }); if (esTactil) { const si = impostor(def), inv = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); si.traverse(m => { if (m.isMesh) { m.material = inv; m.castShadow = true; m.receiveShadow = false; } }); rider.add(si); } else show.jinete(rider); /* en móvil la sombra del jugador sale de una silueta de 2 mallas, no de sus ~30 piezas */ for (const x of rivals) x.imp.traverse?.(m => { if (m.isMesh) m.castShadow = true; });
 post = new Acabado(renderer, stage.decor, show.atm.dir, show.atm.A.sol); post.calidad(nivelAcabado());
 start(); hud.sinLetrero = true; hp = new HudPoderes(player.def, player.st, esTactil);
@@ -724,7 +734,7 @@ function frame() {
   if (race.state !== 'carrera' && !player.finished && sfx.musica.intenso) { sfx.musica.intenso = false; duelo = { ...duelo, activo: false }; }
   if (player.finished && duelo.activo) { const rd = resolverDuelo(duelo, player.time, race.racers.filter(r => r !== player && !r.eliminado)); duelo = rd.estado; sfx.musica.intenso = false; if (rd.gana) { player.spin = Math.min(1, (player.spin || 0) + 0.2); aviso('¡DUELO GANADO! +Spin', 2); } }
   if (race.state === 'carrera' && !player.finished) {
-    { const mm = rec.update(dt, player, track, input.acel) || ''; msg.textContent = esTactil ? mm.replace(/[.!]? ?Pulsa R$/, '!') : mm; }
+    { const mm = rec.update(dt, player, track, input.acel) || ''; msg.textContent = modo === 'arena' ? '' : esTactil ? mm.replace(/[.!]? ?Pulsa R$/, '!') : mm; }
     const atasco = debeRecolocar(player, input.acel, dt); if (atasco) feedback('recolocar', { beep: (...a) => sfx.beep(...a), aviso: t => aviso(t, 2) }); // JS10: recolocación automática
     if (resetPulse || atasco) { recolocar(player, track); racha = actualizarRacha(racha, "golpe", race.time).estado; // QA-98: respawn rompe la racha
       { const sp0 = player.spin; race.stands.add(player, { tipo: 'stun', restante: 1.5 }); player.spin = sp0; } rec.reset(); }
@@ -759,9 +769,9 @@ function frame() {
     if (stage.id === 2 && dentro && race.state === 'carrera' && !opts.reducirDestellos) player.heading += derivaViento(dt, true, opts.reducirDestellos); // S5: viento lateral de la tormenta (se contrarresta girando)
     if (stage.id === 2) { scene.fog.color.lerp(dentro ? tormentaCol : cieloCol, k); if (dentro && !tormentaAviso) { tormentaAviso = true; aviso('¡TORMENTA DE ARENA!'); } if (!dentro && player.t < 0.1) tormentaAviso = false; if (scene.background?.isColor) scene.background.copy(scene.fog.color); }
   }
-  { const j = race.jefe; if (jefeMesh && j) { jefeMesh.visible = j.estado === 'activo' || j.estado === 'espera'; jefeMesh.position.set(j.x, alt(j.x, j.z), j.z); jefeMesh.rotation.y = Math.atan2(player.x - j.x, player.z - j.z); jefeMesh.userData.anim(performance.now() / 1000); jefeMesh.userData.vida.forEach((b, i) => { b.visible = i < Math.ceil(3 * j.vida / (j.vidaMax || j.def.vida)); }); if (j.estado === 'espera' && !jefeMesh.userData.mostrado) { /* aparece al activarse */ } } }
+  { const j = race.jefe; if (jefeMesh && j) { jefeMesh.visible = j.estado === 'activo'; const y = alt(j.x, j.z); j.sueloVis = y; jefeMesh.position.set(j.x, y + j.y, j.z); jefeMesh.rotation.y = j.heading; if (jefeMesh.visible) { jefeMesh.userData.mover(performance.now() / 1000, dt, j); hudJefe.update(j); } } }
   { const j = race.jefe; if (j?.clones) { // S3: clones translúcidos de D4C (pool de 3)
-    for (let q = 0; q < 3; q++) { let m = cloneMeshes[q]; if (!m) { m = cloneMeshes[q] = new THREE.Group(); const mt = new THREE.MeshBasicMaterial({ color: 0x4a6ad0, transparent: true, opacity: 0.45, depthWrite: false }); const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 3, 8), mt), c2 = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 6), mt); c1.position.y = 1.5; c2.position.y = 3.4; m.add(c1, c2); m.visible = false; scene.add(m); } const k = j.clones[q]; m.visible = !!k && j.estado === 'activo' && race.state === 'carrera'; if (k) { m.position.set(k.x, alt(k.x, k.z), k.z); m.rotation.y = Math.atan2(player.x - k.x, player.z - k.z); } } } }
+    for (let q = 0; q < 3; q++) { let m = cloneMeshes[q]; if (!m) { m = cloneMeshes[q] = copiaD4c(); m.visible = false; scene.add(m); } const k = j.clones[q]; m.visible = !!k && j.estado === 'activo' && race.state === 'carrera'; if (k) { m.position.set(k.x, alt(k.x, k.z), k.z); m.rotation.y = Math.atan2(player.x - k.x, player.z - k.z); } } } }
   escudo.visible = !!player.cb.bloqueo; if (escudo.visible) { escudo.position.set(player.x + Math.sin(player.heading) * 2.2, player.y + player.suelo + 2.2, player.z + Math.cos(player.heading) * 2.2); escudo.rotation.y = player.heading; }
   if (race.state === 'carrera') avisoProyectil(dt); else alertaEl.style.opacity = 0;
   if (player.draft && player.speed > 5 && !opts.reducirDestellos && Math.random() < 0.5) viento.emit(player.x, player.z, player.heading, 1.2 + player.suelo + Math.random() * 2, (Math.random() - 0.5) * 3.5);
@@ -770,7 +780,7 @@ function frame() {
   if (race.hazards.aviso && race.hazards.avisado !== race.hazards.nAvisos) { race.hazards.avisado = race.hazards.nAvisos; { aviso(race.hazards.aviso === 'estampida' ? '¡ESTAMPIDA!' : race.hazards.aviso === 'tren' ? '¡TREN!' : '¡CARRUAJES!'); if (race.hazards.aviso === 'tren') { sfx.beep(520, 0.5, 0.2, 'sawtooth'); sfx.retardo(() => sfx.beep(390, 0.7, 0.2, 'sawtooth'), 450); } } }
   if (race.momentos?.evento) { const L = LETRERO[race.momentos.evento]; race.momentos.evento = null; cine.letrero(L[0], L[1]); sfx.poder?.('onda', 0.8); sfx.evento('zona_rocas'); if (!opts.reducirDestellos) show.sacudir(0.5); }
   if (!rectaFinal && race.state === 'carrera' && !player.finished && modo !== 'arena' && track.sinCamino && track.meta.z - player.z < 235 && race.time > 10) { rectaFinal = true; cine.letrero('¡RECTA FINAL!', race.racers.length > 1 ? 'Vas ' + race.position(player) + '.º' : ''); sfx.musica.evento('primero'); }
-  hf.update(dt, race, player, show.eventos(player), { fin: race.state === 'resultados', tactil: esTactil }); show.update(dt, race, player, rivals.map(x => x.r), player.heading + camYaw, vfx);
+  hf.update(dt, race, player, show.eventos(player), { fin: race.state === 'resultados', tactil: esTactil }); if (arenaFx && race.cosasArena) arenaFx.update(dt, race.cosasArena, vfx); show.update(dt, race, player, rivals.map(x => x.r), player.heading + camYaw, vfx);
   hz?.userData.update?.(race.clock || 0); zonasG?.userData.update?.(race.clock || 0); pintaObjetivo(); fx.camara = camera; fx.update(dt); flash.style.opacity = race.hazards.flash * (opts.reducirDestellos ? 0.3 : 1);
   hud.update(race, player, dt, camera); if (pres > 0 || vuelo > 0) hud.cnt.textContent = ''; pintaAvisos(dt); // Q1: sin «4» de cuenta durante la presentación
   { const pu = gradas ? gradas.update(dt0, player.x, player.z, { cuenta: race.state === 'cuenta', fin: player.finished }) : 0; sfx.publico?.(pu); }

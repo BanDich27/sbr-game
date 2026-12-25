@@ -40,7 +40,7 @@ function porCamino(r, race, dt, D0) {
     let mo = null, md = 30; for (const o of race.racers) { if (o === r || o.eliminado || o.finished || (r.bando && o.bando === r.bando)) continue; const dd = Math.hypot(o.x - r.x, o.z - r.z); if (dd < md && (o.t - r.t) * track.length > -3) { md = dd; mo = o; } } // solo rivales por delante o a la par: así nunca se persiguen en círculo
     if (mo && md > 5) { const lim = track.ancho / 2 + 2; track.pointAt(Math.min(1, mo.t), tmp); track.tangentAt(Math.min(1, mo.t), tan); const off = (mo.x - tmp.x) * -tan.z + (mo.z - tmp.z) * tan.x, k = Math.max(-lim, Math.min(lim, off)) - off; tx = mo.x - tan.z * k; tz = mo.z + tan.x * k; } // QA-124: el objetivo se recorta al ancho de la pista
   }
-  if (race.arena && race.state === 'carrera') { const o = race.racers.find(q => q !== r); if (o) { tx = o.x; tz = o.z; } } // W7: en la arena el rival va a por su oponente
+  if (race.arena && race.state === 'carrera') { const o = race.racers.find(q => q !== r); if (o) { if (race.cosasArena) [tx, tz] = race.cosasArena.destino(r, o); else { tx = o.x; tz = o.z; } } } // W7: en la arena el rival va a por su oponente
   a.tgt = [tx, tz]; // depuración (tests)
   let d = Math.atan2(tx - r.x, tz - r.z) - r.heading;
   d = Math.atan2(Math.sin(d), Math.cos(d));

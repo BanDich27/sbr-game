@@ -5,11 +5,26 @@ import { jineteBloque, PIERNA, B, C, piv, tex } from './bloque.js';
 import { getRacer } from '../data/racers.js';
 import { FIGURAS, fantasma } from './standFiguras.js';
 import { STANDS } from '../data/stands.js';
+import { JEFES } from '../race/jefes.js';
+import { buildRacer, animateRacer, impostor } from './characters.js';
 
 const DEFS = {
   blackmore: { id: 'blackmore', dorsal: '', look: { piel: 0xe8d0c0, ropa: 0x2a2a5a, acento: 0xd8b048, pelo: 0xd8c8a0, sombrero: 'ala_blackmore', accesorios: ['gabardina'] } },
   ringo: { id: 'ringo', dorsal: '', look: { piel: 0xe8b98c, ropa: 0xe8e8f0, acento: 0xe8c040, pelo: 0xb0b0b8, sombrero: 'ringo', accesorios: [] } },
 };
+// Jefe a caballo (Sandman corre a pie) para la persecución: el mismo modelo que un corredor, algo más grande, con su Stand detrás y un cerco de luz en el suelo.
+export function jefeMontado(id) {
+  const d = id === 'd4c' ? { ...getRacer('valentine'), id: 'valentine', caballo: { nombre: '', color: 0x2a3050, crin: 0x8aa8ff, crinEstilo: 'larga' } } : id === 'sandman' ? getRacer('sandman') : { ...DEFS[id], stats: { velocidad: 0.8, resistencia: 0.8, manejo: 0.8 }, caballo: id === 'ringo' ? { nombre: '', color: 0x4a2a34, crin: 0xe0609a, lucero: true } : { nombre: '', color: 0x5a6a8a, crin: 0xd8e8ff, crinEstilo: 'larga', calcetines: true } };
+  const g = new THREE.Group(), m = buildRacer(d, { detalle: 'alto' }), col = JEFES[id].color, propios = []; m.scale.setScalar(1.45); g.add(m); m.traverse(o => { if (o.isMesh && o.material?.type !== 'MeshBasicMaterial') o.castShadow = true; });
+  const v = STANDS[{ d4c: 'd4c', ringo: 'mandom', blackmore: 'catch_the_rainbow' }[id]]?.visual, F = FIGURAS[{ d4c: 'd4c', ringo: 'mandom', blackmore: 'catch_the_rainbow' }[id]]; let f = null; if (v && F) { f = fantasma(F(v), v.aura ?? v.color); f.position.set(-1.7, 2.2, -0.6); f.scale.multiplyScalar(1.05); g.add(f); f.traverse(o => o.material?.userData?.propio && propios.push(o.material)); }
+  const cm = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide }), cerco = new THREE.Mesh(new THREE.RingGeometry(2.1, 2.5, 28).rotateX(-Math.PI / 2), cm); cerco.position.y = 0.16; cerco.renderOrder = 3; g.add(cerco); propios.push(cm);
+  const fm = new THREE.MeshBasicMaterial({ color: col, fog: false }), flecha = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.1, 4).rotateX(Math.PI), fm); propios.push(fm); g.add(flecha); let ph = 0;
+  g.userData.mover = (t, dt, j) => { ph += dt * (6 + j.speed * 0.5); animateRacer(m, ph, j.speed, dt, 0, 22, { aire: j.y > 0.3, stun: j.fx?.stun, agotado: j.cansado?.() }); m.rotation.x = j.y > 0.3 ? -0.12 : 0; cerco.position.y = 0.16 - (g.position.y - (j.sueloVis ?? g.position.y)); cerco.scale.setScalar(1 + 0.12 * Math.sin(t * 6)); cm.opacity = j.y > 1 ? 0.25 : 0.75; flecha.position.y = 7.2 + Math.sin(t * 5) * 0.3; flecha.rotation.y = t * 3; const br = j.inv > 0.6 && Math.floor(t * 20) % 2 === 0; m.visible = !br; if (f) f.position.y = 2.2 + Math.sin(t * 2.2) * 0.25; fm.color.setHex(j.cansado?.() ? 0x7dff6a : col); cm.color.setHex(j.cansado?.() ? 0x7dff6a : col); };
+  g.userData.liberar = () => { propios.forEach(x => x.dispose()); g.traverse(o => { if (o.isMesh && !o.geometry.userData.compartida) o.geometry.dispose(); }); };
+  return g;
+}
+// Copias de D4C: Valentine entero, azul y translúcido.
+export function copiaD4c() { const g = impostor(getRacer('valentine')), mt = new THREE.MeshBasicMaterial({ color: 0x6a8cff, transparent: true, opacity: 0.55, depthWrite: false }); g.traverse(o => { if (o.isMesh) { o.material = mt; o.castShadow = false; } }); g.scale.setScalar(1.3); return g; }
 const ESCALA = 1.5, ALTO = 2.45 * ESCALA;
 
 export function jefeBloque(id) {

@@ -8,3 +8,6 @@ for (const [id, tipo] of [[1], [2], [3, 'avalancha'], [4, 'manada'], [5], [6, 'a
   if (m.evento !== tipo) fail(`E${id} sin letrero`); if (max < 5) fail(`E${id} casi vacío (${max})`); if (max > 28) fail(`E${id} no cabe en el dibujo (${max})`); if (m.lista.length) fail(`E${id} no acaba`); if (min < 0.45) fail(`E${id} frena demasiado`); if (j.fx?.stun) fail('tira al jinete');
   console.log(`OK E${id}: ${tipo}, hasta ${max} a la vez, ${golpes} golpes`);
 }
+{ // el barco de vapor es sólido: nadie acaba dentro del casco
+  const { vaporDe, mueveVapor, chocaVapor } = await import('../src/race/momentos.js'), { STAGES } = await import('../src/data/stages.js'), { Track } = await import('../src/race/track.js'); const tv = new Track(STAGES[4]); generarObstaculos(STAGES[4], tv); const V = vaporDe(tv); if (!V) { console.error('FALLO momentos: sin vapor'); process.exit(1); } mueveVapor(V, 3);
+  for (let i = 0; i < 400; i++) { const a = Math.random() * 6.28, r = { x: V.x + Math.cos(a) * Math.random() * 20, z: V.z + Math.sin(a) * Math.random() * 20 }; chocaVapor(V, r); if (chocaVapor(V, { ...r, x: r.x * 1 }) && Math.hypot(r.x - V.x, r.z - V.z) < V.W * 0.9) { console.error('FALLO momentos: dentro del vapor'); process.exit(1); } } console.log('OK: vapor sólido'); }

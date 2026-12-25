@@ -10,12 +10,24 @@ export function tramoLibre(track, t) {
   const L = track.stage.largo, b = (track.bandas || []).filter(q => q.tipo !== 'bosque').map(q => [q.cz - (q.fondo || q.ancho || 20) / 2 - 22, q.cz + (q.fondo || q.ancho || 20) / 2 + 22]).sort((a, c) => a[0] - c[0]); let ant = 110, m = null;
   for (const [a, c] of [...b, [L * 0.88, L]]) { const largo = a - ant; if (largo > 90) { const v = largo - Math.abs((ant + a) / 2 / L - t) * 900; if (!m || v > m.v) m = { v, z0: ant, z1: a }; } ant = Math.max(ant, c); } return m;
 }
+// Barco de vapor del Misisipi: va y viene por el tramo de río más largo entre cruces. Su casco es sólido (elipse de media eslora L y media manga W).
+export function vaporDe(track) {
+  if (track.stage.decor !== 'pantano') return null; const b = (track.bandas || []).filter(q => q.tipo === 'rio').sort((a, c) => c.ancho - a.ancho)[0]; if (!b) return null;
+  const ocup = [...b.huecos].sort((p, q) => p.u - q.u); let m = null; for (let i = 0; i < ocup.length - 1; i++) { const a = ocup[i].u + ocup[i].ancho / 2, c = ocup[i + 1].u - ocup[i + 1].ancho / 2; if (!m || c - a > m.c - m.a) m = { a, c }; } if (!m) return null;
+  const esc = Math.min(1, (m.c - m.a - 12) / 52); return { b, esc, u0: (m.a + m.c) / 2, vaiven: Math.max(0, (m.c - m.a) / 2 - 27 * esc - 3), h: Math.atan2(b.dx, b.dz), L: 26 * esc, W: 5.6 * esc, x: 0, z: 0, t: 0 };
+}
+export function mueveVapor(V, dt) { V.t += dt; const u = V.u0 + Math.sin(V.t * 0.12) * V.vaiven; V.x = V.b.cx + V.b.dx * u; V.z = V.b.cz + V.b.dz * u; return V; }
+export function chocaVapor(V, r) { // devuelve true si toca el casco: lo saca por el lado más corto y lo frena
+  const sn = Math.sin(V.h), cs = Math.cos(V.h), dx = r.x - V.x, dz = r.z - V.z, a = dx * sn + dz * cs, l = dx * cs - dz * sn, k = Math.hypot(a / (V.L + 1), l / (V.W + 1)); if (k >= 1) return false;
+  const s = l < 0 ? -1 : 1, borde = (V.W + 1) * Math.sqrt(Math.max(0.05, 1 - (a / (V.L + 1)) ** 2)), q = s * borde - l; r.x += cs * q; r.z -= sn * q; return true;
+}
 export class Momentos {
-  constructor(race) { const st = race.track.stage; this.race = race; this.lista = []; this.evento = null; this.hecho = false; this.t = 0; const c = CUAL[st.decor]; if (!c || !race.track.sinCamino || !race.track.relieve || st.arena) return; const tr = tramoLibre(race.track, c[1]); if (tr) Object.assign(this, { tipo: c[0], ...tr }); }
+  constructor(race) { const st = race.track.stage; this.race = race; this.lista = []; this.evento = null; this.hecho = false; this.t = 0; this.vapor = st.arena ? null : race.track.vapor ||= vaporDe(race.track); if (this.vapor) mueveVapor(this.vapor, 0); const c = CUAL[st.decor]; if (!c || !race.track.sinCamino || !race.track.relieve || st.arena) return; const tr = tramoLibre(race.track, c[1]); if (tr) Object.assign(this, { tipo: c[0], ...tr }); }
   libre(x, z) { const T = this.race.track, L = T.limites; return x > L.xMin + 6 && x < L.xMax - 6 && !T.relieve.muro(x, z) && terrenoEn(T.stage, T.rios || [], x, z, 999).tipo !== 'agua'; }
   empieza(j) { this.hecho = true; this.evento = this.tipo; this.t = 0; this.dir = j.x > 0 ? -1 : 1; this.nace = 0; this.n = 0; }
   update(dt) {
-    const j = this.race.racers[0]; if (!this.tipo) return; if (!this.hecho && !j.finished && j.z > this.z0 && j.z < this.z1 - 60) this.empieza(j);
+    const j = this.race.racers[0]; if (this.vapor) { const V = mueveVapor(this.vapor, dt); for (const r of this.race.racers) if (!r.finished && !r.eliminado && !r.fx?.fantasma && Math.abs(r.z - V.z) < V.L + 8 && chocaVapor(V, r) && !(r._mom > this.race.time)) { r._mom = this.race.time + 1; r.speed *= 0.5; (r.flujo ||= []).push({ que: 'choca', k: 0.7 }); } }
+    if (!this.tipo) return; if (!this.hecho && !j.finished && j.z > this.z0 && j.z < this.z1 - 60) this.empieza(j);
     if (!this.hecho) return; this.t += dt; const rnd = Math.random;
     if (this.tipo === 'avalancha' && this.n < 26 && (this.nace -= dt) <= 0 && j.z < this.z1 - 25) { this.nace = 0.24; this.n++; const s = this.n % 5 ? this.dir : -this.dir, z = Math.min(this.z1 - 6, j.z + 34 + rnd() * 66), x = j.x + s * (34 + rnd() * 16); if (this.libre(x, z) || this.libre(x - s * 14, z)) this.lista.push({ tipo: 'bola', x: this.libre(x, z) ? x : x - s * 14, z, vx: -s * (11 + rnd() * 6), vz: -3 - rnd() * 6, r: this.n % 4 ? 1.6 + rnd() * 1.4 : 3.2 + rnd() * 1.2, vida: 9, y: 0, vy: 5 + rnd() * 3, giro: 0 }); }
     if (this.tipo === 'manada' && this.n < 14 && (this.nace -= dt) <= 0) { this.nace = 0.16; this.n++; const s = this.n % 2 ? 1 : -1; for (let k = 0; k < 4; k++) { const x = j.x + s * (7 + rnd() * 17), z = j.z - 26 - rnd() * 16; if (this.libre(x, z)) { this.lista.push({ tipo: 'bisonte', x, z, h: j.heading * 0.4, v: 29 + rnd() * 5, r: 1.7, vida: 16, fase: rnd() * 6 }); break; } } }

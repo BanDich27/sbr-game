@@ -18,7 +18,7 @@ export const ESCENAS = {
 // Sueltos: r = radio sólido (0 = se pisa), n = peso, e = [escala mín, máx]
 export const SUELTOS = {
   playa: { caja: { r: 0.8, n: 2, e: [0.8, 1.2] }, estrella: { r: 0, n: 2, e: [0.8, 1.4] }, bandera: { r: 0.25, n: 3, e: [0.9, 1.2] }, duna: { r: 0, n: 4, e: [0.8, 1.6] }, palmerita: { r: 0.5, n: 4, e: [0.7, 1.2] } },
-  desierto: { barril: { r: 0.6, n: 2, e: [0.9, 1.1] }, agave: { r: 0, n: 4, e: [0.8, 1.5] }, nopal: { r: 0.8, n: 4, e: [0.8, 1.4] }, bandera: { r: 0.25, n: 3, e: [0.9, 1.2] }, craneo: { r: 0, n: 1, e: [1, 1.3] }, tocon: { r: 0.6, n: 2, e: [0.8, 1.2] } },
+  desierto: { barril: { r: 0.6, n: 2, e: [0.9, 1.1] }, agave: { r: 0, n: 4, e: [0.8, 1.5] }, nopal: { r: 0.8, n: 4, e: [0.8, 1.4] }, bandera: { r: 0.25, n: 3, e: [0.9, 1.2] }, craneo: { r: 0.7, n: 1, e: [1, 1.3] }, tocon: { r: 0.6, n: 2, e: [0.8, 1.2] } },
   montana: { arbusto: { r: 0, n: 4, e: [0.8, 1.5] }, tocon: { r: 0.6, n: 2, e: [0.8, 1.2] }, bandera: { r: 0.25, n: 3, e: [0.9, 1.2] }, penasco: { r: 1, n: 3, e: [0.7, 1.4] }, pinito: { r: 0.6, n: 5, e: [0.6, 1.2] } },
   llanura: { arbusto: { r: 0, n: 3, e: [0.8, 1.4] }, bala: { r: 0.9, n: 3, e: [0.9, 1.2] }, bandera: { r: 0.25, n: 3, e: [0.9, 1.2] }, cerca: { r: 1.2, n: 4, e: [1, 1] }, manzano: { r: 0.6, n: 3, e: [0.8, 1.2] } },
   pantano: { arbusto: { r: 0, n: 3, e: [0.9, 1.6] }, setita: { r: 0, n: 3, e: [0.8, 1.6] }, farol: { r: 0.25, n: 3, e: [0.9, 1.1] }, tocon: { r: 0.6, n: 3, e: [0.9, 1.4] }, sauce: { r: 0.7, n: 3, e: [0.8, 1.2] } },

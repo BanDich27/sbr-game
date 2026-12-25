@@ -166,7 +166,7 @@ export function asentar(grupo, R, dy = 0.1, ocultarEnMuro = false) {
       if (plano) { // pliega la malla al relieve
         const p = o.geometry.attributes.position, mw = o.matrixWorld; _inv.copy(mw).invert();
         const rio = o.userData.rio, dx = rio ? rio.bx - rio.ax : 0, dz = rio ? rio.bz - rio.az : 0, l2 = dx * dx + dz * dz || 1, l = Math.sqrt(l2), nx = -dz / l, nz = dx / l;
-        for (let i = 0; i < p.count; i++) { _v.fromBufferAttribute(p, i).applyMatrix4(mw); if (rio) { /* MC13: nivel de agua = la orilla más baja a 14 u del borde, sobre el eje del río */ const u = Math.max(0, Math.min(1, ((_v.x - rio.ax) * dx + (_v.z - rio.az) * dz) / l2)), cx = rio.ax + dx * u, cz = rio.az + dz * u, off = rio.ancho / 2 + 14; _v.y += Math.min(R.altura(cx + nx * off, cz + nz * off), R.altura(cx - nx * off, cz - nz * off)) + dy - 0.07; } else _v.y += R.altura(_v.x, _v.z) + dy; _v.applyMatrix4(_inv); p.setXYZ(i, _v.x, _v.y, _v.z); }
+        for (let i = 0; i < p.count; i++) { _v.fromBufferAttribute(p, i).applyMatrix4(mw); if (rio) { /* nivel del agua: por debajo de la orilla que tiene al lado (antes seguía a la loma de detrás y el río flotaba) */ const u = Math.max(0, Math.min(1, ((_v.x - rio.ax) * dx + (_v.z - rio.az) * dz) / l2)), cx = rio.ax + dx * u, cz = rio.az + dz * u, m = rio.ancho / 2; let y = -0.28; if (rio.hielo) y = R.altura(_v.x, _v.z) + 0.2; else for (const o of [m + 8, m + 14]) y = Math.min(y, R.altura(cx + nx * o, cz + nz * o), R.altura(cx - nx * o, cz - nz * o)); _v.y += y + dy - 0.07; } else _v.y += R.altura(_v.x, _v.z) + dy; _v.applyMatrix4(_inv); p.setXYZ(i, _v.x, _v.y, _v.z); }
         p.needsUpdate = true; o.geometry.computeBoundingSphere(); o.geometry.computeBoundingBox(); continue;
       }
     }

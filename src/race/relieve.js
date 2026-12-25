@@ -47,9 +47,9 @@ export function crearRelieve(stage, track) {
     h *= w;
     for (const b of bandas) if (b.tipo === 'rio') { const av = Math.abs(coordBanda(b, x, z).v), hw = b.ancho / 2; if (av < hw + 28) h *= suave(Math.max(0, Math.min(1, (av - hw - 4) / 24))); } // N2: orillas llanas junto a un río de banda (en montaña/invierno la orilla era un talud = muro y tapaba puentes y vados)
     if (rios.length) { // lecho: hundimiento suave a −1.5 dentro del ancho del río (+4 u de orilla), sin tocar la calzada (d ≤ ancho/2 + 2)
-      let k = 0; for (const r of rios) k = Math.max(k, 1 - suave(Math.max(0, Math.min(1, (dRio(x, z, r) - r.ancho / 2) / 8))));
+      let k = 0, hielo = false; for (const r of rios) { const q = 1 - suave(Math.max(0, Math.min(1, (dRio(x, z, r) - r.ancho / 2) / 8))); if (q > k) { k = q; hielo = !!r.banda?.helado; } } // sobre el hielo se pisa casi a ras; en el agua se hunde
       if (!track.sinCamino) k *= suave(Math.max(0, Math.min(1, (d - (ancho / 2 + 2)) / 8))); // sin camino no hay calzada que respetar
-      if (k > 0) h += (-1.5 - h) * k;
+      if (k > 0) h += ((hielo ? Math.min(h - 0.25, -0.3) : Math.min(-1.5, h - 1.2)) - h) * k;
     }
     for (const b of bandas) if (b.tipo === 'sierra') { // N1e: sierra = muro de `alto` u y `fondo` de ancho cruzando todo el mapa, con pasos (garganta llana y estrecha / puerto ancho en cuesta)
       const { u, v } = coordBanda(b, x, z), av = Math.abs(v), hw = b.fondo / 2; if (av > hw + 1) continue;

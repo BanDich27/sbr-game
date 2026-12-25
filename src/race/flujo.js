@@ -74,7 +74,7 @@ export function pasoRebufo(r, dt) {
 export function pasoFlujo(r, dt) {
   if (r.turbo && (r.turbo.t -= dt) <= 0) r.turbo = null;
   const c = r.combo2; if (c && c.t > 0 && (c.t -= dt) <= 0) { c.t = 0; c.n = 0; }
-  const obj = r.der ? r.der.dir * 0.42 : 0; r.derVis = (r.derVis || 0) + (obj - (r.derVis || 0)) * Math.min(1, 9 * dt);
+  const obj = r.der ? r.der.dir * 0.66 : 0; r.derVis = (r.derVis || 0) + (obj - (r.derVis || 0)) * Math.min(1, 9 * dt);
 }
 export function sumarHerradura(r) { if (r.rasgo === 'pocoloco' && Math.random() < 0.16) { r.herrTotal = (r.herrTotal || 0) + 3; r.herr = Math.min(MAX_HERRADURAS, (r.herr || 0) + 3); r.spinPend = (r.spinPend || 0) + 0.02; avisar(r, 'rasgo', { texto: '¡×4!' }); } r.herrTotal = (r.herrTotal || 0) + 1; r.herr = Math.min(MAX_HERRADURAS, (r.herr || 0) + 1); r.stamina = Math.min(1, r.stamina + 0.015); r.spinPend = (r.spinPend || 0) + 0.004; avisar(r, 'herradura', { n: r.herrTotal }); }
 export function perderHerraduras(r, n = 3) { if (r.rasgo === 'magent') return 0; const q = Math.min(r.herr || 0, n); if (q) { r.herr -= q; avisar(r, 'pierde', { n: q }); } return q; }

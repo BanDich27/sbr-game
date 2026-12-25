@@ -10,14 +10,15 @@ export class Chispas {
 }
 // Cinta de luz tras el caballo mientras dura el turbo.
 export class Estela {
-  constructor(scene, n = 26) {
+  constructor(scene, n = 26, ancho = 0.42, alfa = 0.45) {
+    this.ancho = ancho; this.alfa = alfa;
     this.n = n; this.h = []; this.g = new THREE.BufferGeometry(); this.pos = new Float32Array(n * 2 * 3); this.col = new Float32Array(n * 2 * 4); const idx = []; for (let i = 0; i < n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     this.g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage)); this.g.setAttribute('color', new THREE.BufferAttribute(this.col, 4).setUsage(THREE.DynamicDrawUsage)); this.g.setIndex(idx);
     this.m = new THREE.Mesh(this.g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false })); this.m.frustumCulled = false; this.m.visible = false; scene.add(this.m); this.c = new THREE.Color(); this.k = 0;
   }
   update(dt, r, x, y, z, activa, color) {
     this.k += ((activa ? 1 : 0) - this.k) * Math.min(1, dt * (activa ? 14 : 5)); if (this.k < 0.02) { this.m.visible = false; this.h.length = 0; return; } this.m.visible = true; this.h.unshift({ x, y, z, h: r.heading }); if (this.h.length > this.n) this.h.pop(); this.c.set(color);
-    for (let i = 0; i < this.n; i++) { const q = this.h[Math.min(i, this.h.length - 1)], f = 1 - i / (this.n - 1), w = 0.42 * Math.min(1, i / 4) * f * this.k, cx = Math.cos(q.h) * w, cz = -Math.sin(q.h) * w; for (const s of [0, 1]) { const a = (i * 2 + s) * 3, b = (i * 2 + s) * 4; this.pos[a] = q.x + (s ? cx : -cx); this.pos[a + 1] = q.y + 0.35 + 0.5 * f; this.pos[a + 2] = q.z + (s ? cz : -cz); this.col[b] = this.c.r; this.col[b + 1] = this.c.g; this.col[b + 2] = this.c.b; this.col[b + 3] = 0.45 * f * f * this.k; } }
+    for (let i = 0; i < this.n; i++) { const q = this.h[Math.min(i, this.h.length - 1)], f = 1 - i / (this.n - 1), w = this.ancho * Math.min(1, i / 4) * f * this.k, cx = Math.cos(q.h) * w, cz = -Math.sin(q.h) * w; for (const s of [0, 1]) { const a = (i * 2 + s) * 3, b = (i * 2 + s) * 4; this.pos[a] = q.x + (s ? cx : -cx); this.pos[a + 1] = q.y + 0.35 + 0.5 * f; this.pos[a + 2] = q.z + (s ? cz : -cz); this.col[b] = this.c.r; this.col[b + 1] = this.c.g; this.col[b + 2] = this.c.b; this.col[b + 3] = this.alfa * f * f * this.k; } }
     this.g.attributes.position.needsUpdate = this.g.attributes.color.needsUpdate = true;
   }
 }
